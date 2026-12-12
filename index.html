@@ -1224,11 +1224,12 @@ const claude={
     return out;
   }
   ui.smanual=ui.smanual||{};
+  function extraPlayer(name){var c=canon(name);if(c.length<2)return null;return state.players.find(function(p){return regKeys(p).some(function(k){return k===c})})||null}
   function extrasHtml(r){
     var ex=ocrExtras(r),id=esc(r.id);
     return '<div class="meta" style="margin-top:8px">Other players in the screenshot (not registered on the site). They appear on the Discord card, but their K/D is not saved. Untick Include or clear a box to skip a player.</div><div class="pend">'+ex.map(function(x){var k=esc(x.key),a=id+'|'+k+'|';
-      return '<div class="pitem" style="padding:6px 10px"><div class="acts"><label class="meta"><input type="checkbox" data-ocrx="'+a+'inc"'+(x.inc?' checked':'')+'> Include</label> <input data-ocrx="'+a+'name" maxlength="24" style="width:130px" value="'+esc(x.name)+'"> <select data-ocrx="'+a+'side"><option value="w"'+(x.side==="w"?' selected':'')+'>Winner team</option><option value="l"'+(x.side==="l"?' selected':'')+'>Loser team</option></select></div>'+
-        '<div class="acts"><label class="meta">K <input type="number" min="0" max="99" style="width:64px" data-ocrx="'+a+'k" value="'+(x.k==null?'':esc(x.k))+'"></label> <label class="meta">D <input type="number" min="0" max="99" style="width:64px" data-ocrx="'+a+'d" value="'+(x.d==null?'':esc(x.d))+'"></label></div></div>'}).join("")+'</div><div class="acts"><button class="btn ghost sm" data-addx="'+id+'" type="button">Add player</button></div>';
+      return '<div class="pitem" style="padding:6px 10px"><div class="acts"><label class="meta"><input type="checkbox" data-ocrx="'+a+'inc"'+(x.inc?' checked':'')+'> Include</label>'+(extraPlayer(x.name)?' <span class="meta">&#10003; Registered player: K/D will be saved</span>':'')+' <input data-ocrx="'+a+'name" list="plList" maxlength="24" style="width:130px" value="'+esc(x.name)+'"> <select data-ocrx="'+a+'side"><option value="w"'+(x.side==="w"?' selected':'')+'>Winner team</option><option value="l"'+(x.side==="l"?' selected':'')+'>Loser team</option></select></div>'+
+        '<div class="acts"><label class="meta">K <input type="number" min="0" max="99" style="width:64px" data-ocrx="'+a+'k" value="'+(x.k==null?'':esc(x.k))+'"></label> <label class="meta">D <input type="number" min="0" max="99" style="width:64px" data-ocrx="'+a+'d" value="'+(x.d==null?'':esc(x.d))+'"></label></div></div>'}).join("")+'</div><datalist id="plList">'+state.players.slice(0,400).map(function(p){return '<option value="'+esc(p.name)+'">'}).join("")+'</datalist><div class="acts"><button class="btn ghost sm" data-addx="'+id+'" type="button">Add player</button></div>';
   }
   function ocrWarn(r){
     if(!ocrTextOf(r))return "";
@@ -1469,8 +1470,12 @@ const claude={
         if(x.k==null||x.d==null||isNaN(x.k)||isNaN(x.d))return;
         bumpKD(x.p,+x.k,+x.d,1);stats.push({pid:x.p.id,name:String(x.p.name||"").slice(0,30),k:+x.k,d:+x.d});
       });
-      if(stats.length)rec.stats=stats;
       var extras=ocrExtras(r).filter(function(e){return e.inc!==false&&e.name&&e.k!=null&&e.d!=null&&!isNaN(e.k)&&!isNaN(e.d)});
+      /* a typed or read name that matches a registered player counts as that player: K/D is saved on the site */
+      extras=extras.filter(function(e){
+        var p=extraPlayer(e.name);if(!p||stats.some(function(x){return x.pid===p.id}))return true;
+        bumpKD(p,+e.k,+e.d,1);stats.push({pid:p.id,name:String(p.name||"").slice(0,30),k:+e.k,d:+e.d});return false});
+      if(stats.length)rec.stats=stats;
       if(extras.length)rec.extra=extras.map(function(e){return {name:e.name,k:+e.k,d:+e.d,side:e.side==="l"?"l":"w"}});
       state.scrims.push(rec);
       delete ui.ocrEdit[id];delete ui.smanual[id];delete ui.ocrCache[id];
