@@ -929,7 +929,10 @@ var D=[
 /* extra */
 ["✓ Registered player: K/D will be saved","✓ Kayıtlı oyuncu: K/D kaydedilecek","✓ Зарегистрированный игрок: K/D сохранится"],
 /* extra */
-["A team has more than 5 players. Check the team selection of each player.","Bir takımda 5'ten fazla oyuncu var. Her oyuncunun takım seçimini kontrol et.","В команде больше 5 игроков. Проверьте выбор команды для каждого игрока."]
+["A team has more than 5 players. Check the team selection of each player.","Bir takımda 5'ten fazla oyuncu var. Her oyuncunun takım seçimini kontrol et.","В команде больше 5 игроков. Проверьте выбор команды для каждого игрока."],
+/* extra */
+["Photo (optional)","Fotoğraf (isteğe bağlı)","Фото (необязательно)"],
+["Photo","Fotoğraf","Фото"]
 ];
 var MON=[["January","Ocak","Январь"],["February","Şubat","Февраль"],["March","Mart","Март"],["April","Nisan","Апрель"],["May","Mayıs","Май"],["June","Haziran","Июнь"],["July","Temmuz","Июль"],["August","Ağustos","Август"],["September","Eylül","Сентябрь"],["October","Ekim","Октябрь"],["November","Kasım","Ноябрь"],["December","Aralık","Декабрь"]];
 function F(f){return f;}

@@ -681,6 +681,18 @@ const claude={
       img.src=url;
     });
   }
+  async function uploadDataJpg(dataUrl){
+    var bin=atob(dataUrl.split(",")[1]),arr=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
+    var as=await claude.use("assets");if(!as)throw new Error("assets unavailable");
+    var res=await as.upload(new Blob([arr],{type:"image/jpeg"}));
+    return res.id;
+  }
+  function playerPhoto(p){
+    if(p&&p.photoId)return logoUrl(p.photoId);
+    var pr=p&&p.uid?ui.profiles.find(function(x){return x.id===p.uid}):null;
+    return pr&&photoOk(pr.photo)?pr.photo:"";
+  }
   async function uploadDataPng(dataUrl){
     var bin=atob(dataUrl.split(",")[1]),arr=new Uint8Array(bin.length);
     for(var i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
@@ -1329,12 +1341,12 @@ const claude={
     '<form class="panel" id="playerForm"><h3>Add player</h3><div class="f">'+
       '<label>Player name<input name="name" required maxlength="30"></label><label>Role<input name="role" value="Flex" maxlength="20"></label><label>Player ID<input name="gameId" maxlength="30"></label>'+
       '<label>Team<select name="team">'+teamOpts+'</select></label><label>Tier<select name="tier">'+tierOpts("T3",PLAYER_TIERS)+'</select></label>'+
-      '<label>K/D<input name="kd" type="number" step="0.01" min="0" value="1.00"></label><button class="btn" type="submit">Add</button></div></form>'+
+      '<label>K/D<input name="kd" type="number" step="0.01" min="0" value="1.00"></label><label>Photo (optional)<input name="photo" type="file" accept="image/png,image/jpeg,image/webp"></label><button class="btn" type="submit">Add</button></div></form>'+
     '<div class="panel"><h3>Teams ('+state.teams.length+')</h3><div id="ownerBox"></div><div class="tablewrap"><table><thead><tr><th>Team</th><th>Owner</th><th>Status</th><th>Tier</th><th>W / L / Pts</th><th></th></tr></thead><tbody>'+
       state.teams.map(function(t){return '<tr><td>'+(t.logoId?'<img class="logo-img" style="width:28px;height:28px;vertical-align:middle;margin-right:6px" src="'+esc(logoUrl(t.logoId))+'" alt="">':'')+esc(t.name)+' <span class="meta">'+esc(t.tag)+'</span> <button class="btn ghost sm" data-rename="'+esc(t.id)+'" type="button">Rename</button> <label class="btn ghost sm" style="cursor:pointer;display:inline-block">Logo<input type="file" accept="image/png" data-logo="'+esc(t.id)+'" hidden></label></td><td>'+esc(t.ownerNick||"—")+' <button class="btn ghost sm" data-owner="'+esc(t.id)+'" type="button">Change</button></td><td>'+(t.verified?'<span class="verified">&#10003; Verified</span>':'<span class="meta">Unverified</span>')+'</td><td><select data-ttier="'+esc(t.id)+'" aria-label="Tier">'+tierOpts(t.tier,TEAM_TIERS)+'</select></td><td>'+'<input class="wl" type="number" min="0" data-wins="'+esc(t.id)+'" value="'+(+t.wins||0)+'" aria-label="Wins"> / <input class="wl" type="number" min="0" data-losses="'+esc(t.id)+'" value="'+(+t.losses||0)+'" aria-label="Losses"> <span class="meta">Played '+((+t.wins||0)+(+t.losses||0))+'</span> <input class="wl" type="number" data-points="'+esc(t.id)+'" value="'+(+t.points||0)+'" aria-label="Points"></td><td>'+(t.verified?'':'<button class="btn sm" data-vteam="'+esc(t.id)+'" type="button">Verify</button> ')+'<button class="btn danger sm" data-delteam="'+esc(t.id)+'" type="button">Delete</button></td></tr>'}).join("")+
     '</tbody></table></div></div>'+
     '<div class="panel"><h3>Players ('+state.players.length+')</h3><div class="tablewrap"><table><thead><tr><th>Player</th><th>Team</th><th>Tier</th><th>K/D</th><th></th></tr></thead><tbody>'+
-      state.players.map(function(p){return '<tr><td>'+esc(p.name)+' <span class="meta">'+esc(p.role||"")+(p.gameId?' · ID '+esc(p.gameId):'')+'</span></td><td><select data-pteam="'+esc(p.id)+'" aria-label="Team">'+teamSel(p.team)+'</select></td><td><select data-ptier="'+esc(p.id)+'" aria-label="Tier">'+tierOpts(p.tier,PLAYER_TIERS)+'</select></td><td><input class="wl" type="number" step="0.01" min="0" data-kd="'+esc(p.id)+'" value="'+(+p.kd||0).toFixed(2)+'" aria-label="K/D"></td><td><button class="btn danger sm" data-delplayer="'+esc(p.id)+'" type="button">Delete</button></td></tr>'}).join("")+
+      state.players.map(function(p){return '<tr><td>'+(playerPhoto(p)?'<img class="logo-img" style="width:28px;height:28px;vertical-align:middle;margin-right:6px;border-radius:50%;object-fit:cover" src="'+esc(playerPhoto(p))+'" alt="" referrerpolicy="no-referrer">':'')+esc(p.name)+' <label class="btn ghost sm" style="cursor:pointer;display:inline-block">Photo<input type="file" accept="image/png,image/jpeg,image/webp" data-pphoto="'+esc(p.id)+'" hidden></label> <span class="meta">'+esc(p.role||"")+(p.gameId?' · ID '+esc(p.gameId):'')+'</span></td><td><select data-pteam="'+esc(p.id)+'" aria-label="Team">'+teamSel(p.team)+'</select></td><td><select data-ptier="'+esc(p.id)+'" aria-label="Tier">'+tierOpts(p.tier,PLAYER_TIERS)+'</select></td><td><input class="wl" type="number" step="0.01" min="0" data-kd="'+esc(p.id)+'" value="'+(+p.kd||0).toFixed(2)+'" aria-label="K/D"></td><td><button class="btn danger sm" data-delplayer="'+esc(p.id)+'" type="button">Delete</button></td></tr>'}).join("")+
     '</tbody></table></div><p class="note">Changes are saved to the database and everyone sees them right away.</p></div>';
   }
 
@@ -2198,7 +2210,7 @@ const claude={
     var F="'Exo 2','Segoe UI',Roboto,Arial,sans-serif",W=1200,H=640;
     var c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d");
     var T=function(s,px,py,font,col,al){x.font=font;x.fillStyle=col;x.textAlign=al||"left";x.textBaseline="middle";x.fillText(s,px,py)};
-    var lg=await Promise.all([cardImg("sf-laurel.png"),cardImg(t&&t.logoId?logoUrl(t.logoId):"")]);
+    var lg=await Promise.all([cardImg("sf-laurel.png"),cardImg(t&&t.logoId?logoUrl(t.logoId):""),cardImg(playerPhoto(p))]);
     var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#0b1630");g.addColorStop(.6,"#08101f");g.addColorStop(1,"#040813");x.fillStyle=g;x.fillRect(0,0,W,H);
     var ga=x.createRadialGradient(230,260,0,230,260,480);ga.addColorStop(0,"rgba(61,140,255,.20)");ga.addColorStop(1,"rgba(61,140,255,0)");x.fillStyle=ga;x.fillRect(0,0,W,H);
     var gb=x.createRadialGradient(1000,520,0,1000,520,520);gb.addColorStop(0,"rgba(61,220,132,.12)");gb.addColorStop(1,"rgba(61,220,132,0)");x.fillStyle=gb;x.fillRect(0,0,W,H);
@@ -2212,7 +2224,8 @@ const claude={
     var cx=205,cy=250;x.save();x.shadowColor=tcol;x.shadowBlur=36;x.fillStyle="#0e1b38";x.beginPath();x.arc(cx,cy,92,0,7);x.fill();x.restore();
     x.lineWidth=6;x.strokeStyle=tcol;x.beginPath();x.arc(cx,cy,92,0,7);x.stroke();
     var nm=String(p.name||"?"),ini=nm.replace(/[^A-Za-z0-9ÇĞİÖŞÜçğıöşü]/g,"").slice(0,2).toUpperCase()||"?";
-    T(ini,cx,cy+4,"800 72px "+F,"#fff","center");
+    if(lg[2]){x.save();x.beginPath();x.arc(cx,cy,88,0,7);x.clip();var iw=lg[2].width,ih=lg[2].height,sd=Math.min(iw,ih);x.drawImage(lg[2],(iw-sd)/2,(ih-sd)/2,sd,sd,cx-88,cy-88,176,176);x.restore()}
+    else T(ini,cx,cy+4,"800 72px "+F,"#fff","center");
     var fs=40;x.font="800 "+fs+"px "+F;while(x.measureText(nm).width>290&&fs>20){fs-=2;x.font="800 "+fs+"px "+F}
     T(nm,cx,400,"800 "+fs+"px "+F,"#fff","center");
     x.fillStyle=tcol;rrect(x,cx-40,426,80,32,16);x.fill();T(tier,cx,442,"800 18px "+F,"#0b1020","center");
@@ -3274,8 +3287,10 @@ const claude={
       state.teams.push({id:uid("t"),name:f.get("name").trim(),tag:f.get("tag").trim().toUpperCase(),region:f.get("region").trim(),tier:f.get("tier"),wins:+f.get("wins")||0,losses:+f.get("losses")||0,verified:true});
       rerender();save("Team added")});
     var pfm=document.getElementById("playerForm");
-    if(pfm)pfm.addEventListener("submit",function(e){e.preventDefault();var f=new FormData(pfm);
-      state.players.push({id:uid("p"),name:f.get("name").trim(),role:f.get("role").trim()||"Flex",gameId:f.get("gameId").trim(),verified:true,team:f.get("team"),tier:f.get("tier"),kd:+f.get("kd")||0});
+    if(pfm)pfm.addEventListener("submit",async function(e){e.preventDefault();var f=new FormData(pfm);
+      var pid=null,pf=f.get("photo");
+      if(pf&&pf.size){try{pid=await uploadDataJpg(await resizeAvatar(pf))}catch(er){toast(er&&er.message?er.message:"Could not upload the photo.",true)}}
+      state.players.push({id:uid("p"),name:f.get("name").trim(),role:f.get("role").trim()||"Flex",gameId:f.get("gameId").trim(),verified:true,team:f.get("team"),tier:f.get("tier"),kd:+f.get("kd")||0,photoId:pid||""});
       var np2=state.players[state.players.length-1],tt=state.teams.find(function(x){return x.id===np2.team});
       rerender();save("Player added");
       playerCard(np2,tt).then(function(pc){discord("\uD83C\uDD95 Player added: **"+np2.name+"** · "+np2.tier+(tt?" · ["+tt.tag+"]":""),false,pc)}).catch(function(){})});
@@ -3343,6 +3358,11 @@ const claude={
     app.querySelectorAll("[data-rename]").forEach(function(b){b.addEventListener("click",function(){openRenameEditor(b.dataset.rename)})});
     app.querySelectorAll("[data-delteam]").forEach(function(b){b.addEventListener("click",function(){var id=b.dataset.delteam;
       state.teams=state.teams.filter(function(x){return x.id!==id});state.players.forEach(function(p){if(p.team===id)p.team=""});rerender();save("Team deleted")})});
+    app.querySelectorAll("[data-pphoto]").forEach(function(inp){inp.addEventListener("change",async function(){
+      var p=state.players.find(function(x){return x.id===inp.dataset.pphoto});if(!p||!inp.files[0])return;
+      try{p.photoId=await uploadDataJpg(await resizeAvatar(inp.files[0]));rerender();save("Player photo updated")}
+      catch(e){toast(e&&e.message?e.message:"Could not upload the photo.",true)}
+    })});
     app.querySelectorAll("[data-delplayer]").forEach(function(b){b.addEventListener("click",function(){var id=b.dataset.delplayer;
       state.players=state.players.filter(function(x){return x.id!==id});rerender();save("Player deleted")})});
   }
