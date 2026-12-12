@@ -2345,7 +2345,7 @@ const claude={
     return '<p class="note">New registrations, approved scrims, verified teams and players, new events and each season\'s champion are posted to your Discord channel. Messages are sent from an admin\'s browser, so at least one admin must be signed in with the site open (any page). Create the link in Discord: channel settings &rarr; Integrations &rarr; Webhooks.</p>'+
       '<div class="f"><label>Webhook link<input id="dcUrl" type="url" autocomplete="off" placeholder="https://discord.com/api/webhooks/..." value="'+esc(d.url)+'"></label>'+
       '<label><input id="dcOn" type="checkbox"'+(d.on?' checked':'')+'> Send notifications</label></div>'+
-      '<p class="err" id="dcStatus" role="status">'+(ui.discordErr?'Last Discord error: '+esc(ui.discordErr):'')+'</p><div class="acts"><button class="btn sm" type="button" data-act="dcsave">Save</button> <button class="btn ghost sm" type="button" data-act="dctest">Send test message</button></div>';
+      '<p class="err" id="dcStatus" role="status">'+(ui.discordErr?'Last Discord error: '+esc(ui.discordErr):'')+'</p><div class="acts"><button class="btn sm" type="button" data-act="dcsave">Save</button> <button class="btn ghost sm" type="button" data-act="dctest">Send test message</button> <button class="btn ghost sm" type="button" data-act="dccards">Send test cards</button></div>';
   }
   function watchNew(kind,list,fmt){
     var seen=ui.seen[kind];
@@ -3148,6 +3148,24 @@ const claude={
       var u=((document.getElementById("dcUrl")||{}).value||"").trim();if(!discordOk(u)){toast("That is not a Discord webhook link",true);return}
       u=cleanHook(u);var old=ui.discord.url;ui.discord.url=u;var ok=await discord("\u2705 ScrimFinder is connected to this channel.",true);ui.discord.url=old;
       toast(ok?"Test message sent":"Could not reach Discord",!ok);
+    },
+    dccards:async function(){
+      var u=((document.getElementById("dcUrl")||{}).value||"").trim();if(!discordOk(u)){toast("That is not a Discord webhook link",true);return}
+      u=cleanHook(u);var old=ui.discord.url;ui.discord.url=u;
+      try{
+        var t1=state.teams[0]||{id:"t1",name:"Team One",tag:"ONE",region:"EU",tier:"T1",wins:5,losses:2,points:1100},t2=state.teams[1]||{id:"t2",name:"Team Two",tag:"TWO",region:"EU",tier:"T2",wins:2,losses:5,points:900};
+        var pl=state.players.find(function(x){return x.team===t1.id})||state.players[0]||{id:"p1",name:"Player",role:"Entry",gameId:"123456",tier:"T1",kd:1.19,team:t1.id};
+        var pause=function(){return new Promise(function(z){setTimeout(z,900)})},ok=true;
+        var rec={score:"13-5",date:Date.now(),winDelta:25,loseDelta:0,winTag:t1.tag,loseTag:t2.tag,map:"Test"};
+        var gw=[{pid:pl.id,name:pl.name,k:20,d:10}],gl=[{pid:"x0",name:"Opponent",k:8,d:14}];
+        ok=await discord("\uD83E\uDDEA TEST: scrim card",true,await scrimCard(rec,t1,t2,gw,gl))&&ok;await pause();
+        ok=await discord("\uD83E\uDDEA TEST: team registered card",true,await teamCard(t1))&&ok;await pause();
+        ok=await discord("\uD83E\uDDEA TEST: team stats updated card",true,await teamCard(t1,{title:"TEAM STATS UPDATED",prev:{points:(+t1.points||0)-25,rank:2,wins:(+t1.wins||0)-1,losses:+t1.losses||0}}))&&ok;await pause();
+        ok=await discord("\uD83E\uDDEA TEST: player registered card",true,await playerCard(pl,state.teams.find(function(x){return x.id===pl.team})))&&ok;await pause();
+        ok=await discord("\uD83E\uDDEA TEST: player K/D updated card",true,await playerCard(pl,state.teams.find(function(x){return x.id===pl.team}),{title:"K/D UPDATED",prevKd:(+pl.kd||1)-0.1}))&&ok;
+        toast(ok?"Test cards sent":"Some cards could not be sent",!ok);
+      }catch(e){toast("Could not send the test cards",true)}
+      ui.discord.url=old;
     },
     evdel:async function(id,b){if(!arm(b,"Delete"))return;try{var db=await dbp();await db.collection("events").doc(id).delete();toast("Event deleted");logAct("Event deleted")}catch(e){toast("Could not delete",true)}},
     recdel:async function(id,b){if(!arm(b,"Delete"))return;try{var db=await dbp();await db.collection("recruits").doc(id).delete();toast("Post deleted");if(ui.unlocked)logAct("Recruit post deleted")}catch(e){toast("Could not delete",true)}},
