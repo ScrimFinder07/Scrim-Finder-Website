@@ -2494,13 +2494,14 @@ const claude={
   }
   function boardMeta(){var m=ui.board.find(function(x){return x.kind==="meta"&&x.id==="meta_manager"});return m?'<p class="note">'+esc(m.name)+'</p>':''}
   var MGR_RANK=[["RS","StepaNovic",""],["RO","Yao",""],["BA","Lion",""],["AL","Valii",""],["TR","Carlex",""],["PL","Rick",""],["SA","Azrael",""],["TR","Toska",""],["AZ","910",""],["RO","Yoshiro",""]];
+  var HOF_TEAMS=[["EU", "King 7"], ["EU", "Rise Imperium"], ["EU", "Exclusive"], ["EU", "Vive Gracia"], ["EU", "Supine"], ["EU", "Opposition"], ["EU", "RaZe9"], ["EU", "Deformia Meditari"], ["EU", "Necessary"], ["EU", "Team 404"], ["EU", "Lunatix"], ["EU", "Collapse Gaming"], ["EU", "Impact 8"], ["EU", "Karnage"], ["EU", "Golden Five"], ["EU", "Entity"], ["EU", "Bloody Dragons"], ["EU", "Division 1"], ["EU", "Resurgent"], ["EU", "Team Secret"], ["EU", "Black Evolution"], ["EU", "Nystorm"], ["EU", "Monarchy"], ["EU", "Energy"], ["RU", "Horizon Esports"], ["RU", "Absurd Gaming"], ["RU", "SaiNts"], ["RU", "PeacekeeperS"], ["RU", "Obstruction"], ["RU", "Djnasty"], ["RU", "Revial Gaming"], ["RU", "NOOBS"], ["RU", "Absolute"], ["RU", "Excellent Gaming"], ["RU", "Heritage Esports"], ["RU", "Team Syndicate7"], ["RU", "TheEvil"], ["RU", "Inquisition"], ["RU", "Paradox"], ["RU", "Dev1L"], ["RU", "SevenHight's"], ["RU", "STREETEIGHT"], ["RU", "Heavenly Spirits"], ["RU", "Ability"], ["RU", "Advent"], ["RU", "222"], ["BR", "Nexus GG"], ["BR", "We made It"], ["BR", "Deadly Crew"]];
   var HOF_MGR=[["PR","ArchAngel","[D1V]"],["LT","bass","[SPL]"],["RS","StepaNovic","[0MEN/Raze9]"],["BG","Monarch","[SPN]"],["UA","Mako","[qn]"],["PT","Cosmo","[K7]"],["PT","Innocents","[G5/E8]"],["RO","Ismo","[S2WC]"],["RO","Mentory","[OPN]"],["RO","Wuki","[EXCL/IM8]"],["RO","Oreo","[7ELT]"],["FR","KiKi","[/]"],["IT","Atlantic","[OMEN]"],["IT","JkS","[ILnX]"],["CZ","Grepsi","[EXCL]"],["NL","Mandoe","[K7]"],["PL","NiKo","[K7]"],["PL","MaKu","[Rprs]"],["DE","n0stalgia","[EXCL]"],["GE","Lewyy","[phx2/rc]"],["IN","starlust","[K7/HzN]"],["KZ","Mejory","[MEOS/SPL]"]];
   function boardPanel(){
     return '<div class="panel"><h3>Rankings &amp; Hall of Fame</h3><form id="bdForm" class="f"><label>List<select name="kind"><option value="manager">Managers ranking</option><option value="country">Countries ranking</option><option value="hof">Hall of Fame</option></select></label>'+
       '<label>Name (manager, country or member)<input name="name" required maxlength="40" list="bdC" autocomplete="off"></label><datalist id="bdC">'+countryNames.map(function(c){return '<option value="'+esc(c)+'">'}).join("")+'</datalist>'+
       '<label>Team or title<input name="detail" maxlength="60"></label><label>Points (rankings)<input name="points" type="number" min="-100000" max="1000000" value="0"></label>'+
       '<label>Hall of Fame category<select name="cat"><option value="team">Team</option><option value="player">Player</option><option value="manager">Manager</option></select></label><label>Year (Hall of Fame)<input name="year" type="number" min="2000" max="2100" placeholder="2026"></label><label>Note (optional)<input name="note" maxlength="160"></label>'+
-      '<button class="btn" type="submit">Add</button></form><p class="err" id="bdErr" role="alert"></p><div class="acts" style="margin:8px 0"><button class="btn ghost sm" type="button" data-act="mgrseed">Add the Managers ranking list ('+MGR_RANK.length+')</button> <button class="btn ghost sm" type="button" data-act="hofseed">Add the Hall of Fame managers list ('+HOF_MGR.length+')</button></div><div id="adminBoard">'+boardAdminList()+'</div></div>';
+      '<button class="btn" type="submit">Add</button></form><p class="err" id="bdErr" role="alert"></p><div class="acts" style="margin:8px 0"><button class="btn ghost sm" type="button" data-act="mgrseed">Add the Managers ranking list ('+MGR_RANK.length+')</button> <button class="btn ghost sm" type="button" data-act="hofseed">Add the Hall of Fame managers list ('+HOF_MGR.length+')</button> <button class="btn ghost sm" type="button" data-act="hofteams">Add the Hall of Fame teams ('+HOF_TEAMS.length+')</button></div><div id="adminBoard">'+boardAdminList()+'</div></div>';
   }
   function boardAdminList(){
     if(!ui.board.length)return '<div class="empty">Nothing added yet.</div>';
@@ -3125,6 +3126,14 @@ const claude={
         var db=await dbp(),t0=Date.now();
         await Promise.all(HOF_MGR.map(function(x,i){return db.collection("board").doc("hofm_"+i).set({kind:"hof",cat:"manager",name:x[1],detail:x[2],cc:x[0],ord:i,createdAt:t0,by:ui.adminNick||"Admin"})}));
         logAct("Added the Hall of Fame managers list ("+HOF_MGR.length+")");toast("Added "+HOF_MGR.length+" managers");
+      }catch(er){toast("Could not add the list.",true)}
+    },
+    hofteams:async function(id,b){
+      if(!ui.unlocked)return;if(b&&!arm(b,b.textContent))return;
+      try{
+        var db=await dbp(),t0=Date.now();
+        await Promise.all(HOF_TEAMS.map(function(x,i){return db.collection("board").doc("hoft_"+i).set({kind:"hof",cat:"team",name:x[1],cc:x[0],ord:1000+i,createdAt:t0,by:ui.adminNick||"Admin"})}));
+        logAct("Added the Hall of Fame teams list ("+HOF_TEAMS.length+")");toast("Added "+HOF_TEAMS.length+" teams");
       }catch(er){toast("Could not add the list.",true)}
     },
     bdpts:async function(id){
