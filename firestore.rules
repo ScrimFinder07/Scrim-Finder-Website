@@ -8,7 +8,7 @@ service cloud.firestore {
     function isAdmin() {
       return signedIn()
         && request.auth.token.email_verified == true
-        && request.auth.token.email in ['ahmetyasingucer5@gmail.com', 'melihtrhh@gmail.com', 'olmayanadam31@gmail.com', 'ege74077@gmail.com', 'milenapanic187@gmail.com'];
+        && request.auth.token.email in ['ahmetyasingucer5@gmail.com', 'melihtrhh@gmail.com', 'olmayanadam31@gmail.com', 'ege74077@gmail.com', 'milenapanic187@gmail.com', 'stepanovicmarko13@gmail.com'];
     }
     function isPart(matchId) {
       let m = get(/databases/$(database)/documents/matches/$(matchId)).data;
