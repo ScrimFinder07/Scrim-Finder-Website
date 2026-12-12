@@ -1430,7 +1430,8 @@ const claude={
       ui.pendingP=ui.pendingP.filter(function(x){return x.id!==id});
       rerender();
       await save("Player verified");
-      discord("\uD83C\uDD95 Player verified: **"+String(r.name||"").slice(0,30)+"** · "+tier);
+      var np=state.players[state.players.length-1],pc=null;try{pc=await playerCard(np,t)}catch(e){}
+      discord("\uD83C\uDD95 Player verified: **"+String(r.name||"").slice(0,30)+"** · "+tier+(t?" · ["+t.tag+"]":""),false,pc);
       try{await removeSub("playerSubmissions",id)}catch(e){toast("Player verified, but the request could not be removed from the inbox.",true)}
     })});
     box.querySelectorAll("[data-rplayer]").forEach(function(b){b.addEventListener("click",async function(){
@@ -2190,6 +2191,49 @@ const claude={
     else T("No player stats were read for this scrim.",W/2,TOP+10,"600 18px "+F,"#8ea8d1","center");
     x.fillStyle="rgba(99,179,255,.25)";x.fillRect(40,H-58,W-80,1);
     T("scrimfinder · toska49.github.io/Scrim-Finder-Website",W/2,H-30,"600 14px "+F,"#4d6690","center");
+    return await new Promise(function(ok){c.toBlob(function(b){ok(b)},"image/png")});
+  }
+  async function playerCard(p,t){
+    try{if(document.fonts&&document.fonts.ready)await document.fonts.ready}catch(e){}
+    var F="'Exo 2','Segoe UI',Roboto,Arial,sans-serif",W=1200,H=640;
+    var c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d");
+    var T=function(s,px,py,font,col,al){x.font=font;x.fillStyle=col;x.textAlign=al||"left";x.textBaseline="middle";x.fillText(s,px,py)};
+    var lg=await Promise.all([cardImg("sf-laurel.png"),cardImg(t&&t.logoId?logoUrl(t.logoId):"")]);
+    var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#0b1630");g.addColorStop(.6,"#08101f");g.addColorStop(1,"#040813");x.fillStyle=g;x.fillRect(0,0,W,H);
+    var ga=x.createRadialGradient(230,260,0,230,260,480);ga.addColorStop(0,"rgba(61,140,255,.20)");ga.addColorStop(1,"rgba(61,140,255,0)");x.fillStyle=ga;x.fillRect(0,0,W,H);
+    var gb=x.createRadialGradient(1000,520,0,1000,520,520);gb.addColorStop(0,"rgba(61,220,132,.12)");gb.addColorStop(1,"rgba(61,220,132,0)");x.fillStyle=gb;x.fillRect(0,0,W,H);
+    if(lg[0]){x.save();x.globalAlpha=.06;var lh=560,lw=lh*lg[0].width/lg[0].height;x.drawImage(lg[0],W/2-lw/2+120,H/2-lh/2,lw,lh);x.restore()}
+    var tb=x.createLinearGradient(0,0,W,0);tb.addColorStop(0,"#3ddc84");tb.addColorStop(1,"#3d8cff");x.fillStyle=tb;x.fillRect(0,0,W,6);
+    if(lg[0])x.drawImage(lg[0],36,26,36,37);
+    T("SCRIMFINDER",84,38,"800 22px "+F,"#fff");T("NEW PLAYER REGISTERED",84,60,"700 12px "+F,"#5aa8ff");
+    var tier=String(p.tier||"T3"),tcol={T1:"#ffd54a",T2:"#c0c8d8",T3:"#e08a4a"}[tier]||"#8fa3c8";
+    /* left profile panel */
+    x.fillStyle="rgba(255,255,255,.04)";rrect(x,40,100,330,490,22);x.fill();x.strokeStyle="rgba(255,255,255,.10)";x.lineWidth=2;x.stroke();
+    var cx=205,cy=250;x.save();x.shadowColor=tcol;x.shadowBlur=36;x.fillStyle="#0e1b38";x.beginPath();x.arc(cx,cy,92,0,7);x.fill();x.restore();
+    x.lineWidth=6;x.strokeStyle=tcol;x.beginPath();x.arc(cx,cy,92,0,7);x.stroke();
+    var nm=String(p.name||"?"),ini=nm.replace(/[^A-Za-z0-9ÇĞİÖŞÜçğıöşü]/g,"").slice(0,2).toUpperCase()||"?";
+    T(ini,cx,cy+4,"800 72px "+F,"#fff","center");
+    var fs=40;x.font="800 "+fs+"px "+F;while(x.measureText(nm).width>290&&fs>20){fs-=2;x.font="800 "+fs+"px "+F}
+    T(nm,cx,400,"800 "+fs+"px "+F,"#fff","center");
+    x.fillStyle=tcol;rrect(x,cx-40,426,80,32,16);x.fill();T(tier,cx,442,"800 18px "+F,"#0b1020","center");
+    var info=[["Role",p.role||"Flex"],["Game ID",p.gameId||"—"],["Status",p.sub?"Substitute":"Main roster"]];
+    info.forEach(function(r,i){var y=495+i*30;T(r[0],70,y,"600 15px "+F,"#7f93b8");T(String(r[1]).slice(0,22),340,y,"700 16px "+F,"#e8eefc","right")});
+    /* right: team + tiles */
+    T("TEAM",410,118,"700 14px "+F,"#7f93b8");
+    x.fillStyle="rgba(255,255,255,.05)";rrect(x,410,136,750,104,18);x.fill();x.strokeStyle="rgba(255,255,255,.10)";x.stroke();
+    x.fillStyle="#0e1b38";x.beginPath();x.arc(472,188,34,0,7);x.fill();
+    if(lg[1]){x.save();x.beginPath();x.arc(472,188,34,0,7);x.clip();x.drawImage(lg[1],438,154,68,68);x.restore()}
+    else T(t?String(t.tag||"").slice(0,4):"—",472,189,"800 18px "+F,"#fff","center");
+    x.lineWidth=3;x.strokeStyle="#3d8cff";x.beginPath();x.arc(472,188,34,0,7);x.stroke();
+    T(t?String(t.name||t.tag):String(p.teamText||"Free agent"),526,174,"800 30px "+F,"#fff");
+    T(t?"["+String(t.tag||"")+"] · "+String(t.region||""):"No team yet",526,208,"600 16px "+F,"#7f93b8");
+    var tiles=[["TIER",tier,tcol],["K/D",p.kd?(+p.kd).toFixed(2):"—",(+p.kd>=1?"#3ddc84":(+p.kd>0?"#ff6b6b":"#8fa3c8"))],["TEAM W / L",t?((t.wins||0)+" / "+(t.losses||0)):"—","#e8eefc"],["TEAM PTS",t&&t.points!=null?String(t.points):"—","#e8eefc"]];
+    tiles.forEach(function(r,i){var tx=410+(i%2)*380,ty=268+Math.floor(i/2)*150;
+      x.fillStyle="rgba(255,255,255,.05)";rrect(x,tx,ty,370,130,18);x.fill();x.strokeStyle="rgba(255,255,255,.10)";x.stroke();
+      T(r[0],tx+28,ty+34,"700 15px "+F,"#7f93b8");
+      x.save();x.shadowColor=r[2];x.shadowBlur=18;T(r[1],tx+28,ty+84,"800 54px "+F,r[2]);x.restore()});
+    x.fillStyle="rgba(255,255,255,.12)";x.fillRect(40,H-26,W-80,1);
+    T("scrimfinder · toska49.github.io/Scrim-Finder-Website",W/2,H-12,"600 13px "+F,"#5d7096","center");
     return await new Promise(function(ok){c.toBlob(function(b){ok(b)},"image/png")});
   }
   async function discord(text,force,blob){
@@ -3232,7 +3276,9 @@ const claude={
     var pfm=document.getElementById("playerForm");
     if(pfm)pfm.addEventListener("submit",function(e){e.preventDefault();var f=new FormData(pfm);
       state.players.push({id:uid("p"),name:f.get("name").trim(),role:f.get("role").trim()||"Flex",gameId:f.get("gameId").trim(),verified:true,team:f.get("team"),tier:f.get("tier"),kd:+f.get("kd")||0});
-      rerender();save("Player added")});
+      var np2=state.players[state.players.length-1],tt=state.teams.find(function(x){return x.id===np2.team});
+      rerender();save("Player added");
+      playerCard(np2,tt).then(function(pc){discord("\uD83C\uDD95 Player added: **"+np2.name+"** · "+np2.tier+(tt?" · ["+tt.tag+"]":""),false,pc)}).catch(function(){})});
     app.querySelectorAll("[data-ttier]").forEach(function(s){s.addEventListener("change",function(){var t=state.teams.find(function(x){return x.id===s.dataset.ttier});t.tier=s.value;rerender();save("Tier updated")})});
     app.querySelectorAll("[data-pteam]").forEach(function(s){s.addEventListener("change",function(){var p=state.players.find(function(x){return x.id===s.dataset.pteam});if(!p)return;p.team=s.value;rerender();save("Player assigned")})});
     app.querySelectorAll("[data-ptier]").forEach(function(s){s.addEventListener("change",function(){var p=state.players.find(function(x){return x.id===s.dataset.ptier});p.tier=s.value;rerender();save("Tier updated")})});
