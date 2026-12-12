@@ -1666,7 +1666,7 @@ const claude={
     var l=ui.profiles.filter(function(x){return !pqq||(String(x.name||'')+' '+String(x.bio||'')).toLowerCase().indexOf(pqq)>=0}).sort(function(a,b){return String(a.name||"").localeCompare(String(b.name||""))});
     if(!l.length)return '<div class="empty">No profiles found.</div>';
     return '<div class="grid">'+l.map(function(x){
-      var photo=photoOk(x.photo)?'<img class="avatar" src="'+esc(x.photo)+'" alt="" referrerpolicy="no-referrer" loading="lazy">':'<div class="tagbox">'+esc((x.name||"?").slice(0,2).toUpperCase())+'</div>';
+      var photo=photoOk(x.photo)?'<img class="avatar" src="'+esc(x.photo)+'" alt="" referrerpolicy="no-referrer" decoding="async">':'<div class="tagbox">'+esc((x.name||"?").slice(0,2).toUpperCase())+'</div>';
       var chips=LINKS.map(function(k){var u=cleanLink(k[2],(x.links||{})[k[0]]);return u?'<a class="chip" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer nofollow">'+k[1]+'</a>':''}).join("");
       return '<article class="card"><a class="top" href="#profile/'+encodeURIComponent(x.id)+'" style="text-decoration:none;color:inherit">'+photo+'<div><h3>'+esc(x.name||"Player")+'</h3><div class="meta">View profile &rarr;</div></div></a>'+(x.bio?'<div class="bio">'+esc(x.bio)+'</div>':'')+(chips?'<div class="chips">'+chips+'</div>':'')+'</article>'}).join("")+'</div>';
   }
@@ -2437,7 +2437,7 @@ const claude={
     tr.querySelectorAll(".s-sp").forEach(function(e){e.remove()});
     ui.sponsors.filter(sponsorActive).forEach(function(x){
       var u=httpsOnly(x.link),dc=discordInvite(x.discord),d=document.createElement("div");d.className="slide s-sp";
-      d.innerHTML='<img class="sbg" src="'+esc(logoUrl(x.img))+'" alt="" aria-hidden="true" loading="lazy"><img class="simg" src="'+esc(logoUrl(x.img))+'" alt="'+esc(x.name)+'" loading="lazy">'+(u?'<a class="slink" href="'+esc(u)+'" target="_blank" rel="sponsored nofollow noopener noreferrer" aria-label="'+esc(x.name)+'"></a>':'')+
+      d.innerHTML='<img class="sbg" src="'+esc(logoUrl(x.img))+'" alt="" aria-hidden="true" decoding="async"><img class="simg" src="'+esc(logoUrl(x.img))+'" alt="'+esc(x.name)+'" decoding="async">'+(u?'<a class="slink" href="'+esc(u)+'" target="_blank" rel="sponsored nofollow noopener noreferrer" aria-label="'+esc(x.name)+'"></a>':'')+
         '<div class="cap"><small>Sponsored</small>'+esc(x.name)+'</div>'+(dc?'<a class="btn sm sdc" href="'+esc(dc)+'" target="_blank" rel="sponsored nofollow noopener noreferrer">Join their Discord</a>':'');
       tr.appendChild(d);
     });
@@ -2465,7 +2465,7 @@ const claude={
   function sponsorStrip(){
     var l=ui.sponsors.filter(sponsorActive);if(!l.length)return '';
     return '<div style="height:28px"></div>'+head("Sponsors")+'<div class="sponsors">'+l.map(function(x){var u=httpsOnly(x.link);
-      var im='<img src="'+esc(logoUrl(x.img))+'" alt="'+esc(x.name)+'" loading="lazy">';
+      var im='<img src="'+esc(logoUrl(x.img))+'" alt="'+esc(x.name)+'" decoding="async">';
       var dc=discordInvite(x.discord);
       return '<div class="sponsorbox">'+(u?'<a class="sponsor" href="'+esc(u)+'" target="_blank" rel="sponsored nofollow noopener noreferrer">'+im+'</a>':'<span class="sponsor">'+im+'</span>')+(dc?'<a class="btn ghost sm" href="'+esc(dc)+'" target="_blank" rel="sponsored nofollow noopener noreferrer">Join their Discord</a>':'')+'</div>'
     }).join("")+'</div><p class="note">Sponsored content.</p>';
