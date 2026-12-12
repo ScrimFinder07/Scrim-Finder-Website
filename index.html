@@ -1140,13 +1140,16 @@ const claude={
       var key="u"+li,e=ed[key]||{};
       out.push({key:key,inc:e.inc!==undefined?e.inc:true,name:e.name!=null?String(e.name).slice(0,24):nm,k:e.k!==undefined?e.k:nums[0],d:e.d!==undefined?e.d:nums[2],side:e.side||(near?near.side:"w")});
     });
+    var mc=ui.smanual[r.id]||0;
+    for(var mi=0;mi<mc;mi++){var me=ed["m"+mi]||{};out.push({key:"m"+mi,inc:me.inc!==undefined?me.inc:true,name:me.name!=null?String(me.name).slice(0,24):"",k:me.k!==undefined?me.k:null,d:me.d!==undefined?me.d:null,side:me.side||"w"})}
     return out;
   }
+  ui.smanual=ui.smanual||{};
   function extrasHtml(r){
-    var ex=ocrExtras(r);if(!ex.length)return "";var id=esc(r.id);
+    var ex=ocrExtras(r),id=esc(r.id);
     return '<div class="meta" style="margin-top:8px">Other players in the screenshot (not registered on the site). They appear on the Discord card, but their K/D is not saved. Untick Include or clear a box to skip a player.</div><div class="pend">'+ex.map(function(x){var k=esc(x.key),a=id+'|'+k+'|';
       return '<div class="pitem" style="padding:6px 10px"><div class="acts"><label class="meta"><input type="checkbox" data-ocrx="'+a+'inc"'+(x.inc?' checked':'')+'> Include</label> <input data-ocrx="'+a+'name" maxlength="24" style="width:130px" value="'+esc(x.name)+'"> <select data-ocrx="'+a+'side"><option value="w"'+(x.side==="w"?' selected':'')+'>Winner team</option><option value="l"'+(x.side==="l"?' selected':'')+'>Loser team</option></select></div>'+
-        '<div class="acts"><label class="meta">K <input type="number" min="0" max="99" style="width:64px" data-ocrx="'+a+'k" value="'+(x.k==null?'':esc(x.k))+'"></label> <label class="meta">D <input type="number" min="0" max="99" style="width:64px" data-ocrx="'+a+'d" value="'+(x.d==null?'':esc(x.d))+'"></label></div></div>'}).join("")+'</div>';
+        '<div class="acts"><label class="meta">K <input type="number" min="0" max="99" style="width:64px" data-ocrx="'+a+'k" value="'+(x.k==null?'':esc(x.k))+'"></label> <label class="meta">D <input type="number" min="0" max="99" style="width:64px" data-ocrx="'+a+'d" value="'+(x.d==null?'':esc(x.d))+'"></label></div></div>'}).join("")+'</div><div class="acts"><button class="btn ghost sm" data-addx="'+id+'" type="button">Add player</button></div>';
   }
   function ocrBlock(r){
     var h=ocrBlock0(r)+extrasHtml(r);if(!ocrTextOf(r))return h;
@@ -1353,6 +1356,7 @@ const claude={
       paintPendingScrims();
     })});
     box.querySelectorAll("[data-smap]").forEach(function(inp){inp.addEventListener("change",function(){ui.smap[inp.dataset.smap]=inp.value.trim().slice(0,30)})});
+    box.querySelectorAll("[data-addx]").forEach(function(b){b.addEventListener("click",function(){ui.smanual[b.dataset.addx]=(ui.smanual[b.dataset.addx]||0)+1;paintPendingScrims()})});
     box.querySelectorAll("[data-ocrx]").forEach(function(inp){inp.addEventListener("change",function(){
       var a=inp.dataset.ocrx.split("|"),e=ui.ocrEdit[a[0]]=ui.ocrEdit[a[0]]||{};e=e[a[1]]=e[a[1]]||{};
       e[a[2]]=a[2]==="inc"?inp.checked:(a[2]==="k"||a[2]==="d")?(inp.value===""?null:Math.max(0,Math.min(99,Math.floor(+inp.value)))):String(inp.value).trim();paintPendingScrims();
@@ -1382,7 +1386,7 @@ const claude={
       var extras=ocrExtras(r).filter(function(e){return e.inc!==false&&e.name&&e.k!=null&&e.d!=null&&!isNaN(e.k)&&!isNaN(e.d)});
       if(extras.length)rec.extra=extras.map(function(e){return {name:e.name,k:+e.k,d:+e.d,side:e.side==="l"?"l":"w"}});
       state.scrims.push(rec);
-      delete ui.ocrEdit[id];delete ui.ocrCache[id];
+      delete ui.ocrEdit[id];delete ui.smanual[id];delete ui.ocrCache[id];
       ui.pendingS=ui.pendingS.filter(function(x){return x.id!==id});
       rerender();
       if(validShot(r.ss)){try{rec.ssId=await uploadDataImg(r.ss);rerender()}catch(e){toast("Scrim approved, but the screenshot could not be saved.",true)}}
