@@ -753,11 +753,82 @@ const claude={
       img.src=url;
     });
   }
-  async function ocrRead(src,onProg){
-    var T=await loadTess(),cv=await ocrCanvas(src);
+  /* Scoreboard reading: local-contrast binarisation, each team panel read on its own, rows rebuilt from "[TAG] name ... K A D score ping" */
+  function ocrBin(src){
+    return new Promise(function(res,rej){
+      var isFile=typeof src!=="string",url=isFile?URL.createObjectURL(src):src,img=new Image();
+      img.onload=function(){
+        if(isFile)URL.revokeObjectURL(url);
+        var k=Math.min(1,3000/Math.max(img.width,img.height)),w=Math.max(1,Math.round(img.width*k)),h=Math.max(1,Math.round(img.height*k));
+        var cv=document.createElement("canvas");cv.width=w;cv.height=h;var cx=cv.getContext("2d");cx.drawImage(img,0,0,w,h);
+        var id=cx.getImageData(0,0,w,h),d=id.data,n=w*h,v=new Uint8Array(n),i,x,y;
+        for(i=0;i<n;i++){var a=d[i*4],b=d[i*4+1],c=d[i*4+2];v[i]=a>b?(a>c?a:c):(b>c?b:c)}
+        var W1=w+1,I=new Uint32Array(W1*(h+1));
+        for(y=0;y<h;y++){var row=0;for(x=0;x<w;x++){row+=v[y*w+x];I[(y+1)*W1+x+1]=I[y*W1+x+1]+row}}
+        var r=Math.max(8,Math.round(w/160));
+        for(y=0;y<h;y++){var y0=Math.max(0,y-r),y1=Math.min(h,y+r+1);
+          for(x=0;x<w;x++){var x0=Math.max(0,x-r),x1=Math.min(w,x+r+1),m=(I[y1*W1+x1]-I[y0*W1+x1]-I[y1*W1+x0]+I[y0*W1+x0])/((x1-x0)*(y1-y0)),o=(v[y*w+x]-m>18)?0:255,q=(y*w+x)*4;d[q]=d[q+1]=d[q+2]=o;d[q+3]=255}}
+        cx.putImageData(id,0,0);res(cv)};
+      img.onerror=function(){if(isFile)URL.revokeObjectURL(url);rej(new Error("Could not read this image."))};
+      img.src=url;
+    });
+  }
+  function ocrPart(cv,x0,x1){var o=document.createElement("canvas");o.width=(x1-x0)*2;o.height=cv.height*2;var c=o.getContext("2d");c.imageSmoothingEnabled=true;c.drawImage(cv,x0,0,x1-x0,cv.height,0,0,o.width,o.height);return o}
+  async function ocrRead(src,onProg,tags){
+    var T=await loadTess();
     var w=await T.createWorker("eng",1,{logger:function(m){if(onProg&&m&&m.status==="recognizing text")onProg(+m.progress||0)}});
-    try{await w.setParameters({tessedit_pageseg_mode:"6",preserve_interword_spaces:"1"});var r=await w.recognize(cv);return String((r&&r.data&&r.data.text)||"")}
-    finally{try{await w.terminate()}catch(e){}}
+    try{
+      await w.setParameters({tessedit_pageseg_mode:"6",preserve_interword_spaces:"1"});
+      var cb=await ocrBin(src),parts=cb.width>cb.height*1.3?[ocrPart(cb,0,cb.width>>1),ocrPart(cb,cb.width>>1,cb.width)]:[ocrPart(cb,0,cb.width)],txt=[];
+      for(var i=0;i<parts.length;i++){var r=await w.recognize(parts[i]);txt.push(String((r&&r.data&&r.data.text)||""))}
+      var t1=txt.join("\n=====\n");
+      if(scoreRows(t1,tags).length>=2)return t1;
+      var cv=await ocrCanvas(src),r2=await w.recognize(cv);return String((r2&&r2.data&&r2.data.text)||"");
+    }finally{try{await w.terminate()}catch(e){}}
+  }
+  function scoreRows(text,tags){
+    var rows=[],isTag=/^[\[|Il!]?[A-Za-z0-9]{2,5}\]$/,tagOk=function(t){if(!tags||!tags.length)return true;var b=canon(String(t).replace(/[^A-Za-z0-9]/g,""));return tags.some(function(x){var a=canon(x);return a&&b&&(a===b||lev(a,b)<=1)})},isMoney=/^[0-9BbOosSl8]{0,2}0{2,}[$S58]?$|\$$/,isNum=/^\d{1,3}$/;
+    String(text||"").split(/^=====$/m).forEach(function(half,hi){
+      var pend=null;
+      half.split(/\r?\n/).forEach(function(line,li){
+        var toks=line.trim().split(/\s+/).filter(Boolean),ti=-1,i;
+        var glued="";
+        for(i=0;i<toks.length;i++){
+          if(isTag.test(toks[i])&&tagOk(toks[i])){ti=i;break}
+          var gm=toks[i].match(/^\W?([A-Za-z0-9]{2,5})\](.{2,})$/);if(gm&&tagOk(gm[1])){ti=i;glued=gm[2];toks[i]=gm[1]+"]";break}
+        }
+        function nums(from){var s2=from;for(var q=toks.length-1;q>=from;q--){if(isMoney.test(toks[q])){s2=q+1;break}}return toks.slice(s2).filter(function(t){return isNum.test(t)}).map(Number)}
+        if(ti<0){
+          if(pend&&li-pend.li<=3){var nn=nums(0);if(nn.length>=4){pend.k=nn[0];pend.a=nn[1];pend.d=nn[2];rows.push(pend);pend=null}}
+          return;
+        }
+        var j=ti+1,nm=glued?[glued]:[];
+        while(j<toks.length&&nm.length<3&&!isMoney.test(toks[j])&&!isNum.test(toks[j])){if(!nm.length||(toks[j].length>=4&&(toks[j].match(/[\p{L}\p{N}]/gu)||[]).length>=3))nm.push(toks[j]);j++}
+        var name=nm.join(" ").replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}!._-]+$/gu,"").slice(0,24);
+        if(canon(name).length<2)return;
+        var n2=nums(j),row={hi:hi,li:li,tag:toks[ti].replace(/[^A-Za-z0-9]/g,""),name:name,k:null,a:null,d:null};
+        if(pend){rows.push(pend);pend=null}
+        if(n2.length>=4){row.k=n2[0];row.a=n2[1];row.d=n2[2];rows.push(row)}else pend=row;
+      });
+      if(pend){rows.push(pend);pend=null}
+    });
+    return rows.filter(function(x){return x.k<=60&&x.d<=60&&x.a<=60});
+  }
+  function boardRows(r){var rows=scoreRows(ocrTextOf(r),[r.winTag,r.loseTag]);return rows.length>=2?rows:null}
+  function regKeys(p){return [canon(p.name),p.gameId?canon(p.gameId):""].filter(function(k,i){return k.length>=(i?4:3)})}
+  function rowPlayer(row,used){var kn=canon(row.name),hit=null;state.players.forEach(function(p){if(hit||used[p.id])return;if(regKeys(p).some(function(k){return nameHit(kn,k)}))hit=p});return hit}
+  function ocrRows(r){
+    var rows=boardRows(r);
+    if(!rows)return ocrRowsOld(r);
+    var ed=ui.ocrEdit[r.id]||{},used={},out=[];
+    rows.forEach(function(x){var p=rowPlayer(x,used);if(!p)return;used[p.id]=1;var e=ed[p.id]||{};out.push({p:p,k:e.k!=null?e.k:x.k,d:e.d!=null?e.d:x.d,hi:x.hi})});
+    return out;
+  }
+  function tagSide(tag,r){
+    var t=canon(tag),a=canon(r.winTag),b=canon(r.loseTag);
+    if(t&&a&&(t===a||lev(t,a)<=1))return "w";
+    if(t&&b&&(t===b||lev(t,b)<=1))return "l";
+    return null;
   }
   // Names are compared in a forgiving form: accents folded, only letters/digits, look-alikes merged (l/1/i, 0/o, 5/s)
   function canon(t){
@@ -811,7 +882,7 @@ const claude={
       o.status==="fail"?"The screenshot could not be read automatically. An admin will check it by hand.":"";
   }
   function ocrTextOf(r){return String(r.ocrText||ui.ocrCache[r.id]||"")}
-  function ocrRows(r){
+  function ocrRowsOld(r){
     var ed=ui.ocrEdit[r.id]||{};
     return parseBoard(ocrTextOf(r),state.players).map(function(x){
       var e=ed[x.p.id]||{};
@@ -1125,8 +1196,16 @@ const claude={
   function ocrExtras(r){
     var text=ocrTextOf(r),lines=String(text||"").split(/\r?\n/),reg=parseBoard(text,state.players),w=findTeamByTag(r.winTag),claimed={},rl=[];
     reg.forEach(function(x){claimed[x.li]=1;rl.push({li:x.li,side:w&&x.p.teamId===w.id?"w":"l"})});
-    var ed=ui.ocrEdit[r.id]||{},out=[];
-    lines.forEach(function(line,li){
+    var ed=ui.ocrEdit[r.id]||{},out=[],rows=boardRows(r);
+    if(rows){
+      var used={},regSide={};
+      rows.forEach(function(x){var p=rowPlayer(x,used);if(p){used[p.id]=1;x.reg=p;regSide[x.hi]=w&&p.teamId===w.id?"w":"l"}});
+      rows.forEach(function(x){
+        if(x.reg)return;
+        var key="u"+x.hi+"_"+x.li,e=ed[key]||{};
+        out.push({key:key,inc:e.inc!==undefined?e.inc:true,name:e.name!=null?String(e.name).slice(0,24):x.name,k:e.k!==undefined?e.k:x.k,d:e.d!==undefined?e.d:x.d,side:e.side||tagSide(x.tag,r)||regSide[x.hi]||"w"});
+      });
+    }else lines.forEach(function(line,li){
       if(claimed[li])return;
       var toks=line.trim().split(/\s+/).filter(Boolean);if(toks.length<4)return;
       var i=0;while(i<toks.length&&!/^\d+$/.test(toks[i]))i++;
@@ -1151,8 +1230,16 @@ const claude={
       return '<div class="pitem" style="padding:6px 10px"><div class="acts"><label class="meta"><input type="checkbox" data-ocrx="'+a+'inc"'+(x.inc?' checked':'')+'> Include</label> <input data-ocrx="'+a+'name" maxlength="24" style="width:130px" value="'+esc(x.name)+'"> <select data-ocrx="'+a+'side"><option value="w"'+(x.side==="w"?' selected':'')+'>Winner team</option><option value="l"'+(x.side==="l"?' selected':'')+'>Loser team</option></select></div>'+
         '<div class="acts"><label class="meta">K <input type="number" min="0" max="99" style="width:64px" data-ocrx="'+a+'k" value="'+(x.k==null?'':esc(x.k))+'"></label> <label class="meta">D <input type="number" min="0" max="99" style="width:64px" data-ocrx="'+a+'d" value="'+(x.d==null?'':esc(x.d))+'"></label></div></div>'}).join("")+'</div><div class="acts"><button class="btn ghost sm" data-addx="'+id+'" type="button">Add player</button></div>';
   }
+  function ocrWarn(r){
+    if(!ocrTextOf(r))return "";
+    var w=findTeamByTag(r.winTag),l=findTeamByTag(r.loseTag),S={w:[0,0],l:[0,0]},n=0;
+    ocrRows(r).forEach(function(x){if(x.k==null||x.d==null)return;var sd=w&&x.p.teamId===w.id?"w":(l&&x.p.teamId===l.id?"l":null);if(!sd)return;S[sd][0]+=+x.k;S[sd][1]+=+x.d;n++});
+    ocrExtras(r).forEach(function(x){if(x.inc===false||x.k==null||x.d==null||!x.name)return;var sd=x.side==="l"?"l":"w";S[sd][0]+=+x.k;S[sd][1]+=+x.d;n++});
+    if(n<4)return "";
+    return (S.w[0]!==S.l[1]||S.l[0]!==S.w[1])?'<div class="err" role="status">The kills and deaths of the two teams do not add up. Some numbers were probably misread, check them against the screenshot.</div>':'';
+  }
   function ocrBlock(r){
-    var h=ocrBlock0(r)+extrasHtml(r);if(!ocrTextOf(r))return h;
+    var h=ocrWarn(r)+ocrBlock0(r)+extrasHtml(r);if(!ocrTextOf(r))return h;
     return '<div class="acts"><label class="meta">Map <input data-smap="'+esc(r.id)+'" list="mapList" maxlength="30" style="width:150px" value="'+esc(mapOf(r))+'" placeholder="not detected"></label><datalist id="mapList">'+MAPS.map(function(m){return '<option value="'+m+'">'}).join("")+'</datalist></div>'+h;
   }
   function ocrBlock0(r){
@@ -1351,7 +1438,7 @@ const claude={
     box.querySelectorAll("[data-socr]").forEach(function(b){b.addEventListener("click",async function(){
       var r=ui.pendingS.find(function(x){return x.id===b.dataset.socr});if(!r||!validShot(r.ss))return;
       b.disabled=true;b.textContent="Reading…";
-      try{ui.ocrCache[r.id]=(await ocrRead(r.ss,function(pc){b.textContent="Reading… "+Math.round(pc*100)+"%"})).slice(0,6000)}
+      try{ui.ocrCache[r.id]=(await ocrRead(r.ss,function(pc){b.textContent="Reading… "+Math.round(pc*100)+"%"},[r.winTag,r.loseTag])).slice(0,6000)}
       catch(e){toast((e&&e.message)||"Could not read the screenshot.",true)}
       paintPendingScrims();
     })});
