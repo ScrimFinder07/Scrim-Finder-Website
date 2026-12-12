@@ -1222,6 +1222,13 @@ const claude={
         var key="u"+x.hi+"_"+x.li,e=ed[key]||{};
         out.push({key:key,inc:e.inc!==undefined?e.inc:true,name:e.name!=null?String(e.name).slice(0,24):x.name,k:e.k!==undefined?e.k:x.k,d:e.d!==undefined?e.d:x.d,side:e.side||panelSide(x.hi)});
       });
+      /* a team has at most 5 players: if one side got too many (e.g. both panels read as one), the last rows in reading order belong to the other team */
+      var cnt={w:0,l:0};
+      rows.forEach(function(x){if(x.reg)cnt[regSide[x.hi]]++});
+      out.forEach(function(o){if(o.inc)cnt[o.side]++});
+      ["w","l"].forEach(function(sd){var ot=sd==="w"?"l":"w";
+        for(var i=out.length-1;i>=0&&cnt[sd]>5&&cnt[ot]<5;i--){var o=out[i];if(o.inc&&o.side===sd&&!(ed[o.key]&&ed[o.key].side)){o.side=ot;cnt[sd]--;cnt[ot]++}}
+      });
     }else lines.forEach(function(line,li){
       if(claimed[li])return;
       var toks=line.trim().split(/\s+/).filter(Boolean);if(toks.length<4)return;
@@ -2319,7 +2326,7 @@ const claude={
     for(var tries=0;tries<2;tries++){
       try{
         var req;
-        if(blob){var fd=new FormData();fd.append("payload_json",JSON.stringify(pj));fd.append("files[0]",blob,"scrim-result.png");req={method:"POST",body:fd}}
+        if(blob){var fd=new FormData();fd.append("payload_json",JSON.stringify(pj));fd.append("files[0]",blob,/jpe?g/.test(blob.type||"")?"scrim.jpg":"scrim.png");req={method:"POST",body:fd}}
         else req={method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(pj)};
         var r=await fetch(cleanHook(ui.discord.url)+"?wait=true",req);
         if(r.ok){ui.discordErr="";var a=document.getElementById("dcStatus");if(a)a.textContent="";return true}
@@ -2330,7 +2337,7 @@ const claude={
     return false;
   }
   // Several admins can have the site open: the first one to claim a marker sends the message.
-  async function announceOnce(key,text){
+  async function announceOnce(key,text,shot){
     if(!ui.unlocked||!ui.discord.on||!discordOk(ui.discord.url))return;
     await new Promise(function(ok){setTimeout(ok,600+Math.random()*2400)});
     try{
@@ -2338,7 +2345,9 @@ const claude={
       if(got.exists)return;
       await ref.set({at:Date.now(),by:ui.adminNick||""});
     }catch(e){}
-    discord(text);
+    var bl=null;
+    if(shot&&typeof shot==="string"&&/^data:image\//.test(shot)){try{bl=await (await fetch(shot)).blob()}catch(e){}}
+    discord(text,false,bl);
   }
   function discordPanel(){return '<div class="panel"><h3>Discord notifications</h3><div id="adminDc">'+discordHtml()+'</div></div>'}
   function discordHtml(){
@@ -2351,7 +2360,7 @@ const claude={
   function watchNew(kind,list,fmt){
     var seen=ui.seen[kind];
     if(!seen){ui.seen[kind]={};list.forEach(function(x){ui.seen[kind][x.id]=1});return}
-    list.forEach(function(x){if(!seen[x.id]){seen[x.id]=1;announceOnce(kind+"_"+x.id,fmt(x))}});
+    list.forEach(function(x){if(!seen[x.id]){seen[x.id]=1;announceOnce(kind+"_"+x.id,fmt(x),kind==="s"&&validShot(x.ss)?x.ss:null)}});
   }
   var annBusy=false;
   async function seasonAnnounce(){
