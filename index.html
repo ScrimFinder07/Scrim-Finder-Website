@@ -781,7 +781,7 @@ const claude={
   function parseBoard(text,players){
     var best={},lines=String(text||"").split(/\r?\n/);
     var cands=players.map(function(p){return {p:p,keys:[canon(p.name),p.gameId?canon(p.gameId):""].filter(function(k,i){return k.length>=(i?4:3)})}}).filter(function(c){return c.keys.length});
-    lines.forEach(function(line){
+    lines.forEach(function(line,li){
       var toks=line.trim().split(/\s+/).filter(Boolean);if(toks.length<3)return;
       cands.forEach(function(c){
         for(var i=0;i<toks.length;i++)for(var n=1;n<=3&&i+n<=toks.length;n++){
@@ -790,7 +790,7 @@ const claude={
           var nums=(toks.slice(i+n).join(" ").match(/\d+/g)||[]).map(Number).filter(function(v){return v<=99}).slice(0,4);
           if(nums.length<2)continue;
           var k2=nums[0],d2=nums.length>=3?nums[2]:nums[1],old=best[c.p.id];
-          if(!old||nums.length>old.n)best[c.p.id]={p:c.p,k:k2,d:d2,n:nums.length};
+          if(!old||nums.length>old.n)best[c.p.id]={p:c.p,k:k2,d:d2,n:nums.length,li:li};
           return;
         }
       });
@@ -1121,8 +1121,34 @@ const claude={
   function detectMap(t){var T=String(t||"").toLowerCase().replace(/[^a-z0-9 ]+/g," ");for(var i=0;i<MAPS.length;i++){if(new RegExp("(^| )"+MAPS[i].toLowerCase()+"( |$)").test(T))return MAPS[i]}return ""}
   ui.smap=ui.smap||{};
   function mapOf(r){var v=ui.smap[r.id];return String(v!=null?v:(r.map||detectMap(ocrTextOf(r)))||"").trim().slice(0,30)}
+  var OSTOP=/^(score|round|rounds|map|win|won|lose|lost|victory|defeat|team|kills|deaths|assists|player|players|rank|mvp|total|time|match|result|ping|damage|kda|k\/d)$/i;
+  function ocrExtras(r){
+    var text=ocrTextOf(r),lines=String(text||"").split(/\r?\n/),reg=parseBoard(text,state.players),w=findTeamByTag(r.winTag),claimed={},rl=[];
+    reg.forEach(function(x){claimed[x.li]=1;rl.push({li:x.li,side:w&&x.p.teamId===w.id?"w":"l"})});
+    var ed=ui.ocrEdit[r.id]||{},out=[];
+    lines.forEach(function(line,li){
+      if(claimed[li])return;
+      var toks=line.trim().split(/\s+/).filter(Boolean);if(toks.length<4)return;
+      var i=0;while(i<toks.length&&!/^\d+$/.test(toks[i]))i++;
+      if(i<1||i>=toks.length)return;
+      var nums=toks.slice(i).join(" ").match(/\d+/g).map(Number).filter(function(v){return v<=99}).slice(0,4);
+      if(nums.length<3)return;
+      var nm=toks.slice(0,i).join(" ").replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}!.$_-]+$/gu,"").slice(0,24);
+      if(canon(nm).length<2||nm.split(/\s+/).some(function(t){return OSTOP.test(t)})||!/\p{L}/u.test(nm))return;
+      var near=null;rl.forEach(function(q){if(!near||Math.abs(q.li-li)<Math.abs(near.li-li))near=q});
+      var key="u"+li,e=ed[key]||{};
+      out.push({key:key,name:e.name!=null?String(e.name).slice(0,24):nm,k:e.k!==undefined?e.k:nums[0],d:e.d!==undefined?e.d:nums[2],side:e.side||(near?near.side:"w")});
+    });
+    return out;
+  }
+  function extrasHtml(r){
+    var ex=ocrExtras(r);if(!ex.length)return "";var id=esc(r.id);
+    return '<div class="meta" style="margin-top:8px">Other players in the screenshot (not registered on the site). They appear on the Discord card, but their K/D is not saved. Fix a value, or clear a box to skip a player.</div><div class="pend">'+ex.map(function(x){var k=esc(x.key),a=id+'|'+k+'|';
+      return '<div class="pitem" style="padding:6px 10px"><div class="acts"><input data-ocrx="'+a+'name" maxlength="24" style="width:130px" value="'+esc(x.name)+'"> <select data-ocrx="'+a+'side"><option value="w"'+(x.side==="w"?' selected':'')+'>Winner team</option><option value="l"'+(x.side==="l"?' selected':'')+'>Loser team</option></select></div>'+
+        '<div class="acts"><label class="meta">K <input type="number" min="0" max="99" style="width:64px" data-ocrx="'+a+'k" value="'+(x.k==null?'':esc(x.k))+'"></label> <label class="meta">D <input type="number" min="0" max="99" style="width:64px" data-ocrx="'+a+'d" value="'+(x.d==null?'':esc(x.d))+'"></label></div></div>'}).join("")+'</div>';
+  }
   function ocrBlock(r){
-    var h=ocrBlock0(r);if(!ocrTextOf(r))return h;
+    var h=ocrBlock0(r)+extrasHtml(r);if(!ocrTextOf(r))return h;
     return '<div class="acts"><label class="meta">Map <input data-smap="'+esc(r.id)+'" list="mapList" maxlength="30" style="width:150px" value="'+esc(mapOf(r))+'" placeholder="not detected"></label><datalist id="mapList">'+MAPS.map(function(m){return '<option value="'+m+'">'}).join("")+'</datalist></div>'+h;
   }
   function ocrBlock0(r){
@@ -1326,6 +1352,10 @@ const claude={
       paintPendingScrims();
     })});
     box.querySelectorAll("[data-smap]").forEach(function(inp){inp.addEventListener("change",function(){ui.smap[inp.dataset.smap]=inp.value.trim().slice(0,30)})});
+    box.querySelectorAll("[data-ocrx]").forEach(function(inp){inp.addEventListener("change",function(){
+      var a=inp.dataset.ocrx.split("|"),e=ui.ocrEdit[a[0]]=ui.ocrEdit[a[0]]||{};e=e[a[1]]=e[a[1]]||{};
+      e[a[2]]=(a[2]==="k"||a[2]==="d")?(inp.value===""?null:Math.max(0,Math.min(99,Math.floor(+inp.value)))):String(inp.value).trim();paintPendingScrims();
+    })});
     box.querySelectorAll("[data-ocr]").forEach(function(inp){inp.addEventListener("change",function(){
       var a=inp.dataset.ocr.split("|"),v=inp.value===""?null:Math.max(0,Math.min(99,Math.floor(+inp.value)));
       var e=ui.ocrEdit[a[0]]=ui.ocrEdit[a[0]]||{};e=e[a[1]]=e[a[1]]||{};e[a[2]]=v;paintPendingScrims();
@@ -1348,6 +1378,8 @@ const claude={
         bumpKD(x.p,+x.k,+x.d,1);stats.push({pid:x.p.id,name:String(x.p.name||"").slice(0,30),k:+x.k,d:+x.d});
       });
       if(stats.length)rec.stats=stats;
+      var extras=ocrExtras(r).filter(function(e){return e.name&&e.k!=null&&e.d!=null&&!isNaN(e.k)&&!isNaN(e.d)});
+      if(extras.length)rec.extra=extras.map(function(e){return {name:e.name,k:+e.k,d:+e.d,side:e.side==="l"?"l":"w"}});
       state.scrims.push(rec);
       delete ui.ocrEdit[id];delete ui.ocrCache[id];
       ui.pendingS=ui.pendingS.filter(function(x){return x.id!==id});
@@ -1357,6 +1389,7 @@ const claude={
       var kdLine=function(x){var q=state.players.find(function(y){return y.id===x.pid});return x.name+" "+x.k+"/"+x.d+(q?" (→ "+(+q.kd||0).toFixed(2)+")":"")},
           grp=function(tid){return stats.filter(function(x){var q=state.players.find(function(y){return y.id===x.pid});return q&&q.teamId===tid})},
           gw=grp(w.id),gl=l?grp(l.id):[],rest=stats.filter(function(x){return gw.indexOf(x)<0&&gl.indexOf(x)<0});
+      extras.forEach(function(e){var o={pid:"",name:e.name,k:+e.k,d:+e.d};(e.side==="l"&&l?gl:gw).push(o)});
       var card=null;try{card=await scrimCard(rec,w,l,gw,gl)}catch(e){}
       discord("\u2705 Scrim approved: **"+w.tag+"** beat **"+(l?l.tag:(rec.loseTag||"—"))+"** "+rec.score+" (+"+wd+(l?" / −"+ld:"")+")"+(rec.map?"\n\uD83D\uDDFA\uFE0F Map: **"+rec.map+"**":"")+
         (gw.length?"\n**"+w.tag+"** — "+gw.map(kdLine).join(", "):"")+(gl.length?"\n**"+l.tag+"** — "+gl.map(kdLine).join(", "):"")+(rest.length?"\nK/D: "+rest.map(kdLine).join(", "):""),false,card);
@@ -2029,7 +2062,7 @@ const claude={
       list.forEach(function(s2,i){var py=320+i*76,pl=state.players.find(function(y){return y.id===s2.pid}),isM=mvp&&mvp.pid===s2.pid&&all.length>1;
         rrect(x,px,py,540,64,14);x.fillStyle="#0d1a33";x.fill();x.lineWidth=isM?2:1;x.strokeStyle=isM?"#f5c04a":"#1d2f55";x.stroke();
         T((isM?"★ ":"")+s2.name,px+18,py+24,"700 22px "+F,isM?"#f5c04a":"#eaf2ff");
-        if(pl)T("K/D now "+(+pl.kd||0).toFixed(2),px+18,py+47,"600 13px "+F,"#8ea8d1");
+        T(pl?"K/D now "+(+pl.kd||0).toFixed(2):"not registered",px+18,py+47,"600 13px "+F,pl?"#8ea8d1":"#4d6690");
         var ratio=(s2.k/Math.max(1,s2.d));T(s2.k+" / "+s2.d,px+420,py+32,"800 26px "+F,"#eaf2ff","right");
         T(ratio.toFixed(2),px+520,py+32,"800 24px "+F,ratio>=1?"#3ddc84":"#ff6b6b","right")})}
     if(all.length){col(gw,40,w&&w.tag,"#3ddc84");col(gl,620,l?l.tag:rec.loseTag,"#8ea8d1")}
