@@ -1200,10 +1200,15 @@ const claude={
     if(rows){
       var used={},regSide={};
       rows.forEach(function(x){var p=rowPlayer(x,used);if(p){used[p.id]=1;x.reg=p;regSide[x.hi]=w&&p.teamId===w.id?"w":"l"}});
+      /* every row of one panel belongs to the same team: vote per panel from clan tags and registered players, the other panel gets the other team */
+      var votes={};
+      function vote(hi,sd){if(!sd)return;var v=votes[hi]=votes[hi]||{w:0,l:0};v[sd]++}
+      rows.forEach(function(x){vote(x.hi,tagSide(x.tag,r));if(x.reg)vote(x.hi,regSide[x.hi])});
+      function panelSide(hi){var v=votes[hi];if(v&&v.w!==v.l)return v.w>v.l?"w":"l";var o=votes[hi?0:1];if(o&&o.w!==o.l)return o.w>o.l?"l":"w";return hi?"l":"w"}
       rows.forEach(function(x){
         if(x.reg)return;
         var key="u"+x.hi+"_"+x.li,e=ed[key]||{};
-        out.push({key:key,inc:e.inc!==undefined?e.inc:true,name:e.name!=null?String(e.name).slice(0,24):x.name,k:e.k!==undefined?e.k:x.k,d:e.d!==undefined?e.d:x.d,side:e.side||tagSide(x.tag,r)||regSide[x.hi]||"w"});
+        out.push({key:key,inc:e.inc!==undefined?e.inc:true,name:e.name!=null?String(e.name).slice(0,24):x.name,k:e.k!==undefined?e.k:x.k,d:e.d!==undefined?e.d:x.d,side:e.side||panelSide(x.hi)});
       });
     }else lines.forEach(function(line,li){
       if(claimed[li])return;
@@ -1233,11 +1238,12 @@ const claude={
   }
   function ocrWarn(r){
     if(!ocrTextOf(r))return "";
-    var w=findTeamByTag(r.winTag),l=findTeamByTag(r.loseTag),S={w:[0,0],l:[0,0]},n=0;
-    ocrRows(r).forEach(function(x){if(x.k==null||x.d==null)return;var sd=w&&x.p.teamId===w.id?"w":(l&&x.p.teamId===l.id?"l":null);if(!sd)return;S[sd][0]+=+x.k;S[sd][1]+=+x.d;n++});
-    ocrExtras(r).forEach(function(x){if(x.inc===false||x.k==null||x.d==null||!x.name)return;var sd=x.side==="l"?"l":"w";S[sd][0]+=+x.k;S[sd][1]+=+x.d;n++});
-    if(n<4)return "";
-    return (S.w[0]!==S.l[1]||S.l[0]!==S.w[1])?'<div class="err" role="status">The kills and deaths of the two teams do not add up. Some numbers were probably misread, check them against the screenshot.</div>':'';
+    var w=findTeamByTag(r.winTag),l=findTeamByTag(r.loseTag),S={w:[0,0],l:[0,0]},n=0,C={w:0,l:0};
+    ocrRows(r).forEach(function(x){var sd=w&&x.p.teamId===w.id?"w":(l&&x.p.teamId===l.id?"l":null);if(sd)C[sd]++;if(x.k==null||x.d==null)return;if(!sd)return;S[sd][0]+=+x.k;S[sd][1]+=+x.d;n++});
+    ocrExtras(r).forEach(function(x){if(x.inc===false||!x.name)return;var sd=x.side==="l"?"l":"w";C[sd]++;if(x.k==null||x.d==null)return;S[sd][0]+=+x.k;S[sd][1]+=+x.d;n++});
+    var big=(C.w>5||C.l>5)?'<div class="err" role="status">A team has more than 5 players. Check the team selection of each player.</div>':'';
+    if(n<4)return big;
+    return big+((S.w[0]!==S.l[1]||S.l[0]!==S.w[1])?'<div class="err" role="status">The kills and deaths of the two teams do not add up. Some numbers were probably misread, check them against the screenshot.</div>':'');
   }
   function ocrBlock(r){
     var h=ocrWarn(r)+ocrBlock0(r)+extrasHtml(r);if(!ocrTextOf(r))return h;
