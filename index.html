@@ -1332,7 +1332,7 @@ const claude={
     return head("Admin panel",'<button class="btn ghost sm" id="lockBtn" type="button">Log out</button>')+admOverview()+
     '<div class="panel"><h3>Pending registrations</h3><div id="pendingBox">'+pendingHtml()+'</div></div>'+
     '<div class="panel"><h3>Pending players</h3><div id="pendingPBox">'+pendingPlayersHtml()+'</div></div>'+
-    '<div class="panel"><h3>Pending scrims</h3><div id="pendingSBox">'+pendingScrimsHtml()+'</div></div>'+approvedScrimsPanel()+suspiciousPanel()+teamFilePanel()+dupPanel()+penaltyPanel()+backupPanel()+resetPanel()+seedPanel()+discordPanel()+sponsorPanel()+boardPanel()+adminProfilesPanel()+reportsPanel()+eventsAdminPanel()+adminLogPanel()+adminLivePanels()+verifiedPanel()+blacklistAdmin()+
+    '<div class="panel"><h3>Pending scrims</h3><div id="pendingSBox">'+pendingScrimsHtml()+'</div></div>'+approvedScrimsPanel()+suspiciousPanel()+teamFilePanel()+dupPanel()+penaltyPanel()+backupPanel()+resetPanel()+seedPanel()+discordPanel()+sponsorPanel()+boardPanel()+membersPanel()+adminProfilesPanel()+reportsPanel()+eventsAdminPanel()+adminLogPanel()+adminLivePanels()+verifiedPanel()+blacklistAdmin()+
     '<form class="panel" id="teamForm"><h3>Add team</h3><div class="f">'+
       '<label>Team name<input name="name" required maxlength="40"></label><label>Tag<input name="tag" required maxlength="5"></label>'+
       '<label>Country<input name="region" value="" maxlength="40"></label><label>Tier<select name="tier">'+tierOpts("T3",TEAM_TIERS)+'</select></label>'+
@@ -2538,6 +2538,25 @@ const claude={
   /* ---------- admin: find and remove duplicate approved scrims ---------- */
   ui.dup=null;
   function scrimLine(x){return '<b>'+esc(x.winTag)+'</b> beat <b>'+esc(x.loseTag||"—")+'</b> &middot; '+esc(x.score)+' <span class="meta">'+esc(fmtDate(x.date))+' &middot; +'+(+x.winDelta||0)+' / &minus;'+(+x.loseDelta||0)+'</span>'}
+  function ensureMembers(){
+    if(!ui.unlocked||ui.memSub)return;ui.memSub=true;
+    dbp().then(function(db){db.collection("members").onSnapshot(function(sn){ui.members=readSnap(sn);var e=document.getElementById("adminMembers");if(e&&!e.contains(document.activeElement))e.innerHTML=membersHtml()},function(){ui.memSub=false;ui.members=null;var e=document.getElementById("adminMembers");if(e)e.innerHTML=membersHtml()})}).catch(function(){ui.memSub=false});
+  }
+  function membersPanel(){ensureMembers();return '<div class="panel"><h3>Signed-in members</h3><div id="adminMembers">'+membersHtml()+'</div></div>'}
+  function membersHtml(){
+    var l=ui.members;
+    if(!l)return '<p class="note">Loading… If this stays empty, publish the latest firestore.rules (members block).</p>';
+    var q=String(ui.memQ||"").trim().toLowerCase(),prof={};(ui.profiles||[]).forEach(function(x){prof[x.id]=x});
+    var all=l.slice().sort(function(a,b){return (b.t||0)-(a.t||0)});
+    var f=all.filter(function(m){var pr=prof[m.id];return !q||String(m.email||"").toLowerCase().indexOf(q)>=0||String(m.name||"").toLowerCase().indexOf(q)>=0||(pr&&String(pr.name||"").toLowerCase().indexOf(q)>=0)});
+    var h='<p class="note">'+all.length+' people have signed in since this list started (older sign-ins appear after their next login). Only admins can see emails.</p>'+
+      '<div class="f"><label>Search<input id="memQ" type="search" placeholder="Name or email" value="'+esc(ui.memQ||"")+'" autocomplete="off"></label></div>';
+    if(!f.length)return h+'<div class="empty">No one matches.</div>';
+    return h+'<div class="pend">'+f.map(function(m){
+      var pr=prof[m.id],ph=pr&&photoOk(pr.photo)?pr.photo:m.photo,av=ph?'<img class="logo-img" style="width:34px;height:34px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:8px" src="'+esc(ph)+'" alt="" referrerpolicy="no-referrer">':'';
+      return '<div class="pitem"><div>'+av+'<b>'+esc(m.name||(pr&&pr.name)||"—")+'</b>'+(pr&&pr.name&&pr.name!==m.name?' <span class="meta">(profile: '+esc(pr.name)+')</span>':'')+
+        '<div class="meta">'+esc(m.email||"—")+' &middot; last login '+esc(fmtDate(m.t))+(pr?' &middot; <a class="tl" href="#profile/'+encodeURIComponent(m.id)+'">View profile</a>':' &middot; no profile')+'</div></div></div>'}).join("")+'</div>';
+  }
   function dupPanel(){return '<div class="panel"><h3>Duplicate scrims</h3><div id="adminDup">'+dupHtml()+'</div></div>'}
   function dupHtml(){
     var d=ui.dup,h='<p class="note">Finds approved scrims that reuse the exact same screenshot, so you can remove the extra ones. Removing a scrim takes back its win, loss, points and K/D. The oldest scrim of each group is kept.</p>'+
@@ -2996,6 +3015,7 @@ const claude={
     var pq=document.getElementById("pq");if(pq)pq.addEventListener("input",function(){ui.pq=pq.value;var b=document.getElementById("profBox");if(b)b.innerHTML=profilesHtml()});
     app.querySelectorAll("[data-rctab]").forEach(function(b){b.addEventListener("click",function(){ui.recTab=b.dataset.rctab;rerender()})});
   }
+  app.addEventListener("input",function(e){if(e.target&&e.target.id==="memQ"){ui.memQ=e.target.value;var b=document.getElementById("adminMembers");if(b){b.innerHTML=membersHtml();var i=document.getElementById("memQ");if(i){i.focus();try{i.setSelectionRange(i.value.length,i.value.length)}catch(x){}}}}});
   app.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-hftab]");if(b){ui.hofTab=b.dataset.hftab;var bb=document.getElementById("boardBox");if(bb)bb.innerHTML=boardHtml("hof")}});
   app.addEventListener("submit",async function(e){
     var f=e.target,id=f.id;
@@ -3518,7 +3538,7 @@ const claude={
     ui.myId=u?u.uid:null;ui.photo=(u&&u.photoURL)||"";ui.dname=(u&&u.displayName)||"";
     ui.adminNick=ADMIN_EMAILS[em]||"";ui.unlocked=!!ui.adminNick;
     stopLive();renderAuthBtn();renderMe();if(u)startProfiles();
-    if(u){claude.use("db").then(function(db){db.collection("users").doc(u.uid).get().then(function(sn){var d=(sn&&sn.exists&&sn.data())||{};if(d.skin&&window.sfSkin)window.sfSkin.sync(d.skin);return db.collection("users").doc(u.uid).set({name:u.displayName||"Player",skin:window.sfSkin?window.sfSkin.current():(d.skin||"blue")})}).catch(function(){});db.collection("signins").doc(u.uid).set({t:Date.now()})}).catch(function(){});startLive()}
+    if(u){claude.use("db").then(function(db){db.collection("users").doc(u.uid).get().then(function(sn){var d=(sn&&sn.exists&&sn.data())||{};if(d.skin&&window.sfSkin)window.sfSkin.sync(d.skin);return db.collection("users").doc(u.uid).set({name:u.displayName||"Player",skin:window.sfSkin?window.sfSkin.current():(d.skin||"blue")})}).catch(function(){});db.collection("signins").doc(u.uid).set({t:Date.now()});db.collection("members").doc(u.uid).set({email:String(u.email||"").slice(0,120),name:String(u.displayName||"").slice(0,80),photo:/^https:\/\//.test(u.photoURL||"")?String(u.photoURL).slice(0,400):"",t:Date.now()}).catch(function(){})}).catch(function(){});startLive()}
     softRerender();
   }
   var firstLoaded={};

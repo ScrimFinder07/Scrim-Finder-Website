@@ -168,6 +168,17 @@ service cloud.firestore {
       allow write: if (signedIn() && id == me() && request.resource.data.keys().hasOnly(['t'])) || isAdmin();
     }
 
+    // Members: emails of people who signed in. Only admins can read; each person writes only their own record.
+    match /members/{id} {
+      allow read: if isAdmin();
+      allow create, update: if signedIn() && id == me()
+        && request.resource.data.keys().hasOnly(['email', 'name', 'photo', 't'])
+        && request.resource.data.email is string && request.resource.data.email.size() <= 120
+        && request.resource.data.name is string && request.resource.data.name.size() <= 80
+        && request.resource.data.photo is string && request.resource.data.photo.size() <= 400;
+      allow delete: if isAdmin();
+    }
+
     // Sponsors: everyone reads, only admins write.
     match /sponsors/{id} { allow read: if true; allow write: if isAdmin(); }
 
