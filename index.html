@@ -1357,8 +1357,9 @@ const claude={
       var kdLine=function(x){var q=state.players.find(function(y){return y.id===x.pid});return x.name+" "+x.k+"/"+x.d+(q?" (→ "+(+q.kd||0).toFixed(2)+")":"")},
           grp=function(tid){return stats.filter(function(x){var q=state.players.find(function(y){return y.id===x.pid});return q&&q.teamId===tid})},
           gw=grp(w.id),gl=l?grp(l.id):[],rest=stats.filter(function(x){return gw.indexOf(x)<0&&gl.indexOf(x)<0});
+      var card=null;try{card=await scrimCard(rec,w,l,gw,gl)}catch(e){}
       discord("\u2705 Scrim approved: **"+w.tag+"** beat **"+(l?l.tag:(rec.loseTag||"—"))+"** "+rec.score+" (+"+wd+(l?" / −"+ld:"")+")"+(rec.map?"\n\uD83D\uDDFA\uFE0F Map: **"+rec.map+"**":"")+
-        (gw.length?"\n**"+w.tag+"** — "+gw.map(kdLine).join(", "):"")+(gl.length?"\n**"+l.tag+"** — "+gl.map(kdLine).join(", "):"")+(rest.length?"\nK/D: "+rest.map(kdLine).join(", "):""));
+        (gw.length?"\n**"+w.tag+"** — "+gw.map(kdLine).join(", "):"")+(gl.length?"\n**"+l.tag+"** — "+gl.map(kdLine).join(", "):"")+(rest.length?"\nK/D: "+rest.map(kdLine).join(", "):""),false,card);
       if(l)closeMatchesFor(String(w.tag||"").toUpperCase(),String(l.tag||"").toUpperCase());
       try{await removeSub("scrimSubmissions",id)}catch(e){toast("Scrim approved, but the request could not be removed from the inbox.",true)}
     })});
@@ -1999,12 +2000,54 @@ const claude={
     ui.discordErr=why;var a=document.getElementById("dcStatus");if(a)a.textContent="Last Discord error: "+why;
     if(Date.now()-dcWarnAt>30000){dcWarnAt=Date.now();toast("Discord notification failed: "+why,true)}
   }
-  async function discord(text,force){
+  /* ---------- scrim result card (PNG, posted to Discord with the approval message) ---------- */
+  function cardImg(src){return new Promise(function(ok){if(!src)return ok(null);var im=new Image();im.crossOrigin="anonymous";im.onload=function(){ok(im)};im.onerror=function(){ok(null)};im.src=src})}
+  function rrect(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
+  async function scrimCard(rec,w,l,gw,gl){
+    try{if(document.fonts&&document.fonts.ready)await document.fonts.ready}catch(e){}
+    var F="'Exo 2','Segoe UI',Roboto,Arial,sans-serif",rows=Math.max(gw.length,gl.length,1),W=1200,H=330+rows*76+70;
+    var c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d");
+    var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#0a1428");g.addColorStop(1,"#050a16");x.fillStyle=g;x.fillRect(0,0,W,H);
+    var gl2=x.createRadialGradient(W*.5,0,0,W*.5,0,520);gl2.addColorStop(0,"rgba(47,140,255,.28)");gl2.addColorStop(1,"rgba(47,140,255,0)");x.fillStyle=gl2;x.fillRect(0,0,W,H);
+    x.fillStyle="#2f8cff";x.fillRect(0,0,W,5);
+    var T=function(t,px,py,font,col,al){x.font=font;x.fillStyle=col;x.textAlign=al||"left";x.textBaseline="middle";x.fillText(t,px,py)};
+    T("SCRIMFINDER",40,38,"800 22px "+F,"#63b3ff");T("SCRIM RESULT",40,62,"600 13px "+F,"#8ea8d1");
+    var meta=[];if(rec.map)meta.push(rec.map);meta.push(new Date(rec.date||Date.now()).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}));
+    T(meta.join("  ·  "),W-40,48,"700 20px "+F,"#eaf2ff","right");
+    var li=await Promise.all([cardImg(w&&w.logoId?logoUrl(w.logoId):""),cardImg(l&&l.logoId?logoUrl(l.logoId):"")]);
+    function logo(im,cx,cy,tag,col){x.save();x.beginPath();x.arc(cx,cy,56,0,7);x.closePath();x.fillStyle="#0f1d3a";x.fill();x.lineWidth=3;x.strokeStyle=col;x.stroke();x.clip();
+      if(im)x.drawImage(im,cx-56,cy-56,112,112);else T(String(tag||"?").slice(0,5),cx,cy,"800 30px "+F,"#eaf2ff","center");x.restore()}
+    var wc="#3ddc84",lc="#8ea8d1",cy=170;
+    logo(li[0],300,cy,w&&w.tag,wc);logo(li[1],900,cy,l?l.tag:rec.loseTag,lc);
+    T((w&&w.name)||rec.winTag,300,cy+88,"800 28px "+F,"#eaf2ff","center");T((l&&l.name)||rec.loseTag||"—",900,cy+88,"800 28px "+F,"#eaf2ff","center");
+    var sc=String(rec.score||"").split(/[-:\/]/);
+    T(sc[0]||"",505,cy,"900 96px "+F,wc,"right");T(":",600,cy-6,"800 60px "+F,"#4d6690","center");T(sc[1]||"",695,cy,"900 96px "+F,"#8ea8d1","left");
+    T("+"+rec.winDelta+(l?"  /  −"+rec.loseDelta:"")+" pts",600,cy+62,"700 18px "+F,"#63b3ff","center");
+    var all=gw.concat(gl),mvp=null;all.forEach(function(s2){var r=s2.k/Math.max(1,s2.d);if(!mvp||r>mvp.r||(r===mvp.r&&s2.k>mvp.k))mvp={r:r,k:s2.k,pid:s2.pid}});
+    function col(list,px,tag,accent){
+      T(String(tag||"").toUpperCase()+" PLAYERS",px,300,"700 14px "+F,accent);
+      list.forEach(function(s2,i){var py=320+i*76,pl=state.players.find(function(y){return y.id===s2.pid}),isM=mvp&&mvp.pid===s2.pid&&all.length>1;
+        rrect(x,px,py,540,64,14);x.fillStyle="#0d1a33";x.fill();x.lineWidth=isM?2:1;x.strokeStyle=isM?"#f5c04a":"#1d2f55";x.stroke();
+        T((isM?"★ ":"")+s2.name,px+18,py+24,"700 22px "+F,isM?"#f5c04a":"#eaf2ff");
+        if(pl)T("K/D now "+(+pl.kd||0).toFixed(2),px+18,py+47,"600 13px "+F,"#8ea8d1");
+        var ratio=(s2.k/Math.max(1,s2.d));T(s2.k+" / "+s2.d,px+420,py+32,"800 26px "+F,"#eaf2ff","right");
+        T(ratio.toFixed(2),px+520,py+32,"800 24px "+F,ratio>=1?"#3ddc84":"#ff6b6b","right")})}
+    if(all.length){col(gw,40,w&&w.tag,"#3ddc84");col(gl,620,l?l.tag:rec.loseTag,"#8ea8d1")}
+    else T("No player stats were read for this scrim.",W/2,320,"600 18px "+F,"#8ea8d1","center");
+    T("K / D  ·  K/D ratio",W/2,H-52,"600 12px "+F,"#4d6690","center");
+    T("scrimfinder · toska49.github.io/Scrim-Finder-Website",W/2,H-28,"600 14px "+F,"#4d6690","center");
+    return await new Promise(function(ok){c.toBlob(function(b){ok(b)},"image/png")});
+  }
+
+  async function discord(text,force,blob){
     if(!ui.unlocked||!discordOk(ui.discord.url)||(!ui.discord.on&&!force))return false;
-    var body=JSON.stringify({username:"ScrimFinder",content:String(text).slice(0,1800),allowed_mentions:{parse:[]}});
+    var pj={username:"ScrimFinder",content:String(text).slice(0,1800),allowed_mentions:{parse:[]}};
     for(var tries=0;tries<2;tries++){
       try{
-        var r=await fetch(cleanHook(ui.discord.url)+"?wait=true",{method:"POST",headers:{"Content-Type":"application/json"},body:body});
+        var req;
+        if(blob){var fd=new FormData();fd.append("payload_json",JSON.stringify(pj));fd.append("files[0]",blob,"scrim-result.png");req={method:"POST",body:fd}}
+        else req={method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(pj)};
+        var r=await fetch(cleanHook(ui.discord.url)+"?wait=true",req);
         if(r.ok){ui.discordErr="";var a=document.getElementById("dcStatus");if(a)a.textContent="";return true}
         if(r.status===429&&!tries){var j={};try{j=await r.json()}catch(e){}await new Promise(function(ok){setTimeout(ok,Math.min(5000,Math.ceil((+j.retry_after||1)*1000)))});continue}
         dcFail(r.status===404||r.status===401?"the webhook link was deleted or is wrong (HTTP "+r.status+")":"Discord answered HTTP "+r.status);return false;
