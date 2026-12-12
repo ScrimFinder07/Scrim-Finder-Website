@@ -1134,17 +1134,18 @@ const claude={
       var nums=toks.slice(i).join(" ").match(/\d+/g).map(Number).filter(function(v){return v<=99}).slice(0,4);
       if(nums.length<3)return;
       var nm=toks.slice(0,i).join(" ").replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}!.$_-]+$/gu,"").slice(0,24);
-      if(canon(nm).length<2||nm.split(/\s+/).some(function(t){return OSTOP.test(t)})||!/\p{L}/u.test(nm))return;
+      if(i>2||canon(nm).length<2||!/^[\p{L}\p{N}][\p{L}\p{N} ._!-]{1,15}$/u.test(nm)||nm.split(/\s+/).some(function(t){return OSTOP.test(t)})||!/\p{L}/u.test(nm))return;
+      if(nums[0]>40||nums[1]>40||nums[2]>40)return;
       var near=null;rl.forEach(function(q){if(!near||Math.abs(q.li-li)<Math.abs(near.li-li))near=q});
       var key="u"+li,e=ed[key]||{};
-      out.push({key:key,name:e.name!=null?String(e.name).slice(0,24):nm,k:e.k!==undefined?e.k:nums[0],d:e.d!==undefined?e.d:nums[2],side:e.side||(near?near.side:"w")});
+      out.push({key:key,inc:e.inc!==undefined?e.inc:true,name:e.name!=null?String(e.name).slice(0,24):nm,k:e.k!==undefined?e.k:nums[0],d:e.d!==undefined?e.d:nums[2],side:e.side||(near?near.side:"w")});
     });
     return out;
   }
   function extrasHtml(r){
     var ex=ocrExtras(r);if(!ex.length)return "";var id=esc(r.id);
-    return '<div class="meta" style="margin-top:8px">Other players in the screenshot (not registered on the site). They appear on the Discord card, but their K/D is not saved. Fix a value, or clear a box to skip a player.</div><div class="pend">'+ex.map(function(x){var k=esc(x.key),a=id+'|'+k+'|';
-      return '<div class="pitem" style="padding:6px 10px"><div class="acts"><input data-ocrx="'+a+'name" maxlength="24" style="width:130px" value="'+esc(x.name)+'"> <select data-ocrx="'+a+'side"><option value="w"'+(x.side==="w"?' selected':'')+'>Winner team</option><option value="l"'+(x.side==="l"?' selected':'')+'>Loser team</option></select></div>'+
+    return '<div class="meta" style="margin-top:8px">Other players in the screenshot (not registered on the site). They appear on the Discord card, but their K/D is not saved. Untick Include or clear a box to skip a player.</div><div class="pend">'+ex.map(function(x){var k=esc(x.key),a=id+'|'+k+'|';
+      return '<div class="pitem" style="padding:6px 10px"><div class="acts"><label class="meta"><input type="checkbox" data-ocrx="'+a+'inc"'+(x.inc?' checked':'')+'> Include</label> <input data-ocrx="'+a+'name" maxlength="24" style="width:130px" value="'+esc(x.name)+'"> <select data-ocrx="'+a+'side"><option value="w"'+(x.side==="w"?' selected':'')+'>Winner team</option><option value="l"'+(x.side==="l"?' selected':'')+'>Loser team</option></select></div>'+
         '<div class="acts"><label class="meta">K <input type="number" min="0" max="99" style="width:64px" data-ocrx="'+a+'k" value="'+(x.k==null?'':esc(x.k))+'"></label> <label class="meta">D <input type="number" min="0" max="99" style="width:64px" data-ocrx="'+a+'d" value="'+(x.d==null?'':esc(x.d))+'"></label></div></div>'}).join("")+'</div>';
   }
   function ocrBlock(r){
@@ -1354,7 +1355,7 @@ const claude={
     box.querySelectorAll("[data-smap]").forEach(function(inp){inp.addEventListener("change",function(){ui.smap[inp.dataset.smap]=inp.value.trim().slice(0,30)})});
     box.querySelectorAll("[data-ocrx]").forEach(function(inp){inp.addEventListener("change",function(){
       var a=inp.dataset.ocrx.split("|"),e=ui.ocrEdit[a[0]]=ui.ocrEdit[a[0]]||{};e=e[a[1]]=e[a[1]]||{};
-      e[a[2]]=(a[2]==="k"||a[2]==="d")?(inp.value===""?null:Math.max(0,Math.min(99,Math.floor(+inp.value)))):String(inp.value).trim();paintPendingScrims();
+      e[a[2]]=a[2]==="inc"?inp.checked:(a[2]==="k"||a[2]==="d")?(inp.value===""?null:Math.max(0,Math.min(99,Math.floor(+inp.value)))):String(inp.value).trim();paintPendingScrims();
     })});
     box.querySelectorAll("[data-ocr]").forEach(function(inp){inp.addEventListener("change",function(){
       var a=inp.dataset.ocr.split("|"),v=inp.value===""?null:Math.max(0,Math.min(99,Math.floor(+inp.value)));
@@ -1378,7 +1379,7 @@ const claude={
         bumpKD(x.p,+x.k,+x.d,1);stats.push({pid:x.p.id,name:String(x.p.name||"").slice(0,30),k:+x.k,d:+x.d});
       });
       if(stats.length)rec.stats=stats;
-      var extras=ocrExtras(r).filter(function(e){return e.name&&e.k!=null&&e.d!=null&&!isNaN(e.k)&&!isNaN(e.d)});
+      var extras=ocrExtras(r).filter(function(e){return e.inc!==false&&e.name&&e.k!=null&&e.d!=null&&!isNaN(e.k)&&!isNaN(e.d)});
       if(extras.length)rec.extra=extras.map(function(e){return {name:e.name,k:+e.k,d:+e.d,side:e.side==="l"?"l":"w"}});
       state.scrims.push(rec);
       delete ui.ocrEdit[id];delete ui.ocrCache[id];
@@ -1389,7 +1390,7 @@ const claude={
       var kdLine=function(x){var q=state.players.find(function(y){return y.id===x.pid});return x.name+" "+x.k+"/"+x.d+(q?" (→ "+(+q.kd||0).toFixed(2)+")":"")},
           grp=function(tid){return stats.filter(function(x){var q=state.players.find(function(y){return y.id===x.pid});return q&&q.teamId===tid})},
           gw=grp(w.id),gl=l?grp(l.id):[],rest=stats.filter(function(x){return gw.indexOf(x)<0&&gl.indexOf(x)<0});
-      extras.forEach(function(e){var o={pid:"",name:e.name,k:+e.k,d:+e.d};(e.side==="l"&&l?gl:gw).push(o)});
+      extras.forEach(function(e,xi){var o={pid:"x"+xi,name:e.name,k:+e.k,d:+e.d};(e.side==="l"&&l?gl:gw).push(o)});
       var card=null;try{card=await scrimCard(rec,w,l,gw,gl)}catch(e){}
       discord("\u2705 Scrim approved: **"+w.tag+"** beat **"+(l?l.tag:(rec.loseTag||"—"))+"** "+rec.score+" (+"+wd+(l?" / −"+ld:"")+")"+(rec.map?"\n\uD83D\uDDFA\uFE0F Map: **"+rec.map+"**":"")+
         (gw.length?"\n**"+w.tag+"** — "+gw.map(kdLine).join(", "):"")+(gl.length?"\n**"+l.tag+"** — "+gl.map(kdLine).join(", "):"")+(rest.length?"\nK/D: "+rest.map(kdLine).join(", "):""),false,card);

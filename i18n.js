@@ -920,7 +920,10 @@ var D=[
 /* extra */
 ["Other players in the screenshot (not registered on the site). They appear on the Discord card, but their K/D is not saved. Fix a value, or clear a box to skip a player.","Ekran görüntüsündeki diğer oyuncular (sitede kayıtlı değil). Discord kartında görünürler ama K/D'leri kaydedilmez. Bir değeri düzelt ya da kutuyu boşaltıp oyuncuyu atla.","Другие игроки на скриншоте (не зарегистрированы на сайте). Они попадут в карточку Discord, но их K/D не сохраняется. Исправьте значение или очистите поле, чтобы пропустить игрока."],
 ["Winner team","Kazanan takım","Команда-победитель"],
-["Loser team","Kaybeden takım","Команда-проигравший"]
+["Loser team","Kaybeden takım","Команда-проигравший"],
+/* extra */
+["Other players in the screenshot (not registered on the site). They appear on the Discord card, but their K/D is not saved. Untick Include or clear a box to skip a player.","Ekran görüntüsündeki diğer oyuncular (sitede kayıtlı değil). Discord kartında görünürler ama K/D'leri kaydedilmez. Atlamak için Dahil et işaretini kaldır ya da bir kutuyu boşalt.","Другие игроки на скриншоте (не зарегистрированы на сайте). Они попадут в карточку Discord, но их K/D не сохраняется. Снимите «Включить» или очистите поле, чтобы пропустить игрока."],
+["Include","Dahil et","Включить"]
 ];
 var MON=[["January","Ocak","Январь"],["February","Şubat","Февраль"],["March","Mart","Март"],["April","Nisan","Апрель"],["May","Mayıs","Май"],["June","Haziran","Июнь"],["July","Temmuz","Июль"],["August","Ağustos","Август"],["September","Eylül","Сентябрь"],["October","Ekim","Октябрь"],["November","Kasım","Ноябрь"],["December","Aralık","Декабрь"]];
 function F(f){return f;}
