@@ -1117,7 +1117,15 @@ const claude={
         '<button class="btn sm" data-vplayer="'+esc(r.id)+'" type="button">Verify Player</button>'+reasonSel(r.id)+
         '<button class="btn danger sm" data-rplayer="'+esc(r.id)+'" type="button">Reject</button></div></div>'}).join("")+'</div>';
   }
+  var MAPS=["Sandstone","Province","Rust","Zone 9","Breeze","Dune","Hanami","Sakura","Bridge","Dome","Cable","Arena","Skyfall","Santorini","Yard","Station"];
+  function detectMap(t){var T=String(t||"").toLowerCase().replace(/[^a-z0-9 ]+/g," ");for(var i=0;i<MAPS.length;i++){if(new RegExp("(^| )"+MAPS[i].toLowerCase()+"( |$)").test(T))return MAPS[i]}return ""}
+  ui.smap=ui.smap||{};
+  function mapOf(r){var v=ui.smap[r.id];return String(v!=null?v:(r.map||detectMap(ocrTextOf(r)))||"").trim().slice(0,30)}
   function ocrBlock(r){
+    var h=ocrBlock0(r);if(!ocrTextOf(r))return h;
+    return '<div class="acts"><label class="meta">Map <input data-smap="'+esc(r.id)+'" list="mapList" maxlength="30" style="width:150px" value="'+esc(mapOf(r))+'" placeholder="not detected"></label><datalist id="mapList">'+MAPS.map(function(m){return '<option value="'+m+'">'}).join("")+'</datalist></div>'+h;
+  }
+  function ocrBlock0(r){
     var id=esc(r.id),txt=ocrTextOf(r);
     if(!txt)return '<div class="meta">The screenshot has not been read yet. <button class="btn ghost sm" data-socr="'+id+'" type="button">Read screenshot</button></div>';
     var rows=ocrRows(r);
@@ -1317,6 +1325,7 @@ const claude={
       catch(e){toast((e&&e.message)||"Could not read the screenshot.",true)}
       paintPendingScrims();
     })});
+    box.querySelectorAll("[data-smap]").forEach(function(inp){inp.addEventListener("change",function(){ui.smap[inp.dataset.smap]=inp.value.trim().slice(0,30)})});
     box.querySelectorAll("[data-ocr]").forEach(function(inp){inp.addEventListener("change",function(){
       var a=inp.dataset.ocr.split("|"),v=inp.value===""?null:Math.max(0,Math.min(99,Math.floor(+inp.value)));
       var e=ui.ocrEdit[a[0]]=ui.ocrEdit[a[0]]||{};e=e[a[1]]=e[a[1]]||{};e[a[2]]=v;paintPendingScrims();
@@ -1332,6 +1341,7 @@ const claude={
       var wd=WIN_POINTS,ld=l?Math.min(LOSS_POINTS,Math.max(0,+l.points||0)):0;w.wins=(+w.wins||0)+1;w.points=(+w.points||0)+wd;if(l){l.losses=(+l.losses||0)+1;l.points=(+l.points||0)-ld}
       var rec={id:uid("s"),winnerId:w.id,loserId:l?l.id:"",winTag:w.tag,loseTag:l?l.tag:String(r.loseTag||"").toUpperCase().slice(0,5),score:String(r.score||"").slice(0,9),date:Date.now(),winDelta:wd,loseDelta:ld};
       if(r.ssHash)rec.ssHash=r.ssHash;
+      var smap=mapOf(r);if(smap)rec.map=smap;
       var stats=[];
       ocrRows(r).forEach(function(x){
         if(x.k==null||x.d==null||isNaN(x.k)||isNaN(x.d))return;
@@ -1344,7 +1354,11 @@ const claude={
       rerender();
       if(validShot(r.ss)){try{rec.ssId=await uploadDataImg(r.ss);rerender()}catch(e){toast("Scrim approved, but the screenshot could not be saved.",true)}}
       await save("Scrim approved");
-      discord("\u2705 Scrim approved: **"+w.tag+"** beat **"+(l?l.tag:(rec.loseTag||"—"))+"** "+rec.score+" (+"+wd+(l?" / −"+ld:"")+")"+(stats.length?"\nK/D: "+stats.slice(0,6).map(function(x){var q=state.players.find(function(y){return y.id===x.pid});return x.name+" "+x.k+"/"+x.d+(q?" (→ "+(+q.kd||0).toFixed(2)+")":"")}).join(", "):""));
+      var kdLine=function(x){var q=state.players.find(function(y){return y.id===x.pid});return x.name+" "+x.k+"/"+x.d+(q?" (→ "+(+q.kd||0).toFixed(2)+")":"")},
+          grp=function(tid){return stats.filter(function(x){var q=state.players.find(function(y){return y.id===x.pid});return q&&q.teamId===tid})},
+          gw=grp(w.id),gl=l?grp(l.id):[],rest=stats.filter(function(x){return gw.indexOf(x)<0&&gl.indexOf(x)<0});
+      discord("\u2705 Scrim approved: **"+w.tag+"** beat **"+(l?l.tag:(rec.loseTag||"—"))+"** "+rec.score+" (+"+wd+(l?" / −"+ld:"")+")"+(rec.map?"\n\uD83D\uDDFA\uFE0F Map: **"+rec.map+"**":"")+
+        (gw.length?"\n**"+w.tag+"** — "+gw.map(kdLine).join(", "):"")+(gl.length?"\n**"+l.tag+"** — "+gl.map(kdLine).join(", "):"")+(rest.length?"\nK/D: "+rest.map(kdLine).join(", "):""));
       if(l)closeMatchesFor(String(w.tag||"").toUpperCase(),String(l.tag||"").toUpperCase());
       try{await removeSub("scrimSubmissions",id)}catch(e){toast("Scrim approved, but the request could not be removed from the inbox.",true)}
     })});
