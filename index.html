@@ -1422,7 +1422,8 @@ const claude={
       rerender();
       if(validPng(r.logo)){try{nt.logoId=await uploadDataPng(r.logo);rerender()}catch(e){toast("Team verified, but the logo could not be saved.",true)}}
       await save("Team verified");
-      discord("\uD83C\uDD95 Team verified: **"+nt.name+"** ["+nt.tag+"] · "+nt.tier);
+      var tcd=null;try{tcd=await teamCard(nt)}catch(e){}
+      discord("\uD83C\uDD95 Team verified: **"+nt.name+"** ["+nt.tag+"] · "+nt.tier,false,tcd);
       try{await removeSub("submissions",id)}catch(e){toast("Team verified, but the registration could not be removed from the inbox.",true)}
     })});
     box.querySelectorAll("[data-reject]").forEach(function(b){b.addEventListener("click",async function(){
@@ -1480,6 +1481,9 @@ const claude={
       var dpl=dupShot(r);if(dpl){toast(dpl+" Reject it instead.",true);return}
       if(!w){toast("The winner tag must match a team on the site.",true);return}
       if(l&&w.id===l.id){toast("Winner and loser are the same team.",true);return}
+      var rk0=rankMap(),pv={},kd0={};
+      [w,l].forEach(function(t){if(t)pv[t.id]={wins:+t.wins||0,losses:+t.losses||0,points:+t.points||0,rank:rk0[t.id]}});
+      state.players.forEach(function(p){kd0[p.id]=+p.kd||0});
       var wd=WIN_POINTS,ld=l?Math.min(LOSS_POINTS,Math.max(0,+l.points||0)):0;w.wins=(+w.wins||0)+1;w.points=(+w.points||0)+wd;if(l){l.losses=(+l.losses||0)+1;l.points=(+l.points||0)-ld}
       var rec={id:uid("s"),winnerId:w.id,loserId:l?l.id:"",winTag:w.tag,loseTag:l?l.tag:String(r.loseTag||"").toUpperCase().slice(0,5),score:String(r.score||"").slice(0,9),date:Date.now(),winDelta:wd,loseDelta:ld};
       if(r.ssHash)rec.ssHash=r.ssHash;
@@ -1509,6 +1513,17 @@ const claude={
       var card=null;try{card=await scrimCard(rec,w,l,gw,gl)}catch(e){}
       discord("\u2705 Scrim approved: **"+w.tag+"** beat **"+(l?l.tag:(rec.loseTag||"—"))+"** "+rec.score+" (+"+wd+(l?" / −"+ld:"")+")"+(rec.map?"\n\uD83D\uDDFA\uFE0F Map: **"+rec.map+"**":"")+
         (gw.length?"\n**"+w.tag+"** — "+gw.map(kdLine).join(", "):"")+(gl.length?"\n**"+l.tag+"** — "+gl.map(kdLine).join(", "):"")+(rest.length?"\nK/D: "+rest.map(kdLine).join(", "):""),false,card);
+      /* follow-up cards: updated team stats and changed player K/D */
+      try{
+        var rk1=rankMap(),pause=function(){return new Promise(function(z){setTimeout(z,900)})};
+        for(var ti=0,tl=[w,l];ti<tl.length;ti++){var tt=tl[ti];if(!tt)continue;
+          var tcb=await teamCard(tt,{title:"TEAM STATS UPDATED",prev:pv[tt.id],rank:rk1});
+          await pause();await discord("\uD83D\uDCCA Stats updated: **"+tt.name+"** ["+tt.tag+"]",false,tcb)}
+        for(var si=0;si<stats.length;si++){var sp=state.players.find(function(y){return y.id===stats[si].pid});if(!sp)continue;
+          var st=state.teams.find(function(y){return y.id===(sp.team||sp.teamId)});
+          var pcb=await playerCard(sp,st,{title:"K/D UPDATED",prevKd:kd0[sp.id]});
+          await pause();await discord("\uD83C\uDFAF K/D updated: **"+sp.name+"** "+(kd0[sp.id]||0).toFixed(2)+" → "+(+sp.kd||0).toFixed(2),false,pcb)}
+      }catch(e){}
       if(l)closeMatchesFor(String(w.tag||"").toUpperCase(),String(l.tag||"").toUpperCase());
       try{await removeSub("scrimSubmissions",id)}catch(e){toast("Scrim approved, but the request could not be removed from the inbox.",true)}
     })});
@@ -2205,7 +2220,8 @@ const claude={
     T("scrimfinder · toska49.github.io/Scrim-Finder-Website",W/2,H-30,"600 14px "+F,"#4d6690","center");
     return await new Promise(function(ok){c.toBlob(function(b){ok(b)},"image/png")});
   }
-  async function playerCard(p,t){
+  async function playerCard(p,t,o){
+    o=o||{};
     try{if(document.fonts&&document.fonts.ready)await document.fonts.ready}catch(e){}
     var F="'Exo 2','Segoe UI',Roboto,Arial,sans-serif",W=1200,H=640;
     var c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d");
@@ -2217,7 +2233,7 @@ const claude={
     if(lg[0]){x.save();x.globalAlpha=.06;var lh=560,lw=lh*lg[0].width/lg[0].height;x.drawImage(lg[0],W/2-lw/2+120,H/2-lh/2,lw,lh);x.restore()}
     var tb=x.createLinearGradient(0,0,W,0);tb.addColorStop(0,"#3ddc84");tb.addColorStop(1,"#3d8cff");x.fillStyle=tb;x.fillRect(0,0,W,6);
     if(lg[0])x.drawImage(lg[0],36,26,36,37);
-    T("SCRIMFINDER",84,38,"800 22px "+F,"#fff");T("NEW PLAYER REGISTERED",84,60,"700 12px "+F,"#5aa8ff");
+    T("SCRIMFINDER",84,38,"800 22px "+F,"#fff");T(o.title||"NEW PLAYER REGISTERED",84,60,"700 12px "+F,"#5aa8ff");
     var tier=String(p.tier||"T3"),tcol={T1:"#ffd54a",T2:"#c0c8d8",T3:"#e08a4a"}[tier]||"#8fa3c8";
     /* left profile panel */
     x.fillStyle="rgba(255,255,255,.04)";rrect(x,40,100,330,490,22);x.fill();x.strokeStyle="rgba(255,255,255,.10)";x.lineWidth=2;x.stroke();
@@ -2244,7 +2260,54 @@ const claude={
     tiles.forEach(function(r,i){var tx=410+(i%2)*380,ty=268+Math.floor(i/2)*150;
       x.fillStyle="rgba(255,255,255,.05)";rrect(x,tx,ty,370,130,18);x.fill();x.strokeStyle="rgba(255,255,255,.10)";x.stroke();
       T(r[0],tx+28,ty+34,"700 15px "+F,"#7f93b8");
-      x.save();x.shadowColor=r[2];x.shadowBlur=18;T(r[1],tx+28,ty+84,"800 54px "+F,r[2]);x.restore()});
+      x.save();x.shadowColor=r[2];x.shadowBlur=18;T(r[1],tx+28,ty+84,"800 54px "+F,r[2]);x.restore();
+      if(i===1&&o.prevKd!=null&&p.kd&&Math.abs(+p.kd-o.prevKd)>=.005){var dd=+p.kd-o.prevKd;T((dd>0?"▲ +":"▼ ")+Math.abs(dd).toFixed(2),tx+342,ty+84,"800 26px "+F,dd>0?"#3ddc84":"#ff6b6b","right")}});
+    x.fillStyle="rgba(255,255,255,.12)";x.fillRect(40,H-26,W-80,1);
+    T("scrimfinder · toska49.github.io/Scrim-Finder-Website",W/2,H-12,"600 13px "+F,"#5d7096","center");
+    return await new Promise(function(ok){c.toBlob(function(b){ok(b)},"image/png")});
+  }
+  function rankMap(){var m={};state.teams.filter(function(t){return t.verified!==false}).slice().sort(function(a,b){return (+b.points||0)-(+a.points||0)||(+b.wins||0)-(+a.wins||0)}).forEach(function(t,i){m[t.id]=i+1});return m}
+  async function teamCard(t,o){
+    o=o||{};
+    try{if(document.fonts&&document.fonts.ready)await document.fonts.ready}catch(e){}
+    var F="'Exo 2','Segoe UI',Roboto,Arial,sans-serif",W=1200,H=640;
+    var c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d");
+    var T=function(s,px,py,font,col,al){x.font=font;x.fillStyle=col;x.textAlign=al||"left";x.textBaseline="middle";x.fillText(s,px,py)};
+    var lg=await Promise.all([cardImg("sf-laurel.png"),cardImg(t.logoId?logoUrl(t.logoId):"")]);
+    var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#0b1630");g.addColorStop(.6,"#08101f");g.addColorStop(1,"#040813");x.fillStyle=g;x.fillRect(0,0,W,H);
+    var ga=x.createRadialGradient(230,260,0,230,260,480);ga.addColorStop(0,"rgba(61,220,132,.16)");ga.addColorStop(1,"rgba(61,220,132,0)");x.fillStyle=ga;x.fillRect(0,0,W,H);
+    var gb=x.createRadialGradient(1000,520,0,1000,520,520);gb.addColorStop(0,"rgba(61,140,255,.16)");gb.addColorStop(1,"rgba(61,140,255,0)");x.fillStyle=gb;x.fillRect(0,0,W,H);
+    if(lg[0]){x.save();x.globalAlpha=.06;var lh=560,lw=lh*lg[0].width/lg[0].height;x.drawImage(lg[0],W/2-lw/2+120,H/2-lh/2,lw,lh);x.restore()}
+    var tb=x.createLinearGradient(0,0,W,0);tb.addColorStop(0,"#3ddc84");tb.addColorStop(1,"#3d8cff");x.fillStyle=tb;x.fillRect(0,0,W,6);
+    if(lg[0])x.drawImage(lg[0],36,26,36,37);
+    T("SCRIMFINDER",84,38,"800 22px "+F,"#fff");T(o.title||"NEW TEAM REGISTERED",84,60,"700 12px "+F,"#5aa8ff");
+    var tier=String(t.tier||"T3"),tcol={T1:"#ffd54a",T2:"#c0c8d8",T3:"#e08a4a"}[tier]||"#8fa3c8";
+    x.fillStyle="rgba(255,255,255,.04)";rrect(x,40,100,330,490,22);x.fill();x.strokeStyle="rgba(255,255,255,.10)";x.lineWidth=2;x.stroke();
+    var cx=205,cy=250;x.save();x.shadowColor=tcol;x.shadowBlur=36;x.fillStyle="#0e1b38";x.beginPath();x.arc(cx,cy,92,0,7);x.fill();x.restore();
+    if(lg[1]){x.save();x.beginPath();x.arc(cx,cy,86,0,7);x.clip();var iw=lg[1].width,ih=lg[1].height,k=Math.min(172/iw,172/ih);x.drawImage(lg[1],cx-iw*k/2,cy-ih*k/2,iw*k,ih*k);x.restore()}
+    else T(String(t.tag||"").slice(0,4),cx,cy+3,"800 54px "+F,"#fff","center");
+    x.lineWidth=6;x.strokeStyle=tcol;x.beginPath();x.arc(cx,cy,92,0,7);x.stroke();
+    var nm=String(t.name||"?"),fs=36;x.font="800 "+fs+"px "+F;while(x.measureText(nm).width>290&&fs>18){fs-=2;x.font="800 "+fs+"px "+F}
+    T(nm,cx,396,"800 "+fs+"px "+F,"#fff","center");
+    T("["+String(t.tag||"")+"]",cx,428,"700 20px "+F,"#7f93b8","center");
+    x.fillStyle=tcol;rrect(x,cx-40,452,80,32,16);x.fill();T(tier,cx,468,"800 18px "+F,"#0b1020","center");
+    [["Region",t.region||"—"],["Owner",t.ownerNick||"—"]].forEach(function(r,i){var y=520+i*30;T(r[0],70,y,"600 15px "+F,"#7f93b8");T(String(r[1]).slice(0,22),340,y,"700 16px "+F,"#e8eefc","right")});
+    var pr=o.prev||{},wins=+t.wins||0,loss=+t.losses||0,pts=+t.points||0,tot=wins+loss,rk=(o.rank||rankMap())[t.id]||0;
+    var dl=function(a,b,fmt){if(b==null||a===b)return null;var d=a-b;return {s:(d>0?"▲ +":"▼ ")+(fmt?fmt(Math.abs(d)):Math.abs(d)),c:d>0?"#3ddc84":"#ff6b6b"}};
+    var rdl=pr.rank&&rk&&pr.rank!==rk?{s:(rk<pr.rank?"▲ +":"▼ ")+Math.abs(pr.rank-rk),c:rk<pr.rank?"#3ddc84":"#ff6b6b"}:null;
+    var tiles=[["POINTS",String(pts),"#e8eefc",dl(pts,pr.points)],["RANK",rk?"#"+rk:"—","#ffd54a",rdl],["WINS / LOSSES",wins+" / "+loss,"#3ddc84",null],["WIN RATE",tot?Math.round(wins/tot*100)+"%":"—","#5aa8ff",null]];
+    tiles.forEach(function(r,i){var tx=410+(i%2)*380,ty=100+Math.floor(i/2)*150;
+      x.fillStyle="rgba(255,255,255,.05)";rrect(x,tx,ty,370,130,18);x.fill();x.strokeStyle="rgba(255,255,255,.10)";x.stroke();
+      T(r[0],tx+28,ty+34,"700 15px "+F,"#7f93b8");
+      x.save();x.shadowColor=r[2];x.shadowBlur=18;T(r[1],tx+28,ty+84,"800 54px "+F,r[2]);x.restore();
+      if(r[3])T(r[3].s,tx+342,ty+84,"800 26px "+F,r[3].c,"right")});
+    /* roster */
+    var pl=state.players.filter(function(p){return p.team===t.id||p.teamId===t.id});
+    T("ROSTER ("+pl.length+")",410,418,"700 14px "+F,"#7f93b8");
+    x.fillStyle="rgba(255,255,255,.05)";rrect(x,410,436,750,154,18);x.fill();x.strokeStyle="rgba(255,255,255,.10)";x.stroke();
+    if(!pl.length)T("No players yet",440,513,"600 18px "+F,"#7f93b8");
+    pl.slice(0,6).forEach(function(p,i){var px=436+(i%3)*242,py=470+Math.floor(i/3)*60;
+      T(String(p.name).slice(0,14),px,py,"700 19px "+F,"#fff");T("K/D "+((+p.kd||0)?(+p.kd).toFixed(2):"—"),px,py+22,"600 14px "+F,(+p.kd>=1?"#3ddc84":"#8fa3c8"))});
     x.fillStyle="rgba(255,255,255,.12)";x.fillRect(40,H-26,W-80,1);
     T("scrimfinder · toska49.github.io/Scrim-Finder-Website",W/2,H-12,"600 13px "+F,"#5d7096","center");
     return await new Promise(function(ok){c.toBlob(function(b){ok(b)},"image/png")});
