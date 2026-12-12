@@ -2226,7 +2226,7 @@ const claude={
     var F="'Exo 2','Segoe UI',Roboto,Arial,sans-serif",W=1200,H=640;
     var c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d");
     var T=function(s,px,py,font,col,al){x.font=font;x.fillStyle=col;x.textAlign=al||"left";x.textBaseline="middle";x.fillText(s,px,py)};
-    var lg=await Promise.all([cardImg("sf-laurel.png"),cardImg(t&&t.logoId?logoUrl(t.logoId):""),cardImg(playerPhoto(p))]);
+    var lg=await Promise.all([cardImg("sf-laurel.png"),cardImg(t&&t.logoId?logoUrl(t.logoId):""),cardImg(o.noPhoto?"":playerPhoto(p))]);
     var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#0b1630");g.addColorStop(.6,"#08101f");g.addColorStop(1,"#040813");x.fillStyle=g;x.fillRect(0,0,W,H);
     var ga=x.createRadialGradient(230,260,0,230,260,480);ga.addColorStop(0,"rgba(61,140,255,.20)");ga.addColorStop(1,"rgba(61,140,255,0)");x.fillStyle=ga;x.fillRect(0,0,W,H);
     var gb=x.createRadialGradient(1000,520,0,1000,520,520);gb.addColorStop(0,"rgba(61,220,132,.12)");gb.addColorStop(1,"rgba(61,220,132,0)");x.fillStyle=gb;x.fillRect(0,0,W,H);
@@ -2264,7 +2264,8 @@ const claude={
       if(i===1&&o.prevKd!=null&&p.kd&&Math.abs(+p.kd-o.prevKd)>=.005){var dd=+p.kd-o.prevKd;T((dd>0?"▲ +":"▼ ")+Math.abs(dd).toFixed(2),tx+342,ty+84,"800 26px "+F,dd>0?"#3ddc84":"#ff6b6b","right")}});
     x.fillStyle="rgba(255,255,255,.12)";x.fillRect(40,H-26,W-80,1);
     T("scrimfinder · toska49.github.io/Scrim-Finder-Website",W/2,H-12,"600 13px "+F,"#5d7096","center");
-    return await new Promise(function(ok){c.toBlob(function(b){ok(b)},"image/png")});
+    try{return await new Promise(function(ok,no){c.toBlob(function(b){b?ok(b):no(new Error("empty image"))},"image/png")})}
+    catch(e){if(!o.noPhoto){o.noPhoto=1;return playerCard(p,t,o)}throw e}
   }
   function rankMap(){var m={};state.teams.filter(function(t){return t.verified!==false}).slice().sort(function(a,b){return (+b.points||0)-(+a.points||0)||(+b.wins||0)-(+a.wins||0)}).forEach(function(t,i){m[t.id]=i+1});return m}
   async function teamCard(t,o){
@@ -3158,11 +3159,14 @@ const claude={
         var pause=function(){return new Promise(function(z){setTimeout(z,900)})},ok=true;
         var rec={score:"13-5",date:Date.now(),winDelta:25,loseDelta:0,winTag:t1.tag,loseTag:t2.tag,map:"Test"};
         var gw=[{pid:pl.id,name:pl.name,k:20,d:10}],gl=[{pid:"x0",name:"Opponent",k:8,d:14}];
-        ok=await discord("\uD83E\uDDEA TEST: scrim card",true,await scrimCard(rec,t1,t2,gw,gl))&&ok;await pause();
-        ok=await discord("\uD83E\uDDEA TEST: team registered card",true,await teamCard(t1))&&ok;await pause();
-        ok=await discord("\uD83E\uDDEA TEST: team stats updated card",true,await teamCard(t1,{title:"TEAM STATS UPDATED",prev:{points:(+t1.points||0)-25,rank:2,wins:(+t1.wins||0)-1,losses:+t1.losses||0}}))&&ok;await pause();
-        ok=await discord("\uD83E\uDDEA TEST: player registered card",true,await playerCard(pl,state.teams.find(function(x){return x.id===pl.team})))&&ok;await pause();
-        ok=await discord("\uD83E\uDDEA TEST: player K/D updated card",true,await playerCard(pl,state.teams.find(function(x){return x.id===pl.team}),{title:"K/D UPDATED",prevKd:(+pl.kd||1)-0.1}))&&ok;
+        var steps=[["scrim",function(){return scrimCard(rec,t1,t2,gw,gl)}],["team",function(){return teamCard(t1)}],["team stats",function(){return teamCard(t1,{title:"TEAM STATS UPDATED",prev:{points:(+t1.points||0)-25,rank:2,wins:(+t1.wins||0)-1,losses:+t1.losses||0}})}],
+          ["player",function(){return playerCard(pl,state.teams.find(function(x){return x.id===pl.team}))}],["player K/D",function(){return playerCard(pl,state.teams.find(function(x){return x.id===pl.team}),{title:"K/D UPDATED",prevKd:(+pl.kd||1)-0.1})}]],bad=[];
+        for(var si=0;si<steps.length;si++){
+          try{var img=await steps[si][1]();var sent=await discord("\uD83E\uDDEA TEST: "+steps[si][0]+" card",true,img);if(!sent)bad.push(steps[si][0]+" (Discord refused)")}
+          catch(er){bad.push(steps[si][0]+": "+(er&&er.message?er.message:er))}
+          await pause();
+        }
+        ok=!bad.length;if(bad.length){toast("Not sent: "+bad.join(" | "),true);ui.discord.url=old;return}
         toast(ok?"Test cards sent":"Some cards could not be sent",!ok);
       }catch(e){toast("Could not send the test cards",true)}
       ui.discord.url=old;
