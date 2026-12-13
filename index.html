@@ -1429,7 +1429,7 @@ const claude={
       rerender();
       if(validPng(r.logo)){try{nt.logoId=await uploadDataPng(r.logo);rerender()}catch(e){toast("Team verified, but the logo could not be saved.",true)}}
       await save("Team verified");
-      var tcd=null;try{tcd=await teamCard(nt)}catch(e){}
+      var tcd=null;try{tcd=await teamCardImg(nt)}catch(e){}
       discord("\uD83C\uDD95 Team verified: **"+nt.name+"** ["+nt.tag+"] · "+nt.tier,false,tcd);
       try{await removeSub("submissions",id)}catch(e){toast("Team verified, but the registration could not be removed from the inbox.",true)}
     })});
@@ -1450,7 +1450,7 @@ const claude={
       ui.pendingP=ui.pendingP.filter(function(x){return x.id!==id});
       rerender();
       await save("Player verified");
-      var np=state.players[state.players.length-1],pc=null;try{pc=await playerCard(np,t)}catch(e){}
+      var np=state.players[state.players.length-1],pc=null;try{pc=await playerCardImg(np,t)}catch(e){}
       discord("\uD83C\uDD95 Player verified: **"+String(r.name||"").slice(0,30)+"** · "+tier+(t?" · ["+t.tag+"]":""),false,pc);
       try{await removeSub("playerSubmissions",id)}catch(e){toast("Player verified, but the request could not be removed from the inbox.",true)}
     })});
@@ -1524,11 +1524,11 @@ const claude={
       try{
         var rk1=rankMap(),pause=function(){return new Promise(function(z){setTimeout(z,900)})};
         for(var ti=0,tl=[w,l];ti<tl.length;ti++){var tt=tl[ti];if(!tt)continue;
-          var tcb=await teamCard(tt,{title:"TEAM STATS UPDATED",prev:pv[tt.id],rank:rk1});
+          var tcb=await teamCardImg(tt,{title:"TEAM STATS UPDATED",prev:pv[tt.id],rank:rk1});
           await pause();await discord("\uD83D\uDCCA Stats updated: **"+tt.name+"** ["+tt.tag+"]",false,tcb)}
         for(var si=0;si<stats.length;si++){var sp=state.players.find(function(y){return y.id===stats[si].pid});if(!sp)continue;
           var st=state.teams.find(function(y){return y.id===(sp.team||sp.teamId)});
-          var pcb=await playerCard(sp,st,{title:"K/D UPDATED",prevKd:kd0[sp.id]});
+          var pcb=await playerCardImg(sp,st,{title:"K/D UPDATED",prevKd:kd0[sp.id]});
           await pause();await discord("\uD83C\uDFAF K/D updated: **"+sp.name+"** "+(kd0[sp.id]||0).toFixed(2)+" → "+(+sp.kd||0).toFixed(2),false,pcb)}
       }catch(e){}
       if(l)closeMatchesFor(String(w.tag||"").toUpperCase(),String(l.tag||"").toUpperCase());
@@ -2248,7 +2248,7 @@ const claude={
     T("scrimfinder · toska49.github.io/Scrim-Finder-Website",W/2,H-30,"600 14px "+F,"#4d6690","center");
     return await new Promise(function(ok){c.toBlob(function(b){ok(b)},"image/png")});
   }
-  async function playerCard(p,t,o){
+  async function playerCardImg(p,t,o){
     o=o||{};
     try{if(document.fonts&&document.fonts.ready)await document.fonts.ready}catch(e){}
     var F="'Exo 2','Segoe UI',Roboto,Arial,sans-serif",W=1200,H=640;
@@ -2293,10 +2293,10 @@ const claude={
     x.fillStyle="rgba(255,255,255,.12)";x.fillRect(40,H-26,W-80,1);
     T("scrimfinder · toska49.github.io/Scrim-Finder-Website",W/2,H-12,"600 13px "+F,"#5d7096","center");
     try{return await new Promise(function(ok,no){c.toBlob(function(b){b?ok(b):no(new Error("empty image"))},"image/png")})}
-    catch(e){if(!o.noPhoto){o.noPhoto=1;return playerCard(p,t,o)}throw e}
+    catch(e){if(!o.noPhoto){o.noPhoto=1;return playerCardImg(p,t,o)}throw e}
   }
   function rankMap(){var m={};state.teams.filter(function(t){return t.verified!==false}).slice().sort(function(a,b){return (+b.points||0)-(+a.points||0)||(+b.wins||0)-(+a.wins||0)}).forEach(function(t,i){m[t.id]=i+1});return m}
-  async function teamCard(t,o){
+  async function teamCardImg(t,o){
     o=o||{};
     try{if(document.fonts&&document.fonts.ready)await document.fonts.ready}catch(e){}
     var F="'Exo 2','Segoe UI',Roboto,Arial,sans-serif",W=1200,H=640;
@@ -3258,8 +3258,8 @@ const claude={
         var pause=function(){return new Promise(function(z){setTimeout(z,900)})},ok=true;
         var rec={score:"13-5",date:Date.now(),winDelta:25,loseDelta:0,winTag:t1.tag,loseTag:t2.tag,map:"Test"};
         var gw=[{pid:pl.id,name:pl.name,k:20,d:10}],gl=[{pid:"x0",name:"Opponent",k:8,d:14}];
-        var steps=[["scrim",function(){return scrimCard(rec,t1,t2,gw,gl)}],["team",function(){return teamCard(t1)}],["team stats",function(){return teamCard(t1,{title:"TEAM STATS UPDATED",prev:{points:(+t1.points||0)-25,rank:2,wins:(+t1.wins||0)-1,losses:+t1.losses||0}})}],
-          ["player",function(){return playerCard(pl,state.teams.find(function(x){return x.id===pl.team}))}],["player K/D",function(){return playerCard(pl,state.teams.find(function(x){return x.id===pl.team}),{title:"K/D UPDATED",prevKd:(+pl.kd||1)-0.1})}]],bad=[];
+        var steps=[["scrim",function(){return scrimCard(rec,t1,t2,gw,gl)}],["team",function(){return teamCardImg(t1)}],["team stats",function(){return teamCardImg(t1,{title:"TEAM STATS UPDATED",prev:{points:(+t1.points||0)-25,rank:2,wins:(+t1.wins||0)-1,losses:+t1.losses||0}})}],
+          ["player",function(){return playerCardImg(pl,state.teams.find(function(x){return x.id===pl.team}))}],["player K/D",function(){return playerCardImg(pl,state.teams.find(function(x){return x.id===pl.team}),{title:"K/D UPDATED",prevKd:(+pl.kd||1)-0.1})}]],bad=[];
         for(var si=0;si<steps.length;si++){
           try{var img=await steps[si][1]();var sent=await discord("\uD83E\uDDEA TEST: "+steps[si][0]+" card",true,img);if(sent)trackTest();if(!sent)bad.push(steps[si][0]+" (Discord refused)")}
           catch(er){bad.push(steps[si][0]+": "+(er&&er.message?er.message:er))}
@@ -3477,7 +3477,7 @@ const claude={
       state.players.push({id:uid("p"),name:f.get("name").trim(),role:f.get("role").trim()||"Flex",gameId:f.get("gameId").trim(),verified:true,team:f.get("team"),tier:f.get("tier"),kd:+f.get("kd")||0,photoId:pid||""});
       var np2=state.players[state.players.length-1],tt=state.teams.find(function(x){return x.id===np2.team});
       rerender();save("Player added");
-      playerCard(np2,tt).then(function(pc){discord("\uD83C\uDD95 Player added: **"+np2.name+"** · "+np2.tier+(tt?" · ["+tt.tag+"]":""),false,pc)}).catch(function(){})});
+      playerCardImg(np2,tt).then(function(pc){discord("\uD83C\uDD95 Player added: **"+np2.name+"** · "+np2.tier+(tt?" · ["+tt.tag+"]":""),false,pc)}).catch(function(){})});
     app.querySelectorAll("[data-ttier]").forEach(function(s){s.addEventListener("change",function(){var t=state.teams.find(function(x){return x.id===s.dataset.ttier});t.tier=s.value;rerender();save("Tier updated")})});
     app.querySelectorAll("[data-pteam]").forEach(function(s){s.addEventListener("change",function(){var p=state.players.find(function(x){return x.id===s.dataset.pteam});if(!p)return;p.team=s.value;rerender();save("Player assigned")})});
     app.querySelectorAll("[data-ptier]").forEach(function(s){s.addEventListener("change",function(){var p=state.players.find(function(x){return x.id===s.dataset.ptier});p.tier=s.value;rerender();save("Tier updated")})});
