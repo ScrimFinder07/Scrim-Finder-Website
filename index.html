@@ -2375,7 +2375,7 @@ const claude={
     return '<p class="note">New registrations, approved scrims, verified teams and players, new events and each season\'s champion are posted to your Discord channel. Messages are sent from an admin\'s browser, so at least one admin must be signed in with the site open (any page). Create the link in Discord: channel settings &rarr; Integrations &rarr; Webhooks.</p>'+
       '<div class="f"><label>Webhook link<input id="dcUrl" type="url" autocomplete="off" placeholder="https://discord.com/api/webhooks/..." value="'+esc(d.url)+'"></label>'+
       '<label><input id="dcOn" type="checkbox"'+(d.on?' checked':'')+'> Send notifications</label></div>'+
-      '<p class="err" id="dcStatus" role="status">'+(ui.discordErr?'Last Discord error: '+esc(ui.discordErr):'')+'</p><div class="acts"><button class="btn sm" type="button" data-act="dcsave">Save</button> <button class="btn ghost sm" type="button" data-act="dctest">Send test message</button> <button class="btn ghost sm" type="button" data-act="dccards">Send test cards</button></div>';
+      '<p class="err" id="dcStatus" role="status">'+(ui.discordErr?'Last Discord error: '+esc(ui.discordErr):'')+'</p><div class="acts"><button class="btn sm" type="button" data-act="dcsave">Save</button> <button class="btn ghost sm" type="button" data-act="dctest">Send test message</button> <button class="btn ghost sm" type="button" data-act="dccards">Send test cards</button> <button class="btn ghost sm" type="button" data-act="dcscrim">Send test scrim (SF 13-0)</button></div>';
   }
   function watchNew(kind,list,fmt){
     var seen=ui.seen[kind];
@@ -3207,6 +3207,21 @@ const claude={
       var u=((document.getElementById("dcUrl")||{}).value||"").trim();if(!discordOk(u)){toast("That is not a Discord webhook link",true);return}
       u=cleanHook(u);var old=ui.discord.url;ui.discord.url=u;var ok=await discord("\u2705 ScrimFinder is connected to this channel.",true);ui.discord.url=old;
       toast(ok?"Test message sent":"Could not reach Discord",!ok);
+    },
+    dcscrim:async function(){
+      var u=((document.getElementById("dcUrl")||{}).value||"").trim();if(!discordOk(u)){toast("That is not a Discord webhook link",true);return}
+      u=cleanHook(u);var old=ui.discord.url;ui.discord.url=u;
+      try{
+        var w={id:"tw",tag:"SF",name:"SF"},l={id:"tl",tag:"SF",name:"SF"},gw=[],gl=[];
+        for(var i=0;i<10;i++){(i<5?gw:gl).push(i<5?{pid:"tw"+i,name:"Toska",k:13,d:0}:{pid:"tl"+i,name:"Toska",k:0,d:13})}
+        var rec={score:"13-0",date:Date.now(),winDelta:25,loseDelta:0,winTag:"SF",loseTag:"SF",map:"Rust"};
+        var card=await scrimCard(rec,w,l,gw,gl);
+        var line=function(g){return g.map(function(q){return q.name+" "+q.k+"/"+q.d}).join(", ")};
+        var msg="\uD83E\uDDEA TEST \u2705 Scrim approved: **SF** beat **SF** 13-0 (+25)\n\uD83D\uDDFA\uFE0F Map: **Rust**\n**SF** \u2014 "+line(gw)+"\n**SF** \u2014 "+line(gl);
+        var ok=await discord(msg,true,card);
+        toast(ok?"Test scrim sent":"Could not reach Discord",!ok);
+      }catch(e){toast("Could not send the test scrim",true)}
+      ui.discord.url=old;
     },
     dccards:async function(){
       var u=((document.getElementById("dcUrl")||{}).value||"").trim();if(!discordOk(u)){toast("That is not a Discord webhook link",true);return}

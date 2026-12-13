@@ -941,7 +941,9 @@ var D=[
 ["Signed-in members","Giriş yapan üyeler","Вошедшие участники"],
 ["Name or email","İsim veya mail","Имя или email"],
 ["View profile","Profili gör","Открыть профиль"],
-["No one matches.","Eşleşen kimse yok.","Никого не найдено."]
+["No one matches.","Eşleşen kimse yok.","Никого не найдено."],
+/* extra */
+["Send test scrim (SF 13-0)","Test scrim gönder (SF 13-0)","Отправить тестовый скрим (SF 13-0)"]
 ];
 var MON=[["January","Ocak","Январь"],["February","Şubat","Февраль"],["March","Mart","Март"],["April","Nisan","Апрель"],["May","Mayıs","Май"],["June","Haziran","Июнь"],["July","Temmuz","Июль"],["August","Ağustos","Август"],["September","Eylül","Сентябрь"],["October","Ekim","Октябрь"],["November","Kasım","Ноябрь"],["December","Aralık","Декабрь"]];
 function F(f){return f;}
