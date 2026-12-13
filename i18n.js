@@ -956,7 +956,10 @@ var D=[
 ["Tournament result sent. An admin will review it soon.","Turnuva sonucu gönderildi. Bir admin yakında inceleyecek.","Результат турнира отправлен. Админ скоро проверит."],
 ["Enter the tournament name.","Turnuva adını yaz.","Введите название турнира."],
 ["An admin will check the screenshot and approve the result. Tournament matches do not change scrim points, wins or losses. Approved results are posted to Discord with a tournament card.","Bir admin ekran görüntüsünü kontrol edip sonucu onaylar. Turnuva maçları scrim puanını, galibiyet ve mağlubiyet sayısını değiştirmez. Onaylanan sonuçlar Discord'a turnuva kartıyla gönderilir.","Админ проверит скриншот и подтвердит результат. Матчи турниров не меняют очки, победы и поражения скримов. Подтверждённые результаты публикуются в Discord с карточкой турнира."],
-["Send test tournament card","Test turnuva kartı gönder","Отправить тестовую карточку турнира"]
+["Send test tournament card","Test turnuva kartı gönder","Отправить тестовую карточку турнира"],
+/* extra */
+["Match history","Maç geçmişi","История матчей"],
+["No matches yet. Matches appear here after an admin approves a scrim or tournament screenshot that includes this player.","Henüz maç yok. Bir admin bu oyuncunun olduğu bir scrim veya turnuva ekran görüntüsünü onaylayınca maçlar burada görünür.","Матчей пока нет. Они появятся после того, как админ подтвердит скриншот скрима или турнира с этим игроком."]
 ];
 var MON=[["January","Ocak","Январь"],["February","Şubat","Февраль"],["March","Mart","Март"],["April","Nisan","Апрель"],["May","Mayıs","Май"],["June","Haziran","Июнь"],["July","Temmuz","Июль"],["August","Ağustos","Август"],["September","Eylül","Сентябрь"],["October","Ekim","Октябрь"],["November","Kasım","Ноябрь"],["December","Aralık","Декабрь"]];
 function F(f){return f;}

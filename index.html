@@ -1348,7 +1348,8 @@ const claude={
     extras=extras.filter(function(e){
       var p=extraPlayer(e.name);if(!p||stats.some(function(x){return x.pid===p.id}))return true;
       bumpKD(p,+e.k,+e.d,1);stats.push({pid:p.id,name:String(p.name||"").slice(0,30),k:+e.k,d:+e.d});return false});
-    if(stats.length)rec.stats=stats;
+    stats.forEach(function(x){var q=state.players.find(function(y){return y.id===x.pid}),tid=q&&(q.teamId||q.team);x.w=(tid&&w&&tid===w.id)?1:((tid&&l&&tid===l.id)?0:-1)});
+      if(stats.length)rec.stats=stats;
     if(extras.length)rec.extra=extras.map(function(e){return {name:e.name,k:+e.k,d:+e.d,side:e.side==="l"?"l":"w"}});
     delete ui.ocrEdit[id];delete ui.smanual[id];delete ui.ocrCache[id];
     ui.pendingS=ui.pendingS.filter(function(x){return x.id!==id});
@@ -1563,6 +1564,7 @@ const claude={
       extras=extras.filter(function(e){
         var p=extraPlayer(e.name);if(!p||stats.some(function(x){return x.pid===p.id}))return true;
         bumpKD(p,+e.k,+e.d,1);stats.push({pid:p.id,name:String(p.name||"").slice(0,30),k:+e.k,d:+e.d});return false});
+      stats.forEach(function(x){var q=state.players.find(function(y){return y.id===x.pid}),tid=q&&(q.teamId||q.team);x.w=(tid&&w&&tid===w.id)?1:((tid&&l&&tid===l.id)?0:-1)});
       if(stats.length)rec.stats=stats;
       if(extras.length)rec.extra=extras.map(function(e){return {name:e.name,k:+e.k,d:+e.d,side:e.side==="l"?"l":"w"}});
       state.scrims.push(rec);
@@ -1744,6 +1746,18 @@ const claude={
   }
   function adminProfilesPanel(){return '<div class="panel"><h3>Profiles ('+ui.profiles.length+')</h3><div id="adminProf">'+adminProfilesHtml()+'</div></div>'}
   function profileId(){return decodeURIComponent((location.hash||"").slice(1).split("/")[1]||"")}
+  function matchHistoryHtml(q){
+    var out=[];
+    state.scrims.forEach(function(r){var st=(r.stats||[]).find(function(x){return x.pid===q.id});if(st)out.push({r:r,st:st,t:false})});
+    (ui.board||[]).forEach(function(r){if(r.kind!=="tmatch")return;var st=(r.stats||[]).find(function(x){return x.pid===q.id});if(st)out.push({r:r,st:st,t:true})});
+    if(!out.length)return '<p class="note">No matches yet. Matches appear here after an admin approves a scrim or tournament screenshot that includes this player.</p>';
+    out.sort(function(a,b){return (b.r.date||0)-(a.r.date||0)});
+    return '<div class="pend">'+out.slice(0,12).map(function(m){
+      var r=m.r,st=m.st,won=st.w===1?true:(st.w===0?false:(r.winnerId?(r.winnerId===(q.teamId||q.team)?true:(r.loserId===(q.teamId||q.team)?false:null)):null)),
+          opp=won===true?r.loseTag:(won===false?r.winTag:""),ratio=(+st.k||0)/Math.max(1,+st.d||0);
+      return '<div class="res"><span>'+(won===null?'':'<b class="'+(won?'w':'l')+'">'+(won?'WIN':'LOSS')+'</b> · ')+esc(r.score||"")+(opp?' vs <b>'+esc(opp)+'</b>':' · <b>'+esc(r.winTag)+'</b> beat <b>'+esc(r.loseTag||"—")+'</b>')+(r.map?' · '+esc(r.map):'')+(m.t?' · \uD83C\uDFC6 '+esc(r.tournament||"Tournament"):'')+'</span>'+
+        '<span class="meta"><b>'+(+st.k||0)+' / '+(+st.d||0)+'</b> (K/D '+ratio.toFixed(2)+') · '+fmtDate(r.date)+'</span></div>'}).join("")+'</div>';
+  }
   function profileDetailHtml(){
     var id=profileId(),x=ui.profiles.find(function(p){return p.id===id});
     if(!x&&id===ui.myId&&ui.profLoaded)return '<div class="empty">You have not created a profile yet. <a href="#profiles">Create your profile</a></div>';
@@ -1754,7 +1768,7 @@ const claude={
     var order=rankPlayers();
     var plHtml=state.players.filter(function(q){return q.uid===id}).map(function(q){
       return '<h3 style="margin:18px 0 8px">Player</h3><div class="pitem"><div><b>'+esc(q.name)+'</b> <span class="meta">'+(q.role?esc(q.role)+' · ':'')+esc(teamName(q.team,q))+(q.gameId?' · ID '+esc(q.gameId):'')+'</span>'+
-        '<div class="meta">Rank #'+(order.indexOf(q)+1)+' of '+order.length+(q.kd?' · K/D <b>'+(+q.kd).toFixed(2)+'</b>':'')+'</div></div>'+tierBadge(q.tier)+'</div>'}).join("");
+        '<div class="meta">Rank #'+(order.indexOf(q)+1)+' of '+order.length+(q.kd?' · K/D <b>'+(+q.kd).toFixed(2)+'</b>':'')+'</div></div>'+tierBadge(q.tier)+'</div>'+'<h3 style="margin:18px 0 8px">Match history</h3>'+matchHistoryHtml(q)}).join("");
     return '<article class="panel"><div class="top">'+photo+'<div><h3>'+esc(x.name||"Player")+'</h3></div></div>'+(x.bio?'<div class="bio">'+esc(x.bio)+'</div>':'')+
       (links?'<div class="acts" style="flex-wrap:wrap;gap:8px">'+links+'</div>':'<p class="note">No links added.</p>')+(id===ui.myId?'<div class="acts" style="margin-top:12px"><a class="btn sm" href="#profiles">Edit profile</a></div>':(ui.myId?'<div class="acts" style="margin-top:12px"><a class="btn ghost sm" href="#report/profile/'+encodeURIComponent(id)+'">Report this profile</a></div>':''))+
       plHtml+(teams.length?'<h3 style="margin:18px 0 8px">Teams</h3><div class="pend">'+teams.map(function(t){return '<div class="pitem"><div><b>'+esc(t.name)+'</b> <span class="meta">['+esc(t.tag)+']</span></div>'+tierBadge(t.tier)+'</div>'}).join("")+'</div>':'')+'</article>';
@@ -2127,6 +2141,7 @@ const claude={
     var g=document.getElementById("adminSp");if(g)g.innerHTML=sponsorAdminList();
     var bb=document.getElementById("boardBox");if(bb)bb.innerHTML=boardHtml(bb.dataset.kind);
     var ab=document.getElementById("adminBoard");if(ab&&!ab.contains(document.activeElement))ab.innerHTML=boardAdminList();
+    var pd=document.getElementById("profDetail");if(pd)pd.innerHTML=profileDetailHtml();
   }
   function lfFilter(l){
     var f=ui.lf,q=f.q.trim().toLowerCase();
