@@ -2217,13 +2217,14 @@ const claude={
     function logo(im,cx,tag,col){x.save();x.shadowColor=col;x.shadowBlur=28;x.beginPath();x.arc(cx,cy,62,0,7);x.fillStyle="#0f1d3a";x.fill();x.restore();
       x.save();x.beginPath();x.arc(cx,cy,62,0,7);x.closePath();x.clip();if(im)x.drawImage(im,cx-62,cy-62,124,124);else T(String(tag||"?").slice(0,5),cx,cy,"800 32px "+F,"#eaf2ff","center");x.restore();
       x.beginPath();x.arc(cx,cy,62,0,7);x.lineWidth=4;x.strokeStyle=col;x.stroke()}
-    var wc="#3ddc84",lc="#6f8fc4";
+    var wc="#3ddc84",lc="#ff5a5f";
     logo(lg[1],250,w&&w.tag,wc);logo(lg[2],950,l?l.tag:rec.loseTag,lc);
     T((w&&w.name)||rec.winTag,250,cy+96,"800 28px "+F,"#eaf2ff","center");T((l&&l.name)||rec.loseTag||"—",950,cy+96,"800 28px "+F,"#eaf2ff","center");
     x.font="800 13px "+F;rrect(x,250-36,cy+122,72,24,12);x.fillStyle="rgba(61,220,132,.18)";x.fill();T("WINNER",250,cy+134.5,"800 12px "+F,wc,"center");
+    x.font="800 13px "+F;rrect(x,950-36,cy+122,72,24,12);x.fillStyle="rgba(255,90,95,.18)";x.fill();T("LOSER",950,cy+134.5,"800 12px "+F,lc,"center");
     var sc=String(rec.score||"").split(/[-:\/]/);
     x.save();x.shadowColor="rgba(61,220,132,.55)";x.shadowBlur=30;T(sc[0]||"",548,cy,"900 110px "+F,wc,"right");x.restore();
-    T(":",600,cy-8,"800 60px "+F,"#3a5380","center");T(sc[1]||"",652,cy,"900 110px "+F,"#8ea8d1","left");
+    T(":",600,cy-8,"800 60px "+F,"#3a5380","center");x.save();x.shadowColor="rgba(255,90,95,.45)";x.shadowBlur=26;T(sc[1]||"",652,cy,"900 110px "+F,"#ff7b80","left");x.restore();
     T("+"+rec.winDelta+(l?"   |   −"+rec.loseDelta:"")+" pts",600,cy+82,"700 17px "+F,"#63b3ff","center");
     /* players */
     var all=gw.concat(gl),mvp=null;all.forEach(function(s2){var r=s2.k/Math.max(1,s2.d);if(!mvp||r>mvp.r||(r===mvp.r&&s2.k>mvp.k))mvp={r:r,k:s2.k,pid:s2.pid}});
@@ -2241,7 +2242,7 @@ const claude={
         if(isM){x.font="800 11px "+F;rrect(x,px+46+Math.min(260,x.measureText(s2.name).width*1.9)+8,py+13,44,18,9);x.fillStyle="#f5c04a";x.fill();T("MVP",px+46+Math.min(260,x.measureText(s2.name).width*1.9)+30,py+22.5,"800 11px "+F,"#241a02","center")}
         var ratio=s2.k/Math.max(1,s2.d);T(s2.k+" / "+s2.d,px+410,py+33,"800 26px "+F,"#eaf2ff","right");
         T(ratio.toFixed(2),px+520,py+33,"800 24px "+F,ratio>=1?"#3ddc84":"#ff6b6b","right")})}
-    if(all.length){col(gw,40,w&&w.tag,wc);col(gl,620,l?l.tag:rec.loseTag,"#6f8fc4")}
+    if(all.length){col(gw,40,w&&w.tag,wc);col(gl,620,l?l.tag:rec.loseTag,"#ff5a5f")}
     else T("No player stats were read for this scrim.",W/2,TOP+10,"600 18px "+F,"#8ea8d1","center");
     x.fillStyle="rgba(99,179,255,.25)";x.fillRect(40,H-58,W-80,1);
     T("scrimfinder · toska49.github.io/Scrim-Finder-Website",W/2,H-30,"600 14px "+F,"#4d6690","center");
@@ -2350,7 +2351,7 @@ const claude={
     var cell=function(q){return q?pad(clean(q.name).slice(0,10),11)+pad(q.k+"/"+q.d,7):pad("",18)};
     var n=Math.max(gw.length,gl.length),out=[pad(clean(wt).toUpperCase().slice(0,17),18)+"  "+clean(lt).toUpperCase().slice(0,17)];
     for(var i=0;i<n;i++)out.push((cell(gw[i])+"  "+(gl[i]?cell(gl[i]):"")).replace(/\s+$/,""));
-    return "```\n"+out.join("\n")+"\n```";
+    return "\uD83D\uDFE2 **WINNER** \u2014 "+clean(wt)+"\n\uD83D\uDD34 **LOSER** \u2014 "+clean(lt)+"\n```\n"+out.join("\n")+"\n```";
   }
   async function discord(text,force,blob){
     if(!ui.unlocked||!discordOk(ui.discord.url)||(!ui.discord.on&&!force))return false;
