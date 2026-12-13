@@ -2341,6 +2341,10 @@ const claude={
     return await new Promise(function(ok){c.toBlob(function(b){ok(b)},"image/png")});
   }
   /* Two teams side by side, one player per row, in a monospace block */
+  function trackTest(){
+    if(!ui.lastMsgId)return;
+    try{var a=JSON.parse(localStorage.getItem("sf_testmsgs")||"[]");a.push(ui.lastMsgId);localStorage.setItem("sf_testmsgs",JSON.stringify(a.slice(-60)))}catch(e){}
+  }
   function scrimTable(wt,lt,gw,gl){
     var pad=function(t,n){t=String(t);return t.length>=n?t.slice(0,n):t+" ".repeat(n-t.length)},clean=function(t){return String(t||"").replace(/[`\r\n]/g," ")};
     var cell=function(q){return q?pad(clean(q.name).slice(0,10),11)+pad(q.k+"/"+q.d,7):pad("",18)};
@@ -2357,7 +2361,7 @@ const claude={
         if(blob){var fd=new FormData();fd.append("payload_json",JSON.stringify(pj));fd.append("files[0]",blob,/jpe?g/.test(blob.type||"")?"scrim.jpg":"scrim.png");req={method:"POST",body:fd}}
         else req={method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(pj)};
         var r=await fetch(cleanHook(ui.discord.url)+"?wait=true",req);
-        if(r.ok){ui.discordErr="";var a=document.getElementById("dcStatus");if(a)a.textContent="";return true}
+        if(r.ok){try{var rj=await r.clone().json();ui.lastMsgId=rj&&rj.id?String(rj.id):""}catch(e){ui.lastMsgId=""}ui.discordErr="";var a=document.getElementById("dcStatus");if(a)a.textContent="";return true}
         if(r.status===429&&!tries){var j={};try{j=await r.json()}catch(e){}await new Promise(function(ok){setTimeout(ok,Math.min(5000,Math.ceil((+j.retry_after||1)*1000)))});continue}
         dcFail(r.status===404||r.status===401?"the webhook link was deleted or is wrong (HTTP "+r.status+")":"Discord answered HTTP "+r.status);return false;
       }catch(e){dcFail("could not reach Discord (network or browser blocker)");return false}
@@ -2383,7 +2387,7 @@ const claude={
     return '<p class="note">New registrations, approved scrims, verified teams and players, new events and each season\'s champion are posted to your Discord channel. Messages are sent from an admin\'s browser, so at least one admin must be signed in with the site open (any page). Create the link in Discord: channel settings &rarr; Integrations &rarr; Webhooks.</p>'+
       '<div class="f"><label>Webhook link<input id="dcUrl" type="url" autocomplete="off" placeholder="https://discord.com/api/webhooks/..." value="'+esc(d.url)+'"></label>'+
       '<label><input id="dcOn" type="checkbox"'+(d.on?' checked':'')+'> Send notifications</label></div>'+
-      '<p class="err" id="dcStatus" role="status">'+(ui.discordErr?'Last Discord error: '+esc(ui.discordErr):'')+'</p><div class="acts"><button class="btn sm" type="button" data-act="dcsave">Save</button> <button class="btn ghost sm" type="button" data-act="dctest">Send test message</button> <button class="btn ghost sm" type="button" data-act="dccards">Send test cards</button> <button class="btn ghost sm" type="button" data-act="dcscrim">Send test scrim (SF 13-0)</button></div>';
+      '<p class="err" id="dcStatus" role="status">'+(ui.discordErr?'Last Discord error: '+esc(ui.discordErr):'')+'</p><div class="acts"><button class="btn sm" type="button" data-act="dcsave">Save</button> <button class="btn ghost sm" type="button" data-act="dctest">Send test message</button> <button class="btn ghost sm" type="button" data-act="dccards">Send test cards</button> <button class="btn ghost sm" type="button" data-act="dcscrim">Send test scrim (SF 13-0)</button> <button class="btn ghost sm" type="button" data-act="dcdeltest">Delete test messages</button></div>';
   }
   function watchNew(kind,list,fmt){
     var seen=ui.seen[kind];
@@ -3216,6 +3220,19 @@ const claude={
       u=cleanHook(u);var old=ui.discord.url;ui.discord.url=u;var ok=await discord("\u2705 ScrimFinder is connected to this channel.",true);ui.discord.url=old;
       toast(ok?"Test message sent":"Could not reach Discord",!ok);
     },
+    dcdeltest:async function(){
+      var u=((document.getElementById("dcUrl")||{}).value||"").trim();if(!discordOk(u)){toast("That is not a Discord webhook link",true);return}
+      u=cleanHook(u);var ids=[];try{ids=JSON.parse(localStorage.getItem("sf_testmsgs")||"[]")}catch(e){}
+      if(!ids.length){toast("No test messages to delete (only tests sent from this browser are tracked)",true);return}
+      var done=0,left=[];
+      for(var i=0;i<ids.length;i++){
+        try{var r=await fetch(u+"/messages/"+encodeURIComponent(ids[i]),{method:"DELETE"});if(r.ok||r.status===404)done++;else left.push(ids[i]);
+          if(r.status===429){left.push(ids[i]);await new Promise(function(z){setTimeout(z,1500)})}}catch(e){left.push(ids[i])}
+        await new Promise(function(z){setTimeout(z,350)});
+      }
+      try{localStorage.setItem("sf_testmsgs",JSON.stringify(left))}catch(e){}
+      toast(done+" test message(s) deleted"+(left.length?", "+left.length+" could not be deleted":""),!!left.length&&!done);
+    },
     dcscrim:async function(){
       var u=((document.getElementById("dcUrl")||{}).value||"").trim();if(!discordOk(u)){toast("That is not a Discord webhook link",true);return}
       u=cleanHook(u);var old=ui.discord.url;ui.discord.url=u;
@@ -3226,7 +3243,7 @@ const claude={
         var card=await scrimCard(rec,w,l,gw,gl);
         var line=function(g){return g.map(function(q){return q.name+" "+q.k+"/"+q.d}).join(", ")};
         var msg="\uD83E\uDDEA TEST \u2705 Scrim approved: **SF** beat **SF** 13-0 (+25)\n\uD83D\uDDFA\uFE0F Map: **Rust**\n"+scrimTable("SF","SF",gw,gl);
-        var ok=await discord(msg,true,card);
+        var ok=await discord(msg,true,card);if(ok)trackTest();
         toast(ok?"Test scrim sent":"Could not reach Discord",!ok);
       }catch(e){toast("Could not send the test scrim",true)}
       ui.discord.url=old;
@@ -3243,7 +3260,7 @@ const claude={
         var steps=[["scrim",function(){return scrimCard(rec,t1,t2,gw,gl)}],["team",function(){return teamCard(t1)}],["team stats",function(){return teamCard(t1,{title:"TEAM STATS UPDATED",prev:{points:(+t1.points||0)-25,rank:2,wins:(+t1.wins||0)-1,losses:+t1.losses||0}})}],
           ["player",function(){return playerCard(pl,state.teams.find(function(x){return x.id===pl.team}))}],["player K/D",function(){return playerCard(pl,state.teams.find(function(x){return x.id===pl.team}),{title:"K/D UPDATED",prevKd:(+pl.kd||1)-0.1})}]],bad=[];
         for(var si=0;si<steps.length;si++){
-          try{var img=await steps[si][1]();var sent=await discord("\uD83E\uDDEA TEST: "+steps[si][0]+" card",true,img);if(!sent)bad.push(steps[si][0]+" (Discord refused)")}
+          try{var img=await steps[si][1]();var sent=await discord("\uD83E\uDDEA TEST: "+steps[si][0]+" card",true,img);if(sent)trackTest();if(!sent)bad.push(steps[si][0]+" (Discord refused)")}
           catch(er){bad.push(steps[si][0]+": "+(er&&er.message?er.message:er))}
           await pause();
         }
