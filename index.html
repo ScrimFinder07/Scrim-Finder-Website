@@ -442,7 +442,6 @@ body:not([data-route="home"]) .hero{display:none}
 .drawer::-webkit-scrollbar{display:none}
 .drawer nav a{box-shadow:none!important;transition:none}
 html.menuopen,html.menuopen body{overflow:hidden;scroll-behavior:auto}
-html.menuopen #snow,html.menuopen #sleigh{visibility:hidden}
 #nav .ngrp>button{pointer-events:none;font-size:11.5px;letter-spacing:.14em;color:var(--muted);padding:14px 6px 6px;background:none;border:0;font-style:normal}
 #nav .ngrp>button::after{display:none}
 #nav .ngrp .sub{display:flex;border:0;margin:0;padding:0;gap:2px}
@@ -2858,7 +2857,7 @@ const claude={
     sync();
     var flake;
     function tick(){
-      if(!document.hidden&&c.style.display!=="none"&&!de.classList.contains("menuopen")){
+      if(!document.hidden&&c.style.display!=="none"){
         x.clearRect(0,0,W,H);
         if(mode==="petal"){
           P.forEach(function(p){p.d+=.012;p.a+=p.ra;p.y+=p.v*.9+.5;p.x+=Math.sin(p.d)*p.s+.25;if(p.y>H+12||p.x>W+12){Object.assign(p,mk(false));p.x=Math.random()*W}
