@@ -945,7 +945,18 @@ var D=[
 /* extra */
 ["Send test scrim (SF 13-0)","Test scrim gönder (SF 13-0)","Отправить тестовый скрим (SF 13-0)"],
 /* extra */
-["Delete test messages","Test mesajlarını sil","Удалить тестовые сообщения"]
+["Delete test messages","Test mesajlarını sil","Удалить тестовые сообщения"],
+/* extra */
+["Tournament Result","Turnuva Sonucu","Результат турнира"],
+["Tournament Match","Turnuva Maçı","Матч турнира"],
+["Tournament name","Turnuva adı","Название турнира"],
+["Submit tournament result","Turnuva sonucunu gönder","Отправить результат турнира"],
+["Recent tournament matches","Son turnuva maçları","Недавние матчи турниров"],
+["No approved tournament matches yet.","Henüz onaylanmış turnuva maçı yok.","Подтверждённых матчей турниров пока нет."],
+["Tournament result sent. An admin will review it soon.","Turnuva sonucu gönderildi. Bir admin yakında inceleyecek.","Результат турнира отправлен. Админ скоро проверит."],
+["Enter the tournament name.","Turnuva adını yaz.","Введите название турнира."],
+["An admin will check the screenshot and approve the result. Tournament matches do not change scrim points, wins or losses. Approved results are posted to Discord with a tournament card.","Bir admin ekran görüntüsünü kontrol edip sonucu onaylar. Turnuva maçları scrim puanını, galibiyet ve mağlubiyet sayısını değiştirmez. Onaylanan sonuçlar Discord'a turnuva kartıyla gönderilir.","Админ проверит скриншот и подтвердит результат. Матчи турниров не меняют очки, победы и поражения скримов. Подтверждённые результаты публикуются в Discord с карточкой турнира."],
+["Send test tournament card","Test turnuva kartı gönder","Отправить тестовую карточку турнира"]
 ];
 var MON=[["January","Ocak","Январь"],["February","Şubat","Февраль"],["March","Mart","Март"],["April","Nisan","Апрель"],["May","Mayıs","Май"],["June","Haziran","Июнь"],["July","Temmuz","Июль"],["August","Ağustos","Август"],["September","Eylül","Сентябрь"],["October","Ekim","Октябрь"],["November","Kasım","Ноябрь"],["December","Aralık","Декабрь"]];
 function F(f){return f;}

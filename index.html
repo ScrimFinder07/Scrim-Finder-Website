@@ -637,7 +637,7 @@ const claude={
   var PLAYER_TIERS=["T1","T2","T2-High","T2-Mid","T2-Low","T3","Tierless"];
   var TEAM_TIERS=["T1","T2","T3","Tierless","Disband"];
   var WIN_POINTS=25,LOSS_POINTS=10; // winner gains WIN_POINTS, loser loses up to LOSS_POINTS (never below 0)
-  var ROUTES=[["home","Home"],["recruit","Find Team / Players"],["events","Events"],["profiles","Profiles"],["teams","Teams"],["players","Players"],["team-tiers","Team Tiers"],["compare","Compare Teams"],["tournaments","Tournaments"],["player-tiers","Player Tiers"],["register","Register Team"],["add-player","Add Player"],["register-player","Register as Player"],["roster","Team Roster"],["scrim","Scrim Register"],["scrim-results","Scrim Results"],["rankings","Rankings"],["managers","Managers Ranking"],["country-ranking","Countries Ranking"],["hall-of-fame","Hall of Fame"],["scrim-finder","Scrim Finder"],["my-scrims","My Scrims"],["support","Support"],["blacklist","Blacklist"],["bio","Bio"],["admin","Admin"]];
+  var ROUTES=[["home","Home"],["recruit","Find Team / Players"],["events","Events"],["profiles","Profiles"],["teams","Teams"],["players","Players"],["team-tiers","Team Tiers"],["compare","Compare Teams"],["tournaments","Tournaments"],["player-tiers","Player Tiers"],["register","Register Team"],["add-player","Add Player"],["register-player","Register as Player"],["roster","Team Roster"],["scrim","Scrim Register"],["tournament-match","Tournament Match"],["scrim-results","Scrim Results"],["rankings","Rankings"],["managers","Managers Ranking"],["country-ranking","Countries Ranking"],["hall-of-fame","Hall of Fame"],["scrim-finder","Scrim Finder"],["my-scrims","My Scrims"],["support","Support"],["blacklist","Blacklist"],["bio","Bio"],["admin","Admin"]];
   // Social links: fill in "url" later (https only). Empty url shows "Coming soon".
   var SOCIALS=[
     {name:"Discord",url:"https://discord.gg/C5hs5rzxHP"},
@@ -924,7 +924,7 @@ const claude={
   function toast(msg,bad){var b=document.getElementById("toastBox");var d=document.createElement("div");d.className="toast"+(bad?" bad":"");d.setAttribute("role","status");d.textContent=msg;b.appendChild(d);setTimeout(function(){d.remove()},3600)}
   function route(){var h=(location.hash||"").slice(1),h0=h.split("/")[0];if(h0==="profile"||h0==="team"||h0==="report"||h0==="compare")return h0;return ROUTES.some(function(r){return r[0]===h})?h:"home"}
 
-  var GROUPS=[["Home",["home","teams","players","blacklist"]],["Tiers & Rankings",["team-tiers","compare","player-tiers","rankings","managers","country-ranking","hall-of-fame"]],["Profile",["profiles","bio"]],["Community",["recruit","events","tournaments"]],["Register",["register","add-player","roster","register-player"]],["Scrim",["scrim","scrim-results","scrim-finder","my-scrims"]],["Support",["support"]],["Admin",["admin"]]];
+  var GROUPS=[["Home",["home","teams","players","blacklist"]],["Tiers & Rankings",["team-tiers","compare","player-tiers","rankings","managers","country-ranking","hall-of-fame"]],["Profile",["profiles","bio"]],["Community",["recruit","events","tournaments"]],["Register",["register","add-player","roster","register-player"]],["Scrim",["scrim","tournament-match","scrim-results","scrim-finder","my-scrims"]],["Support",["support"]],["Admin",["admin"]]];
   var navOpen={};
   var ICONS={tournaments:'<path d="M4 5h5v5H4zM4 14h5v5H4zM15 9.5h5v5h-5zM9 7.5h3v9H9M12 12h3"/>',compare:'<path d="M4 8h13M13 4l4 4-4 4M20 16H7M11 12l-4 4 4 4"/>',home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',teams:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.5 0 4.5 2 4.5 5"/>',players:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/>',blacklist:'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',"team-tiers":'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',"player-tiers":'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',rankings:'<path d="M8 4h8v5a4 4 0 01-8 0z"/><path d="M8 6H4v1a4 4 0 004 4M16 6h4v1a4 4 0 01-4 4"/><path d="M12 13v4M8 21h8M10 17h4"/>',managers:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2M3 13h18"/>',"country-ranking":'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',"hall-of-fame":'<circle cx="12" cy="9" r="5"/><path d="M9 13.5L7.5 21 12 18.5 16.5 21 15 13.5"/>',profiles:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.5 18c1.2-2.4 3-3.5 5.5-3.5s4.3 1.1 5.5 3.5"/>',bio:'<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>',recruit:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',events:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',register:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 8v8M8 12h8"/>',"add-player":'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7M19 8v6M16 11h6"/>',roster:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h6"/>',"register-player":'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.5-2 5.5-2 6 0M14 10h4M14 14h4"/>',scrim:'<circle cx="12" cy="12" r="8"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/>',"scrim-results":'<path d="M9 6h12M9 12h12M9 18h12"/><path d="M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/>',"scrim-finder":'<circle cx="12" cy="12" r="3"/><path d="M12 3a9 9 0 019 9M12 7a5 5 0 015 5M12 21a9 9 0 01-9-9M12 17a5 5 0 01-5-5"/>',"my-scrims":'<path d="M4 5h16v11H9l-5 4z"/>',support:'<path d="M4 14v-2a8 8 0 0116 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>',admin:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',play:'<path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/>',chev:'<path d="M9 6l6 6-6 6"/>'};
   function ic(n){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(ICONS[n]||ICONS.home)+'</svg>'}
@@ -1091,6 +1091,22 @@ const claude={
         '<button class="btn" type="submit" id="scrimBtn">Submit result</button></form>'+
         head("Recent scrims")+(recent.length?'<div class="pend">'+recent.map(function(x){
           return '<div class="res"><span><b class="w">'+esc(x.winTag)+'</b> beat <b class="l">'+esc(x.loseTag||"—")+'</b> · '+esc(x.score)+'</span><span class="meta">'+fmtDate(x.date)+(x.ssId?' · <a href="'+esc(logoUrl(x.ssId))+'" target="_blank" rel="noopener noreferrer">Screenshot</a>':'')+'</span></div>'}).join("")+'</div>':'<div class="empty">No approved scrims yet.</div>');
+    },
+    "tournament-match":function(){
+      var h=views.scrim(),ts=(ui.tourns||[]).map(function(t){return '<option value="'+esc(t.name)+'">'}).join("");
+      h=h.replace('head("Scrim Register")','');
+      h=h.replace(/<div class="page-head">[\s\S]*?<\/div>/,'');
+      var first=h.indexOf('<form');
+      h=head("Tournament Result")+h.slice(first);
+      h=h.replace('<div class="f one">','<div class="f one"><label>Tournament name<input name="tournament" required maxlength="60" list="tourList" placeholder="e.g. SF Winter Cup" autocomplete="off"></label>');
+      h=h.replace('<datalist id="tagList">','<datalist id="tourList">'+ts+'</datalist><datalist id="tagList">');
+      h=h.replace('Approved results update both teams\' wins, losses and played matches.','Tournament matches do not change scrim points, wins or losses. Approved results are posted to Discord with a tournament card.');
+      h=h.replace('Scrim result sent.','Tournament result sent.');
+      h=h.replace('Submit result','Submit tournament result');
+      var cut=h.indexOf('</form>')+7;h=h.slice(0,cut);
+      var tm=ui.board.filter(function(x){return x.kind==="tmatch"}).sort(function(a,b){return (b.date||0)-(a.date||0)}).slice(0,15);
+      return h+head("Recent tournament matches")+(tm.length?'<div class="pend">'+tm.map(function(x){
+        return '<div class="res"><span><b>'+esc(x.tournament)+'</b> · <b class="w">'+esc(x.winTag)+'</b> beat <b class="l">'+esc(x.loseTag||"—")+'</b> · '+esc(x.score)+'</span><span class="meta">'+fmtDate(x.date)+(x.ssId?' · <a href="'+esc(logoUrl(x.ssId))+'" target="_blank" rel="noopener noreferrer">Screenshot</a>':'')+'</span></div>'}).join("")+'</div>':'<div class="empty">No approved tournament matches yet.</div>');
     },
     "managers":function(){return head("Managers Ranking")+'<div id="boardBox" data-kind="manager">'+boardHtml("manager")+'</div><p class="note">Only admins can add or change entries.</p>'},
     "country-ranking":function(){return head("Countries Ranking")+'<div id="boardBox" data-kind="country">'+boardHtml("country")+'</div><p class="note">Only admins can add or change entries.</p>'},
@@ -1311,9 +1327,50 @@ const claude={
       var rp=(w&&l&&w.id!==l.id)?repeatPair(w.id,l.id):0;
       warn+=(rp>=3?'<div class="err">Suspicious: these two teams already have '+rp+' approved scrims in the last 7 days.</div>':'');
       warn+=(dup?'<div class="err">Duplicate: '+esc(dup)+'</div>':'')+(dm?'<div class="err">Same teams and score were already approved in the last 48 hours.</div>':'');
-      return '<div class="pitem"><input type="checkbox" class="bk" data-bk="'+esc(r.id)+'" aria-label="Select"><div><b>'+esc(r.winTag)+'</b> beat <b>'+esc(r.loseTag)+'</b> · '+esc(r.score)+warn+'</div>'+
+      return '<div class="pitem"><input type="checkbox" class="bk" data-bk="'+esc(r.id)+'" aria-label="Select"><div>'+(r.tournament?'<div class="meta"><b>\uD83C\uDFC6 Tournament:</b> '+esc(r.tournament)+' (no points or W/L)</div>':'')+'<b>'+esc(r.winTag)+'</b> beat <b>'+esc(r.loseTag)+'</b> · '+esc(r.score)+warn+'</div>'+
         (validShot(r.ss)?'<img class="shot" data-shot src="'+r.ss+'" alt="Screenshot">':'')+ocrBlock(r)+
         '<div class="acts"><button class="btn sm" data-sok="'+esc(r.id)+'" type="button">Approve</button>'+reasonSel(r.id)+'<button class="btn danger sm" data-sno="'+esc(r.id)+'" type="button">Reject</button></div></div>'}).join("")+'</div>';
+  }
+  async function approveTournament(r,id){
+    var w=findTeamByTag(r.winTag),l=findTeamByTag(r.loseTag),kd0={};
+    if(w&&l&&w.id===l.id){toast("Winner and loser are the same team.",true);return}
+    state.players.forEach(function(p){kd0[p.id]=+p.kd||0});
+    var rec={id:uid("tm"),kind:"tmatch",tournament:String(r.tournament||"").slice(0,60),winTag:w?w.tag:String(r.winTag||"").toUpperCase().slice(0,5),loseTag:l?l.tag:String(r.loseTag||"").toUpperCase().slice(0,5),score:String(r.score||"").slice(0,9),date:Date.now(),winDelta:0,loseDelta:0};
+    if(!r.ssHash&&validShot(r.ss))r.ssHash=await ssHash(r.ss);
+    if(r.ssHash)rec.ssHash=r.ssHash;
+    var smap=mapOf(r);if(smap)rec.map=smap;
+    var stats=[];
+    ocrRows(r).forEach(function(x){
+      if(x.k==null||x.d==null||isNaN(x.k)||isNaN(x.d))return;
+      bumpKD(x.p,+x.k,+x.d,1);stats.push({pid:x.p.id,name:String(x.p.name||"").slice(0,30),k:+x.k,d:+x.d});
+    });
+    var extras=ocrExtras(r).filter(function(e){return e.inc!==false&&e.name&&e.k!=null&&e.d!=null&&!isNaN(e.k)&&!isNaN(e.d)});
+    extras=extras.filter(function(e){
+      var p=extraPlayer(e.name);if(!p||stats.some(function(x){return x.pid===p.id}))return true;
+      bumpKD(p,+e.k,+e.d,1);stats.push({pid:p.id,name:String(p.name||"").slice(0,30),k:+e.k,d:+e.d});return false});
+    if(stats.length)rec.stats=stats;
+    if(extras.length)rec.extra=extras.map(function(e){return {name:e.name,k:+e.k,d:+e.d,side:e.side==="l"?"l":"w"}});
+    delete ui.ocrEdit[id];delete ui.smanual[id];delete ui.ocrCache[id];
+    ui.pendingS=ui.pendingS.filter(function(x){return x.id!==id});
+    rerender();
+    if(validShot(r.ss)){try{rec.ssId=await uploadDataImg(r.ss)}catch(e){toast("Tournament match approved, but the screenshot could not be saved.",true)}}
+    try{var db=await dbp();await db.collection("board").doc("tm_"+rec.id).set(rec)}catch(e){toast("Could not save the tournament match.",true)}
+    await save("Tournament match approved");
+    var grp=function(t){return t?stats.filter(function(x){var q=state.players.find(function(y){return y.id===x.pid});return q&&(q.teamId===t.id||q.team===t.id)}):[]},
+        gw=grp(w),gl=grp(l),rest=stats.filter(function(x){return gw.indexOf(x)<0&&gl.indexOf(x)<0});
+    extras.forEach(function(e,xi){var o={pid:"x"+xi,name:e.name,k:+e.k,d:+e.d};(e.side==="l"?gl:gw).push(o)});
+    rest.forEach(function(x){gw.push(x)});
+    var card=null;try{card=await scrimCard(rec,w,l,gw,gl)}catch(e){}
+    discord("\uD83C\uDFC6 **Tournament match** \u2014 "+rec.tournament+"\n\u2705 **"+rec.winTag+"** beat **"+(rec.loseTag||"—")+"** "+rec.score+(rec.map?"\n\uD83D\uDDFA\uFE0F Map: **"+rec.map+"**":"")+
+      ((gw.length||gl.length)?"\n"+scrimTable(rec.winTag,rec.loseTag||"—",gw,gl):""),false,card);
+    try{
+      var pause=function(){return new Promise(function(z){setTimeout(z,900)})};
+      for(var si=0;si<stats.length;si++){var sp=state.players.find(function(y){return y.id===stats[si].pid});if(!sp)continue;
+        var st=state.teams.find(function(y){return y.id===(sp.team||sp.teamId)});
+        var pcb=await playerCardImg(sp,st,{title:"K/D UPDATED",prevKd:kd0[sp.id]});
+        await pause();await discord("\uD83C\uDFAF K/D updated: **"+sp.name+"** "+(kd0[sp.id]||0).toFixed(2)+" → "+(+sp.kd||0).toFixed(2),false,pcb)}
+    }catch(e){}
+    try{await removeSub("scrimSubmissions",id)}catch(e){toast("Tournament match approved, but the request could not be removed from the inbox.",true)}
   }
   function approvedScrimsPanel(){
     var l=state.scrims.slice().sort(function(a,b){return (b.date||0)-(a.date||0)});
@@ -1483,6 +1540,7 @@ const claude={
     box.querySelectorAll("[data-sok]").forEach(function(b){b.addEventListener("click",async function(){
       var id=b.dataset.sok, r=ui.pendingS.find(function(x){return x.id===id});
       if(!r){toast("Scrim not found. Reload the page and try again.",true);return}
+      if(r.tournament){await approveTournament(r,id);return}
       var w=findTeamByTag(r.winTag),l=findTeamByTag(r.loseTag);
       if(!r.ssHash&&validShot(r.ss))r.ssHash=await ssHash(r.ss);
       var dpl=dupShot(r);if(dpl){toast(dpl+" Reject it instead.",true);return}
@@ -2200,15 +2258,16 @@ const claude={
     var T=function(t,px,py,font,col,al){x.font=font;x.fillStyle=col;x.textAlign=al||"left";x.textBaseline="middle";x.fillText(t,px,py)};
     var lg=await Promise.all([cardImg("sf-laurel.png"),cardImg(w&&w.logoId?logoUrl(w.logoId):""),cardImg(l&&l.logoId?logoUrl(l.logoId):""),rec.map?cardImg("maps/"+mapSlug(rec.map)+".jpg"):null]);
     /* background */
-    var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#0b1630");g.addColorStop(.55,"#08101f");g.addColorStop(1,"#040813");x.fillStyle=g;x.fillRect(0,0,W,H);
+    var TN=rec.tournament?String(rec.tournament):"";
+    var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,TN?"#1a1230":"#0b1630");g.addColorStop(.55,TN?"#100b20":"#08101f");g.addColorStop(1,TN?"#07040f":"#040813");x.fillStyle=g;x.fillRect(0,0,W,H);
     var gA=x.createRadialGradient(240,200,0,240,200,520);gA.addColorStop(0,"rgba(61,220,132,.16)");gA.addColorStop(1,"rgba(61,220,132,0)");x.fillStyle=gA;x.fillRect(0,0,W,H);
     var gB=x.createRadialGradient(960,200,0,960,200,520);gB.addColorStop(0,"rgba(47,140,255,.20)");gB.addColorStop(1,"rgba(47,140,255,0)");x.fillStyle=gB;x.fillRect(0,0,W,H);
     if(lg[0]){var lh=Math.min(H-40,820),lw=lh*lg[0].width/lg[0].height;x.save();x.globalAlpha=.07;x.drawImage(lg[0],(W-lw)/2,(H-lh)/2+30,lw,lh);x.restore()}
     if(rec.map)drawMapBanner(x,lg[3],rec.map,W,330);
-    var tl=x.createLinearGradient(0,0,W,0);tl.addColorStop(0,"#3ddc84");tl.addColorStop(.5,"#2f8cff");tl.addColorStop(1,"#63b3ff");x.fillStyle=tl;x.fillRect(0,0,W,6);
+    var tl=x.createLinearGradient(0,0,W,0);if(TN){tl.addColorStop(0,"#f5c04a");tl.addColorStop(.5,"#b06cff");tl.addColorStop(1,"#f5c04a")}else{tl.addColorStop(0,"#3ddc84");tl.addColorStop(.5,"#2f8cff");tl.addColorStop(1,"#63b3ff")}x.fillStyle=tl;x.fillRect(0,0,W,6);
     /* header */
     if(lg[0])x.drawImage(lg[0],36,24,40,40*lg[0].height/lg[0].width);
-    T("SCRIMFINDER",90,38,"800 22px "+F,"#eaf2ff");T("SCRIM RESULT",90,62,"700 12px "+F,"#63b3ff");
+    T("SCRIMFINDER",90,38,"800 22px "+F,"#eaf2ff");T(TN?"TOURNAMENT MATCH":"SCRIM RESULT",90,62,"700 12px "+F,TN?"#f5c04a":"#63b3ff");
     var dt=new Date(rec.date||Date.now()).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
     T(dt,W-40,62,"600 14px "+F,"#8ea8d1","right");
     if(rec.map){x.font="800 18px "+F;var mw=x.measureText(rec.map.toUpperCase()).width+44;rrect(x,W-40-mw,24,mw,32,16);x.fillStyle="rgba(99,179,255,.16)";x.fill();x.lineWidth=1.5;x.strokeStyle="#63b3ff";x.stroke();T(rec.map.toUpperCase(),W-40-mw/2,40.5,"800 17px "+F,"#eaf2ff","center")}
@@ -2225,7 +2284,9 @@ const claude={
     var sc=String(rec.score||"").split(/[-:\/]/);
     x.save();x.shadowColor="rgba(61,220,132,.55)";x.shadowBlur=30;T(sc[0]||"",548,cy,"900 110px "+F,wc,"right");x.restore();
     T(":",600,cy-8,"800 60px "+F,"#3a5380","center");x.save();x.shadowColor="rgba(255,90,95,.45)";x.shadowBlur=26;T(sc[1]||"",652,cy,"900 110px "+F,"#ff7b80","left");x.restore();
-    T("+"+rec.winDelta+(l?"   |   −"+rec.loseDelta:"")+" pts",600,cy+82,"700 17px "+F,"#63b3ff","center");
+    if(TN){var tf=24;x.font="800 "+tf+"px "+F;while(x.measureText(TN.toUpperCase()).width>380&&tf>13){tf--;x.font="800 "+tf+"px "+F}
+      T(TN.toUpperCase(),600,cy+82,"800 "+tf+"px "+F,"#f5c04a","center");T("TOURNAMENT",600,cy+108,"700 12px "+F,"#b06cff","center")}
+    else T("+"+rec.winDelta+(l?"   |   −"+rec.loseDelta:"")+" pts",600,cy+82,"700 17px "+F,"#63b3ff","center");
     /* players */
     var all=gw.concat(gl),mvp=null;all.forEach(function(s2){var r=s2.k/Math.max(1,s2.d);if(!mvp||r>mvp.r||(r===mvp.r&&s2.k>mvp.k))mvp={r:r,k:s2.k,pid:s2.pid}});
     function col(list,px,tag,accent){
@@ -2243,7 +2304,7 @@ const claude={
         var ratio=s2.k/Math.max(1,s2.d);T(s2.k+" / "+s2.d,px+410,py+33,"800 26px "+F,"#eaf2ff","right");
         T(ratio.toFixed(2),px+520,py+33,"800 24px "+F,ratio>=1?"#3ddc84":"#ff6b6b","right")})}
     if(all.length){col(gw,40,w&&w.tag,wc);col(gl,620,l?l.tag:rec.loseTag,"#ff5a5f")}
-    else T("No player stats were read for this scrim.",W/2,TOP+10,"600 18px "+F,"#8ea8d1","center");
+    else T("No player stats were read for this match.",W/2,TOP+10,"600 18px "+F,"#8ea8d1","center");
     x.fillStyle="rgba(99,179,255,.25)";x.fillRect(40,H-58,W-80,1);
     T("scrimfinder · toska49.github.io/Scrim-Finder-Website",W/2,H-30,"600 14px "+F,"#4d6690","center");
     return await new Promise(function(ok){c.toBlob(function(b){ok(b)},"image/png")});
@@ -2388,7 +2449,7 @@ const claude={
     return '<p class="note">New registrations, approved scrims, verified teams and players, new events and each season\'s champion are posted to your Discord channel. Messages are sent from an admin\'s browser, so at least one admin must be signed in with the site open (any page). Create the link in Discord: channel settings &rarr; Integrations &rarr; Webhooks.</p>'+
       '<div class="f"><label>Webhook link<input id="dcUrl" type="url" autocomplete="off" placeholder="https://discord.com/api/webhooks/..." value="'+esc(d.url)+'"></label>'+
       '<label><input id="dcOn" type="checkbox"'+(d.on?' checked':'')+'> Send notifications</label></div>'+
-      '<p class="err" id="dcStatus" role="status">'+(ui.discordErr?'Last Discord error: '+esc(ui.discordErr):'')+'</p><div class="acts"><button class="btn sm" type="button" data-act="dcsave">Save</button> <button class="btn ghost sm" type="button" data-act="dctest">Send test message</button> <button class="btn ghost sm" type="button" data-act="dccards">Send test cards</button> <button class="btn ghost sm" type="button" data-act="dcscrim">Send test scrim (SF 13-0)</button> <button class="btn ghost sm" type="button" data-act="dcdeltest">Delete test messages</button></div>';
+      '<p class="err" id="dcStatus" role="status">'+(ui.discordErr?'Last Discord error: '+esc(ui.discordErr):'')+'</p><div class="acts"><button class="btn sm" type="button" data-act="dcsave">Save</button> <button class="btn ghost sm" type="button" data-act="dctest">Send test message</button> <button class="btn ghost sm" type="button" data-act="dccards">Send test cards</button> <button class="btn ghost sm" type="button" data-act="dcscrim">Send test scrim (SF 13-0)</button> <button class="btn ghost sm" type="button" data-act="dctour">Send test tournament card</button> <button class="btn ghost sm" type="button" data-act="dcdeltest">Delete test messages</button></div>';
   }
   function watchNew(kind,list,fmt){
     var seen=ui.seen[kind];
@@ -3234,6 +3295,20 @@ const claude={
       try{localStorage.setItem("sf_testmsgs",JSON.stringify(left))}catch(e){}
       toast(done+" test message(s) deleted"+(left.length?", "+left.length+" could not be deleted":""),!!left.length&&!done);
     },
+    dctour:async function(){
+      var u=((document.getElementById("dcUrl")||{}).value||"").trim();if(!discordOk(u)){toast("That is not a Discord webhook link",true);return}
+      u=cleanHook(u);var old=ui.discord.url;ui.discord.url=u;
+      try{
+        var gw=[],gl=[],nm=["Toska","oa","geny666","Umbuuuu","Ex1s"];
+        for(var i=0;i<5;i++){gw.push({pid:"tw"+i,name:nm[i],k:[21,17,15,12,9][i],d:[8,9,11,12,14][i]});gl.push({pid:"tl"+i,name:nm[(i+2)%5]+"2",k:[14,11,9,7,5][i],d:[16,15,17,19,21][i]})}
+        var rec={tournament:"SF Winter Cup",score:"13-7",date:Date.now(),winDelta:0,loseDelta:0,winTag:"SF",loseTag:"LAP",map:"Rust"};
+        var card=await scrimCard(rec,{tag:"SF",name:"ScrimFinder"},{tag:"LAP",name:"Laptus"},gw,gl);
+        var ok=await discord("\uD83E\uDDEA TEST \uD83C\uDFC6 **Tournament match** \u2014 SF Winter Cup\n\u2705 **SF** beat **LAP** 13-7\n\uD83D\uDDFA\uFE0F Map: **Rust**\n"+scrimTable("SF","LAP",gw,gl),true,card);
+        if(ok)trackTest();
+        toast(ok?"Test tournament card sent":"Could not reach Discord",!ok);
+      }catch(e){toast("Could not send the test tournament card",true)}
+      ui.discord.url=old;
+    },
     dcscrim:async function(){
       var u=((document.getElementById("dcUrl")||{}).value||"").trim();if(!discordOk(u)){toast("That is not a Discord webhook link",true);return}
       u=cleanHook(u);var old=ui.discord.url;ui.discord.url=u;
@@ -3370,7 +3445,10 @@ const claude={
       });
       sf.addEventListener("submit",async function(e){e.preventDefault();
         var f=new FormData(sf),err=document.getElementById("scrimErr"),btn=document.getElementById("scrimBtn");
+        var tnm=String(f.get("tournament")||"").trim().slice(0,60);
         var rec={winTag:String(f.get("winTag")).trim().toUpperCase().slice(0,5),loseTag:String(f.get("loseTag")).trim().toUpperCase().slice(0,5),score:String(f.get("score")).trim().slice(0,9),ss:ui.shotData||"",ownerId:ui.myId||"",status:"pending",createdAt:Date.now()};
+        if(tnm)rec.tournament=tnm;
+        if(document.querySelector("#scrimForm [name=tournament]")&&!tnm){err.textContent="Enter the tournament name.";return}
         if(!rec.winTag||!rec.score){err.textContent="Fill in all fields.";return}
         if(rec.loseTag&&rec.winTag===rec.loseTag){err.textContent="Winner and loser must be different teams.";return}
         if(!/^\d{1,3}\s*[-:]\s*\d{1,3}$/.test(rec.score)){err.textContent="Score must look like 13-7.";return}
