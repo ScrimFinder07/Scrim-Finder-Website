@@ -2601,7 +2601,7 @@ const claude={
     else if(shot&&typeof shot==="string"&&/^data:image\//.test(shot)){try{bl=await (await fetch(shot)).blob()}catch(e){}}
     discord(text,false,bl);
   }
-  function discordPanel(){return '<div class="panel"><h3>Discord notifications</h3><div id="adminDc">'+discordHtml()+'</div></div>'+ocrTestPanel()}
+  function discordPanel(){return '<div class="panel"><h3>Discord notifications</h3><div id="adminDc">'+discordHtml()+'</div></div>'}
   /* ---- admin: try the scoreboard reader on a sample (or any image) without creating a scrim ---- */
   document.addEventListener("change",function(e){var f=e.target;if(f&&f.id==="otF"&&f.files&&f.files[0])ocrTestRun(f.files[0])});
   function ocrTestPanel(){
@@ -2632,7 +2632,7 @@ const claude={
     return '<p class="note">New registrations, approved scrims, verified teams and players, new events and each season\'s champion are posted to your Discord channel. Messages are sent from an admin\'s browser, so at least one admin must be signed in with the site open (any page). Create the link in Discord: channel settings &rarr; Integrations &rarr; Webhooks.</p>'+
       '<div class="f"><label>Webhook link<input id="dcUrl" type="url" autocomplete="off" placeholder="https://discord.com/api/webhooks/..." value="'+esc(d.url)+'"></label>'+
       '<label><input id="dcOn" type="checkbox"'+(d.on?' checked':'')+'> Send notifications</label></div>'+
-      '<p class="err" id="dcStatus" role="status">'+(ui.discordErr?'Last Discord error: '+esc(ui.discordErr):'')+'</p><div class="acts"><button class="btn sm" type="button" data-act="dcsave">Save</button> <button class="btn ghost sm" type="button" data-act="dctest">Send test message</button> <button class="btn ghost sm" type="button" data-act="dccards">Send test cards</button> <button class="btn ghost sm" type="button" data-act="dcscrim">Send test scrim (SF 13-0)</button> <button class="btn ghost sm" type="button" data-act="dctour">Send test tournament card</button> <button class="btn ghost sm" type="button" data-act="dcweekly">Send weekly recap now</button> <button class="btn ghost sm" type="button" data-act="mailtest">Send test email to me</button> <button class="btn ghost sm" type="button" data-act="dcdeltest">Delete test messages</button></div>';
+      '<p class="err" id="dcStatus" role="status">'+(ui.discordErr?'Last Discord error: '+esc(ui.discordErr):'')+'</p><div class="acts"><button class="btn sm" type="button" data-act="dcsave">Save</button> <button class="btn ghost sm" type="button" data-act="dctest">Send test</button> </div>';
   }
   function watchNew(kind,list,fmt){
     var seen=ui.seen[kind];
@@ -3547,22 +3547,34 @@ const claude={
       try{var db=await dbp();await db.collection("config").doc("discord").set({url:u,on:on&&!!u,lastSeason:ui.discord.lastSeason||""});ui.discord.url=u;ui.discord.on=on&&!!u;toast("Discord settings saved");logAct("Discord settings updated")}catch(e){toast("Could not save. Try again.",true)}
     },
     dctest:async function(){
+      var el=document.getElementById("dcStatus"),say=function(t){if(el){el.style.color="";el.textContent=t}};
       var u=((document.getElementById("dcUrl")||{}).value||"").trim();if(!discordOk(u)){toast("That is not a Discord webhook link",true);return}
-      u=cleanHook(u);var old=ui.discord.url;ui.discord.url=u;var ok=await discord("\u2705 ScrimFinder is connected to this channel.",true);ui.discord.url=old;
-      toast(ok?"Test message sent":"Could not reach Discord",!ok);
-    },
-    dcdeltest:async function(){
-      var u=((document.getElementById("dcUrl")||{}).value||"").trim();if(!discordOk(u)){toast("That is not a Discord webhook link",true);return}
-      u=cleanHook(u);var ids=[];try{ids=JSON.parse(localStorage.getItem("sf_testmsgs")||"[]")}catch(e){}
-      if(!ids.length){toast("No test messages to delete (only tests sent from this browser are tracked)",true);return}
-      var done=0,left=[];
-      for(var i=0;i<ids.length;i++){
-        try{var r=await fetch(u+"/messages/"+encodeURIComponent(ids[i]),{method:"DELETE"});if(r.ok||r.status===404)done++;else left.push(ids[i]);
-          if(r.status===429){left.push(ids[i]);await new Promise(function(z){setTimeout(z,1500)})}}catch(e){left.push(ids[i])}
-        await new Promise(function(z){setTimeout(z,350)});
-      }
-      try{localStorage.setItem("sf_testmsgs",JSON.stringify(left))}catch(e){}
-      toast(done+" test message(s) deleted"+(left.length?", "+left.length+" could not be deleted":""),!!left.length&&!done);
+      u=cleanHook(u);var old=ui.discord.url;ui.discord.url=u;
+      /* each new test first removes the messages of the previous one */
+      try{
+        say("Deleting the previous test messages…");
+        var ids=[];try{ids=JSON.parse(localStorage.getItem("sf_testmsgs")||"[]")}catch(e){}
+        var left=[];
+        for(var q=0;q<ids.length;q++){
+          try{var rr=await fetch(u+"/messages/"+encodeURIComponent(ids[q]),{method:"DELETE"});if(!(rr.ok||rr.status===404))left.push(ids[q]);if(rr.status===429)await new Promise(function(z){setTimeout(z,1500)})}catch(e){left.push(ids[q])}
+          await new Promise(function(z){setTimeout(z,350)});
+        }
+        try{localStorage.setItem("sf_testmsgs",JSON.stringify(left))}catch(e){}
+        /* current test: the sample scoreboard is read and posted as a scrim card with the players in the right teams */
+        say("Reading the sample screenshot… (first time can take a while)");
+        var b=await (await fetch("test/scoreboard-sample.jpg")).blob();
+        var d=await new Promise(function(ok,no){var f=new FileReader();f.onload=function(){ok(f.result)};f.onerror=no;f.readAsDataURL(b)});
+        var txt=await ocrRead(d,function(pc){say("Reading the sample screenshot… "+Math.round(pc*100)+"%")},["R9","FORZE"]);
+        var r={id:"__test",winTag:"R9",loseTag:"FORZE",score:"13-10",ocrText:txt},rows=boardRows(r)||[],ps=panelSideFn(r),gw=[],gl=[];
+        rows.forEach(function(x,i){var o={pid:"t"+i,name:x.name,k:x.k==null?0:x.k,d:x.d==null?0:x.d};(ps(x.hi)==="w"?gw:gl).push(o)});
+        if(!rows.length){say("No player rows were recognised in the sample. Raw text: "+txt.slice(0,300));ui.discord.url=old;return}
+        var rec={score:"13-10",date:Date.now(),winDelta:0,loseDelta:0,winTag:"R9",loseTag:"FORZE",map:"Rust"};
+        var card=await scrimCard(rec,{tag:"R9",name:"R9"},{tag:"FORZE",name:"FORZE"},gw,gl);
+        var ok=await discord("\uD83E\uDDEA TEST \u2705 Scoreboard reading: **R9** beat **FORZE** 13-10 ("+rows.length+" rows read)\n"+scrimTable("R9","FORZE",gw,gl),true,card);
+        if(ok)trackTest();
+        say("");toast(ok?"Test sent to Discord":"Could not reach Discord",!ok);
+      }catch(e){say("");toast("The test failed: "+String(e.message||e).slice(0,100),true)}
+      ui.discord.url=old;
     },
     ocrtest:async function(){
       try{
