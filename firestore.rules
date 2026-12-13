@@ -179,6 +179,25 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // Email notifications: people opt in (mailprefs); anyone signed in queues a mail (mailq); only admins read and clear them.
+    match /mailprefs/{id} {
+      allow read: if isAdmin() || (signedIn() && id == me());
+      allow create, update: if signedIn() && id == me()
+        && request.resource.data.keys().hasOnly(['on', 'email', 'name', 't'])
+        && request.resource.data.on is bool
+        && request.resource.data.email is string && request.resource.data.email.size() <= 120
+        && request.resource.data.name is string && request.resource.data.name.size() <= 80;
+      allow delete: if isAdmin() || (signedIn() && id == me());
+    }
+    match /mailq/{id} {
+      allow read, delete: if isAdmin();
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['toUid', 'subject', 'text', 't'])
+        && request.resource.data.toUid is string && request.resource.data.toUid.size() <= 128
+        && request.resource.data.subject is string && request.resource.data.subject.size() <= 120
+        && request.resource.data.text is string && request.resource.data.text.size() <= 900;
+    }
+
     // Sponsors: everyone reads, only admins write.
     match /sponsors/{id} { allow read: if true; allow write: if isAdmin(); }
 

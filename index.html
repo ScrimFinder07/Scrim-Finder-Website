@@ -1161,7 +1161,7 @@ const claude={
     "profile":function(){return head("Profile",'<a class="btn ghost sm" href="#profiles">&larr; All profiles</a>')+'<div id="profDetail">'+profileDetailHtml()+'</div>'},
     "profiles":function(){
       var me=ui.myId,mine=(me&&ui.profiles.find(function(x){return x.id===me}))||{};
-      return head("Profiles")+'<div id="profFormBox">'+(me?profileForm(mine):'<div class="empty">Sign in with Google to create your profile.</div>')+'</div>'+
+      return head("Profiles")+(me&&ui.myEmail?'<div class="panel" id="mailBox"><h3>Email notifications</h3><label class="meta"><input type="checkbox" id="mailOpt"'+(ui.mailOn?' checked':'')+'> Email me when a scrim request is accepted or my scrim result is approved</label><p class="note">Sent to '+esc(ui.myEmail)+'. You can turn it off at any time.</p></div>':'')+'<div id="profFormBox">'+(me?profileForm(mine):'<div class="empty">Sign in with Google to create your profile.</div>')+'</div>'+
         '<h3 style="margin:22px 0 10px">Community</h3><div class="tools"><input id="pq" type="search" placeholder="Search profiles" value="'+esc(ui.pq)+'" aria-label="Search profiles"></div><div id="profBox">'+profilesHtml()+'</div>';
     },
     "bio":function(){
@@ -1597,6 +1597,7 @@ const claude={
       var card=null;try{card=await scrimCard(rec,w,l,gw,gl)}catch(e){}
       discord("\u2705 Scrim approved: **"+w.tag+"** beat **"+(l?l.tag:(rec.loseTag||"—"))+"** "+rec.score+" (+"+wd+(l?" / −"+ld:"")+")"+(rec.map?"\n\uD83D\uDDFA\uFE0F Map: **"+rec.map+"**":"")+
         ((gw.length||gl.length)?"\n"+scrimTable(w.tag,l?l.tag:(rec.loseTag||"—"),gw,gl):"")+(rest.length?"\nK/D: "+rest.map(kdLine).join(", "):""),false,card);
+      [w,l].forEach(function(t,i){if(t&&t.ownerId)mailTo(t.ownerId,"SF Network: scrim result approved","Your scrim result was approved: ["+w.tag+"] beat ["+(l?l.tag:(rec.loseTag||"-"))+"] "+rec.score+(i===0?". +"+wd+" points.":(l?". -"+ld+" points.":"")))});
       /* follow-up cards: updated team stats and changed player K/D */
       try{
         var rk1=rankMap(),pause=function(){return new Promise(function(z){setTimeout(z,900)})};
@@ -1709,6 +1710,8 @@ const claude={
         liveUnsubs.push(db.collection("tickets").onSnapshot(function(s){ui.tickets=readSnap(s);livePaint()},noop));
         liveUnsubs.push(db.collection("reports").onSnapshot(function(s){ui.reports=readSnap(s);var a=document.getElementById("adminRep");if(a){a.innerHTML=reportsHtml();var h=a.parentNode.querySelector("h3");if(h)h.textContent="Reports ("+ui.reports.filter(function(r){return r.status!=="done"}).length+" open)"}},noop));
         liveUnsubs.push(db.collection("config").onSnapshot(function(s){var d=readSnap(s).find(function(x){return x.id==="discord"});if(d)ui.discord={url:String(d.url||""),on:!!d.on,lastSeason:String(d.lastSeason||"")};var a=document.getElementById("adminDc");if(a&&!a.contains(document.activeElement))a.innerHTML=discordHtml();setTimeout(function(){seasonAnnounce();adminDigest();adminWeekly();adminReminders()},3000)},noop));
+        liveUnsubs.push(db.collection("mailprefs").onSnapshot(function(s){ui.mailprefs=readSnap(s);if(ui.mailq)mailProcess(db,ui.mailq)},noop));
+        liveUnsubs.push(db.collection("mailq").onSnapshot(function(s){ui.ml=1;ui.mailq=readSnap(s);mailProcess(db,ui.mailq)},noop));
         liveUnsubs.push(db.collection("adminlog").onSnapshot(function(s){ui.adminlog=readSnap(s);var a=document.getElementById("adminLog");if(a)a.innerHTML=adminLogHtml()},noop));
       }else{
         liveUnsubs.push(db.collection("matches").where("fromUid","==",me).onSnapshot(function(s){mA=readSnap(s);mergeM()},noop));
@@ -1956,7 +1959,26 @@ const claude={
     }catch(e){toast("Message not sent",true);inp.value=text}
   }
   async function upd(coll,id,data,fail){try{var db=await dbp();await db.collection(coll).doc(id).update(data);return true}catch(e){toast(fail||"Could not update",true);return false}}
-  async function note(uidTo,text){try{var db=await dbp();await db.collection("notifs").add({toUid:uidTo,text:text,createdAt:Date.now(),read:false})}catch(e){}}
+  async function note(uidTo,text){try{var db=await dbp();await db.collection("notifs").add({toUid:uidTo,text:text,createdAt:Date.now(),read:false})}catch(e){}mailTo(uidTo,"SF Network: new notification",text)}
+  /* ===== email notifications (EmailJS). People opt in on the Profiles page; mails are queued and sent by an admin browser, so no address is ever readable by users */
+  var EMAILJS={service:"service_46fuclb",template:"template_sed4ijs",key:"pZluVPGDDS_ONX-Rl"};
+  async function mailTo(uidTo,subject,text){
+    if(!uidTo)return;
+    try{var db=await dbp();await db.collection("mailq").add({toUid:String(uidTo).slice(0,128),subject:String(subject).slice(0,120),text:String(text).slice(0,900),t:Date.now()})}catch(e){}
+  }
+  async function sendMail(to,name,subject,text){
+    var r=await fetch("https://api.emailjs.com/api/v1.0/email/send",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({service_id:EMAILJS.service,template_id:EMAILJS.template,user_id:EMAILJS.key,template_params:{to_email:to,to_name:name||"player",subject:subject,message:text,site_url:"https://toska49.github.io/Scrim-Finder-Website/"}})});
+    if(!r.ok)throw new Error(await r.text());
+  }
+  var mailBusy={};
+  async function mailProcess(db,docs){
+    var pr=ui.mailprefs||[];
+    for(var i=0;i<docs.length;i++){var d=docs[i];if(mailBusy[d.id])continue;mailBusy[d.id]=1;
+      var pf=pr.find(function(x){return x.id===d.toUid});
+      try{if(pf&&pf.on&&pf.email){await sendMail(pf.email,pf.name,d.subject,d.text)}}catch(e){ui.mailErr=String(e.message||e).slice(0,160);delete mailBusy[d.id];continue}
+      try{await db.collection("mailq").doc(d.id).delete()}catch(e){}
+    }
+  }
   var acts={
     profrm:async function(id,b){
       if(!b.dataset.arm){b.dataset.arm="1";b.textContent="Sure?";setTimeout(function(){b.dataset.arm="";b.textContent="Delete"},4000);return}
@@ -2516,7 +2538,7 @@ const claude={
     return '<p class="note">New registrations, approved scrims, verified teams and players, new events and each season\'s champion are posted to your Discord channel. Messages are sent from an admin\'s browser, so at least one admin must be signed in with the site open (any page). Create the link in Discord: channel settings &rarr; Integrations &rarr; Webhooks.</p>'+
       '<div class="f"><label>Webhook link<input id="dcUrl" type="url" autocomplete="off" placeholder="https://discord.com/api/webhooks/..." value="'+esc(d.url)+'"></label>'+
       '<label><input id="dcOn" type="checkbox"'+(d.on?' checked':'')+'> Send notifications</label></div>'+
-      '<p class="err" id="dcStatus" role="status">'+(ui.discordErr?'Last Discord error: '+esc(ui.discordErr):'')+'</p><div class="acts"><button class="btn sm" type="button" data-act="dcsave">Save</button> <button class="btn ghost sm" type="button" data-act="dctest">Send test message</button> <button class="btn ghost sm" type="button" data-act="dccards">Send test cards</button> <button class="btn ghost sm" type="button" data-act="dcscrim">Send test scrim (SF 13-0)</button> <button class="btn ghost sm" type="button" data-act="dctour">Send test tournament card</button> <button class="btn ghost sm" type="button" data-act="dcweekly">Send weekly recap now</button> <button class="btn ghost sm" type="button" data-act="dcdeltest">Delete test messages</button></div>';
+      '<p class="err" id="dcStatus" role="status">'+(ui.discordErr?'Last Discord error: '+esc(ui.discordErr):'')+'</p><div class="acts"><button class="btn sm" type="button" data-act="dcsave">Save</button> <button class="btn ghost sm" type="button" data-act="dctest">Send test message</button> <button class="btn ghost sm" type="button" data-act="dccards">Send test cards</button> <button class="btn ghost sm" type="button" data-act="dcscrim">Send test scrim (SF 13-0)</button> <button class="btn ghost sm" type="button" data-act="dctour">Send test tournament card</button> <button class="btn ghost sm" type="button" data-act="dcweekly">Send weekly recap now</button> <button class="btn ghost sm" type="button" data-act="mailtest">Send test email to me</button> <button class="btn ghost sm" type="button" data-act="dcdeltest">Delete test messages</button></div>';
   }
   function watchNew(kind,list,fmt){
     var seen=ui.seen[kind];
@@ -3262,6 +3284,12 @@ const claude={
     if(t)t.addEventListener("change",function(){ui.lf.tier=t.value;pl()});
     if(h)h.addEventListener("change",function(){ui.lf.time=h.value;pl()});
     var ss=document.getElementById("seasonSel");if(ss)ss.addEventListener("change",function(){ui.rankSeason=ss.value;rerender()});
+    var mo=document.getElementById("mailOpt");if(mo)mo.addEventListener("change",async function(){
+      var on=mo.checked;mo.disabled=true;
+      try{var db=await dbp();await db.collection("mailprefs").doc(ui.myId).set({on:on,email:String(ui.myEmail||"").slice(0,120),name:String(ui.dname||"").slice(0,80),t:Date.now()});ui.mailOn=on;toast(on?"Email notifications on":"Email notifications off")}
+      catch(e){mo.checked=!on;toast("Could not save. Try again later.",true)}
+      mo.disabled=false;
+    });
     var pq=document.getElementById("pq");if(pq)pq.addEventListener("input",function(){ui.pq=pq.value;var b=document.getElementById("profBox");if(b)b.innerHTML=profilesHtml()});
     app.querySelectorAll("[data-rctab]").forEach(function(b){b.addEventListener("click",function(){ui.recTab=b.dataset.rctab;rerender()})});
   }
@@ -3441,6 +3469,11 @@ const claude={
       }
       try{localStorage.setItem("sf_testmsgs",JSON.stringify(left))}catch(e){}
       toast(done+" test message(s) deleted"+(left.length?", "+left.length+" could not be deleted":""),!!left.length&&!done);
+    },
+    mailtest:async function(){
+      if(!ui.myEmail){toast("Sign in first",true);return}
+      try{await sendMail(ui.myEmail,ui.dname,"SF Network test email","This is a test email from the SF Network admin panel. Email notifications work.");toast("Test email sent to "+ui.myEmail)}
+      catch(e){toast("Could not send the email: "+String(e.message||e).slice(0,100),true)}
     },
     dcweekly:async function(){
       var u=((document.getElementById("dcUrl")||{}).value||"").trim();if(!discordOk(u)){toast("That is not a Discord webhook link",true);return}
@@ -3840,10 +3873,10 @@ const claude={
   function renderAuthBtn(){var b=document.getElementById("authBtn");if(b)b.textContent=ui.myId?"Sign out":"Sign in";drawUserPaint()}
   function applyAuth(u){
     var em=u&&u.emailVerified?String(u.email||"").toLowerCase():"";
-    ui.myId=u?u.uid:null;ui.photo=(u&&u.photoURL)||"";ui.dname=(u&&u.displayName)||"";
+    ui.myId=u?u.uid:null;ui.myEmail=em;ui.photo=(u&&u.photoURL)||"";ui.dname=(u&&u.displayName)||"";
     ui.adminNick=ADMIN_EMAILS[em]||"";ui.unlocked=!!ui.adminNick;
     stopLive();renderAuthBtn();renderMe();if(u)startProfiles();
-    if(u){claude.use("db").then(function(db){db.collection("users").doc(u.uid).get().then(function(sn){var d=(sn&&sn.exists&&sn.data())||{};if(d.skin&&window.sfSkin)window.sfSkin.sync(d.skin);return db.collection("users").doc(u.uid).set({name:u.displayName||"Player",skin:window.sfSkin?window.sfSkin.current():(d.skin||"blue")})}).catch(function(){});db.collection("signins").doc(u.uid).set({t:Date.now()});db.collection("members").doc(u.uid).set({email:String(u.email||"").slice(0,120),name:String(u.displayName||"").slice(0,80),photo:/^https:\/\//.test(u.photoURL||"")?String(u.photoURL).slice(0,400):"",t:Date.now()}).catch(function(){})}).catch(function(){});startLive()}
+    if(u){claude.use("db").then(function(db){db.collection("users").doc(u.uid).get().then(function(sn){var d=(sn&&sn.exists&&sn.data())||{};if(d.skin&&window.sfSkin)window.sfSkin.sync(d.skin);return db.collection("users").doc(u.uid).set({name:u.displayName||"Player",skin:window.sfSkin?window.sfSkin.current():(d.skin||"blue")})}).catch(function(){});db.collection("signins").doc(u.uid).set({t:Date.now()});db.collection("mailprefs").doc(u.uid).get().then(function(sn){ui.mailOn=!!(sn&&sn.exists&&sn.data().on)}).catch(function(){});db.collection("members").doc(u.uid).set({email:String(u.email||"").slice(0,120),name:String(u.displayName||"").slice(0,80),photo:/^https:\/\//.test(u.photoURL||"")?String(u.photoURL).slice(0,400):"",t:Date.now()}).catch(function(){})}).catch(function(){});startLive()}
     softRerender();
   }
   var firstLoaded={};

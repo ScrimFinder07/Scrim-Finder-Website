@@ -976,7 +976,15 @@ var D=[
 ["On iPhone or iPad: tap the Share button, then Add to Home Screen.","iPhone/iPad'de: Paylaş düğmesine, sonra Ana Ekrana Ekle'ye dokun.","На iPhone/iPad: нажмите «Поделиться», затем «На экран «Домой»»."],
 ["starts in about","yaklaşık şu kadar sonra başlıyor","начнётся примерно через"],
 ["is live now","şu an canlı","идёт сейчас"],
-["Open","Aç","Открыть"]
+["Open","Aç","Открыть"],
+/* extra */
+["Email notifications","E-posta bildirimleri","Уведомления по почте"],
+["Email me when a scrim request is accepted or my scrim result is approved","Scrim isteğim kabul edilince veya scrim sonucum onaylanınca bana e-posta gönder","Присылать письмо, когда запрос на скрим принят или результат подтверждён"],
+["Sent to ","Gönderilecek adres: ","Отправляется на "],
+[". You can turn it off at any time.",". İstediğin zaman kapatabilirsin.",". Можно отключить в любой момент."],
+["Email notifications on","E-posta bildirimleri açık","Почтовые уведомления включены"],
+["Email notifications off","E-posta bildirimleri kapalı","Почтовые уведомления выключены"],
+["Send test email to me","Bana test e-postası gönder","Отправить тестовое письмо мне"]
 ];
 var MON=[["January","Ocak","Январь"],["February","Şubat","Февраль"],["March","Mart","Март"],["April","Nisan","Апрель"],["May","Mayıs","Май"],["June","Haziran","Июнь"],["July","Temmuz","Июль"],["August","Ağustos","Август"],["September","Eylül","Сентябрь"],["October","Ekim","Октябрь"],["November","Kasım","Ноябрь"],["December","Aralık","Декабрь"]];
 function F(f){return f;}
