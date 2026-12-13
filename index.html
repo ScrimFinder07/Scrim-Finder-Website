@@ -578,7 +578,7 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding-block:26px}
 </div></section>
 
 <main><div class="wrap" id="app"></div></main>
-<footer><div class="wrap foot"><div class="fl"><b>ScrimFinder</b><span>SF Network &copy; 2026 &middot; Find scrims. Climb the ranks.</span></div><nav class="fn" aria-label="Footer"><a href="#rankings">Rankings</a><a href="#hall-of-fame">Hall of Fame</a><a href="#blacklist">Blacklist</a><a href="#support">Support</a><a href="https://discord.gg/C5hs5rzxHP" target="_blank" rel="noopener noreferrer">Discord</a></nav></div></footer>
+<footer><div class="wrap foot"><div class="fl"><b>ScrimFinder</b><span>SF Network &copy; 2026 &middot; Find scrims. Climb the ranks.</span><button type="button" class="btn ghost sm" id="installBtn" hidden style="margin-top:8px">Install app</button></div><nav class="fn" aria-label="Footer"><a href="#rankings">Rankings</a><a href="#hall-of-fame">Hall of Fame</a><a href="#blacklist">Blacklist</a><a href="#support">Support</a><a href="https://discord.gg/C5hs5rzxHP" target="_blank" rel="noopener noreferrer">Discord</a></nav></div></footer>
 <div class="sleigh" id="sleigh" aria-hidden="true"><svg viewBox="0 0 420 120" width="460" height="131" aria-hidden="true" focusable="false">
 <g fill="none" stroke="#6b4423" stroke-width="2" stroke-linecap="round"><path d="M120 62C150 58 175 60 205 64"/><path d="M205 64C240 66 262 66 292 70"/></g>
 <g id="deer1"><g fill="#8b5a2b"><ellipse cx="60" cy="58" rx="24" ry="12"/><circle cx="90" cy="46" r="8"/><path d="M45 66l-3 22M55 68l-2 22M70 68l2 22M78 66l4 20" stroke="#8b5a2b" stroke-width="4" stroke-linecap="round" fill="none"/></g><path d="M88 40l-4-14M84 28l-7-3M88 38l7-12M95 28l6-2" stroke="#d9b38c" stroke-width="2.5" stroke-linecap="round" fill="none"/><circle cx="98" cy="46" r="3.5" fill="#e63946"/></g>
@@ -1371,7 +1371,24 @@ const claude={
         var pcb=await playerCardImg(sp,st,{title:"K/D UPDATED",prevKd:kd0[sp.id]});
         await pause();await discord("\uD83C\uDFAF K/D updated: **"+sp.name+"** "+(kd0[sp.id]||0).toFixed(2)+" → "+(+sp.kd||0).toFixed(2),false,pcb)}
     }catch(e){}
+    try{await autoBracket(rec)}catch(e){}
     try{await removeSub("scrimSubmissions",id)}catch(e){toast("Tournament match approved, but the request could not be removed from the inbox.",true)}
+  }
+  async function autoBracket(rec){
+    var nm=String(rec.tournament||"").trim().toLowerCase(),t=(ui.tourns||[]).find(function(x){return String(x.name||"").trim().toLowerCase()===nm});
+    if(!t||!t.rounds)return;
+    var R=JSON.parse(JSON.stringify(t.rounds)),wt=String(rec.winTag||"").toUpperCase(),lt=String(rec.loseTag||"").toUpperCase(),hit=null;
+    Object.keys(R).sort(function(a,b){return a-b}).forEach(function(k){if(hit)return;R[k].forEach(function(m,i){if(hit||m.w||!m.a||!m.b)return;
+      var a=String(m.a.tag||"").toUpperCase(),b=String(m.b.tag||"").toUpperCase();
+      if(a===wt&&b===lt){hit=[+k,i,"a"]}else if(a===lt&&b===wt){hit=[+k,i,"b"]}})});
+    if(!hit)return;
+    var m=R[hit[0]][hit[1]];m.w=hit[2];m.score=rec.score;
+    var last=!R[hit[0]+1];if(!last)tAdvance(R,hit[0],hit[1]);
+    var patch={rounds:R};if(last){var wn=m.w==="a"?m.a:m.b;patch.champion=wn?wn.name:"";patch.status="done"}
+    await tSave(t,patch);logAct("Bracket advanced automatically: "+t.name+" ("+wt+" beat "+lt+")");
+    var wn2=m.w==="a"?m.a:m.b;
+    discord(last?"\uD83C\uDFC6 **"+(wn2?wn2.name:wt)+"** won **"+t.name+"**!":"\u27A1\uFE0F **"+(wn2?wn2.name:wt)+"** advances in **"+t.name+"**");
+    toast(last?"Tournament finished":"Bracket updated");
   }
   function approvedScrimsPanel(){
     var l=state.scrims.slice().sort(function(a,b){return (b.date||0)-(a.date||0)});
@@ -1691,7 +1708,7 @@ const claude={
         liveUnsubs.push(db.collection("matches").onSnapshot(function(s){mA=readSnap(s);mergeM()},noop));
         liveUnsubs.push(db.collection("tickets").onSnapshot(function(s){ui.tickets=readSnap(s);livePaint()},noop));
         liveUnsubs.push(db.collection("reports").onSnapshot(function(s){ui.reports=readSnap(s);var a=document.getElementById("adminRep");if(a){a.innerHTML=reportsHtml();var h=a.parentNode.querySelector("h3");if(h)h.textContent="Reports ("+ui.reports.filter(function(r){return r.status!=="done"}).length+" open)"}},noop));
-        liveUnsubs.push(db.collection("config").onSnapshot(function(s){var d=readSnap(s).find(function(x){return x.id==="discord"});if(d)ui.discord={url:String(d.url||""),on:!!d.on,lastSeason:String(d.lastSeason||"")};var a=document.getElementById("adminDc");if(a&&!a.contains(document.activeElement))a.innerHTML=discordHtml();setTimeout(function(){seasonAnnounce();adminDigest()},3000)},noop));
+        liveUnsubs.push(db.collection("config").onSnapshot(function(s){var d=readSnap(s).find(function(x){return x.id==="discord"});if(d)ui.discord={url:String(d.url||""),on:!!d.on,lastSeason:String(d.lastSeason||"")};var a=document.getElementById("adminDc");if(a&&!a.contains(document.activeElement))a.innerHTML=discordHtml();setTimeout(function(){seasonAnnounce();adminDigest();adminWeekly();adminReminders()},3000)},noop));
         liveUnsubs.push(db.collection("adminlog").onSnapshot(function(s){ui.adminlog=readSnap(s);var a=document.getElementById("adminLog");if(a)a.innerHTML=adminLogHtml()},noop));
       }else{
         liveUnsubs.push(db.collection("matches").where("fromUid","==",me).onSnapshot(function(s){mA=readSnap(s);mergeM()},noop));
@@ -1752,7 +1769,14 @@ const claude={
     (ui.board||[]).forEach(function(r){if(r.kind!=="tmatch")return;var st=(r.stats||[]).find(function(x){return x.pid===q.id});if(st)out.push({r:r,st:st,t:true})});
     if(!out.length)return '<p class="note">No matches yet. Matches appear here after an admin approves a scrim or tournament screenshot that includes this player.</p>';
     out.sort(function(a,b){return (b.r.date||0)-(a.r.date||0)});
-    return '<div class="pend">'+out.slice(0,12).map(function(m){
+    var chart="";
+    if(out.length>=2){
+      var ser=out.slice(0,20).reverse().map(function(m){return (+m.st.k||0)/Math.max(1,+m.st.d||0)}),mp={};
+      out.forEach(function(m){if(!m.r.map)return;var a=mp[m.r.map]||(mp[m.r.map]={k:0,d:0,n:0});a.k+=+m.st.k||0;a.d+=+m.st.d||0;a.n++});
+      var mk=Object.keys(mp).sort(function(a,b){return mp[b].n-mp[a].n});
+      chart='<div class="meta" style="margin:6px 0 2px">K/D per match (oldest to newest)</div>'+spark(ser)+(mk.length?'<div class="chips" style="margin:8px 0">'+mk.map(function(k){var a=mp[k];return '<span class="chip">'+esc(k)+' · K/D '+(a.k/Math.max(1,a.d)).toFixed(2)+' ('+a.n+')</span>'}).join("")+'</div>':'');
+    }
+    return chart+'<div class="pend">'+out.slice(0,12).map(function(m){
       var r=m.r,st=m.st,won=st.w===1?true:(st.w===0?false:(r.winnerId?(r.winnerId===(q.teamId||q.team)?true:(r.loserId===(q.teamId||q.team)?false:null)):null)),
           opp=won===true?r.loseTag:(won===false?r.winTag:""),ratio=(+st.k||0)/Math.max(1,+st.d||0);
       return '<div class="res"><span>'+(won===null?'':'<b class="'+(won?'w':'l')+'">'+(won?'WIN':'LOSS')+'</b> · ')+esc(r.score||"")+(opp?' vs <b>'+esc(opp)+'</b>':' · <b>'+esc(r.winTag)+'</b> beat <b>'+esc(r.loseTag||"—")+'</b>')+(r.map?' · '+esc(r.map):'')+(m.t?' · \uD83C\uDFC6 '+esc(r.tournament||"Tournament"):'')+'</span>'+
@@ -2046,11 +2070,38 @@ const claude={
       teamExtras(t)+'<div class="acts" style="margin-top:12px"><button type="button" class="btn ghost sm" data-act="share">Copy link</button><a class="btn ghost sm" href="#compare/'+encodeURIComponent(id)+'">Compare</a></div>'+(ui.myId?'<div class="acts" style="margin-top:12px"><a class="btn ghost sm" href="#report/team/'+encodeURIComponent(id)+'">Report this team</a></div>':'')+'</article>'+
       penaltiesHtml(t)+'<div class="panel"><h3>Points trend</h3>'+spark(series)+'<p class="note">Built from approved scrim results.</p></div>'+
       '<div class="panel"><h3>Roster ('+pl.length+')</h3>'+(pl.length?'<div class="pend">'+pl.map(function(p){return '<div class="pitem"><div><b>'+esc(p.name)+'</b>'+(p.sub?' <span class="meta">Substitute</span>':'')+'<div class="meta">'+(p.role?esc(p.role):'')+(p.gameId?' · ID '+esc(p.gameId):'')+'</div></div>'+tierBadge(p.tier)+'</div>'}).join("")+'</div>':'<div class="empty">No players on this team yet.</div>')+'</div>'+
-      '<div class="panel"><h3>Recent scrims</h3>'+(sc.length?'<div class="pend">'+sc.slice().reverse().slice(0,8).map(function(x){return resultRow(x,id)}).join("")+'</div>':'<div class="empty">No approved scrims yet.</div>')+'</div>';
+      '<div class="panel"><h3>Recent scrims</h3>'+(sc.length?'<div class="pend">'+sc.slice().reverse().slice(0,8).map(function(x){return resultRow(x,id)}).join("")+'</div>':'<div class="empty">No approved scrims yet.</div>')+'</div>'+teamInsightsHtml(t,id,sc);
+  }
+  function allMatchRecs(){
+    var l=state.scrims.map(function(r){return {r:r,t:false}});
+    (ui.board||[]).forEach(function(r){if(r.kind==="tmatch")l.push({r:r,t:true})});
+    return l;
+  }
+  function teamInsightsHtml(t,id,sc){
+    var h="",maps={},opp={};
+    sc.forEach(function(x){var won=x.winnerId===id;
+      if(x.map){var m=maps[x.map]||(maps[x.map]={w:0,l:0});won?m.w++:m.l++}
+      var o=won?x.loseTag:x.winTag;if(o){var q=opp[o]||(opp[o]={w:0,l:0});won?q.w++:q.l++}});
+    var mk=Object.keys(maps).sort(function(a,b){return (maps[b].w+maps[b].l)-(maps[a].w+maps[a].l)});
+    if(mk.length)h+='<div class="panel"><h3>Maps</h3><div class="pend">'+mk.map(function(k){var m=maps[k],n=m.w+m.l,pc=Math.round(m.w*100/n);
+      return '<div class="res"><span><b>'+esc(k)+'</b> <span class="meta">'+m.w+'W / '+m.l+'L</span><span style="display:block;height:6px;border-radius:3px;margin-top:6px;background:var(--line);overflow:hidden"><span style="display:block;height:100%;width:'+pc+'%;background:var(--accent)"></span></span></span><span class="meta"><b>'+pc+'%</b> win rate</span></div>'}).join("")+'</div></div>';
+    var agg={};
+    allMatchRecs().forEach(function(m){(m.r.stats||[]).forEach(function(st){var q=state.players.find(function(y){return y.id===st.pid});if(!q||(q.team!==id&&q.teamId!==id))return;
+      var a=agg[q.id]||(agg[q.id]={q:q,k:0,d:0,n:0});a.k+=+st.k||0;a.d+=+st.d||0;a.n++})});
+    var top=Object.keys(agg).map(function(k){return agg[k]}).sort(function(a,b){return b.k/Math.max(1,b.d)-a.k/Math.max(1,a.d)}).slice(0,3);
+    if(top.length)h+='<div class="panel"><h3>Top performers</h3><div class="pend">'+top.map(function(a,i){
+      return '<div class="res"><span><b>'+(i+1)+'. '+esc(a.q.name)+'</b> <span class="meta">'+a.n+' match'+(a.n===1?'':'es')+'</span></span><span class="meta"><b>'+(a.k/Math.max(1,a.d)).toFixed(2)+'</b> K/D · '+a.k+' / '+a.d+'</span></div>'}).join("")+'</div></div>';
+    var ok=Object.keys(opp).sort(function(a,b){return (opp[b].w+opp[b].l)-(opp[a].w+opp[a].l)}).slice(0,6);
+    if(ok.length)h+='<div class="panel"><h3>Head to head</h3><div class="pend">'+ok.map(function(k){var q=opp[k],ot=findTeamByTag(k);
+      return '<div class="res"><span>vs <b>'+(ot?'<a href="'+teamHref(ot)+'">'+esc(k)+'</a>':esc(k))+'</b></span><span class="meta"><b class="'+(q.w>=q.l?'w':'l')+'">'+q.w+'W</b> / '+q.l+'L</span></div>'}).join("")+'</div></div>';
+    var tm=(ui.board||[]).filter(function(x){return x.kind==="tmatch"&&(x.winTag===t.tag||x.loseTag===t.tag)}).sort(function(a,b){return (b.date||0)-(a.date||0)}).slice(0,5);
+    if(tm.length)h+='<div class="panel"><h3>Tournament matches</h3><div class="pend">'+tm.map(function(x){var won=x.winTag===t.tag;
+      return '<div class="res"><span>\uD83C\uDFC6 <b>'+esc(x.tournament)+'</b> · <b class="'+(won?'w':'l')+'">'+(won?'WIN':'LOSS')+'</b> '+esc(x.score)+' vs '+esc(won?x.loseTag:x.winTag)+'</span><span class="meta">'+fmtDate(x.date)+'</span></div>'}).join("")+'</div></div>';
+    return h;
   }
   function homeExtraHtml(){
     var w=weeklyTeam(),last=state.scrims.slice().sort(function(a,b){return (b.date||0)-(a.date||0)}).slice(0,5);
-    return seasonBanner()+'<div style="height:28px"></div>'+head("Team of the week")+(w?'<a class="lrow" href="'+teamHref(w.t)+'">'+teamMark(w.t)+'<div><b>'+esc(w.t.name)+'</b> <span class="meta">['+esc(w.t.tag)+']</span><div class="meta">+'+w.pts+' points in the last 7 days</div></div>'+tierBadge(w.t.tier)+'</a>':'<div class="empty">No scrims approved in the last 7 days.</div>')+
+    return soonHtml()+seasonBanner()+'<div style="height:28px"></div>'+head("Team of the week")+(w?'<a class="lrow" href="'+teamHref(w.t)+'">'+teamMark(w.t)+'<div><b>'+esc(w.t.name)+'</b> <span class="meta">['+esc(w.t.tag)+']</span><div class="meta">+'+w.pts+' points in the last 7 days</div></div>'+tierBadge(w.t.tier)+'</a>':'<div class="empty">No scrims approved in the last 7 days.</div>')+
       '<div style="height:28px"></div>'+head("Latest results",'<a class="btn ghost sm" href="#scrim-results">All results</a>')+(last.length?'<div class="pend">'+last.map(function(x){return resultRow(x)}).join("")+'</div>':'<div class="empty">No approved scrims yet.</div>')+
       '<div style="height:28px"></div>'+head("Upcoming events",'<a class="btn ghost sm" href="#events">All events</a>')+'<div id="homeEvBox">'+eventsHtml(3)+'</div>'+followingHtml();
   }
@@ -2455,7 +2506,8 @@ const claude={
       await ref.set({at:Date.now(),by:ui.adminNick||""});
     }catch(e){}
     var bl=null;
-    if(shot&&typeof shot==="string"&&/^data:image\//.test(shot)){try{bl=await (await fetch(shot)).blob()}catch(e){}}
+    if(shot&&typeof shot!=="string"&&shot.size)bl=shot;
+    else if(shot&&typeof shot==="string"&&/^data:image\//.test(shot)){try{bl=await (await fetch(shot)).blob()}catch(e){}}
     discord(text,false,bl);
   }
   function discordPanel(){return '<div class="panel"><h3>Discord notifications</h3><div id="adminDc">'+discordHtml()+'</div></div>'}
@@ -2464,7 +2516,7 @@ const claude={
     return '<p class="note">New registrations, approved scrims, verified teams and players, new events and each season\'s champion are posted to your Discord channel. Messages are sent from an admin\'s browser, so at least one admin must be signed in with the site open (any page). Create the link in Discord: channel settings &rarr; Integrations &rarr; Webhooks.</p>'+
       '<div class="f"><label>Webhook link<input id="dcUrl" type="url" autocomplete="off" placeholder="https://discord.com/api/webhooks/..." value="'+esc(d.url)+'"></label>'+
       '<label><input id="dcOn" type="checkbox"'+(d.on?' checked':'')+'> Send notifications</label></div>'+
-      '<p class="err" id="dcStatus" role="status">'+(ui.discordErr?'Last Discord error: '+esc(ui.discordErr):'')+'</p><div class="acts"><button class="btn sm" type="button" data-act="dcsave">Save</button> <button class="btn ghost sm" type="button" data-act="dctest">Send test message</button> <button class="btn ghost sm" type="button" data-act="dccards">Send test cards</button> <button class="btn ghost sm" type="button" data-act="dcscrim">Send test scrim (SF 13-0)</button> <button class="btn ghost sm" type="button" data-act="dctour">Send test tournament card</button> <button class="btn ghost sm" type="button" data-act="dcdeltest">Delete test messages</button></div>';
+      '<p class="err" id="dcStatus" role="status">'+(ui.discordErr?'Last Discord error: '+esc(ui.discordErr):'')+'</p><div class="acts"><button class="btn sm" type="button" data-act="dcsave">Save</button> <button class="btn ghost sm" type="button" data-act="dctest">Send test message</button> <button class="btn ghost sm" type="button" data-act="dccards">Send test cards</button> <button class="btn ghost sm" type="button" data-act="dcscrim">Send test scrim (SF 13-0)</button> <button class="btn ghost sm" type="button" data-act="dctour">Send test tournament card</button> <button class="btn ghost sm" type="button" data-act="dcweekly">Send weekly recap now</button> <button class="btn ghost sm" type="button" data-act="dcdeltest">Delete test messages</button></div>';
   }
   function watchNew(kind,list,fmt){
     var seen=ui.seen[kind];
@@ -2652,6 +2704,7 @@ const claude={
     try{localStorage.setItem("sf-lastvisit",String(now))}catch(e){}
   }
   setInterval(followCheck,6000);
+  setInterval(function(){try{adminReminders();adminWeekly()}catch(e){}},60000);
 
   /* ---------- admin: find and remove duplicate approved scrims ---------- */
   ui.dup=null;
@@ -2998,6 +3051,85 @@ const claude={
     }
   });
 
+  function weekStats(){
+    var cut=Date.now()-7*864e5,agg={},sc=0,tm=0;
+    allMatchRecs().forEach(function(m){if((m.r.date||0)<cut)return;m.t?tm++:sc++;
+      (m.r.stats||[]).forEach(function(st){var q=state.players.find(function(y){return y.id===st.pid});if(!q)return;var a=agg[q.id]||(agg[q.id]={q:q,k:0,d:0,n:0});a.k+=+st.k||0;a.d+=+st.d||0;a.n++})});
+    var all=Object.keys(agg).map(function(k){return agg[k]}),pool=all.filter(function(a){return a.n>=2});if(!pool.length)pool=all;
+    pool.sort(function(a,b){return b.k/Math.max(1,b.d)-a.k/Math.max(1,a.d)});
+    return {sc:sc,tm:tm,top:pool.slice(0,5),team:weeklyTeam(),from:cut};
+  }
+  async function weeklyCardImg(ws){
+    try{if(document.fonts&&document.fonts.ready)await document.fonts.ready}catch(e){}
+    var F="'Exo 2','Segoe UI',Roboto,Arial,sans-serif",W=1200,H=640,c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d");
+    var T=function(s2,px,py,font,col,al){x.font=font;x.fillStyle=col;x.textAlign=al||"left";x.textBaseline="middle";x.fillText(s2,px,py)};
+    var mv=ws.top[0],tm=ws.team&&ws.team.t;
+    var lg=await Promise.all([cardImg("sf-laurel.png"),cardImg(tm&&tm.logoId?logoUrl(tm.logoId):""),cardImg(mv?playerPhoto(mv.q):"")]);
+    var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#0b1630");g.addColorStop(.6,"#08101f");g.addColorStop(1,"#040813");x.fillStyle=g;x.fillRect(0,0,W,H);
+    var ga=x.createRadialGradient(230,300,0,230,300,480);ga.addColorStop(0,"rgba(245,192,74,.18)");ga.addColorStop(1,"rgba(245,192,74,0)");x.fillStyle=ga;x.fillRect(0,0,W,H);
+    var gb=x.createRadialGradient(1000,480,0,1000,480,520);gb.addColorStop(0,"rgba(61,140,255,.16)");gb.addColorStop(1,"rgba(61,140,255,0)");x.fillStyle=gb;x.fillRect(0,0,W,H);
+    if(lg[0]){x.save();x.globalAlpha=.06;var lh=560,lw=lh*lg[0].width/lg[0].height;x.drawImage(lg[0],W/2-lw/2+140,H/2-lh/2,lw,lh);x.restore()}
+    var tb=x.createLinearGradient(0,0,W,0);tb.addColorStop(0,"#f5c04a");tb.addColorStop(1,"#3d8cff");x.fillStyle=tb;x.fillRect(0,0,W,6);
+    if(lg[0])x.drawImage(lg[0],36,26,36,37);
+    T("SCRIMFINDER",84,38,"800 22px "+F,"#fff");T("WEEKLY RECAP",84,60,"700 12px "+F,"#f5c04a");
+    var fm=function(t0){return new Date(t0).toLocaleDateString("en-GB",{day:"numeric",month:"short"})};
+    T(fm(ws.from)+" - "+fm(Date.now())+" "+new Date().getFullYear(),W-40,50,"700 16px "+F,"#8ea8d1","right");
+    var panel=function(px,py,pw,ph){x.fillStyle="rgba(255,255,255,.05)";rrect(x,px,py,pw,ph,20);x.fill();x.strokeStyle="rgba(255,255,255,.10)";x.lineWidth=2;x.stroke()};
+    /* team of the week */
+    panel(40,100,350,230);T("TEAM OF THE WEEK",64,128,"800 14px "+F,"#f5c04a");
+    if(tm){var cx=130,cy=210;x.save();x.shadowColor="#f5c04a";x.shadowBlur=24;x.fillStyle="#0e1b38";x.beginPath();x.arc(cx,cy,50,0,7);x.fill();x.restore();
+      if(lg[1]){x.save();x.beginPath();x.arc(cx,cy,46,0,7);x.clip();x.drawImage(lg[1],cx-46,cy-46,92,92);x.restore()}else T(String(tm.tag||"").slice(0,4),cx,cy+2,"800 26px "+F,"#fff","center");
+      x.lineWidth=4;x.strokeStyle="#f5c04a";x.beginPath();x.arc(cx,cy,50,0,7);x.stroke();
+      var tn=String(tm.name||""),fs=28;x.font="800 "+fs+"px "+F;while(x.measureText(tn).width>200&&fs>16){fs-=2;x.font="800 "+fs+"px "+F}
+      T(tn,196,196,"800 "+fs+"px "+F,"#fff");T("["+tm.tag+"]",196,226,"700 16px "+F,"#8ea8d1");T("+"+ws.team.pts+" pts",64,290,"800 34px "+F,"#3ddc84")}
+    else T("No points scored",64,210,"600 18px "+F,"#7f93b8");
+    /* counts */
+    panel(40,350,350,240);T("THIS WEEK",64,378,"800 14px "+F,"#5aa8ff");
+    T(String(ws.sc),64,450,"800 70px "+F,"#fff");T("scrims approved",64+(String(ws.sc).length*42)+14,458,"600 18px "+F,"#8ea8d1");
+    T(String(ws.tm),64,540,"800 70px "+F,"#f5c04a");T("tournament matches",64+(String(ws.tm).length*42)+14,548,"600 18px "+F,"#8ea8d1");
+    /* mvp + top 5 */
+    panel(410,100,750,490);T("PLAYER OF THE WEEK",436,128,"800 14px "+F,"#f5c04a");
+    if(mv){var px=500,py=215;x.save();x.shadowColor="#f5c04a";x.shadowBlur=28;x.fillStyle="#0e1b38";x.beginPath();x.arc(px,py,62,0,7);x.fill();x.restore();
+      if(lg[2]){x.save();x.beginPath();x.arc(px,py,58,0,7);x.clip();var iw=lg[2].width,ih=lg[2].height,sd=Math.min(iw,ih);x.drawImage(lg[2],(iw-sd)/2,(ih-sd)/2,sd,sd,px-58,py-58,116,116);x.restore()}
+      else T(String(mv.q.name||"?").replace(/[^A-Za-z0-9]/g,"").slice(0,2).toUpperCase()||"?",px,py+3,"800 42px "+F,"#fff","center");
+      x.lineWidth=5;x.strokeStyle="#f5c04a";x.beginPath();x.arc(px,py,62,0,7);x.stroke();
+      var pn=String(mv.q.name),f2=38;x.font="800 "+f2+"px "+F;while(x.measureText(pn).width>330&&f2>20){f2-=2;x.font="800 "+f2+"px "+F}
+      T(pn,590,190,"800 "+f2+"px "+F,"#fff");T(mv.n+" match"+(mv.n===1?"":"es")+" · "+mv.k+" / "+mv.d,590,226,"600 17px "+F,"#8ea8d1");
+      x.save();x.shadowColor="#3ddc84";x.shadowBlur=22;T((mv.k/Math.max(1,mv.d)).toFixed(2),1130,195,"900 70px "+F,"#3ddc84","right");x.restore();T("K/D",1130,240,"700 15px "+F,"#7f93b8","right")}
+    else T("No player stats this week",436,215,"600 18px "+F,"#7f93b8");
+    ws.top.forEach(function(a,i){var ry=300+i*56;x.fillStyle=i===0?"rgba(245,192,74,.10)":"rgba(255,255,255,.04)";rrect(x,436,ry,698,46,12);x.fill();
+      T(String(i+1),462,ry+24,"800 18px "+F,i===0?"#f5c04a":"#5d7096","center");T(String(a.q.name).slice(0,20),490,ry+24,"700 20px "+F,"#fff");
+      T(a.n+"m  "+a.k+" / "+a.d,880,ry+24,"600 15px "+F,"#8ea8d1","right");var r2=a.k/Math.max(1,a.d);T(r2.toFixed(2),1110,ry+24,"800 22px "+F,r2>=1?"#3ddc84":"#ff6b6b","right")});
+    x.fillStyle="rgba(255,255,255,.12)";x.fillRect(40,H-26,W-80,1);
+    T("scrimfinder · toska49.github.io/Scrim-Finder-Website",W/2,H-12,"600 13px "+F,"#5d7096","center");
+    return await new Promise(function(ok,no){c.toBlob(function(b){b?ok(b):no(new Error("empty image"))},"image/png")});
+  }
+  function weeklyText(ws){
+    var mv=ws.top[0];
+    return "\uD83D\uDCC5 **Weekly recap**: "+ws.sc+" scrim"+(ws.sc===1?"":"s")+" and "+ws.tm+" tournament match"+(ws.tm===1?"":"es")+"."+(ws.team?"\n\uD83C\uDFC5 Team of the week: **"+ws.team.t.name+"** ["+ws.team.t.tag+"] (+"+ws.team.pts+" pts)":"")+(mv?"\n\u2B50 Player of the week: **"+mv.q.name+"** (K/D "+(mv.k/Math.max(1,mv.d)).toFixed(2)+")":"");
+  }
+  function isoWeek(d){var t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())),n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);var y0=new Date(Date.UTC(t.getUTCFullYear(),0,1));return t.getUTCFullYear()+"-W"+Math.ceil(((t-y0)/864e5+1)/7)}
+  async function adminWeekly(){
+    if(!ui.unlocked||!ui.discord.on||!discordOk(ui.discord.url))return;
+    var now=new Date();if(now.getDay()!==0||now.getHours()<18)return;
+    var key="weekly_"+isoWeek(now);if(ui.digestDone[key])return;ui.digestDone[key]=1;
+    var ws=weekStats();if(!ws.sc&&!ws.tm)return;
+    var card=null;try{card=await weeklyCardImg(ws)}catch(e){}
+    announceOnce(key,weeklyText(ws),card);
+  }
+  async function adminReminders(){
+    if(!ui.unlocked||!ui.discord.on||!discordOk(ui.discord.url))return;
+    var now=Date.now();
+    (ui.events||[]).forEach(function(e){var d=(e.at||0)-now;if(d>0&&d<=35*6e4)announceOnce("rem_ev_"+e.id,"\u23F0 Starting in about "+Math.max(1,Math.round(d/6e4))+" minutes: **"+e.title+"**"+(httpsOnly(e.link)?"\n"+httpsOnly(e.link):""))});
+    (ui.tourns||[]).forEach(function(t){var d=(t.at||0)-now;if(d>0&&d<=35*6e4)announceOnce("rem_tn_"+t.id,"\u23F0 Tournament starts in about "+Math.max(1,Math.round(d/6e4))+" minutes: **"+t.name+"**")});
+  }
+  function soonHtml(){
+    var now=Date.now(),l=[];
+    (ui.events||[]).forEach(function(e){var d=(e.at||0)-now;if(d>-30*6e4&&d<=60*6e4)l.push({t:e.title,d:d})});
+    (ui.tourns||[]).forEach(function(t){var d=(t.at||0)-now;if(d>-30*6e4&&d<=60*6e4)l.push({t:t.name,d:d,tn:1})});
+    if(!l.length)return "";
+    return '<div class="panel" style="margin-bottom:18px;border-color:var(--accent)">'+l.map(function(x){return '<div>\u23F0 <b>'+esc(x.t)+'</b> '+(x.d>0?'starts in about '+Math.max(1,Math.round(x.d/6e4))+' min':'is live now')+(x.tn?' <a href="#tournaments">Open</a>':' <a href="#events">Open</a>')+'</div>'}).join("")+'</div>';
+  }
   async function adminDigest(){
     if(!ui.unlocked||!ui.discord.on||!discordOk(ui.discord.url))return;
     var y=new Date(Date.now()-864e5),key="digest_"+y.getFullYear()+"-"+("0"+(y.getMonth()+1)).slice(-2)+"-"+("0"+y.getDate()).slice(-2);
@@ -3309,6 +3441,16 @@ const claude={
       }
       try{localStorage.setItem("sf_testmsgs",JSON.stringify(left))}catch(e){}
       toast(done+" test message(s) deleted"+(left.length?", "+left.length+" could not be deleted":""),!!left.length&&!done);
+    },
+    dcweekly:async function(){
+      var u=((document.getElementById("dcUrl")||{}).value||"").trim();if(!discordOk(u)){toast("That is not a Discord webhook link",true);return}
+      u=cleanHook(u);var old=ui.discord.url;ui.discord.url=u;
+      try{
+        var ws=weekStats();if(!ws.sc&&!ws.tm){toast("No approved matches in the last 7 days.",true);ui.discord.url=old;return}
+        var card=await weeklyCardImg(ws),ok=await discord(weeklyText(ws),true,card);
+        toast(ok?"Weekly recap sent":"Could not reach Discord",!ok);
+      }catch(e){toast("Could not send the weekly recap",true)}
+      ui.discord.url=old;
     },
     dctour:async function(){
       var u=((document.getElementById("dcUrl")||{}).value||"").trim();if(!discordOk(u)){toast("That is not a Discord webhook link",true);return}
@@ -3753,6 +3895,18 @@ const claude={
     ["touchstart","click","scroll"].forEach(function(ev){document.addEventListener(ev,kick,{once:true,passive:true})});
   })();
   try{if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){})}catch(e){}
+  (function(){
+    var ib=document.getElementById("installBtn"),dp=null;if(!ib)return;
+    var standalone=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone;if(standalone)return;
+    var ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+    if(ios)ib.hidden=false;
+    window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e;ib.hidden=false});
+    window.addEventListener("appinstalled",function(){ib.hidden=true});
+    ib.addEventListener("click",async function(){
+      if(dp){dp.prompt();try{await dp.userChoice}catch(e){}dp=null;ib.hidden=true}
+      else toast("On iPhone or iPad: tap the Share button, then Add to Home Screen.")
+    });
+  })();
   document.addEventListener("change",async function(e){
     var t=e.target;if(!t||t.id!=="photoFile")return;
     var pe=document.getElementById("profErr"),pv=document.getElementById("photoPrev");if(pe)pe.textContent="";

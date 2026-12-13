@@ -959,7 +959,24 @@ var D=[
 ["Send test tournament card","Test turnuva kartı gönder","Отправить тестовую карточку турнира"],
 /* extra */
 ["Match history","Maç geçmişi","История матчей"],
-["No matches yet. Matches appear here after an admin approves a scrim or tournament screenshot that includes this player.","Henüz maç yok. Bir admin bu oyuncunun olduğu bir scrim veya turnuva ekran görüntüsünü onaylayınca maçlar burada görünür.","Матчей пока нет. Они появятся после того, как админ подтвердит скриншот скрима или турнира с этим игроком."]
+["No matches yet. Matches appear here after an admin approves a scrim or tournament screenshot that includes this player.","Henüz maç yok. Bir admin bu oyuncunun olduğu bir scrim veya turnuva ekran görüntüsünü onaylayınca maçlar burada görünür.","Матчей пока нет. Они появятся после того, как админ подтвердит скриншот скрима или турнира с этим игроком."],
+/* extra */
+["Maps","Haritalar","Карты"],
+["Top performers","En iyi oyuncular","Лучшие игроки"],
+["Head to head","Rakip geçmişi","Личные встречи"],
+["Tournament matches","Turnuva maçları","Матчи турниров"],
+["K/D per match (oldest to newest)","Maç başına K/D (eskiden yeniye)","K/D за матч (от старых к новым)"],
+["Send weekly recap now","Haftalık özeti şimdi gönder","Отправить недельный итог"],
+["Install app","Uygulamayı yükle","Установить приложение"],
+["Weekly recap sent","Haftalık özet gönderildi","Недельный итог отправлен"],
+["No approved matches in the last 7 days.","Son 7 günde onaylı maç yok.","За последние 7 дней нет одобренных матчей."],
+["Could not send the weekly recap","Haftalık özet gönderilemedi","Не удалось отправить недельный итог"],
+["Bracket updated","Bracket güncellendi","Сетка обновлена"],
+["Tournament finished","Turnuva bitti","Турнир завершён"],
+["On iPhone or iPad: tap the Share button, then Add to Home Screen.","iPhone/iPad'de: Paylaş düğmesine, sonra Ana Ekrana Ekle'ye dokun.","На iPhone/iPad: нажмите «Поделиться», затем «На экран «Домой»»."],
+["starts in about","yaklaşık şu kadar sonra başlıyor","начнётся примерно через"],
+["is live now","şu an canlı","идёт сейчас"],
+["Open","Aç","Открыть"]
 ];
 var MON=[["January","Ocak","Январь"],["February","Şubat","Февраль"],["March","Mart","Март"],["April","Nisan","Апрель"],["May","Mayıs","Май"],["June","Haziran","Июнь"],["July","Temmuz","Июль"],["August","Ağustos","Август"],["September","Eylül","Сентябрь"],["October","Ekim","Октябрь"],["November","Kasım","Ноябрь"],["December","Aralık","Декабрь"]];
 function F(f){return f;}
