@@ -1200,7 +1200,7 @@ const claude={
         '<button class="btn sm" data-vplayer="'+esc(r.id)+'" type="button">Verify Player</button>'+reasonSel(r.id)+
         '<button class="btn danger sm" data-rplayer="'+esc(r.id)+'" type="button">Reject</button></div></div>'}).join("")+'</div>';
   }
-  var MAPS=["Sandstone","Province","Rust","Zone 9","Breeze","Dune","Hanami","Sakura","Bridge","Dome","Cable","Arena","Skyfall","Santorini","Yard","Station"];
+  var MAPS=["Sandstone","Province","Rust","Prison","Zone 9","Breeze","Dune","Hanami","Sakura","Bridge","Dome","Cable","Arena","Skyfall","Santorini","Yard","Station"];
   function detectMap(t){var T=String(t||"").toLowerCase().replace(/[^a-z0-9 ]+/g," ");for(var i=0;i<MAPS.length;i++){if(new RegExp("(^| )"+MAPS[i].toLowerCase()+"( |$)").test(T))return MAPS[i]}return ""}
   ui.smap=ui.smap||{};
   function mapOf(r){var v=ui.smap[r.id];return String(v!=null?v:(r.map||detectMap(ocrTextOf(r)))||"").trim().slice(0,30)}
@@ -2174,8 +2174,8 @@ const claude={
   /* ---------- scrim result card (PNG, posted to Discord with the approval message) ---------- */
   function cardImg(src){return new Promise(function(ok){if(!src)return ok(null);var im=new Image();im.crossOrigin="anonymous";im.onload=function(){ok(im)};im.onerror=function(){ok(null)};im.src=src})}
   function rrect(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
-  var MAPPAL={"sandstone":["#e0ae68","#7a4a22"],"province":["#7fae66","#2c4a35"],"rust":["#c4623a","#4a2616"],"zone 9":["#6a8fae","#1d2f45"],"breeze":["#52cfd4","#1d4a63"],"dune":["#e6bb70","#8a5a2a"],"hanami":["#f6b3c8","#7a3a5a"],"sakura":["#f6b3c8","#7a3a5a"],"bridge":["#8a9bb0","#2a3342"],"dome":["#9578da","#2c2252"],"cable":["#e6bf55","#3a3a3a"],"arena":["#c85050","#2a1a1a"],"skyfall":["#74b8ff","#1b2a6a"],"santorini":["#f4f4f4","#2f7fd0"],"yard":["#94a672","#33402a"],"station":["#8696a6","#222a33"]};
-  function mapSlug(m){return String(m||"").toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}
+  var MAPPAL={"sandstone":["#e0ae68","#7a4a22"],"province":["#7fae66","#2c4a35"],"rust":["#c4623a","#4a2616"],"prison":["#9db4cc","#2a3a4c"],"zone 9":["#6a8fae","#1d2f45"],"breeze":["#52cfd4","#1d4a63"],"dune":["#e6bb70","#8a5a2a"],"hanami":["#f6b3c8","#7a3a5a"],"sakura":["#f6b3c8","#7a3a5a"],"bridge":["#8a9bb0","#2a3342"],"dome":["#9578da","#2c2252"],"cable":["#e6bf55","#3a3a3a"],"arena":["#c85050","#2a1a1a"],"skyfall":["#74b8ff","#1b2a6a"],"santorini":["#f4f4f4","#2f7fd0"],"yard":["#94a672","#33402a"],"station":["#8696a6","#222a33"]};
+  function mapSlug(m){var v=String(m||"").toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");return v==="sakura"?"hanami":v}
   /* Map banner: uses maps/<name>.jpg when the file exists, otherwise a coloured stand-in drawn from the map's palette */
   function drawMapBanner(x0,im,name,W,BH){
     var oc=document.createElement("canvas");oc.width=W;oc.height=BH;var x=oc.getContext("2d");
