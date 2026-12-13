@@ -1519,7 +1519,7 @@ const claude={
       extras.forEach(function(e,xi){var o={pid:"x"+xi,name:e.name,k:+e.k,d:+e.d};(e.side==="l"&&l?gl:gw).push(o)});
       var card=null;try{card=await scrimCard(rec,w,l,gw,gl)}catch(e){}
       discord("\u2705 Scrim approved: **"+w.tag+"** beat **"+(l?l.tag:(rec.loseTag||"—"))+"** "+rec.score+" (+"+wd+(l?" / −"+ld:"")+")"+(rec.map?"\n\uD83D\uDDFA\uFE0F Map: **"+rec.map+"**":"")+
-        (gw.length?"\n**"+w.tag+"** — "+gw.map(kdLine).join(", "):"")+(gl.length?"\n**"+l.tag+"** — "+gl.map(kdLine).join(", "):"")+(rest.length?"\nK/D: "+rest.map(kdLine).join(", "):""),false,card);
+        ((gw.length||gl.length)?"\n"+scrimTable(w.tag,l?l.tag:(rec.loseTag||"—"),gw,gl):"")+(rest.length?"\nK/D: "+rest.map(kdLine).join(", "):""),false,card);
       /* follow-up cards: updated team stats and changed player K/D */
       try{
         var rk1=rankMap(),pause=function(){return new Promise(function(z){setTimeout(z,900)})};
@@ -2339,6 +2339,14 @@ const claude={
     x.fillStyle="rgba(255,255,255,.12)";x.fillRect(40,H-26,W-80,1);
     T("scrimfinder · toska49.github.io/Scrim-Finder-Website",W/2,H-12,"600 13px "+F,"#5d7096","center");
     return await new Promise(function(ok){c.toBlob(function(b){ok(b)},"image/png")});
+  }
+  /* Two teams side by side, one player per row, in a monospace block */
+  function scrimTable(wt,lt,gw,gl){
+    var pad=function(t,n){t=String(t);return t.length>=n?t.slice(0,n):t+" ".repeat(n-t.length)},clean=function(t){return String(t||"").replace(/[`\r\n]/g," ")};
+    var cell=function(q){return q?pad(clean(q.name).slice(0,10),11)+pad(q.k+"/"+q.d,7):pad("",18)};
+    var n=Math.max(gw.length,gl.length),out=[pad(clean(wt).toUpperCase().slice(0,17),18)+"  "+clean(lt).toUpperCase().slice(0,17)];
+    for(var i=0;i<n;i++)out.push((cell(gw[i])+"  "+(gl[i]?cell(gl[i]):"")).replace(/\s+$/,""));
+    return "```\n"+out.join("\n")+"\n```";
   }
   async function discord(text,force,blob){
     if(!ui.unlocked||!discordOk(ui.discord.url)||(!ui.discord.on&&!force))return false;
@@ -3217,7 +3225,7 @@ const claude={
         var rec={score:"13-0",date:Date.now(),winDelta:25,loseDelta:0,winTag:"SF",loseTag:"SF",map:"Rust"};
         var card=await scrimCard(rec,w,l,gw,gl);
         var line=function(g){return g.map(function(q){return q.name+" "+q.k+"/"+q.d}).join(", ")};
-        var msg="\uD83E\uDDEA TEST \u2705 Scrim approved: **SF** beat **SF** 13-0 (+25)\n\uD83D\uDDFA\uFE0F Map: **Rust**\n**SF** \u2014 "+line(gw)+"\n**SF** \u2014 "+line(gl);
+        var msg="\uD83E\uDDEA TEST \u2705 Scrim approved: **SF** beat **SF** 13-0 (+25)\n\uD83D\uDDFA\uFE0F Map: **Rust**\n"+scrimTable("SF","SF",gw,gl);
         var ok=await discord(msg,true,card);
         toast(ok?"Test scrim sent":"Could not reach Discord",!ok);
       }catch(e){toast("Could not send the test scrim",true)}
