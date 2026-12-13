@@ -495,6 +495,10 @@ html{scroll-behavior:smooth}
 .tablewrap td .acts,.tablewrap td:last-child{display:flex;flex-wrap:wrap;gap:8px}
 .tablewrap tbody tr:has(select,input) td:first-child,.tablewrap tbody tr:has(select,input) td:last-child{grid-column:1/-1}
 .bracket{flex-direction:column!important;overflow:visible!important}
+.row{grid-template-columns:1fr}
+.row>.lab{padding:10px 14px;font-size:18px;place-items:center start;text-align:left}
+.row .chips{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:8px;min-height:0}
+.row .chips>*{width:100%;max-width:100%;box-sizing:border-box}
 }
 }
 @media(prefers-reduced-motion:reduce){#app{animation:none}}
