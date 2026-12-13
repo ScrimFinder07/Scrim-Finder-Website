@@ -484,6 +484,16 @@ html{scroll-behavior:smooth}
 .tablewrap td[data-l]{font-size:15px}
 .tablewrap td[data-l]::before{content:attr(data-l);display:block;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:2px}
 .tablewrap td:empty{display:none}
+.tablewrap tbody tr:has(select,input){grid-template-columns:repeat(2,minmax(0,1fr))}
+.tablewrap td select,.tablewrap td input:not([type=checkbox]):not([type=file]){width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+.tablewrap td:first-child{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.tablewrap td .btn{white-space:nowrap}
+.tablewrap td:has(input+input),.tablewrap td:has(input+*+input){display:flex;flex-wrap:wrap;align-items:center;gap:6px;grid-column:1/-1}
+.tablewrap td:has(input+input)::before,.tablewrap td:has(input+*+input)::before{flex:0 0 100%}
+.tablewrap td input:not(:only-of-type){flex:1 1 70px}
+.tablewrap td input:not(:only-of-type){flex:1 1 0;min-width:0;width:auto}
+.tablewrap td .acts,.tablewrap td:last-child{display:flex;flex-wrap:wrap;gap:8px}
+.tablewrap tbody tr:has(select,input) td:first-child,.tablewrap tbody tr:has(select,input) td:last-child{grid-column:1/-1}
 .bracket{flex-direction:column!important;overflow:visible!important}
 }
 }
