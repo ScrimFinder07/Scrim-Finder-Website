@@ -2601,7 +2601,32 @@ const claude={
     else if(shot&&typeof shot==="string"&&/^data:image\//.test(shot)){try{bl=await (await fetch(shot)).blob()}catch(e){}}
     discord(text,false,bl);
   }
-  function discordPanel(){return '<div class="panel"><h3>Discord notifications</h3><div id="adminDc">'+discordHtml()+'</div></div>'}
+  function discordPanel(){return '<div class="panel"><h3>Discord notifications</h3><div id="adminDc">'+discordHtml()+'</div></div>'+ocrTestPanel()}
+  /* ---- admin: try the scoreboard reader on a sample (or any image) without creating a scrim ---- */
+  document.addEventListener("change",function(e){var f=e.target;if(f&&f.id==="otF"&&f.files&&f.files[0])ocrTestRun(f.files[0])});
+  function ocrTestPanel(){
+    return '<div class="panel"><h3>Test screenshot reading</h3><p class="note">Reads a scoreboard image and shows which team each player was put in. Nothing is saved.</p>'+
+      '<div class="acts"><label class="meta">Winner tag <input id="otW" maxlength="8" style="width:90px" value="R9"></label> <label class="meta">Loser tag <input id="otL" maxlength="8" style="width:90px" value="FORZE"></label> <label class="meta">Score <input id="otS" maxlength="8" style="width:80px" value="13-10"></label></div>'+
+      '<div class="acts"><button class="btn ghost sm" type="button" data-act="ocrtest">Test with the sample screenshot</button> <label class="btn ghost sm" style="cursor:pointer">Choose another image<input type="file" id="otF" accept="image/*" hidden></label></div>'+
+      '<div id="otOut" class="meta" role="status"></div></div>';
+  }
+  async function ocrTestRun(src){
+    var out=document.getElementById("otOut");if(!out)return;
+    var wt=(document.getElementById("otW").value||"").trim(),lt=(document.getElementById("otL").value||"").trim(),sc=(document.getElementById("otS").value||"").trim();
+    out.textContent="Reading… (first time can take a while)";
+    try{
+      var txt=await ocrRead(src,function(pc){out.textContent="Reading… "+Math.round(pc*100)+"%"},[wt,lt]);
+      var r={id:"__test",winTag:wt,loseTag:lt,score:sc,ocrText:txt},rows=boardRows(r)||[],ps=panelSideFn(r),used={},h="";
+      var heads=panelHeads(r);
+      h+='<div style="margin:6px 0">Rows found: <b>'+rows.length+'</b> &middot; left panel: <b>'+(ps(0)==="w"?"WINNER":"LOSER")+'</b>, right panel: <b>'+(ps(1)==="w"?"WINNER":"LOSER")+'</b></div>';
+      if(!rows.length)h+='<div class="err">No player rows were recognised. Check the raw text below.</div>';
+      else h+='<div class="tablewrap"><table><thead><tr><th>Team</th><th>Tag</th><th>Name</th><th>K</th><th>A</th><th>D</th><th>Registered</th></tr></thead><tbody>'+rows.map(function(x){
+        var p=rowPlayer(x,used);if(p)used[p.id]=1;var sd=ps(x.hi);
+        return '<tr><td>'+(sd==="w"?'<b style="color:#3ddc84">WINNER</b>':'<b style="color:#ff6b6b">LOSER</b>')+'</td><td>'+esc(x.tag)+'</td><td>'+esc(x.name)+'</td><td>'+(x.k==null?"?":x.k)+'</td><td>'+(x.a==null?"?":x.a)+'</td><td>'+(x.d==null?"?":x.d)+'</td><td>'+(p?"&#10003; "+esc(p.name):"not registered")+'</td></tr>'}).join("")+'</tbody></table></div>';
+      h+='<details style="margin-top:8px"><summary>Raw OCR text</summary><pre style="white-space:pre-wrap;font-size:12px">'+esc(txt)+'</pre></details>';
+      out.innerHTML=h;
+    }catch(e){out.textContent="Could not read the image: "+String(e.message||e).slice(0,120)}
+  }
   function discordHtml(){
     var d=ui.discord;
     return '<p class="note">New registrations, approved scrims, verified teams and players, new events and each season\'s champion are posted to your Discord channel. Messages are sent from an admin\'s browser, so at least one admin must be signed in with the site open (any page). Create the link in Discord: channel settings &rarr; Integrations &rarr; Webhooks.</p>'+
@@ -3538,6 +3563,13 @@ const claude={
       }
       try{localStorage.setItem("sf_testmsgs",JSON.stringify(left))}catch(e){}
       toast(done+" test message(s) deleted"+(left.length?", "+left.length+" could not be deleted":""),!!left.length&&!done);
+    },
+    ocrtest:async function(){
+      try{
+        var b=await (await fetch("test/scoreboard-sample.jpg")).blob();
+        var d=await new Promise(function(ok,no){var f=new FileReader();f.onload=function(){ok(f.result)};f.onerror=no;f.readAsDataURL(b)});
+        ocrTestRun(d);
+      }catch(e){toast("Could not load the sample image",true)}
     },
     mailtest:async function(){
       if(!ui.myEmail){toast("Sign in first",true);return}
