@@ -473,6 +473,17 @@ html{scroll-behavior:smooth}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 #app{animation:pgin .35s ease both}
 @keyframes pgin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(max-width:700px){
+.rtable,.rtable tbody{display:block}.rtable thead{display:none}
+.rtable tbody tr{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:8px 10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.rtable tbody tr:last-child{border-bottom:0}
+.rtable td{display:block;border:0;padding:0;min-width:0;overflow-wrap:anywhere}
+.rtable td.c-rk{grid-column:1;font-weight:800}
+.rtable td[data-l]{font-size:15px}.rtable td.c-nm{grid-column:1/-1;font-size:17px;font-weight:700;order:-1}
+.rtable td.c-rk{grid-column:1/-1;order:-2;font-size:13px}
+.rtable td[data-l]::before{content:attr(data-l);display:block;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted,#7f93b8);margin-bottom:2px}
+.tablewrap{overflow:visible}
+}
 @media(prefers-reduced-motion:reduce){#app{animation:none}}
 header.bar{transition:box-shadow .25s}
 header.bar.scrolled{box-shadow:0 8px 30px rgba(0,0,0,.28)}
@@ -1150,12 +1161,12 @@ const claude={
         tabs+=seasonPicker();
         var l=state.teams.filter(function(t){return t.tier!=="Disband"}).sort(function(a,b){return (+b.points||0)-(+a.points||0)||(+b.wins||0)-(+a.wins||0)||String(a.name).localeCompare(String(b.name))});
         return head("Rankings")+tabs+(l.length?'<div class="panel tablewrap"><table class="rtable"><thead><tr><th>Rank</th><th>Team</th><th>Points</th><th>Wins</th><th>Losses</th><th>Played</th><th>Tier</th></tr></thead><tbody>'+
-          l.map(function(t,i){return '<tr><td>'+rk(i)+'</td><td>'+(t.logoId?'<img src="'+esc(logoUrl(t.logoId))+'" alt="">':'')+esc(t.name)+' <span class="meta">['+esc(t.tag)+']</span></td><td><b>'+(+t.points||0)+'</b></td><td>'+(+t.wins||0)+'</td><td>'+(+t.losses||0)+'</td><td>'+((+t.wins||0)+(+t.losses||0))+'</td><td>'+tierBadge(t.tier)+'</td></tr>'}).join("")+'</tbody></table></div>':'<div class="empty">No teams yet.</div>')+
+          l.map(function(t,i){return '<tr><td class="c-rk">'+rk(i)+'</td><td class="c-nm">'+(t.logoId?'<img src="'+esc(logoUrl(t.logoId))+'" alt="">':'')+esc(t.name)+' <span class="meta">['+esc(t.tag)+']</span></td><td data-l="Points"><b>'+(+t.points||0)+'</b></td><td data-l="Wins">'+(+t.wins||0)+'</td><td data-l="Losses">'+(+t.losses||0)+'</td><td data-l="Played">'+((+t.wins||0)+(+t.losses||0))+'</td><td data-l="Tier">'+tierBadge(t.tier)+'</td></tr>'}).join("")+'</tbody></table></div>':'<div class="empty">No teams yet.</div>')+
           '<p class="note">Teams are ranked by points, then wins. Disbanded teams are not ranked. Approved scrims give the winner +'+WIN_POINTS+' and take up to '+LOSS_POINTS+' from the loser.</p>'+seasonChampionsHtml();
       }
       var pl=rankPlayers();
       return head("Rankings")+tabs+(pl.length?'<div class="panel tablewrap"><table class="rtable"><thead><tr><th>Rank</th><th>Player</th><th>ID</th><th>Team</th><th>Tier</th><th>K/D</th></tr></thead><tbody>'+
-        pl.map(function(p,i){return '<tr><td>'+rk(i)+'</td><td>'+nameLink(p)+(p.role?' <span class="meta">'+esc(p.role)+'</span>':'')+'</td><td>'+esc(p.gameId||"—")+'</td><td>'+esc(teamName(p.team,p))+'</td><td>'+tierBadge(p.tier)+'</td><td>'+(p.kd?(+p.kd).toFixed(2):"—")+'</td></tr>'}).join("")+'</tbody></table></div>':'<div class="empty">No players yet.</div>')+
+        pl.map(function(p,i){return '<tr><td class="c-rk">'+rk(i)+'</td><td class="c-nm">'+nameLink(p)+(p.role?' <span class="meta">'+esc(p.role)+'</span>':'')+'</td><td data-l="ID">'+esc(p.gameId||"—")+'</td><td data-l="Team">'+esc(teamName(p.team,p))+'</td><td data-l="Tier">'+tierBadge(p.tier)+'</td><td data-l="K/D"><b>'+(p.kd?(+p.kd).toFixed(2):"—")+'</b></td></tr>'}).join("")+'</tbody></table></div>':'<div class="empty">No players yet.</div>')+
         '<p class="note">Players are ranked by tier, then K/D.</p>';
     },
     "profile":function(){return head("Profile",'<a class="btn ghost sm" href="#profiles">&larr; All profiles</a>')+'<div id="profDetail">'+profileDetailHtml()+'</div>'},
@@ -2289,7 +2300,7 @@ const claude={
     return head("Rankings")+tabs+seasonPicker()+
       '<p class="note">'+esc(seasonLabel(key))+(key===cs?' &middot; '+seasonDaysLeft()+' day(s) left in this season':' &middot; season finished')+'. Season points come only from scrims approved in that month.</p>'+
       (st.length?'<div class="panel tablewrap"><table class="rtable"><thead><tr><th>Rank</th><th>Team</th><th>Season pts</th><th>Wins</th><th>Losses</th><th>Played</th><th>Tier</th></tr></thead><tbody>'+
-        st.map(function(r,i){var t=teamById(r.id);return '<tr><td><span class="rk'+(i<3?' r'+(i+1):'')+'">#'+(i+1)+'</span></td><td>'+(t.logoId?'<img src="'+esc(logoUrl(t.logoId))+'" alt="">':'')+esc(t.name)+' <span class="meta">['+esc(t.tag)+']</span></td><td><b>'+(r.pts>0?'+':'')+r.pts+'</b></td><td>'+r.w+'</td><td>'+r.l+'</td><td>'+(r.w+r.l)+'</td><td>'+tierBadge(t.tier)+'</td></tr>'}).join("")+'</tbody></table></div>':'<div class="empty">No approved scrims in this season yet.</div>')+
+        st.map(function(r,i){var t=teamById(r.id);return '<tr><td class="c-rk"><span class="rk'+(i<3?' r'+(i+1):'')+'">#'+(i+1)+'</span></td><td class="c-nm">'+(t.logoId?'<img src="'+esc(logoUrl(t.logoId))+'" alt="">':'')+esc(t.name)+' <span class="meta">['+esc(t.tag)+']</span></td><td data-l="Season pts"><b>'+(r.pts>0?'+':'')+r.pts+'</b></td><td data-l="Wins">'+r.w+'</td><td data-l="Losses">'+r.l+'</td><td data-l="Played">'+(r.w+r.l)+'</td><td data-l="Tier">'+tierBadge(t.tier)+'</td></tr>'}).join("")+'</tbody></table></div>':'<div class="empty">No approved scrims in this season yet.</div>')+
       seasonChampionsHtml();
   }
   function seasonBanner(){
