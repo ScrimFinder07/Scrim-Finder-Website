@@ -3253,7 +3253,50 @@ const claude={
     var yk=dayKey(y.getTime()),n=state.scrims.filter(function(x){return dayKey(x.date||0)===yk}).length;
     if(!n)return;
     var lead=seasonStandings(seasonKey(Date.now()))[0],lt=lead&&teamById(lead.id);
-    announceOnce(key,"📊 Daily digest ("+y.toLocaleDateString()+"): "+n+" scrim"+(n===1?"":"s")+" approved."+(lt?" Season leader: **"+lt.name+"** ["+lt.tag+"] with "+lead.pts+" pts.":"")+" Waiting for review: "+ui.pending.length+" team(s), "+ui.pendingP.length+" player(s), "+ui.pendingS.length+" scrim(s).");
+    var dcard=null;try{dcard=await digestCardImg(y,n)}catch(e){}
+    announceOnce(key,"📊 Daily digest ("+y.toLocaleDateString()+"): "+n+" scrim"+(n===1?"":"s")+" approved."+(lt?" Season leader: **"+lt.name+"** ["+lt.tag+"] with "+lead.pts+" pts.":"")+" Waiting for review: "+ui.pending.length+" team(s), "+ui.pendingP.length+" player(s), "+ui.pendingS.length+" scrim(s).",dcard);
+  }
+  /* image for the daily digest: the day's results, season top 3 and what is waiting for review */
+  async function digestCardImg(day,n){
+    try{if(document.fonts&&document.fonts.ready)await document.fonts.ready}catch(e){}
+    var F="'Exo 2','Segoe UI',Roboto,Arial,sans-serif",W=1200,H=640,c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d");
+    var T=function(s2,px,py,font,col,al){x.font=font;x.fillStyle=col;x.textAlign=al||"left";x.textBaseline="middle";x.fillText(s2,px,py)};
+    var fit=function(t,max,px,wt){var f=px;x.font=wt+" "+f+"px "+F;while(x.measureText(t).width>max&&f>12){f-=1;x.font=wt+" "+f+"px "+F}return f};
+    var yk=dayKey(day.getTime()),res=state.scrims.filter(function(r){return dayKey(r.date||0)===yk}).sort(function(a,b){return (b.date||0)-(a.date||0)}).slice(0,5);
+    var st=seasonStandings(seasonKey(Date.now())).slice(0,3);
+    var lg=await Promise.all([cardImg("sf-laurel.png")].concat(st.map(function(e){var t=teamById(e.id);return cardImg(t&&t.logoId?logoUrl(t.logoId):"")})));
+    var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#0b1630");g.addColorStop(.6,"#08101f");g.addColorStop(1,"#040813");x.fillStyle=g;x.fillRect(0,0,W,H);
+    var ga=x.createRadialGradient(240,300,0,240,300,480);ga.addColorStop(0,"rgba(245,192,74,.16)");ga.addColorStop(1,"rgba(245,192,74,0)");x.fillStyle=ga;x.fillRect(0,0,W,H);
+    var gb=x.createRadialGradient(1000,480,0,1000,480,520);gb.addColorStop(0,"rgba(61,140,255,.16)");gb.addColorStop(1,"rgba(61,140,255,0)");x.fillStyle=gb;x.fillRect(0,0,W,H);
+    if(lg[0]){x.save();x.globalAlpha=.06;var lh=560,lw=lh*lg[0].width/lg[0].height;x.drawImage(lg[0],W/2-lw/2+140,H/2-lh/2,lw,lh);x.restore()}
+    var tb=x.createLinearGradient(0,0,W,0);tb.addColorStop(0,"#f5c04a");tb.addColorStop(1,"#3d8cff");x.fillStyle=tb;x.fillRect(0,0,W,6);
+    if(lg[0])x.drawImage(lg[0],36,26,36,37);
+    T("SCRIMFINDER",84,38,"800 22px "+F,"#fff");T("DAILY DIGEST",84,60,"700 12px "+F,"#f5c04a");
+    T(day.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}),W-40,50,"700 16px "+F,"#8ea8d1","right");
+    var panel=function(px,py,pw,ph){x.fillStyle="rgba(255,255,255,.05)";rrect(x,px,py,pw,ph,20);x.fill();x.strokeStyle="rgba(255,255,255,.10)";x.lineWidth=2;x.stroke()};
+    /* left: counts */
+    panel(40,100,330,240);T("APPROVED SCRIMS",64,128,"800 14px "+F,"#5aa8ff");
+    T(String(n),64,205,"900 88px "+F,"#fff");T("yesterday",64+String(n).length*52+16,215,"600 20px "+F,"#8ea8d1");
+    T("in the season: "+state.scrims.filter(function(r){return seasonKey(r.date||0)===seasonKey(Date.now())}).length,64,290,"600 17px "+F,"#8ea8d1");
+    panel(40,360,330,230);T("WAITING FOR REVIEW",64,388,"800 14px "+F,"#f5c04a");
+    [["Teams",ui.pending.length],["Players",ui.pendingP.length],["Scrims",ui.pendingS.length]].forEach(function(a,i){var yy=432+i*54;T(a[0],64,yy,"600 20px "+F,"#c8d6f2");T(String(a[1]),346,yy,"800 30px "+F,a[1]?"#f5c04a":"#3ddc84","right")});
+    /* middle: results of the day */
+    panel(390,100,420,490);T("RESULTS",414,128,"800 14px "+F,"#5aa8ff");
+    if(!res.length)T("No results",414,200,"600 18px "+F,"#7f93b8");
+    res.forEach(function(r,i){var ry=150+i*86;x.fillStyle="rgba(255,255,255,.05)";rrect(x,410,ry,380,72,14);x.fill();
+      T(String(r.winTag||"").slice(0,6),430,ry+28,"800 22px "+F,"#3ddc84");T(String(r.score||""),600,ry+28,"900 26px "+F,"#fff","center");T(String(r.loseTag||"").slice(0,6),770,ry+28,"800 22px "+F,"#ff6b6b","right");
+      T(String(r.map||"-"),600,ry+55,"600 14px "+F,"#7f93b8","center")});
+    /* right: season top 3 */
+    panel(830,100,330,490);T("SEASON TOP 3",854,128,"800 14px "+F,"#f5c04a");
+    st.forEach(function(e,i){var t=teamById(e.id)||{name:"?",tag:""},cy=200+i*130,cx=900,gold=i===0;
+      x.save();if(gold){x.shadowColor="#f5c04a";x.shadowBlur=22}x.fillStyle="#0e1b38";x.beginPath();x.arc(cx,cy,38,0,7);x.fill();x.restore();
+      if(lg[i+1]){x.save();x.beginPath();x.arc(cx,cy,35,0,7);x.clip();x.drawImage(lg[i+1],cx-35,cy-35,70,70);x.restore()}else T(String(t.tag||"").slice(0,3),cx,cy+2,"800 20px "+F,"#fff","center");
+      x.lineWidth=3;x.strokeStyle=["#f5c04a","#c6d0e6","#d28a5a"][i];x.beginPath();x.arc(cx,cy,38,0,7);x.stroke();
+      var f=fit(String(t.name),190,22,"800");T(String(t.name),952,cy-12,"800 "+f+"px "+F,"#fff");T(e.pts+" pts",952,cy+16,"700 18px "+F,gold?"#f5c04a":"#8ea8d1")});
+    if(!st.length)T("No standings yet",854,200,"600 18px "+F,"#7f93b8");
+    x.fillStyle="rgba(255,255,255,.12)";x.fillRect(40,H-26,W-80,1);
+    T("scrimfinder · toska49.github.io/Scrim-Finder-Website",W/2,H-12,"600 13px "+F,"#5d7096","center");
+    return await new Promise(function(ok,no){c.toBlob(function(b){b?ok(b):no(new Error("empty image"))},"image/png")});
   }
 
 
