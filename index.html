@@ -814,7 +814,121 @@ const claude={
     });
   }
   function ocrPart(cv,x0,x1){var o=document.createElement("canvas");o.width=(x1-x0)*2;o.height=cv.height*2;var c=o.getContext("2d");c.imageSmoothingEnabled=true;c.drawImage(cv,x0,0,x1-x0,cv.height,0,0,o.width,o.height);return o}
-  async function ocrRead(src,onProg,tags){
+  /* ---- scoreboard reader v2: names and numbers are read from separate crops (digits-only for the numbers), several settings vote per row ---- */
+  function ocrLoad(src){
+    return new Promise(function(res,rej){
+      var isFile=typeof src!=="string",url=isFile?URL.createObjectURL(src):src,img=new Image();
+      img.onload=function(){
+        if(isFile)URL.revokeObjectURL(url);
+        var k=Math.min(1,3000/Math.max(img.width,img.height)),cv=document.createElement("canvas");
+        cv.width=Math.max(1,Math.round(img.width*k));cv.height=Math.max(1,Math.round(img.height*k));cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);res(cv)};
+      img.onerror=function(){if(isFile)URL.revokeObjectURL(url);rej(new Error("Could not read this image."))};
+      img.src=url;
+    });
+  }
+  /* cut away the dark bars above and below the scoreboard (phone screenshots) */
+  function ocrTrim(cv){
+    var w=cv.width,h=cv.height,d=cv.getContext("2d").getImageData(0,0,w,h).data,rows=new Array(h),y,x;
+    for(y=0;y<h;y++){var sum=0;for(x=0;x<w;x+=3){var q=(y*w+x)*4,a=d[q],b=d[q+1],c=d[q+2];sum+=a>b?(a>c?a:c):(b>c?b:c)}rows[y]=sum/Math.ceil(w/3)}
+    var best=null,start=-1,gap=0;
+    for(y=0;y<=h;y++){
+      var on=y<h&&rows[y]>26;
+      if(on){if(start<0)start=y;gap=0}
+      else if(start>=0){gap++;if(gap>10||y===h){var end=y-gap;if(!best||end-start>best[1]-best[0])best=[start,end];start=-1;gap=0}}
+    }
+    if(!best||best[1]-best[0]<h*.15||best[1]-best[0]>h*.96)return cv;
+    var y0=Math.max(0,best[0]-4),y1=Math.min(h,best[1]+4),o=document.createElement("canvas");o.width=w;o.height=y1-y0;o.getContext("2d").drawImage(cv,0,y0,w,y1-y0,0,0,w,y1-y0);return o;
+  }
+  function ocrSlice(cv,x0,x1){var o=document.createElement("canvas");o.width=x1-x0;o.height=cv.height;o.getContext("2d").drawImage(cv,x0,0,x1-x0,cv.height,0,0,x1-x0,cv.height);return o}
+  /* crop (fractions of width, pixel rows), enlarge k times, then local-contrast binarise: bright text on any background becomes black on white */
+  function ocrCrop(cv,fx0,fx1,y0,y1,k,off,rrf,pad){
+    var sx=Math.round(cv.width*fx0),sw=Math.max(1,Math.round(cv.width*(fx1-fx0))),sy=Math.max(0,Math.round(y0)),sh=Math.max(1,Math.min(cv.height,Math.round(y1))-sy);
+    var w=sw*k,h=sh*k,t=document.createElement("canvas");t.width=w;t.height=h;var c=t.getContext("2d");c.imageSmoothingEnabled=true;c.imageSmoothingQuality="high";c.drawImage(cv,sx,sy,sw,sh,0,0,w,h);
+    var id=c.getImageData(0,0,w,h),d=id.data,n=w*h,v=new Uint8Array(n),i,x,y;
+    for(i=0;i<n;i++){var a=d[i*4],b=d[i*4+1],e=d[i*4+2];v[i]=a>b?(a>e?a:e):(b>e?b:e)}
+    var W1=w+1,I=new Uint32Array(W1*(h+1));
+    for(y=0;y<h;y++){var row=0;for(x=0;x<w;x++){row+=v[y*w+x];I[(y+1)*W1+x+1]=I[y*W1+x+1]+row}}
+    var r=Math.max(8,Math.round(w*rrf));
+    for(y=0;y<h;y++){var ya=Math.max(0,y-r),yb=Math.min(h,y+r+1);
+      for(x=0;x<w;x++){var xa=Math.max(0,x-r),xb=Math.min(w,x+r+1),m=(I[yb*W1+xb]-I[ya*W1+xb]-I[yb*W1+xa]+I[ya*W1+xa])/((xb-xa)*(yb-ya)),o2=(v[y*w+x]-m>off)?0:255,q=(y*w+x)*4;d[q]=d[q+1]=d[q+2]=o2;d[q+3]=255}}
+    c.putImageData(id,0,0);
+    if(!pad)return t;
+    var o=document.createElement("canvas");o.width=w+pad*2;o.height=h+pad*2;var oc=o.getContext("2d");oc.fillStyle="#fff";oc.fillRect(0,0,o.width,o.height);oc.drawImage(t,pad,pad);return o;
+  }
+  function ocrTagLike(t){return /^[\[\{\(|Il!]?[A-Za-z0-9]{1,6}[\]\}\)|]$/.test(t)}
+  function ocrHeadLines(lines){
+    var out=[];
+    for(var i=0;i<lines.length;i++){
+      var toks=String(lines[i]).trim().split(/\s+/).filter(Boolean),nn=toks.filter(function(t){return /^\W*\d{1,3}\W*$/.test(t)}).length;
+      if(nn>=3||toks.some(function(t,j){return j<3&&/[\]\}\)]/.test(t)&&ocrTagLike(t)}))break;
+      out.push(lines[i]);
+    }
+    return out;
+  }
+  async function ocrReadBoard(recog,src,onProg){
+    var full=ocrTrim(await ocrLoad(src)),wide=full.width>full.height*1.3,
+        panels=wide?[ocrSlice(full,0,full.width>>1),ocrSlice(full,full.width>>1,full.width)]:[full],
+        steps=panels.length*8,done=0,tick=function(){done++;if(onProg)onProg(Math.min(.99,done/steps))},parts=[];
+    for(var hi=0;hi<panels.length;hi++){
+      var pan=panels[hi],pw=pan.width,ph=pan.height,tol=pw*.02;
+      var head=await recog(ocrCrop(pan,0,1,0,ph,2,18,1/160,0),6,"");tick();
+      var headLines=ocrHeadLines(head.lines.map(function(l){return l.text}));
+      /* 1. numbers: digits-only passes at several settings; every text line with 4-6 numbers is a vote for its row */
+      var cands=[],VAR=[[4,14,.02],[4,10,.02],[3,10,.02],[5,12,.02]];
+      for(var vi=0;vi<VAR.length;vi++){
+        var v=VAR[vi],r=await recog(ocrCrop(pan,.55,1,0,ph,v[0],v[1],v[2],0),6,"0123456789 ");tick();
+        r.lines.forEach(function(l){var t=l.text.trim().split(/\s+/).filter(function(z){return /^\d+$/.test(z)});if(t.length>=4&&t.length<=6)cands.push({y:l.y/v[0],t:t,s:t.join(" ")})});
+      }
+      cands.sort(function(a,b){return a.y-b.y});
+      var cl=[];cands.forEach(function(c){var g=cl[cl.length-1];if(g&&Math.abs(c.y-g.y)<=tol){g.items.push(c);g.y=(g.y*(g.items.length-1)+c.y)/g.items.length}else cl.push({y:c.y,items:[c]})});
+      cl=cl.filter(function(g){return g.items.length>=2});
+      if(!cl.length){parts.push(headLines.join("\n"));tick();tick();continue}
+      var lenVotes={};cl.forEach(function(g){g.items.forEach(function(c){lenVotes[c.t.length]=(lenVotes[c.t.length]||0)+1})});
+      var dom=+Object.keys(lenVotes).sort(function(a,b){return lenVotes[b]-lenVotes[a]})[0];
+      /* tallest column count wins when it is common enough: scoreboards have the same columns on every row */
+      Object.keys(lenVotes).forEach(function(k){if(+k>dom&&lenVotes[k]>=lenVotes[dom]*.5)dom=+k});
+      var pitch=cl.length>1?(cl[cl.length-1].y-cl[0].y)/(cl.length-1):pw*.08;
+      /* 2. names: read only the band of the table rows, two settings */
+      var by0=Math.max(0,cl[0].y-pitch*.8),by1=Math.min(ph,cl[cl.length-1].y+pitch*.8),NV=[[4,10],[4,16]],nameSets=[];
+      for(var ni=0;ni<NV.length;ni++){
+        var nr=await recog(ocrCrop(pan,.145,.58,by0,by1,NV[ni][0],NV[ni][1],.025,0),6,"");tick();
+        nameSets.push(nr.lines.map(function(l){return {y:l.y/NV[ni][0]+by0,text:l.text}}).filter(function(l){return /[A-Za-z0-9]{2}/.test(l.text)}));
+      }
+      var rowsTxt=[];
+      for(var ci=0;ci<cl.length;ci++){
+        var g=cl[ci],cnt={},ord=[];
+        g.items.forEach(function(c){if(c.t.length!==dom)return;if(!cnt[c.s]){cnt[c.s]=0;ord.push(c.s)}cnt[c.s]++});
+        if(!ord.length)continue;
+        ord.sort(function(a,b){return cnt[b]-cnt[a]});
+        var pick=ord[0];
+        if(ord.length>1&&cnt[ord[1]]===cnt[ord[0]]){          /* tie: read just this row, digits only, as extra votes */
+          var votes={};ord.forEach(function(k2){votes[k2]=cnt[k2]});
+          var bands=[[4,10],[5,14],[4,14]];
+          for(var bi=0;bi<bands.length;bi++){
+            var bd=await recog(ocrCrop(pan,.55,1,g.y-pitch*.45,g.y+pitch*.45,bands[bi][0],bands[bi][1],.03,20),7,"0123456789 ");
+            var tt=bd.text.trim().split(/\s+/).filter(function(z){return /^\d+$/.test(z)});
+            if(tt.length===dom){var k3=tt.join(" ");votes[k3]=(votes[k3]||0)+1}
+          }
+          pick=Object.keys(votes).sort(function(a,b){return votes[b]-votes[a]})[0];
+        }
+        var best=null;
+        nameSets.forEach(function(set){set.forEach(function(n){
+          var dy=Math.abs(n.y-g.y);if(dy>pitch*.6)return;
+          var tk=n.text.trim().split(/\s+/).filter(Boolean),hasTag=tk.slice(0,3).some(function(t){return ocrTagLike(t)&&/[\]\}\)|]$/.test(t)&&t.length>=3}),score=(hasTag?100:0)+Math.min(30,n.text.replace(/[^A-Za-z0-9]/g,"").length)-dy*.1;
+          if(!best||score>best.score)best={score:score,text:n.text}})});
+        if(!best)continue;
+        var toks=best.text.trim().split(/\s+/).filter(Boolean),ti=-1;
+        for(var q=0;q<Math.min(3,toks.length);q++){if(ocrTagLike(toks[q])&&/[\]\}\)|]$/.test(toks[q])&&toks[q].length>=3){ti=q;break}}
+        var line;
+        if(ti>=0){var tg=toks[ti].replace(/^[\[\{\(|Il!]/,"").replace(/[\]\}\)|]$/,"");line="["+tg+"] "+toks.slice(ti+1).filter(function(z){return !/^\W*\d+\W*$/.test(z)}).join(" ")}
+        else line="[NT] "+toks.filter(function(z){return !/^\W*\d+\W*$/.test(z)}).join(" ");
+        rowsTxt.push(line+"  "+pick);
+      }
+      parts.push(headLines.concat(rowsTxt).join("\n"));
+    }
+    return parts.join("\n=====\n");
+  }
+  async function ocrReadOld(src,onProg,tags){
     var T=await loadTess();
     var w=await T.createWorker("eng",1,{logger:function(m){if(onProg&&m&&m.status==="recognizing text")onProg(+m.progress||0)}});
     try{
@@ -826,13 +940,28 @@ const claude={
       var cv=await ocrCanvas(src),r2=await w.recognize(cv);return String((r2&&r2.data&&r2.data.text)||"");
     }finally{try{await w.terminate()}catch(e){}}
   }
+  async function ocrRead(src,onProg,tags){
+    var T=await loadTess(),txt="",w=null;
+    try{
+      w=await T.createWorker("eng",1,{});
+      var recog=async function(cv,psm,wl){
+        await w.setParameters({tessedit_pageseg_mode:String(psm),tessedit_char_whitelist:wl||"",preserve_interword_spaces:"1"});
+        var r=await w.recognize(cv),d=(r&&r.data)||{};
+        return {text:String(d.text||""),lines:(d.lines||[]).filter(function(l){return l&&l.bbox}).map(function(l){return {text:String(l.text||"").replace(/\s+$/,""),y:(l.bbox.y0+l.bbox.y1)/2}})};
+      };
+      txt=await ocrReadBoard(recog,src,onProg);
+    }catch(e){txt=""}
+    finally{try{if(w)await w.terminate()}catch(e){}}
+    if(txt&&scoreRows(txt,tags).length>=4)return txt;
+    return ocrReadOld(src,onProg,tags);
+  }
   function scoreRows(text,tags){
     var a=scoreRows0(text,tags);
     if(a.length<4&&tags&&tags.length){var b=scoreRows0(text,null);if(b.length>a.length)return b}
     return a;
   }
   function scoreRows0(text,tags){
-    var rows=[],isTag=/^[\[|Il!]?[A-Za-z0-9]{2,5}\]$/,tagOk=function(t){if(!tags||!tags.length)return true;var b=canon(String(t).replace(/[^A-Za-z0-9]/g,""));return tags.some(function(x){var a=canon(x);return a&&b&&(a===b||lev(a,b)<=1)})},isMoney=/^[0-9BbOosSl8]{0,2}0{2,}[$S58]?$|\$$/,isNum=/^\d{1,3}$/;
+    var rows=[],isTag=/^[\[\{\(|Il!]?[A-Za-z0-9]{2,5}[\]\}\)]$/,tagOk=function(t){if(!tags||!tags.length)return true;var b=canon(String(t).replace(/[^A-Za-z0-9]/g,""));return tags.some(function(x){var a=canon(x);return a&&b&&(a===b||lev(a,b)<=1)})},isMoney=/^[0-9BbOosSl8]{0,2}0{2,}[$S58]?$|\$$/,isNum=/^\d{1,3}$/;
     String(text||"").split(/^=====$/m).forEach(function(half,hi){
       var pend=null;
       half.split(/\r?\n/).forEach(function(line,li){
@@ -3615,6 +3744,13 @@ const claude={
         var card=await scrimCard(rec,{tag:"R9",name:"R9"},{tag:"FORZE",name:"FORZE"},gw,gl);
         var ok=await discord("\uD83E\uDDEA TEST \u2705 Scoreboard reading: **R9** beat **FORZE** 13-10 ("+rows.length+" rows read)\n"+scrimTable("R9","FORZE",gw,gl),true,card);
         if(ok)trackTest();
+        /* the daily digest card is part of the same test */
+        try{
+          say("Building the daily digest card…");
+          var dn=state.scrims.length||1,dimg=await digestCardImg(new Date(),dn);
+          var ok2=await discord("\uD83E\uDDEA TEST \uD83D\uDCCA Daily digest card preview (sample of today's data)",true,dimg);
+          if(ok2)trackTest();
+        }catch(e2){}
         say("");toast(ok?"Test sent to Discord":"Could not reach Discord",!ok);
       }catch(e){say("");toast("The test failed: "+String(e.message||e).slice(0,100),true)}
       ui.discord.url=old;
