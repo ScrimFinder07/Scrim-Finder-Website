@@ -998,7 +998,7 @@ const claude={
      The API key lives in the admin-only config/vision document and is only used from an admin's browser.
      The answer is turned into the same text format the built-in reader produces, so the rest of the page works unchanged.
      Without a key (or when it fails) the built-in reader is used. */
-  ui.vision={key:"",model:"",on:false};ui.aiQueue=[];ui.aiTried={};ui.aiBusy=false;ui.aiCur="";ui.aiErr="";ui.aiModelUsed="";
+  ui.vision={key:"",model:"",on:false};ui.aiQueue=[];ui.aiTried={};ui.aiRetry={};ui.aiBusy=false;ui.aiCur="";ui.aiErr="";ui.aiModelUsed="";
   var AI_MODELS=["gemini-3.5-flash","gemini-3.1-flash-lite","gemini-3.6-flash","gemini-2.5-flash"];
   /* keys come as "AIza..." (older) or "AQ.Ab..." (new, contains a dot): drop quotes, spaces and invisible characters from a paste, accept anything printable */
   function aiCleanKey(v){return String(v||"").replace(/^["'`\s]+|["'`\s]+$/g,"").replace(/[^\x21-\x7e]/g,"")}
@@ -1039,12 +1039,14 @@ const claude={
           break;
         }
         var msg=(js&&js.error&&js.error.message)?String(js.error.message):("HTTP "+r.status);lastErr=msg;lastStatus=r.status;
-        if(r.status===429&&attempt===0){await new Promise(function(z){setTimeout(z,7000)});continue}
-        if(r.status===429||r.status===404||(r.status===400&&/model/i.test(msg)&&!/api key/i.test(msg)))break;   /* unknown model or no quota for it: try the next one */
+        var busy=r.status>=500||/high demand|overloaded|unavailable|try again later/i.test(msg);
+        if((r.status===429||busy)&&attempt===0){await new Promise(function(z){setTimeout(z,r.status===429?7000:4000)});continue}
+        if(r.status===429||busy||r.status===404||(r.status===400&&/model/i.test(msg)&&!/api key/i.test(msg)))break;   /* unknown model, no quota or overloaded: try the next one */
         throw new Error((r.status===401||r.status===403||/api key/i.test(msg)?"Google refused the key: ":"Google said: ")+msg.replace(/\s+/g," ").slice(0,150));
       }
     }
-    throw new Error(lastStatus===429?"Rate limit reached or no free quota for these models. Try again in a minute.":(lastErr?String(lastErr).replace(/\s+/g," ").slice(0,160):"The AI reader gave no answer"));
+    var fe=new Error(lastStatus===429?"Rate limit reached or no free quota for these models. Try again in a minute.":(lastStatus>=500||/high demand|overloaded/i.test(lastErr)?"Google's AI is overloaded right now. It is tried again automatically.":(lastErr?String(lastErr).replace(/\s+/g," ").slice(0,160):"The AI reader gave no answer")));
+    fe.transient=lastStatus===429||lastStatus>=500||/high demand|overloaded/i.test(lastErr);throw fe;
   }
   /* JSON from the model -> the text format of the built-in reader (see scoreRows0, "#AI" marks it) */
   function aiToText(js){
@@ -1107,7 +1109,11 @@ const claude={
           var txt=(await aiRead(validShotHi(r.ssHi)?r.ssHi:r.ss)).slice(0,6000);
           ui.ocrCache[r.id]=txt;ui.aiErr="";
           try{var db=await dbp();await db.collection("scrimSubmissions").doc(r.id).update({ocrText:txt,ocrEngine:"ai",ocrAt:Date.now()})}catch(e){}
-        }catch(e){ui.aiErr=String((e&&e.message)||e).slice(0,160)}
+        }catch(e){
+          ui.aiErr=String((e&&e.message)||e).slice(0,160);
+          /* Google being busy is temporary: try this screenshot again in a minute (up to 4 times) */
+          if(e&&e.transient&&(ui.aiRetry[r.id]||0)<4){ui.aiRetry[r.id]=(ui.aiRetry[r.id]||0)+1;setTimeout(function(){if(ui.pendingS.some(function(x){return x.id===r.id}))ui.aiQueue.push(r);aiRun()},window.AI_RETRY_MS||60000)}
+        }
         ui.aiCur="";paintPendingScrims();paintAiStatus();
         await new Promise(function(z){setTimeout(z,4500)});
       }
