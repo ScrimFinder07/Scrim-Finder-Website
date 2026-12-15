@@ -1974,7 +1974,7 @@ const claude={
       var kdLine=function(x){var q=state.players.find(function(y){return y.id===x.pid});return x.name+" "+x.k+"/"+x.d+(q?" (→ "+(+q.kd||0).toFixed(2)+")":"")},
           grp=function(sd){return stats.filter(function(x){return sideOf[x.pid]===sd})},
           gw=grp("w"),gl=grp("l"),rest=stats.filter(function(x){return gw.indexOf(x)<0&&gl.indexOf(x)<0});
-      extras.forEach(function(e,xi){var o={pid:"x"+xi,name:e.name,k:+e.k,d:+e.d};(e.side==="l"&&l?gl:gw).push(o)});
+      extras.forEach(function(e,xi){var o={pid:"x"+xi,name:e.name,k:+e.k,d:+e.d};(e.side==="l"?gl:gw).push(o)});
       var card=null;try{card=await scrimCard(rec,w,l,gw,gl)}catch(e){}
       discord("\u2705 Scrim approved: **"+w.tag+"** beat **"+(l?l.tag:(rec.loseTag||"—"))+"** "+rec.score+" (+"+wd+(l?" / −"+ld:"")+")"+(rec.map?"\n\uD83D\uDDFA\uFE0F Map: **"+rec.map+"**":"")+
         ((gw.length||gl.length)?"\n"+scrimTable(w.tag,l?l.tag:(rec.loseTag||"—"),gw,gl):"")+(rest.length?"\nK/D: "+rest.map(kdLine).join(", "):""),false,card);
