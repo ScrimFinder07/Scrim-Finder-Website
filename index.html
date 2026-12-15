@@ -785,6 +785,25 @@ const claude={
       img.src=url;
     });
   }
+  function validShotHi(u){return typeof u==="string"&&u.length<600000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(u)}
+  /* Two copies of a result screenshot: ss (small, goes public once approved) and hi (as sharp as a Firestore document allows, only admins can read it).
+     Dark bars around phone screenshots are cut off and the size is only reduced as far as the byte limit forces it. */
+  async function shotCopies(file){
+    if(!file||!/^image\/(png|jpe?g|webp)$/.test(file.type))throw new Error("The screenshot must be a PNG, JPG or WebP image.");
+    if(file.size>12*1024*1024)throw new Error("Screenshot file is too large (max 12 MB).");
+    var cv=await ocrLoad(file),tr=ocrTrim(cv);
+    var enc=function(ladder,cap){
+      for(var i=0;i<ladder.length;i++){
+        var c=ladder[i],k=Math.min(1,c[0]/Math.max(tr.width,tr.height)),w=Math.max(1,Math.round(tr.width*k)),h=Math.max(1,Math.round(tr.height*k));
+        var o=document.createElement("canvas");o.width=w;o.height=h;var x=o.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,w,h);x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";x.drawImage(tr,0,0,w,h);
+        var d=o.toDataURL("image/jpeg",c[1]);if(d.length<cap)return d;
+      }
+      return "";
+    };
+    var ss=enc([[1800,.8],[1800,.68],[1500,.66],[1300,.68],[1100,.72],[900,.66],[720,.6],[560,.55]],180000);
+    if(!ss)throw new Error("The screenshot is too detailed. Try a smaller one.");
+    return {ss:ss,hi:enc([[2600,.92],[2600,.86],[2200,.82],[1900,.8],[1600,.78],[1400,.76],[1200,.74]],560000)};
+  }
   /* ---------- Scoreboard OCR (Tesseract.js, runs in the browser) ---------- */
   var TESS_URL="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js",tessP=null;
   ui.ocr={status:"",text:"",found:0,pct:0};ui.ocrCache={};ui.ocrEdit={};
@@ -975,16 +994,148 @@ const claude={
     if(txt&&scoreRows(txt,tags).length>=4)return txt;
     return ocrReadOld(src,onProg,tags);
   }
+  /* ---------- AI reader (optional): a Gemini vision model reads the screenshot like a person would ----------
+     The API key lives in the admin-only config/vision document and is only used from an admin's browser.
+     The answer is turned into the same text format the built-in reader produces, so the rest of the page works unchanged.
+     Without a key (or when it fails) the built-in reader is used. */
+  ui.vision={key:"",model:"",on:false};ui.aiQueue=[];ui.aiTried={};ui.aiBusy=false;ui.aiCur="";ui.aiErr="";ui.aiModelUsed="";
+  var AI_MODELS=["gemini-3.5-flash","gemini-3.1-flash-lite","gemini-2.5-flash"];
+  var AI_PROMPT=["You are reading a screenshot of the end-of-match scoreboard of the game Standoff 2.",
+    "It normally shows two tables side by side, one per team, the left table first. Every row is one player: an optional clan tag in square brackets, the player name, then the columns Kills, Assists, Deaths, Score, Ping.",
+    "The column headers can be in any language (Portuguese: E = kills, A = assists, M = deaths, Pont. = score). Copy the numbers exactly as printed. Never guess or correct them.",
+    "Copy every player name exactly as written, keeping letter case, digits, dots and spaces (for example \"s1ndy my fan\" or \"BorgeZ Manager\"). The clan tag is the text in square brackets before the name: return it without the brackets, or an empty string when there is none.",
+    "Each table has a header that shows whether that team won (WINNER, VICTORY, VENCEDOR) or lost (DEFEAT, DERROTA), and the big round score of that team. Also return the map name when it is visible (often in the footer, for example \"Tournament / Rust / Brazil\").",
+    "Ignore avatars, rank icons, stars and everything else.",
+    "Answer with ONLY a JSON object, no markdown, in exactly this shape:",
+    "{\"map\":\"\",\"panels\":[{\"result\":\"win\",\"score\":13,\"rows\":[{\"tag\":\"R9\",\"name\":\"sasu.hh\",\"kills\":20,\"assists\":5,\"deaths\":15,\"points\":59,\"ping\":17}]}]}",
+    "\"result\" is \"win\", \"lose\" or \"\" when the header has no such word. List the panels left to right and the rows top to bottom. Use null for a number you cannot read."].join("\n");
+  function aiReady(){return !!(ui.unlocked&&ui.vision.on&&String(ui.vision.key||"").length>=20)}
+  async function aiJpegB64(src){
+    if(typeof src==="string"){var m=src.match(/^data:image\/jpeg;base64,(.+)$/);if(m&&m[1].length<3500000)return m[1]}
+    var cv=await ocrLoad(src),d=cv.toDataURL("image/jpeg",.92);return d.slice(d.indexOf(",")+1);
+  }
+  async function aiPost(model,key,body){
+    var url="https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent",ac=new AbortController(),tm=setTimeout(function(){ac.abort()},60000);
+    try{
+      try{return await fetch(url,{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify(body),signal:ac.signal})}
+      catch(e){if(ac.signal.aborted)throw e;return await fetch(url+"?key="+encodeURIComponent(key),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal:ac.signal})}
+    }finally{clearTimeout(tm)}
+  }
+  async function aiReadRaw(src){
+    var key=String(ui.vision.key||"").trim(),b64=await aiJpegB64(src),models=[],m0=String(ui.vision.model||"").trim();
+    if(m0)models.push(m0);AI_MODELS.forEach(function(m){if(models.indexOf(m)<0)models.push(m)});
+    var body={contents:[{role:"user",parts:[{text:AI_PROMPT},{inline_data:{mime_type:"image/jpeg",data:b64}}]}],generationConfig:{temperature:0,responseMimeType:"application/json"}},lastErr="";
+    for(var i=0;i<models.length;i++){
+      for(var attempt=0;attempt<2;attempt++){
+        var r,js=null;
+        try{r=await aiPost(models[i],key,body)}catch(e){throw new Error("Could not reach Google ("+String((e&&e.message)||"network").slice(0,80)+")")}
+        try{js=await r.json()}catch(e){}
+        if(r.ok&&js){
+          var cand=js.candidates&&js.candidates[0],parts=cand&&cand.content&&cand.content.parts,txt=parts?parts.map(function(q){return q.text||""}).join(""):"";
+          if(txt)return {text:txt,model:models[i]};
+          lastErr="Empty answer"+(cand&&cand.finishReason?" ("+cand.finishReason+")":"")+(js.promptFeedback&&js.promptFeedback.blockReason?" ("+js.promptFeedback.blockReason+")":"");
+          break;
+        }
+        var msg=(js&&js.error&&js.error.message)?String(js.error.message):("HTTP "+r.status);lastErr=msg;
+        if(r.status===429&&attempt===0){await new Promise(function(z){setTimeout(z,7000)});continue}
+        if(r.status===404||(r.status===400&&/model/i.test(msg)&&!/api key/i.test(msg)))break;   /* unknown model name: try the next one */
+        throw new Error(r.status===429?"Rate limit reached. Try again in a minute.":(/api key/i.test(msg)?"Google rejected the API key.":msg.slice(0,160)));
+      }
+    }
+    throw new Error(lastErr?String(lastErr).slice(0,160):"The AI reader gave no answer");
+  }
+  /* JSON from the model -> the text format of the built-in reader (see scoreRows0, "#AI" marks it) */
+  function aiToText(js){
+    var o=null,s0=String(js||"").trim().replace(/^```(?:json)?\s*/i,"").replace(/\s*```$/,"");
+    try{o=JSON.parse(s0)}catch(e){var m=s0.match(/\{[\s\S]*\}/);if(m){try{o=JSON.parse(m[0])}catch(e2){}}}
+    if(!o)return "";
+    var P=Array.isArray(o.panels)?o.panels:(Array.isArray(o.rows)?[{rows:o.rows}]:[]);
+    var num=function(v){if(v==null||v==="")return null;var n=parseInt(String(v).replace(/[^\d]/g,""),10);return isNaN(n)?null:n};
+    var cl=function(n){return Math.max(0,Math.min(99,n==null?0:n))};
+    var sc=P.map(function(p){return num(p&&p.score)}),parts=[],total=0;
+    P.forEach(function(p,i){
+      if(!p||!Array.isArray(p.rows))return;
+      var res=String(p.result||"").toLowerCase(),other=sc[i?0:1];
+      if(!/win|lose|loss|def/.test(res)){res="";if(P.length===2&&sc[i]!=null&&other!=null&&sc[i]!==other)res=sc[i]>other?"win":"lose"}
+      var lines=[];
+      if(!parts.length&&o.map){var mp=String(o.map).replace(/[^\p{L}\p{N} ._-]/gu,"").trim().slice(0,30);if(mp)lines.push("Map "+mp)}
+      var head=(/win/.test(res)?"WINNER":(/lose|loss|def/.test(res)?"DEFEAT":""))+(sc[i]!=null?" "+sc[i]:"");if(head.trim())lines.push(head.trim());
+      p.rows.forEach(function(r){
+        if(!r)return;
+        var k=num(r.kills!=null?r.kills:r.k),a=num(r.assists!=null?r.assists:r.a),d=num(r.deaths!=null?r.deaths:r.d);
+        var nm=String(r.name==null?"":r.name).replace(/[\[\]:]/g," ").replace(/\s+/g," ").trim().slice(0,24);
+        if(k==null||a==null||d==null||!nm||k>60||a>60||d>60)return;
+        var tg=String(r.tag==null?"":r.tag).replace(/[^A-Za-z0-9]/g,"").slice(0,5)||"NT";
+        lines.push("["+tg+"] "+nm+" :: "+k+" "+a+" "+d+" "+cl(num(r.points))+" "+cl(num(r.ping)));total++;
+      });
+      parts.push(lines.join("\n"));
+    });
+    return total>=2?"#AI\n"+parts.join("\n=====\n"):"";
+  }
+  async function aiRead(src){
+    var raw=await aiReadRaw(src),txt=aiToText(raw.text);
+    if(!txt)throw new Error("The AI answer did not contain a readable scoreboard.");
+    ui.aiModelUsed=raw.model;return txt;
+  }
+  /* best reader that is available: AI when configured and working, otherwise the built-in one. meta.engine tells which one was used. */
+  async function readBest(src,onProg,tags,meta){
+    meta=meta||{};
+    if(aiReady()){
+      try{var t=await aiRead(src);meta.engine="ai";return t}catch(e){meta.aiErr=String((e&&e.message)||e).slice(0,160)}
+    }
+    meta.engine="local";
+    return ocrRead(src,onProg,tags);
+  }
+  function aiPending(r){return ui.aiCur===r.id||ui.aiQueue.some(function(q){return q.id===r.id})}
+  function aiQueueScan(){
+    if(!aiReady())return;
+    ui.pendingS.forEach(function(r){
+      if(ui.aiTried[r.id]||r.ocrEngine==="ai"||!(validShotHi(r.ssHi)||validShot(r.ss)))return;
+      ui.aiTried[r.id]=1;ui.aiQueue.push(r);
+    });
+    aiRun();
+  }
+  async function aiRun(){
+    if(ui.aiBusy)return;ui.aiBusy=true;
+    try{
+      while(ui.aiQueue.length&&aiReady()){
+        var r=ui.aiQueue.shift();if(!ui.pendingS.some(function(x){return x.id===r.id}))continue;
+        ui.aiCur=r.id;paintPendingScrims();
+        try{
+          var txt=(await aiRead(validShotHi(r.ssHi)?r.ssHi:r.ss)).slice(0,6000);
+          ui.ocrCache[r.id]=txt;ui.aiErr="";
+          try{var db=await dbp();await db.collection("scrimSubmissions").doc(r.id).update({ocrText:txt,ocrEngine:"ai",ocrAt:Date.now()})}catch(e){}
+        }catch(e){ui.aiErr=String((e&&e.message)||e).slice(0,160)}
+        ui.aiCur="";paintPendingScrims();paintAiStatus();
+        await new Promise(function(z){setTimeout(z,4500)});
+      }
+    }finally{ui.aiBusy=false;ui.aiCur=""}
+  }
+  function visionHtml(){
+    var v=ui.vision;
+    return '<p class="note">Optional. The built-in reader runs in the browser and can mix up names on small or blurry screenshots. With a Google Gemini API key, each pending scrim screenshot is read by an AI model instead, using the full-quality copy, and the built-in reader stays as the fallback. Create a key at aistudio.google.com/apikey. The key is kept in the admin-only settings and is used from an admin\'s browser. On Google\'s free tier the images may be used to improve Google products, so turn it on only if that is fine for you.</p>'+
+      '<div class="f"><label>Gemini API key<input id="aiKey" type="password" autocomplete="off" placeholder="AIza..." value="'+esc(v.key)+'"></label>'+
+      '<label>Model (optional)<input id="aiModel" type="text" autocomplete="off" placeholder="gemini-3.5-flash" value="'+esc(v.model)+'"></label>'+
+      '<label><input id="aiOn" type="checkbox"'+(v.on?' checked':'')+'> Use the AI reader</label></div>'+
+      '<p class="err" id="aiStatus" role="status"></p><div class="acts"><button class="btn sm" type="button" data-act="aisave">Save</button> <button class="btn ghost sm" type="button" data-act="aitest">Test reading</button></div><div id="aiOut"></div>';
+  }
+  function visionPanel(){return '<div class="panel"><h3>Screenshot reader (AI)</h3><div id="adminAi">'+visionHtml()+'</div></div>'}
+  function paintAiStatus(){var el=document.getElementById("aiStatus");if(el&&ui.aiErr)el.textContent="Last AI reader error: "+ui.aiErr}
   function scoreRows(text,tags){
     var a=scoreRows0(text,tags);
     if(a.length<4&&tags&&tags.length){var b=scoreRows0(text,null);if(b.length>a.length)return b}
     return a;
   }
   function scoreRows0(text,tags){
-    var rows=[],isTag=/^[\[\{\(|Il!]?[A-Za-z0-9]{2,5}[\]\}\)]$/,tagOk=function(t){if(!tags||!tags.length)return true;var b=canon(String(t).replace(/[^A-Za-z0-9]/g,""));return tags.some(function(x){var a=canon(x);return a&&b&&(a===b||lev(a,b)<=1)})},isMoney=/^[0-9BbOosSl8]{0,2}0{2,}[$S58]?$|\$$/,isNum=/^\d{1,3}$/;
+    var ai=/^#AI\b/.test(String(text||"").trim()),rows=[],isTag=/^[\[\{\(|Il!]?[A-Za-z0-9]{2,5}[\]\}\)]$/,tagOk=function(t){if(!tags||!tags.length)return true;var b=canon(String(t).replace(/[^A-Za-z0-9]/g,""));return tags.some(function(x){var a=canon(x);return a&&b&&(a===b||lev(a,b)<=1)})},isMoney=/^[0-9BbOosSl8]{0,2}0{2,}[$S58]?$|\$$/,isNum=/^\d{1,3}$/;
     String(text||"").split(/^=====$/m).forEach(function(half,hi){
       var pend=null;
       half.split(/\r?\n/).forEach(function(line,li){
+        if(ai){   /* "[TAG] name :: kills assists deaths points ping", written by aiToText */
+          var am=line.match(/^\[([A-Za-z0-9]{1,6})\]\s?(.*?)\s*::\s*(\d+)\s+(\d+)\s+(\d+)/);
+          if(am)rows.push({hi:hi,li:li,tag:am[1].slice(0,5),name:am[2].slice(0,24),k:+am[3],a:+am[4],d:+am[5]});
+          return;
+        }
         var toks=line.trim().split(/\s+/).filter(Boolean),ti=-1,i;
         var glued="";
         for(i=0;i<toks.length;i++){
@@ -1109,7 +1260,7 @@ const claude={
       o.status==="done"?(o.found?"Screenshot read: "+o.found+" registered player"+(o.found>1?"s":"")+" found. Their K/D is updated when an admin approves.":"Screenshot read. No registered player names were recognised."):
       o.status==="fail"?"The screenshot could not be read automatically. An admin will check it by hand.":"";
   }
-  function ocrTextOf(r){return String(r.ocrText||ui.ocrCache[r.id]||"")}
+  function ocrTextOf(r){return String(ui.ocrCache[r.id]||r.ocrText||"")}
   function ocrRowsOld(r){
     var ed=ui.ocrEdit[r.id]||{};
     return parseBoard(ocrTextOf(r),state.players).map(function(x){
@@ -1440,7 +1591,7 @@ const claude={
         '<button class="btn danger sm" data-rplayer="'+esc(r.id)+'" type="button">Reject</button></div></div>'}).join("")+'</div>';
   }
   var MAPS=["Sandstone","Province","Rust","Prison","Zone 9","Breeze","Dune","Hanami","Sakura","Bridge","Dome","Cable","Arena","Skyfall","Santorini","Yard","Station"];
-  function detectMap(t){var T=String(t||"").toLowerCase().replace(/[^a-z0-9 ]+/g," ");for(var i=0;i<MAPS.length;i++){if(new RegExp("(^| )"+MAPS[i].toLowerCase()+"( |$)").test(T))return MAPS[i]}return ""}
+  function detectMap(t){var T=String(t||"").toLowerCase().replace(/[^a-z0-9 ]+/g," ");for(var i=0;i<MAPS.length;i++){if(new RegExp("(^| )"+MAPS[i].toLowerCase()+"( |$)").test(T))return MAPS[i]}var am=String(t||"").match(/^#AI\nMap ([^\n]{2,30})/);return am?am[1].trim():""}
   ui.smap=ui.smap||{};
   function mapOf(r){var v=ui.smap[r.id];return String(v!=null?v:(r.map||detectMap(ocrTextOf(r)))||"").trim().slice(0,30)}
   var OSTOP=/^(score|round|rounds|map|win|won|lose|lost|victory|defeat|team|kills|deaths|assists|player|players|rank|mvp|total|time|match|result|ping|damage|kda|k\/d)$/i;
@@ -1500,10 +1651,12 @@ const claude={
   }
   function ocrBlock(r){
     var h=ocrWarn(r)+ocrBlock0(r)+extrasHtml(r);if(!ocrTextOf(r))return h;
+    h='<div class="meta">Read by: '+(/^#AI\b/.test(ocrTextOf(r).trim())?'AI reader':'built-in reader')+'</div>'+h;
     return '<div class="acts"><label class="meta">Map <input data-smap="'+esc(r.id)+'" list="mapList" maxlength="30" style="width:150px" value="'+esc(mapOf(r))+'" placeholder="not detected"></label><datalist id="mapList">'+MAPS.map(function(m){return '<option value="'+m+'">'}).join("")+'</datalist></div>'+h;
   }
   function ocrBlock0(r){
     var id=esc(r.id),txt=ocrTextOf(r);
+    if(!txt&&aiPending(r))return '<div class="meta">The AI reader is reading this screenshot…</div>';
     if(!txt)return '<div class="meta">The screenshot has not been read yet. <button class="btn ghost sm" data-socr="'+id+'" type="button">Read screenshot</button></div>';
     var rows=ocrRows(r);
     if(!rows.length)return '<div class="meta">No registered player names recognised in the screenshot. <button class="btn ghost sm" data-socr="'+id+'" type="button">Read again</button></div>';
@@ -1546,7 +1699,7 @@ const claude={
       warn+=(rp>=3?'<div class="err">Suspicious: these two teams already have '+rp+' approved scrims in the last 7 days.</div>':'');
       warn+=(dup?'<div class="err">Duplicate: '+esc(dup)+'</div>':'')+(dm?'<div class="err">Same teams and score were already approved in the last 48 hours.</div>':'');
       return '<div class="pitem"><input type="checkbox" class="bk" data-bk="'+esc(r.id)+'" aria-label="Select"><div>'+(r.tournament?'<div class="meta"><b>\uD83C\uDFC6 Tournament:</b> '+esc(r.tournament)+' (no points or W/L)</div>':'')+'<b>'+esc(r.winTag)+'</b> beat <b>'+esc(r.loseTag)+'</b> · '+esc(r.score)+warn+'</div>'+
-        (validShot(r.ss)?'<img class="shot" data-shot src="'+r.ss+'" alt="Screenshot">':'')+ocrBlock(r)+
+        (validShot(r.ss)?'<img class="shot" data-shot data-sid="'+esc(r.id)+'" src="'+r.ss+'" alt="Screenshot">'+(validShotHi(r.ssHi)?'<div class="meta">Tap the image to see the full-quality copy.</div>':''):'')+ocrBlock(r)+
         '<div class="acts"><button class="btn sm" data-sok="'+esc(r.id)+'" type="button">Approve</button>'+reasonSel(r.id)+'<button class="btn danger sm" data-sno="'+esc(r.id)+'" type="button">Reject</button></div></div>'}).join("")+'</div>';
   }
   async function approveTournament(r,id){
@@ -1632,7 +1785,7 @@ const claude={
     return head("Admin panel",'<button class="btn ghost sm" id="lockBtn" type="button">Log out</button>')+admOverview()+
     '<div class="panel"><h3>Pending registrations</h3><div id="pendingBox">'+pendingHtml()+'</div></div>'+
     '<div class="panel"><h3>Pending players</h3><div id="pendingPBox">'+pendingPlayersHtml()+'</div></div>'+
-    '<div class="panel"><h3>Pending scrims</h3><div id="pendingSBox">'+pendingScrimsHtml()+'</div></div>'+approvedScrimsPanel()+suspiciousPanel()+teamFilePanel()+dupPanel()+penaltyPanel()+backupPanel()+resetPanel()+seedPanel()+discordPanel()+sponsorPanel()+boardPanel()+membersPanel()+adminProfilesPanel()+reportsPanel()+eventsAdminPanel()+adminLogPanel()+adminLivePanels()+verifiedPanel()+blacklistAdmin()+
+    '<div class="panel"><h3>Pending scrims</h3><div id="pendingSBox">'+pendingScrimsHtml()+'</div></div>'+approvedScrimsPanel()+suspiciousPanel()+teamFilePanel()+dupPanel()+penaltyPanel()+backupPanel()+resetPanel()+seedPanel()+discordPanel()+visionPanel()+sponsorPanel()+boardPanel()+membersPanel()+adminProfilesPanel()+reportsPanel()+eventsAdminPanel()+adminLogPanel()+adminLivePanels()+verifiedPanel()+blacklistAdmin()+
     '<form class="panel" id="teamForm"><h3>Add team</h3><div class="f">'+
       '<label>Team name<input name="name" required maxlength="40"></label><label>Tag<input name="tag" required maxlength="5"></label>'+
       '<label>Country<input name="region" value="" maxlength="40"></label><label>Tier<select name="tier">'+tierOpts("T3",TEAM_TIERS)+'</select></label>'+
@@ -1698,7 +1851,7 @@ const claude={
         clearTimeout(t);ui.pendingP=readSnap(snap);ui.pendingPState="ready";paintPendingPlayers();watchNew("p",ui.pendingP,function(x){return "\uD83D\uDCE5 New player request: **"+String(x.name||"").slice(0,30)+"**"});
       },function(){ui.pendingPState="error";paintPendingPlayers()});
       ui.unsubS=db.collection("scrimSubmissions").onSnapshot(function(snap){
-        clearTimeout(t);ui.pendingS=readSnap(snap);ui.pendingSState="ready";paintPendingScrims();watchNew("s",ui.pendingS,function(x){return "\uD83D\uDCE5 New scrim result to review: **"+String(x.winTag||"")+"** beat **"+String(x.loseTag||"—")+"** "+String(x.score||"")});
+        clearTimeout(t);ui.pendingS=readSnap(snap);ui.pendingSState="ready";paintPendingScrims();aiQueueScan();watchNew("s",ui.pendingS,function(x){return "\uD83D\uDCE5 New scrim result to review: **"+String(x.winTag||"")+"** beat **"+String(x.loseTag||"—")+"** "+String(x.score||"")});
       },function(){ui.pendingSState="error";paintPendingScrims()});
     }catch(e){ui.pendingState="error";ui.pendingPState="error";ui.pendingSState="error";paintPending();paintPendingPlayers();paintPendingScrims()}
   }
@@ -1755,11 +1908,19 @@ const claude={
   function paintPendingScrims(){
     var box=document.getElementById("pendingSBox");if(!box)return;
     box.innerHTML=pendingScrimsHtml();bulkBind(box,"s");
-    box.querySelectorAll("[data-shot]").forEach(function(im){im.addEventListener("click",function(){im.classList.toggle("big")})});
+    box.querySelectorAll("[data-shot]").forEach(function(im){im.addEventListener("click",function(){
+      var big=im.classList.toggle("big"),r=ui.pendingS.find(function(x){return x.id===im.dataset.sid});
+      if(r)im.src=(big&&validShotHi(r.ssHi))?r.ssHi:r.ss;
+    })});
     box.querySelectorAll("[data-socr]").forEach(function(b){b.addEventListener("click",async function(){
-      var r=ui.pendingS.find(function(x){return x.id===b.dataset.socr});if(!r||!validShot(r.ss))return;
+      var r=ui.pendingS.find(function(x){return x.id===b.dataset.socr});if(!r||!(validShot(r.ss)||validShotHi(r.ssHi)))return;
       b.disabled=true;b.textContent="Reading…";
-      try{ui.ocrCache[r.id]=(await ocrRead(r.ss,function(pc){b.textContent="Reading… "+Math.round(pc*100)+"%"},[r.winTag,r.loseTag])).slice(0,6000)}
+      try{
+        var meta={},txt=(await readBest(validShotHi(r.ssHi)?r.ssHi:r.ss,function(pc){b.textContent="Reading… "+Math.round(pc*100)+"%"},[r.winTag,r.loseTag],meta)).slice(0,6000);
+        ui.ocrCache[r.id]=txt;
+        if(meta.engine==="ai"){try{var db=await dbp();await db.collection("scrimSubmissions").doc(r.id).update({ocrText:txt,ocrEngine:"ai",ocrAt:Date.now()})}catch(e){}}
+        else if(meta.aiErr)toast("AI reader failed ("+meta.aiErr+"). The built-in reader was used.",true);
+      }
       catch(e){toast((e&&e.message)||"Could not read the screenshot.",true)}
       paintPendingScrims();
     })});
@@ -1927,7 +2088,7 @@ const claude={
         liveUnsubs.push(db.collection("matches").onSnapshot(function(s){mA=readSnap(s);mergeM()},noop));
         liveUnsubs.push(db.collection("tickets").onSnapshot(function(s){ui.tickets=readSnap(s);livePaint()},noop));
         liveUnsubs.push(db.collection("reports").onSnapshot(function(s){ui.reports=readSnap(s);var a=document.getElementById("adminRep");if(a){a.innerHTML=reportsHtml();var h=a.parentNode.querySelector("h3");if(h)h.textContent="Reports ("+ui.reports.filter(function(r){return r.status!=="done"}).length+" open)"}},noop));
-        liveUnsubs.push(db.collection("config").onSnapshot(function(s){var d=readSnap(s).find(function(x){return x.id==="discord"});if(d)ui.discord={url:String(d.url||""),on:!!d.on,lastSeason:String(d.lastSeason||"")};var a=document.getElementById("adminDc");if(a&&!a.contains(document.activeElement))a.innerHTML=discordHtml();setTimeout(function(){seasonAnnounce();adminDigest();adminWeekly();adminReminders()},3000)},noop));
+        liveUnsubs.push(db.collection("config").onSnapshot(function(s){var cfg=readSnap(s),d=cfg.find(function(x){return x.id==="discord"}),vz=cfg.find(function(x){return x.id==="vision"});if(d)ui.discord={url:String(d.url||""),on:!!d.on,lastSeason:String(d.lastSeason||"")};if(vz){ui.vision={key:String(vz.key||""),model:String(vz.model||""),on:!!vz.on};var av=document.getElementById("adminAi");if(av&&!av.contains(document.activeElement))av.innerHTML=visionHtml();aiQueueScan()}var a=document.getElementById("adminDc");if(a&&!a.contains(document.activeElement))a.innerHTML=discordHtml();setTimeout(function(){seasonAnnounce();adminDigest();adminWeekly();adminReminders()},3000)},noop));
         liveUnsubs.push(db.collection("mailprefs").onSnapshot(function(s){ui.mailprefs=readSnap(s);if(ui.mailq)mailProcess(db,ui.mailq)},noop));
         liveUnsubs.push(db.collection("mailq").onSnapshot(function(s){ui.ml=1;ui.mailq=readSnap(s);mailProcess(db,ui.mailq)},noop));
         liveUnsubs.push(db.collection("adminlog").onSnapshot(function(s){ui.adminlog=readSnap(s);var a=document.getElementById("adminLog");if(a)a.innerHTML=adminLogHtml()},noop));
@@ -2786,7 +2947,7 @@ const claude={
   function watchNew(kind,list,fmt){
     var seen=ui.seen[kind];
     if(!seen){ui.seen[kind]={};list.forEach(function(x){ui.seen[kind][x.id]=1});return}
-    list.forEach(function(x){if(!seen[x.id]){seen[x.id]=1;announceOnce(kind+"_"+x.id,fmt(x),kind==="s"&&validShot(x.ss)?x.ss:null)}});
+    list.forEach(function(x){if(!seen[x.id]){seen[x.id]=1;announceOnce(kind+"_"+x.id,fmt(x),kind==="s"&&validShot(x.ss)?(validShotHi(x.ssHi)?x.ssHi:x.ss):null)}});
   }
   var annBusy=false;
   async function seasonAnnounce(){
@@ -3756,13 +3917,13 @@ const claude={
         say("Reading the sample screenshot… (first time can take a while)");
         var b=await (await fetch("test/scoreboard-sample.jpg")).blob();
         var d=await new Promise(function(ok,no){var f=new FileReader();f.onload=function(){ok(f.result)};f.onerror=no;f.readAsDataURL(b)});
-        var txt=await ocrRead(d,function(pc){say("Reading the sample screenshot… "+Math.round(pc*100)+"%")},["R9","FORZE"]);
+        var meta={},txt=await readBest(d,function(pc){say("Reading the sample screenshot… "+Math.round(pc*100)+"%")},["R9","FORZE"],meta);
         var r={id:"__test",winTag:"R9",loseTag:"FORZE",score:"13-10",ocrText:txt},rows=boardRows(r)||[],ps=panelSideFn(r),gw=[],gl=[];
         rows.forEach(function(x,i){var o={pid:"t"+i,name:x.name,k:x.k==null?0:x.k,d:x.d==null?0:x.d};(ps(x.hi)==="w"?gw:gl).push(o)});
         if(!rows.length){say("No player rows were recognised in the sample. Raw text: "+txt.slice(0,300));ui.discord.url=old;return}
         var rec={score:"13-10",date:Date.now(),winDelta:0,loseDelta:0,winTag:"R9",loseTag:"FORZE",map:"Rust"};
         var card=await scrimCard(rec,{tag:"R9",name:"R9"},{tag:"FORZE",name:"FORZE"},gw,gl);
-        var ok=await discord("\uD83E\uDDEA TEST \u2705 Scoreboard reading: **R9** beat **FORZE** 13-10 ("+rows.length+" rows read)\n"+scrimTable("R9","FORZE",gw,gl),true,card);
+        var ok=await discord("\uD83E\uDDEA TEST \u2705 Scoreboard reading: **R9** beat **FORZE** 13-10 ("+rows.length+" rows read by the "+(meta.engine==="ai"?"AI reader":"built-in reader")+(meta.aiErr?"; AI reader failed: "+meta.aiErr:"")+")\n"+scrimTable("R9","FORZE",gw,gl),true,card);
         if(ok)trackTest();
         /* the daily digest card is part of the same test */
         try{
@@ -3774,6 +3935,25 @@ const claude={
         say("");toast(ok?"Test sent to Discord":"Could not reach Discord",!ok);
       }catch(e){say("");toast("The test failed: "+String(e.message||e).slice(0,100),true)}
       ui.discord.url=old;
+    },
+    aisave:async function(){
+      var key=((document.getElementById("aiKey")||{}).value||"").trim(),model=((document.getElementById("aiModel")||{}).value||"").trim().replace(/[^A-Za-z0-9._-]/g,""),on=!!(document.getElementById("aiOn")||{}).checked;
+      if(key&&!/^[A-Za-z0-9_-]{20,80}$/.test(key)){toast("That does not look like a Gemini API key",true);return}
+      try{var db=await dbp();await db.collection("config").doc("vision").set({key:key,model:model,on:on&&!!key});ui.vision={key:key,model:model,on:on&&!!key};ui.aiTried={};toast("AI reader settings saved");logAct("AI reader settings updated");aiQueueScan()}catch(e){toast("Could not save. Try again.",true)}
+    },
+    aitest:async function(){
+      var el=document.getElementById("aiStatus"),out=document.getElementById("aiOut"),say=function(t){if(el)el.textContent=t};
+      var key=((document.getElementById("aiKey")||{}).value||"").trim()||ui.vision.key,model=((document.getElementById("aiModel")||{}).value||"").trim().replace(/[^A-Za-z0-9._-]/g,"");
+      if(!key){say("Enter the API key first.");return}
+      var old=ui.vision;ui.vision={key:key,model:model,on:true};
+      try{
+        say("Reading the sample screenshot with the AI reader…");if(out)out.innerHTML="";
+        var b=await (await fetch("test/scoreboard-sample.jpg")).blob(),txt=await aiRead(b);
+        var r={id:"__aitest",winTag:"R9",loseTag:"FORZE",score:"13-10",ocrText:txt},rows=boardRows(r)||[],ps=panelSideFn(r);
+        say("The AI reader works. Model used: "+ui.aiModelUsed+". "+rows.length+" rows read.");
+        if(out)out.innerHTML='<div class="meta">'+rows.map(function(x){return (ps(x.hi)==="w"?"R9":"FORZE")+' · ['+esc(x.tag)+'] '+esc(x.name)+' · K '+x.k+' A '+x.a+' D '+x.d}).join('<br>')+'</div>';
+      }catch(e){say("The AI reader failed: "+String((e&&e.message)||e).slice(0,200))}
+      ui.vision=old;
     },
     ocrtest:async function(){
       try{
@@ -3936,9 +4116,9 @@ const claude={
       paintOcr();
       sfi.addEventListener("change",async function(){
         var err=document.getElementById("scrimErr"),prev=document.getElementById("shotPrev");
-        ui.shotData="";prev.hidden=true;err.textContent="";ui.ocr={status:"",text:"",found:0,pct:0};ui.ocrP=null;paintOcr();
+        ui.shotData="";ui.shotHi="";prev.hidden=true;err.textContent="";ui.ocr={status:"",text:"",found:0,pct:0};ui.ocrP=null;paintOcr();
         if(!sfi.files[0])return;
-        try{ui.shotData=await resizeShot(sfi.files[0]);prev.src=ui.shotData;prev.hidden=false}catch(e){err.textContent=e.message;sfi.value="";return}
+        try{var cp=await shotCopies(sfi.files[0]);ui.shotData=cp.ss;ui.shotHi=cp.hi;prev.src=ui.shotData;prev.hidden=false}catch(e){err.textContent=e.message;sfi.value="";return}
         // read the scoreboard from the full-size image while the player fills in the rest
         var job=ui.ocr={status:"reading",text:"",found:0,pct:0};paintOcr();
         ui.ocrP=ocrRead(sfi.files[0],function(pc){job.pct=pc;paintOcr()}).then(function(t){
@@ -3949,6 +4129,7 @@ const claude={
         var f=new FormData(sf),err=document.getElementById("scrimErr"),btn=document.getElementById("scrimBtn");
         var tnm=String(f.get("tournament")||"").trim().slice(0,60);
         var rec={winTag:String(f.get("winTag")).trim().toUpperCase().slice(0,5),loseTag:String(f.get("loseTag")).trim().toUpperCase().slice(0,5),score:String(f.get("score")).trim().slice(0,9),ss:ui.shotData||"",ownerId:ui.myId||"",status:"pending",createdAt:Date.now()};
+        if(validShotHi(ui.shotHi))rec.ssHi=ui.shotHi;
         if(tnm)rec.tournament=tnm;
         if(document.querySelector("#scrimForm [name=tournament]")&&!tnm){err.textContent="Enter the tournament name.";return}
         if(!rec.winTag||!rec.score){err.textContent="Fill in all fields.";return}
@@ -3970,7 +4151,7 @@ const claude={
           var db=await claude.use("db");
           if(!db){err.textContent="Sign in with Google to send a scrim result, then try again.";btn.disabled=false;return}
           await db.collection("scrimSubmissions").add(rec);
-          ui.sentS=true;ui.shotData="";ui.ocr={status:"",text:"",found:0,pct:0};ui.ocrP=null;sf.reset();rerender();
+          ui.sentS=true;ui.shotData="";ui.shotHi="";ui.ocr={status:"",text:"",found:0,pct:0};ui.ocrP=null;sf.reset();rerender();
         }catch(x){
           err.textContent=(x&&x.code==="permission-denied")?"Could not send the result. Make sure you are signed in.":"Could not send the result. Try again in a moment.";
           btn.disabled=false;
