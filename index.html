@@ -999,7 +999,9 @@ const claude={
      The answer is turned into the same text format the built-in reader produces, so the rest of the page works unchanged.
      Without a key (or when it fails) the built-in reader is used. */
   ui.vision={key:"",model:"",on:false};ui.aiQueue=[];ui.aiTried={};ui.aiBusy=false;ui.aiCur="";ui.aiErr="";ui.aiModelUsed="";
-  var AI_MODELS=["gemini-3.5-flash","gemini-3.1-flash-lite","gemini-2.5-flash"];
+  var AI_MODELS=["gemini-3.5-flash","gemini-3.1-flash-lite","gemini-3.6-flash","gemini-2.5-flash"];
+  /* keys come as "AIza..." (older) or "AQ.Ab..." (new, contains a dot): drop quotes, spaces and invisible characters from a paste, accept anything printable */
+  function aiCleanKey(v){return String(v||"").replace(/^["'`\s]+|["'`\s]+$/g,"").replace(/[^\x21-\x7e]/g,"")}
   var AI_PROMPT=["You are reading a screenshot of the end-of-match scoreboard of the game Standoff 2.",
     "It normally shows two tables side by side, one per team, the left table first. Every row is one player: an optional clan tag in square brackets, the player name, then the columns Kills, Assists, Deaths, Score, Ping.",
     "The column headers can be in any language (Portuguese: E = kills, A = assists, M = deaths, Pont. = score). Copy the numbers exactly as printed. Never guess or correct them.",
@@ -1022,9 +1024,9 @@ const claude={
     }finally{clearTimeout(tm)}
   }
   async function aiReadRaw(src){
-    var key=String(ui.vision.key||"").trim(),b64=await aiJpegB64(src),models=[],m0=String(ui.vision.model||"").trim();
+    var key=aiCleanKey(ui.vision.key),b64=await aiJpegB64(src),models=[],m0=String(ui.vision.model||"").trim();
     if(m0)models.push(m0);AI_MODELS.forEach(function(m){if(models.indexOf(m)<0)models.push(m)});
-    var body={contents:[{role:"user",parts:[{text:AI_PROMPT},{inline_data:{mime_type:"image/jpeg",data:b64}}]}],generationConfig:{temperature:0,responseMimeType:"application/json"}},lastErr="";
+    var body={contents:[{role:"user",parts:[{text:AI_PROMPT},{inline_data:{mime_type:"image/jpeg",data:b64}}]}],generationConfig:{temperature:0,responseMimeType:"application/json"}},lastErr="",lastStatus=0;
     for(var i=0;i<models.length;i++){
       for(var attempt=0;attempt<2;attempt++){
         var r,js=null;
@@ -1036,13 +1038,13 @@ const claude={
           lastErr="Empty answer"+(cand&&cand.finishReason?" ("+cand.finishReason+")":"")+(js.promptFeedback&&js.promptFeedback.blockReason?" ("+js.promptFeedback.blockReason+")":"");
           break;
         }
-        var msg=(js&&js.error&&js.error.message)?String(js.error.message):("HTTP "+r.status);lastErr=msg;
+        var msg=(js&&js.error&&js.error.message)?String(js.error.message):("HTTP "+r.status);lastErr=msg;lastStatus=r.status;
         if(r.status===429&&attempt===0){await new Promise(function(z){setTimeout(z,7000)});continue}
-        if(r.status===404||(r.status===400&&/model/i.test(msg)&&!/api key/i.test(msg)))break;   /* unknown model name: try the next one */
-        throw new Error(r.status===429?"Rate limit reached. Try again in a minute.":(/api key/i.test(msg)?"Google rejected the API key.":msg.slice(0,160)));
+        if(r.status===429||r.status===404||(r.status===400&&/model/i.test(msg)&&!/api key/i.test(msg)))break;   /* unknown model or no quota for it: try the next one */
+        throw new Error((r.status===401||r.status===403||/api key/i.test(msg)?"Google refused the key: ":"Google said: ")+msg.replace(/\s+/g," ").slice(0,150));
       }
     }
-    throw new Error(lastErr?String(lastErr).slice(0,160):"The AI reader gave no answer");
+    throw new Error(lastStatus===429?"Rate limit reached or no free quota for these models. Try again in a minute.":(lastErr?String(lastErr).replace(/\s+/g," ").slice(0,160):"The AI reader gave no answer"));
   }
   /* JSON from the model -> the text format of the built-in reader (see scoreRows0, "#AI" marks it) */
   function aiToText(js){
@@ -3937,13 +3939,13 @@ const claude={
       ui.discord.url=old;
     },
     aisave:async function(){
-      var key=((document.getElementById("aiKey")||{}).value||"").trim(),model=((document.getElementById("aiModel")||{}).value||"").trim().replace(/[^A-Za-z0-9._-]/g,""),on=!!(document.getElementById("aiOn")||{}).checked;
-      if(key&&!/^[A-Za-z0-9_-]{20,80}$/.test(key)){toast("That does not look like a Gemini API key",true);return}
+      var key=aiCleanKey((document.getElementById("aiKey")||{}).value),model=((document.getElementById("aiModel")||{}).value||"").trim().replace(/[^A-Za-z0-9._-]/g,""),on=!!(document.getElementById("aiOn")||{}).checked;
+      if(key&&(key.length<20||key.length>400)){var es=document.getElementById("aiStatus");if(es)es.textContent="The key has "+key.length+" characters. A Gemini API key is one line of 20 or more characters (it starts with AQ. or AIza).";toast("That does not look like a Gemini API key",true);return}
       try{var db=await dbp();await db.collection("config").doc("vision").set({key:key,model:model,on:on&&!!key});ui.vision={key:key,model:model,on:on&&!!key};ui.aiTried={};toast("AI reader settings saved");logAct("AI reader settings updated");aiQueueScan()}catch(e){toast("Could not save. Try again.",true)}
     },
     aitest:async function(){
       var el=document.getElementById("aiStatus"),out=document.getElementById("aiOut"),say=function(t){if(el)el.textContent=t};
-      var key=((document.getElementById("aiKey")||{}).value||"").trim()||ui.vision.key,model=((document.getElementById("aiModel")||{}).value||"").trim().replace(/[^A-Za-z0-9._-]/g,"");
+      var key=aiCleanKey((document.getElementById("aiKey")||{}).value)||ui.vision.key,model=((document.getElementById("aiModel")||{}).value||"").trim().replace(/[^A-Za-z0-9._-]/g,"");
       if(!key){say("Enter the API key first.");return}
       var old=ui.vision;ui.vision={key:key,model:model,on:true};
       try{
