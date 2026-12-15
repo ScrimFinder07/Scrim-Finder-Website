@@ -11,9 +11,8 @@
 <meta property="og:url" content="https://toska49.github.io/Scrim-Finder-Website/"><meta property="og:image" content="https://toska49.github.io/Scrim-Finder-Website/banner-social-gold.jpg"><meta property="og:image:width" content="1600"><meta property="og:image:height" content="640"><meta name="twitter:image" content="https://toska49.github.io/Scrim-Finder-Website/banner-social-gold.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"ScrimFinder","alternateName":"SF Network ScrimFinder","url":"https://toska49.github.io/Scrim-Finder-Website/"}</script>
-<script>try{var u=localStorage.getItem("sf-ui");if(/^(broadcast|clean|gold)$/.test(u))document.documentElement.setAttribute("data-ui",u)}catch(e){}</script>
 <script>try{var v=localStorage.getItem("sf-skin"),d=document.documentElement;if(v==="light"){d.setAttribute("data-theme","light")}else if(v&&v!=="blue"&&/^(standoff2|cs2|gta6|gold|sakura|desert|minecraft|newyear)$/.test(v)){d.setAttribute("data-theme","dark");d.setAttribute("data-skin",v)}else if(v==="blue"){d.setAttribute("data-theme","dark")}}catch(e){}</script>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,500;0,700;1,800;1,900&family=Inter:wght@400;500;600&family=Silkscreen:wght@400;700&family=Barlow+Condensed:wght@500;700;800&family=Space+Grotesk:wght@500;700&family=Cinzel:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,500;0,700;1,800;1,900&family=Inter:wght@400;500;600&family=Silkscreen:wght@400;700&display=swap">
 <style>
 *,*::before,*::after{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0}
 /* Layout: sticky slanted top bar, banner hero, then one view at a time (hash routed). Blue esports skin. Merged with live data/state.json. Team logos via assets. Scrims + blacklist. Social banner. Rankings + results + finder v3. */
@@ -32,25 +31,6 @@
   --bg:#eef4ff; --surface:#ffffff; --surface2:#e3edff; --line:#c5d8f5;
   --fg:#0a1d3d; --muted:#4d6690; --accent:#1769e0; --accent2:#0b4fb3; --on-accent:#ffffff;
   --gold:#b98200; --silver:#5f6f88; --bronze:#a85a22; --good:#12915b; --bad:#d2374a; color-scheme:light}
-/* Interface styles (data-ui): shape + type for every skin; own palette only on the default Blue/Light skin */
-:root[data-ui="broadcast"]{--font-d:'Barlow Condensed','Arial Narrow',sans-serif}
-:root[data-ui="broadcast"]:not([data-skin]):not([data-theme="light"]){--bg:#0a0c08;--surface:#12160e;--surface2:#1a2012;--line:#2a3320;--fg:#f1f5e6;--muted:#9aa88a;--accent:#c6ff1a;--accent2:#d9ff5c;--on-accent:#0a0c08}
-:root[data-ui="broadcast"] h1,:root[data-ui="broadcast"] h2,:root[data-ui="broadcast"] h3,:root[data-ui="broadcast"] nav a,:root[data-ui="broadcast"] .stat b,:root[data-ui="broadcast"] .logo b{font-style:normal;font-weight:800;letter-spacing:.03em}
-:root[data-ui="broadcast"] .stat,:root[data-ui="broadcast"] nav a,:root[data-ui="broadcast"] .mark{clip-path:none;border-radius:0}
-:root[data-ui="broadcast"] .stat{border-left:4px solid var(--accent)}
-:root[data-ui="broadcast"] header.bar{border-bottom:3px solid var(--accent)}
-:root[data-ui="clean"]{--font-d:'Space Grotesk','Segoe UI',sans-serif}
-:root[data-ui="clean"]:not([data-skin]){--bg:#f6f7f9;--surface:#ffffff;--surface2:#eef1f5;--line:#dfe3ea;--fg:#14181f;--muted:#5c6675;--accent:#0f62fe;--accent2:#0b4fd0;--on-accent:#ffffff;--shadow:0 6px 24px -14px rgba(20,30,50,.3);color-scheme:light}
-:root[data-ui="clean"] h1,:root[data-ui="clean"] h2,:root[data-ui="clean"] h3,:root[data-ui="clean"] nav a,:root[data-ui="clean"] .stat b,:root[data-ui="clean"] .logo b,:root[data-ui="clean"] .mark{font-style:normal;text-transform:none;font-weight:700;letter-spacing:0}
-:root[data-ui="clean"] nav a,:root[data-ui="clean"] .stat,:root[data-ui="clean"] .mark{clip-path:none;border-radius:10px}
-:root[data-ui="clean"] .card,:root[data-ui="clean"] .panel,:root[data-ui="clean"] .row,:root[data-ui="clean"] .pitem,:root[data-ui="clean"] .btn,:root[data-ui="clean"] input,:root[data-ui="clean"] select{border-radius:12px}
-:root[data-ui="clean"] header.bar{border-bottom:1px solid var(--line)}
-:root[data-ui="gold"]{--font-d:'Cinzel',Georgia,serif}
-:root[data-ui="gold"]:not([data-skin]):not([data-theme="light"]){--bg:#0e0b06;--surface:#17120a;--surface2:#211a0e;--line:#3a2e18;--fg:#f4ead3;--muted:#b3a27c;--accent:#d9a73a;--accent2:#f0c765;--on-accent:#1a1204}
-:root[data-ui="gold"] h1,:root[data-ui="gold"] h2,:root[data-ui="gold"] h3,:root[data-ui="gold"] nav a,:root[data-ui="gold"] .stat b,:root[data-ui="gold"] .logo b,:root[data-ui="gold"] .mark{font-style:normal;font-weight:700;letter-spacing:.06em}
-:root[data-ui="gold"] nav a,:root[data-ui="gold"] .stat,:root[data-ui="gold"] .mark{clip-path:none;border-radius:2px}
-:root[data-ui="gold"] .stat{border:1px solid var(--accent)}
-:root[data-ui="gold"] header.bar{border-bottom:1px solid var(--accent)}
 /* Themes (set on <html data-skin>) */
 :root[data-skin="standoff2"]{
   --bg:#0e0f12; --surface:#181a20; --surface2:#22252d; --line:#3a3d47;
@@ -614,7 +594,7 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding-block:26px}
   <nav id="nav" aria-label="Main menu"></nav>
   <div class="drawer-foot"><button class="usercard" id="drawUser" type="button"></button><label class="dtheme"><span>Theme</span>
 <select class="theme" id="skinSel" aria-label="Theme"><option value="blue">Blue</option><option value="light">Light</option><option value="standoff2">Standoff 2</option><option value="cs2">CS 2</option><option value="gta6">GTA 6</option><option value="gold">Gold</option><option value="sakura">Sakura</option><option value="desert">Desert</option><option value="minecraft">Minecraft</option><option value="newyear">New Year</option></select>
-</label><label class="dtheme"><span id="uiLbl">Interface</span><select class="theme" id="uiSel" aria-label="Interface"><option value="arena">Arena</option><option value="broadcast">Broadcast</option><option value="clean">Clean</option><option value="gold">Gold League</option></select></label><label class="dtheme snowt"><span id="fxLbl">Snow</span><input type="checkbox" id="snowTog" checked></label>
+</label><label class="dtheme snowt"><span id="fxLbl">Snow</span><input type="checkbox" id="snowTog" checked></label>
 <button class="btn ghost sm" id="drawOut" type="button" hidden>Sign out</button></div>
 </aside>
 <nav class="tabbar" id="tabbar" aria-label="Quick navigation"></nav>
@@ -4340,11 +4320,6 @@ const claude={
     sel.value=current();
     sel.addEventListener("change",function(){apply(sel.value)});
     window.sfSkin={current:current,sync:function(v){if(!v||!sel.querySelector('option[value="'+v+'"]')||v===current())return;apply(v,true);sel.value=v}};
-  })();
-  (function(){
-    var us=document.getElementById("uiSel"),el=document.documentElement;if(!us)return;
-    var cur=el.getAttribute("data-ui")||"arena";us.value=cur;
-    us.addEventListener("change",function(){var v=us.value;if(v==="arena")el.removeAttribute("data-ui");else el.setAttribute("data-ui",v);try{localStorage.setItem("sf-ui",v)}catch(e){}});
   })();
   var navTimer=null;
   window.addEventListener("hashchange",function(){
