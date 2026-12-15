@@ -12,6 +12,7 @@ var D=[
 ["Main menu","Ana menü","Главное меню"],
 ["Close","Kapat","Закрыть"],
 ["Theme","Tema","Тема"],
+["Interface","Arayüz","Интерфейс"],
 ["Language","Dil","Язык"],
 ["Sign in","Giriş yap","Войти"],
 ["Sign out","Çıkış yap","Выйти"],
