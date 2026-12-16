@@ -2071,6 +2071,7 @@ const claude={
   var HOURS=["12:00","13:00","14:00","15:00","16:00","17:00","18:00","19:00","20:00","21:00","22:00","23:00","00:00","01:00"];
   ui.lfs=[];ui.matches=[];ui.notifs=[];ui.tickets=[];ui.findOpen=false;ui.chatRef=null;ui.chatMsgs=[];ui.adminNick="";
   var liveStarted=false,notifSeen=null,marking={},logUnsub=null;
+  function coolOk(key,ms){try{var n=Date.now(),t=+localStorage.getItem("sf-cd-"+key)||0;if(n-t<ms){toast("Please wait a few seconds before sending again");return false}localStorage.setItem("sf-cd-"+key,String(n))}catch(e){}return true}
   function dbp(){return claude.use("db")}
   function unreadN(){return ui.notifs.filter(function(n){return !n.read}).length}
   function myListing(){return ui.lfs.find(function(l){return l.uid===ui.myId})}
@@ -3805,7 +3806,7 @@ const claude={
       }else{
         var reason=String(d.get("reason")||"").trim().slice(0,500);if(!reason)return;
         var mp=ui.profiles.find(function(x){return x.id===ui.myId});
-        await db.collection("reports").add({uid:ui.myId,nick:(mp&&mp.name)||ui.dname||"user",type:f.dataset.type,targetId:f.dataset.id,label:String(f.dataset.label).slice(0,120),reason:reason,status:"open",createdAt:Date.now()});
+        if(!coolOk("rep",15000))return;await db.collection("reports").add({uid:ui.myId,nick:(mp&&mp.name)||ui.dname||"user",type:f.dataset.type,targetId:f.dataset.id,label:String(f.dataset.label).slice(0,120),reason:reason,status:"open",createdAt:Date.now()});
         ui.sentRep=true;toast("Report sent");rerender();
       }
     }catch(x){toast(x&&x.code==="permission-denied"?"Not allowed. Make sure you are signed in.":"Could not send. Try again.",true)}
@@ -4117,7 +4118,7 @@ const claude={
       try{
         var db=await claude.use("db");
         if(!db){err.textContent="Sign in with Google to register a team, then try again.";btn.disabled=false;return}
-        await db.collection("submissions").add(rec);
+        if(!coolOk("sub",20000)){btn.disabled=false;return}await db.collection("submissions").add(rec);
         ui.sent=true;ui.logoData="";rf.reset();rerender();
       }catch(x){
         err.textContent=(x&&(x.code==="permission-denied"))?"Could not send the registration. Make sure you are signed in.":"Could not send the registration. Try again in a moment.";
@@ -4173,7 +4174,7 @@ const claude={
         try{
           var db=await claude.use("db");
           if(!db){err.textContent="Sign in with Google to send a scrim result, then try again.";btn.disabled=false;return}
-          await db.collection("scrimSubmissions").add(rec);
+          if(!coolOk("scr",20000)){btn.disabled=false;return}await db.collection("scrimSubmissions").add(rec);
           ui.sentS=true;ui.shotData="";ui.shotHi="";ui.ocr={status:"",text:"",found:0,pct:0};ui.ocrP=null;sf.reset();rerender();
         }catch(x){
           err.textContent=(x&&x.code==="permission-denied")?"Could not send the result. Make sure you are signed in.":"Could not send the result. Try again in a moment.";

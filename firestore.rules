@@ -28,27 +28,27 @@ service cloud.firestore {
 
     // Pending requests: signed-in users send, admins review.
     match /submissions/{id} {
-      allow create: if signedIn() && request.resource.data.ownerId == me();
+      allow create: if signedIn() && request.resource.data.ownerId == me() && request.resource.data.keys().size() <= 40;
       allow read, update, delete: if isAdmin();
     }
     match /playerSubmissions/{id} {
       // only the verified team's owner may add players
       // team owners add players; any signed-in user may submit themselves (self == true)
       allow create: if signedIn()
-        && request.resource.data.ownerId == me()
+        && request.resource.data.ownerId == me() && request.resource.data.keys().size() <= 40
         && ((request.resource.data.get('self', false) == true)
             || get(/databases/$(database)/documents/teams/$(request.resource.data.teamId)).data.ownerId == me());
       allow read, update, delete: if isAdmin();
     }
     match /scrimSubmissions/{id} {
-      allow create: if signedIn() && request.resource.data.ownerId == me();
+      allow create: if signedIn() && request.resource.data.ownerId == me() && request.resource.data.keys().size() <= 40;
       allow read, update, delete: if isAdmin();
     }
 
     // Scrim Finder listings: one per user (doc id = user id).
     match /lfs/{id} {
       allow read: if signedIn();
-      allow create, update: if signedIn() && id == me() && request.resource.data.uid == me();
+      allow create, update: if signedIn() && id == me() && request.resource.data.uid == me() && request.resource.data.keys().size() <= 25;
       allow delete: if signedIn() && (id == me() || isAdmin());
     }
 
@@ -64,6 +64,8 @@ service cloud.firestore {
       allow create: if signedIn()
         && request.resource.data.uid == me()
         && isPart(request.resource.data.matchId)
+        && request.resource.data.keys().size() <= 12
+        && request.resource.data.get('text', '') is string && request.resource.data.get('text', '').size() <= 1000
         && get(/databases/$(database)/documents/matches/$(request.resource.data.matchId)).data.status != 'closed';
       allow update, delete: if isAdmin();
     }
@@ -71,7 +73,8 @@ service cloud.firestore {
     // Notifications: only the receiver reads; anyone signed in can send.
     match /notifs/{id} {
       allow read: if signedIn() && resource.data.toUid == me();
-      allow create: if signedIn();
+      allow create: if signedIn() && request.resource.data.keys().size() <= 12
+        && request.resource.data.get('text', '') is string && request.resource.data.get('text', '').size() <= 600;
       allow update: if signedIn() && resource.data.toUid == me();
       allow delete: if signedIn() && (resource.data.toUid == me() || isAdmin());
     }
@@ -79,14 +82,15 @@ service cloud.firestore {
     // Support: only the ticket owner and admins.
     match /tickets/{id} {
       allow read: if signedIn() && (resource.data.uid == me() || isAdmin());
-      allow create: if signedIn() && request.resource.data.uid == me();
+      allow create: if signedIn() && request.resource.data.uid == me() && request.resource.data.keys().size() <= 15;
       allow update: if signedIn() && (resource.data.uid == me() || isAdmin());
       allow delete: if isAdmin();
     }
     match /tmsgs/{id} {
       allow read: if signedIn() && (isAdmin()
         || get(/databases/$(database)/documents/tickets/$(resource.data.ticketId)).data.uid == me());
-      allow create: if signedIn() && request.resource.data.uid == me()
+      allow create: if signedIn() && request.resource.data.uid == me() && request.resource.data.keys().size() <= 12
+        && request.resource.data.get('text', '') is string && request.resource.data.get('text', '').size() <= 2000
         && ((request.resource.data.admin == true && isAdmin())
             || (request.resource.data.admin == false
                 && get(/databases/$(database)/documents/tickets/$(request.resource.data.ticketId)).data.uid == me()));
