@@ -614,7 +614,7 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding-block:26px}
 </div></section>
 
 <main><div class="wrap" id="app"></div></main>
-<footer><div class="wrap foot"><div class="fl"><b>ScrimFinder</b><span>SF Network &copy; 2026 &middot; Find scrims. Climb the ranks.</span><button type="button" class="btn ghost sm" id="installBtn" hidden style="margin-top:8px">Install app</button></div><nav class="fn" aria-label="Footer"><a href="#rankings">Rankings</a><a href="#hall-of-fame">Hall of Fame</a><a href="#blacklist">Blacklist</a><a href="#support">Support</a><a href="https://discord.gg/C5hs5rzxHP" target="_blank" rel="noopener noreferrer">Discord</a></nav></div></footer>
+<footer><div class="wrap foot"><div class="fl"><b>ScrimFinder</b><span>SF Network &copy; 2026 &middot; Find scrims. Climb the ranks.</span><button type="button" class="btn ghost sm" id="installBtn" hidden style="margin-top:8px">Install app</button></div><nav class="fn" aria-label="Footer"><a href="#rankings">Rankings</a><a href="#hall-of-fame">Hall of Fame</a><a href="#blacklist">Blacklist</a><a href="#support">Support</a><a href="#privacy">Privacy</a><a href="https://discord.gg/C5hs5rzxHP" target="_blank" rel="noopener noreferrer">Discord</a></nav></div></footer>
 <div class="sleigh" id="sleigh" aria-hidden="true"><svg viewBox="0 0 420 120" width="460" height="131" aria-hidden="true" focusable="false">
 <g fill="none" stroke="#6b4423" stroke-width="2" stroke-linecap="round"><path d="M120 62C150 58 175 60 205 64"/><path d="M205 64C240 66 262 66 292 70"/></g>
 <g id="deer1"><g fill="#8b5a2b"><ellipse cx="60" cy="58" rx="24" ry="12"/><circle cx="90" cy="46" r="8"/><path d="M45 66l-3 22M55 68l-2 22M70 68l2 22M78 66l4 20" stroke="#8b5a2b" stroke-width="4" stroke-linecap="round" fill="none"/></g><path d="M88 40l-4-14M84 28l-7-3M88 38l7-12M95 28l6-2" stroke="#d9b38c" stroke-width="2.5" stroke-linecap="round" fill="none"/><circle cx="98" cy="46" r="3.5" fill="#e63946"/></g>
@@ -673,7 +673,7 @@ const claude={
   var PLAYER_TIERS=["T1","T2","T2-High","T2-Mid","T2-Low","T3","Tierless"];
   var TEAM_TIERS=["T1","T2","T3","Tierless","Disband"];
   var WIN_POINTS=25,LOSS_POINTS=10; // winner gains WIN_POINTS, loser loses up to LOSS_POINTS (never below 0)
-  var ROUTES=[["home","Home"],["recruit","Find Team / Players"],["events","Events"],["profiles","Profiles"],["teams","Teams"],["players","Players"],["team-tiers","Team Tiers"],["compare","Compare Teams"],["tournaments","Tournaments"],["player-tiers","Player Tiers"],["register","Register Team"],["add-player","Add Player"],["register-player","Register as Player"],["roster","Team Roster"],["scrim","Scrim Register"],["tournament-match","Tournament Match"],["scrim-results","Scrim Results"],["rankings","Rankings"],["managers","Managers Ranking"],["country-ranking","Countries Ranking"],["hall-of-fame","Hall of Fame"],["scrim-finder","Scrim Finder"],["my-scrims","My Scrims"],["support","Support"],["blacklist","Blacklist"],["bio","Bio"],["admin","Admin"]];
+  var ROUTES=[["home","Home"],["recruit","Find Team / Players"],["events","Events"],["profiles","Profiles"],["teams","Teams"],["players","Players"],["team-tiers","Team Tiers"],["compare","Compare Teams"],["tournaments","Tournaments"],["player-tiers","Player Tiers"],["register","Register Team"],["add-player","Add Player"],["register-player","Register as Player"],["roster","Team Roster"],["scrim","Scrim Register"],["tournament-match","Tournament Match"],["scrim-results","Scrim Results"],["rankings","Rankings"],["managers","Managers Ranking"],["country-ranking","Countries Ranking"],["hall-of-fame","Hall of Fame"],["scrim-finder","Scrim Finder"],["my-scrims","My Scrims"],["support","Support"],["blacklist","Blacklist"],["bio","Bio"],["privacy","Privacy & Terms"],["admin","Admin"]];
   // Social links: fill in "url" later (https only). Empty url shows "Coming soon".
   var SOCIALS=[
     {name:"Discord",url:"https://discord.gg/C5hs5rzxHP"},
@@ -1115,6 +1115,14 @@ const claude={
       '<label><input id="aiOn" type="checkbox"'+(v.on?' checked':'')+'> Use the AI reader</label></div>'+
       '<p class="err" id="aiStatus" role="status"></p><div class="acts"><button class="btn sm" type="button" data-act="aisave">Save</button> <button class="btn ghost sm" type="button" data-act="aitest">Test reading</button></div><div id="aiOut"></div>';
   }
+  function adminsHtml(){
+    var L=ui.admList;
+    var rows=!L?'<p class="note">Loading…</p>':L.length?L.map(function(a){return '<div class="rowline"><b>'+esc(a.nick||"")+'</b> <small>'+esc(a.id)+'</small> '+(a.id===ui.myEmail?'<small>(you)</small>':'<button class="btn ghost sm" type="button" data-act="admdel" data-id="'+esc(a.id)+'">Remove</button>')+'</div>'}).join(""):'<p class="note">No admins in the database yet.</p>';
+    return rows+'<div class="acts" style="margin-top:8px"><input id="admEmail" type="email" maxlength="120" placeholder="Google e-mail" autocomplete="off"> <input id="admNick" maxlength="30" placeholder="Admin nick" autocomplete="off"> <button class="btn sm" type="button" data-act="admadd">Add admin</button></div>'
+      +'<div class="acts" style="margin-top:8px"><button class="btn ghost sm" type="button" data-act="admimport">Copy built-in list to database</button></div><p class="note">Admins are stored in the database (admins collection). Only Google accounts with a verified e-mail count.</p>';
+  }
+  function adminsLoad(){dbp().then(function(db){return db.collection("admins").get()}).then(function(sn){ui.admList=sn.docs.map(function(d){var x=d.data()||{};return {id:d.id,nick:x.nick||""}});var b=document.getElementById("adminAdm");if(b)b.innerHTML=adminsHtml()}).catch(function(){ui.admList=[];var b=document.getElementById("adminAdm");if(b)b.innerHTML=adminsHtml()})}
+  function adminsPanel(){if(!ui.admList)setTimeout(adminsLoad,0);return '<div class="panel"><h3>Admins</h3><div id="adminAdm">'+adminsHtml()+'</div></div>'}
   function visionPanel(){return '<div class="panel"><h3>Screenshot reader (AI)</h3><div id="adminAi">'+visionHtml()+'</div></div>'}
   function paintAiStatus(){var el=document.getElementById("aiStatus");if(el&&ui.aiErr)el.textContent="Last AI reader error: "+ui.aiErr}
   function scoreRows(text,tags){
@@ -1537,6 +1545,10 @@ const claude={
       return head("Profiles")+(me&&ui.myEmail?'<div class="panel" id="mailBox"><h3>Email notifications</h3><label class="meta"><input type="checkbox" id="mailOpt"'+(ui.mailOn?' checked':'')+'> Email me when a scrim request is accepted or my scrim result is approved</label><p class="note">Sent to '+esc(ui.myEmail)+'. You can turn it off at any time.</p></div>':'')+'<div id="profFormBox">'+(me?profileForm(mine):'<div class="empty">Sign in with Google to create your profile.</div>')+'</div>'+
         '<h3 style="margin:22px 0 10px">Community</h3><div class="tools"><input id="pq" type="search" placeholder="Search profiles" value="'+esc(ui.pq)+'" aria-label="Search profiles"></div><div id="profBox">'+profilesHtml()+'</div>';
     },
+    "privacy":function(){
+      return head("Privacy & Terms")+'<div class="panel bio"><p>This page explains what ScrimFinder stores, who can see it, and how you can have it removed.</p>'+
+        '<h3>What we store</h3><p>When you sign in with Google we keep your Google account ID, display name, photo and e-mail address. We also keep what you add yourself: your profile, team and player registrations, listings, scrim requests, messages, tickets and the screenshots you upload with scrim results.</p><h3>Who can see it</h3><p>Team, player, ranking and scrim result pages are public. Your e-mail address is never shown publicly and is only visible to you and to the site admins. Messages and tickets are visible only to the people involved and to the admins.</p><h3>Cookies and local storage</h3><p>We do not use advertising or tracking cookies. Your browser stores your sign-in, your language and your theme so the site works as you left it. If a screenshot is read with the built-in reader it happens in your browser. If the admins turn on the optional AI reader, the screenshot is sent to Google\'s Gemini service to be read.</p><h3>Your rights</h3><p>You can edit or delete your profile at any time from the Profiles page. To have your account data, registrations or screenshots removed, open a ticket on the Support page and an admin will delete them. Approved scrim results may be kept in anonymised form so the rankings stay correct.</p><h3>Rules of use</h3><p>Do not post false results, edited screenshots, spam, hate speech or other people\'s personal data. Admins may reject results, remove content and ban accounts that break these rules. ScrimFinder is a community project and is not affiliated with Axlebolt or Standoff 2.</p><p>Questions? Open a ticket on the Support page.</p></div>';
+    },
     "bio":function(){
       return head("Bio")+'<div class="panel bio"><h3>SF Network · ScrimFinder</h3>'+
         '<p>ScrimFinder helps teams find their next scrim. Join our Discord server to meet other teams, schedule scrims and get news about tier updates.</p>'+
@@ -1784,7 +1796,7 @@ const claude={
     return head("Admin panel",'<button class="btn ghost sm" id="lockBtn" type="button">Log out</button>')+admOverview()+
     '<div class="panel"><h3>Pending registrations</h3><div id="pendingBox">'+pendingHtml()+'</div></div>'+
     '<div class="panel"><h3>Pending players</h3><div id="pendingPBox">'+pendingPlayersHtml()+'</div></div>'+
-    '<div class="panel"><h3>Pending scrims</h3><div id="pendingSBox">'+pendingScrimsHtml()+'</div></div>'+approvedScrimsPanel()+suspiciousPanel()+teamFilePanel()+dupPanel()+penaltyPanel()+backupPanel()+resetPanel()+seedPanel()+discordPanel()+visionPanel()+sponsorPanel()+boardPanel()+membersPanel()+adminProfilesPanel()+reportsPanel()+eventsAdminPanel()+adminLogPanel()+adminLivePanels()+verifiedPanel()+blacklistAdmin()+
+    '<div class="panel"><h3>Pending scrims</h3><div id="pendingSBox">'+pendingScrimsHtml()+'</div></div>'+approvedScrimsPanel()+suspiciousPanel()+teamFilePanel()+dupPanel()+penaltyPanel()+backupPanel()+resetPanel()+seedPanel()+discordPanel()+adminsPanel()+visionPanel()+sponsorPanel()+boardPanel()+membersPanel()+adminProfilesPanel()+reportsPanel()+eventsAdminPanel()+adminLogPanel()+adminLivePanels()+verifiedPanel()+blacklistAdmin()+
     '<form class="panel" id="teamForm"><h3>Add team</h3><div class="f">'+
       '<label>Team name<input name="name" required maxlength="40"></label><label>Tag<input name="tag" required maxlength="5"></label>'+
       '<label>Country<input name="region" value="" maxlength="40"></label><label>Tier<select name="tier">'+tierOpts("T3",TEAM_TIERS)+'</select></label>'+
@@ -3935,6 +3947,18 @@ const claude={
       }catch(e){say("");toast("The test failed: "+String(e.message||e).slice(0,100),true)}
       ui.discord.url=old;
     },
+    admadd:async function(){
+      var em=((document.getElementById("admEmail")||{}).value||"").trim().toLowerCase(),nk=((document.getElementById("admNick")||{}).value||"").trim().slice(0,30);
+      if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)||em.length>120){toast("Enter a valid e-mail");return}
+      try{var db=await dbp();await db.collection("admins").doc(em).set({nick:nk||em.split("@")[0],at:Date.now()});ui.admList=null;logAct("Admin added: "+(nk||em));toast("Admin added");adminsLoad()}catch(e){toast("Could not add: "+(e.message||e))}
+    },
+    admdel:async function(id){
+      if(!id||id===ui.myEmail)return;if(!confirm("Remove admin "+id+"?"))return;
+      try{var db=await dbp();await db.collection("admins").doc(id).delete();ui.admList=null;logAct("Admin removed: "+id);toast("Admin removed");adminsLoad()}catch(e){toast("Could not remove: "+(e.message||e))}
+    },
+    admimport:async function(){
+      try{var db=await dbp(),n=0;for(var em in ADMIN_EMAILS){await db.collection("admins").doc(em).set({nick:ADMIN_EMAILS[em],at:Date.now()});n++}ui.admList=null;logAct("Built-in admin list copied to database");toast(n+" admins copied");adminsLoad()}catch(e){toast("Could not copy: "+(e.message||e))}
+    },
     aisave:async function(){
       var key=aiCleanKey((document.getElementById("aiKey")||{}).value),model=((document.getElementById("aiModel")||{}).value||"").trim().replace(/[^A-Za-z0-9._-]/g,""),on=!!(document.getElementById("aiOn")||{}).checked;
       if(key&&(key.length<20||key.length>400)){var es=document.getElementById("aiStatus");if(es)es.textContent="The key has "+key.length+" characters. A Gemini API key is one line of 20 or more characters (it starts with AQ. or AIza).";toast("That does not look like a Gemini API key",true);return}
@@ -4382,6 +4406,7 @@ const claude={
     var em=u&&u.emailVerified?String(u.email||"").toLowerCase():"";
     ui.myId=u?u.uid:null;ui.myEmail=em;ui.photo=(u&&u.photoURL)||"";ui.dname=(u&&u.displayName)||"";
     ui.adminNick=ADMIN_EMAILS[em]||"";ui.unlocked=!!ui.adminNick;
+    if(em&&!ui.adminNick){claude.use("db").then(function(db){return db.collection("admins").doc(em).get()}).then(function(sn){if(ui.myEmail===em&&sn&&sn.exists){ui.adminNick=(sn.data()||{}).nick||em.split("@")[0];ui.unlocked=true;stopLive();softRerender()}}).catch(function(){})}
     stopLive();renderAuthBtn();renderMe();if(u)startProfiles();
     if(u){claude.use("db").then(function(db){db.collection("users").doc(u.uid).get().then(function(sn){var d=(sn&&sn.exists&&sn.data())||{};if(d.skin&&window.sfSkin)window.sfSkin.sync(d.skin);return db.collection("users").doc(u.uid).set({name:u.displayName||"Player",skin:window.sfSkin?window.sfSkin.current():(d.skin||"blue")})}).catch(function(){});db.collection("signins").doc(u.uid).set({t:Date.now()});db.collection("mailprefs").doc(u.uid).get().then(function(sn){ui.mailOn=!!(sn&&sn.exists&&sn.data().on)}).catch(function(){});db.collection("members").doc(u.uid).set({email:String(u.email||"").slice(0,120),name:String(u.displayName||"").slice(0,80),photo:/^https:\/\//.test(u.photoURL||"")?String(u.photoURL).slice(0,400):"",t:Date.now()}).catch(function(){})}).catch(function(){});startLive()}
     softRerender();
