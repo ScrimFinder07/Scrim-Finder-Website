@@ -37,6 +37,7 @@
 .hbox[hidden]{display:none}
 .hbox .hc{width:100%;max-width:460px;max-height:86vh;overflow:auto;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:16px;padding:22px 22px 18px;box-shadow:0 20px 60px -20px rgba(0,0,0,.7)}
 .hbox h3{margin:0 0 12px;font-size:22px}
+.hbox .gs input{width:100%;margin-bottom:10px}.hbox .gs h4{margin:12px 0 4px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:.7}.hbox .srow{display:block;padding:9px 10px;border-radius:10px;color:inherit;text-decoration:none}.hbox .srow:hover,.hbox .srow:focus{background:var(--line)}
 .hbox p{margin:0 0 11px;line-height:1.55}
 .hbox .btn{margin-top:6px}
 /* Themes (set on <html data-skin>) */
@@ -592,6 +593,7 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding-block:26px}
     <span class="theme live" id="liveBox" role="status" aria-live="off" title="People on the site right now" hidden><i class="dot" aria-hidden="true"></i><b id="liveN">1</b><span class="lw">online</span></span>
     <a class="theme dcbtn" href="https://discord.gg/C5hs5rzxHP" target="_blank" rel="noopener noreferrer" aria-label="Discord"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M19.6 5.3A16.5 16.5 0 0015.5 4l-.5 1a15 15 0 00-4 0L10.5 4a16.5 16.5 0 00-4.1 1.3C3.8 9.2 3.1 13 3.4 16.8a16.6 16.6 0 005 2.5l1.1-1.8a10.8 10.8 0 01-1.7-.8l.4-.3a11.8 11.8 0 0010.2 0l.4.3c-.5.3-1.1.6-1.7.8l1.1 1.8a16.6 16.6 0 005-2.5c.4-4.4-.7-8.2-3-11.5zM9.3 14.5c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2zm5.4 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2z"/></svg></a>
     <a class="theme mechip" id="meChip" href="#profiles" hidden></a>
+    <button class="theme" id="gsBtn" type="button" aria-label="Search" title="Search"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
     <select class="theme" id="langSel" aria-label="Language"><option value="en">English</option></select>
     <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><span></span><span></span><span></span></button>
   </div>
@@ -4371,6 +4373,50 @@ const claude={
     }
     document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-help]");if(b){e.preventDefault();open(b.getAttribute("data-help"),b)}});
     document.addEventListener("keydown",function(e){if(e.key==="Escape"&&box&&!box.hidden)close()});
+  })();
+  /* Search everything: pages, teams, players, profiles. Opens from the header button or the "/" key. */
+  (function(){
+    var box=null,inp,out;
+    function m(q,t){return String(t||"").toLowerCase().indexOf(q)>=0}
+    function res(q){
+      var h="",n=0;
+      function sec(title,items){if(!items.length)return;h+='<h4>'+title+'</h4>'+items.slice(0,6).map(function(i){n++;return '<a class="srow" href="'+esc(i[0])+'">'+i[1]+'</a>'}).join("")}
+      sec("Pages",ROUTES.filter(function(r){return r[0]!=="admin"&&m(q,r[1])}).map(function(r){return ["#"+r[0],esc(r[1])]}));
+      sec("Teams",state.teams.filter(function(t){return m(q,t.name)||m(q,t.tag)}).map(function(t){return [teamHref(t),'<b>'+esc(t.name)+'</b> <span class="meta">['+esc(t.tag)+']</span>']}));
+      sec("Players",state.players.filter(function(p){return m(q,p.name)||m(q,p.gameId)}).map(function(p){var t=teamById(p.team);return [p.uid?"#profile/"+encodeURIComponent(p.uid):(t?teamHref(t):"#players"),'<b>'+esc(p.name)+'</b> <span class="meta">'+esc(teamName(p.team,p))+'</span>']}));
+      sec("Profiles",(ui.profiles||[]).filter(function(p){return m(q,p.name)}).map(function(p){return ["#profile/"+encodeURIComponent(p.id),esc(p.name)]}));
+      return n?h:'<p class="meta">No results</p>';
+    }
+    function paint(){var q=inp.value.trim().toLowerCase();out.innerHTML=q.length<2?'<p class="meta">Type at least 2 letters</p>':res(q);if(window.SFi18n)try{SFi18n.apply&&SFi18n.apply(out)}catch(e){}}
+    function close(){if(box)box.hidden=true}
+    function open(){
+      if(!box){
+        box=document.createElement("div");box.className="hbox";box.setAttribute("role","dialog");box.setAttribute("aria-modal","true");box.setAttribute("aria-label","Search");
+        box.innerHTML='<div class="hc gs"><input type="search" id="gsIn" maxlength="40" placeholder="Search teams, players, pages" aria-label="Search" autocomplete="off"><div id="gsOut"></div><button class="btn ghost sm" type="button" data-gsclose>Close</button></div>';
+        document.body.appendChild(box);inp=box.querySelector("#gsIn");out=box.querySelector("#gsOut");
+        inp.addEventListener("input",paint);
+        box.addEventListener("click",function(e){if(e.target===box||e.target.hasAttribute("data-gsclose")||e.target.closest("a"))close()});
+      }
+      box.hidden=false;inp.value="";paint();setTimeout(function(){inp.focus()},30);
+    }
+    document.addEventListener("click",function(e){if(e.target.closest("#gsBtn"))open()});
+    document.addEventListener("keydown",function(e){
+      if(e.key==="Escape"&&box&&!box.hidden){close();return}
+      if(e.key==="/"&&!/^(INPUT|TEXTAREA|SELECT)$/.test((e.target||{}).tagName||"")&&!(e.target&&e.target.isContentEditable)){e.preventDefault();open()}
+    });
+  })();
+  /* First visit: a short welcome box that explains how the site works. */
+  (function(){
+    try{if(localStorage.getItem("sf-welcome"))return}catch(e){return}
+    if(/^#(admin|privacy)/.test(location.hash))return;
+    setTimeout(function(){
+      var b=document.createElement("div");b.className="hbox";b.setAttribute("role","dialog");b.setAttribute("aria-modal","true");b.setAttribute("aria-label","Welcome to ScrimFinder");
+      b.innerHTML='<div class="hc"><h3>Welcome to ScrimFinder</h3><p>Find practice matches (scrims), see team and player rankings and keep track of your results.</p><p>1. Sign in with Google.</p><p>2. Register your team or yourself as a player.</p><p>3. Find an opponent in Scrim Finder and play.</p><p>4. Report the result in Scrim Register. After an admin approves it, the rankings update.</p><p>Tip: press the ? button next to a page title to see what the page does.</p><button class="btn" type="button">Got it</button></div>';
+      document.body.appendChild(b);
+      function done(){try{localStorage.setItem("sf-welcome","1")}catch(e){}b.remove()}
+      b.addEventListener("click",function(e){if(e.target===b||e.target.tagName==="BUTTON")done()});
+      document.addEventListener("keydown",function(e){if(e.key==="Escape"&&b.isConnected)done()});
+    },1800);
   })();
   var navTimer=null;
   window.addEventListener("hashchange",function(){

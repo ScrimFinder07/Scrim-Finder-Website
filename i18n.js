@@ -1052,7 +1052,25 @@ var D=[
 ["Do not post false results, edited screenshots, spam, hate speech or other people's personal data. Admins may reject results, remove content and ban accounts that break these rules. ScrimFinder is a community project and is not affiliated with Axlebolt or Standoff 2.","Sahte sonuç, düzenlenmiş ekran görüntüsü, spam, nefret söylemi veya başkalarının kişisel verilerini paylaşma. Adminler bu kuralları çiğneyen sonuçları reddedebilir, içerikleri kaldırabilir ve hesapları yasaklayabilir. ScrimFinder bir topluluk projesidir; Axlebolt veya Standoff 2 ile bağlantılı değildir.","Не публикуйте ложные результаты, изменённые скриншоты, спам, разжигание ненависти и чужие личные данные. Администраторы могут отклонять результаты, удалять контент и блокировать аккаунты за нарушение правил. ScrimFinder — проект сообщества и не связан с Axlebolt или Standoff 2."],
 ["Questions? Open a ticket on the Support page.","Sorun mu var? Destek sayfasından bir bilet aç.","Есть вопросы? Откройте тикет на странице поддержки."],
 ["Privacy","Gizlilik","Конфиденциальность"],
-["This page explains what ScrimFinder stores, who can see it, and how you can have it removed.","Bu sayfa ScrimFinder'ın neleri sakladığını, kimlerin görebildiğini ve nasıl sildirebileceğini açıklar.","На этой странице объясняется, что хранит ScrimFinder, кто это видит и как это удалить."]
+["This page explains what ScrimFinder stores, who can see it, and how you can have it removed.","Bu sayfa ScrimFinder'ın neleri sakladığını, kimlerin görebildiğini ve nasıl sildirebileceğini açıklar.","На этой странице объясняется, что хранит ScrimFinder, кто это видит и как это удалить."],
+/* search */
+["Pages","Sayfalar","Страницы"],
+["No results","Sonuç yok","Ничего не найдено"],
+["Search teams, players, pages","Takım, oyuncu, sayfa ara","Поиск команд, игроков, страниц"],
+["Type at least 2 letters","En az 2 harf yaz","Введите минимум 2 буквы"],
+["Admins","Adminler","Администраторы"],
+["Add admin","Admin ekle","Добавить админа"],
+["Remove","Kaldır","Удалить"],
+["Admin nick","Admin takma adı","Ник админа"],
+["Google e-mail","Google e-posta","Google e-mail"],
+/* welcome */
+["Welcome to ScrimFinder","ScrimFinder'a hoş geldin","Добро пожаловать в ScrimFinder"],
+["Find practice matches (scrims), see team and player rankings and keep track of your results.","Antrenman maçları (scrim) bul, takım ve oyuncu sıralamalarını gör ve sonuçlarını takip et.","Находите тренировочные матчи (скримы), смотрите рейтинги команд и игроков и следите за своими результатами."],
+["1. Sign in with Google.","1. Google ile giriş yap.","1. Войдите через Google."],
+["2. Register your team or yourself as a player.","2. Takımını veya kendini oyuncu olarak kaydet.","2. Зарегистрируйте команду или себя как игрока."],
+["3. Find an opponent in Scrim Finder and play.","3. Scrim Finder'da rakip bul ve oyna.","3. Найдите соперника в Scrim Finder и сыграйте."],
+["4. Report the result in Scrim Register. After an admin approves it, the rankings update.","4. Sonucu Scrim Register'da bildir. Bir admin onaylayınca sıralamalar güncellenir.","4. Сообщите результат в Scrim Register. Когда админ одобрит его, рейтинги обновятся."],
+["Tip: press the ? button next to a page title to see what the page does.","İpucu: bir sayfanın ne işe yaradığını görmek için başlığın yanındaki ? düğmesine bas.","Подсказка: нажмите кнопку ? рядом с заголовком, чтобы узнать, для чего страница."]
 ];
 var MON=[["January","Ocak","Январь"],["February","Şubat","Февраль"],["March","Mart","Март"],["April","Nisan","Апрель"],["May","Mayıs","Май"],["June","Haziran","Июнь"],["July","Temmuz","Июль"],["August","Ağustos","Август"],["September","Eylül","Сентябрь"],["October","Ekim","Октябрь"],["November","Kasım","Ноябрь"],["December","Aralık","Декабрь"]];
 function F(f){return f;}
