@@ -31,6 +31,14 @@
   --bg:#eef4ff; --surface:#ffffff; --surface2:#e3edff; --line:#c5d8f5;
   --fg:#0a1d3d; --muted:#4d6690; --accent:#1769e0; --accent2:#0b4fb3; --on-accent:#ffffff;
   --gold:#b98200; --silver:#5f6f88; --bronze:#a85a22; --good:#12915b; --bad:#d2374a; color-scheme:light}
+.hlp{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-left:10px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--surface2);color:var(--accent);font:700 14px/1 inherit;font-style:normal;text-transform:none;letter-spacing:0;cursor:pointer;vertical-align:middle;transform:translateY(-2px)}
+.hlp:hover,.hlp:focus-visible{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent)}
+.hbox{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.62)}
+.hbox[hidden]{display:none}
+.hbox .hc{width:100%;max-width:460px;max-height:86vh;overflow:auto;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:16px;padding:22px 22px 18px;box-shadow:0 20px 60px -20px rgba(0,0,0,.7)}
+.hbox h3{margin:0 0 12px;font-size:22px}
+.hbox p{margin:0 0 11px;line-height:1.55}
+.hbox .btn{margin-top:6px}
 /* Themes (set on <html data-skin>) */
 :root[data-skin="standoff2"]{
   --bg:#0e0f12; --surface:#181a20; --surface2:#22252d; --line:#3a3d47;
@@ -1321,7 +1329,10 @@ const claude={
     return '<a class="playnow" href="#scrim-finder"><span class="pico">'+ic("play")+'</span><span class="pt"><b>Find a scrim</b><small>Open the Scrim Finder</small></span><i class="chev">'+ic("chev")+'</i></a>'+
       '<h3 class="dsh">Dashboard shortcuts</h3><div class="dgrid">'+S.map(function(x){return '<a class="dcard" href="#'+x[0]+'"><span class="dic">'+ic(x[0])+'</span><span class="dt"><b>'+x[1]+'</b><small>'+x[2]+'</small></span></a>'}).join("")+'</div><div style="height:26px"></div>';
   }
-  function head(title,tools){return '<div class="head"><h2>'+title+'</h2>'+(tools||"")+'</div>'}
+  /* "?" buttons next to page titles: a small box that explains what the page is for (texts are translated by i18n.js) */
+  var HELP={"Scrim Register": ["Use this page to report the result of a scrim (practice match) you played against another team.", "Enter the winning team's tag, the losing team's tag, the score and a screenshot of the final scoreboard. An admin checks the screenshot and approves the result.", "Once approved, both teams' wins, losses and points are updated and the players' K/D from the screenshot is saved.", "Tip: upload the original, sharp screenshot of the whole scoreboard so the names and numbers are read correctly."], "Tournament Result": ["Use this page to report a match played in a tournament.", "It works like Scrim Register, with the tournament name added. Tournament matches do not change scrim points, wins or losses.", "After an admin approves the result, it is posted to Discord with a tournament card."], "Register Team": ["Register your team to join the SF Network.", "Enter your nick, the team tag (up to 5 characters), the team name and the other details. An admin verifies the team before it gets the verified tick.", "Only verified teams can add players and send a roster."], "Add Player": ["Add players to your team's roster.", "You need a verified team first: register a team and wait for an admin to verify it."], "Register as Player": ["Register yourself as a player and choose the team you play for.", "Registered players get a player card with their K/D, which is updated when scrim results are approved."], "Team Roster": ["Send your team's full roster to the admins: the name, in-game ID and role of each player.", "You need a verified team to use this page."], "Scrim Finder": ["Looking for a team to practice against? Press Find and save your listing: your nick, ID, team tag, team name and the hours you are free (Paris time).", "Then browse the listings of other teams, filter them by tier or time, and send a scrim request.", "When a team accepts, you can chat with them in My Scrims."], "My Scrims": ["Your scrim inbox: notifications, requests sent to you, requests you sent and matched scrims.", "Accept or reject incoming requests. Once a match is found, open the chat to agree on the details.", "After you have played, report the result in Scrim Register."], "Find Team / Players": ["Post a listing if you are a player looking for a team, or a team looking for players.", "Use the tabs to browse players looking for a team and teams looking for players."], "Events": ["Upcoming community events. Times are shown in your local time."], "Tournaments": ["Tournaments run on the SF Network, with their brackets and results.", "To report a finished tournament match, use the Tournament Match page."], "Rankings": ["Teams are ranked by points, then by wins. Disbanded teams are not ranked.", "An approved scrim gives the winner points and takes some from the loser. Past season champions are listed under the table."], "Team Tiers": ["Teams are grouped by level: T1 is the highest, then T2 and T3.", "Teams without a tier are Tierless and teams that stopped playing are listed as Disband. Tiers are set by the admins."], "Player Tiers": ["Players are grouped by level: T1 is the highest, then T2 (High, Mid, Low) and T3.", "Players without a tier are Tierless. Tiers are set by the admins."], "Compare Teams": ["Pick two teams to compare their stats and their scrims against each other side by side."], "Teams": ["All teams registered on the network. Open a team to see its roster, results and stats.", "A tick means an admin has verified the team."], "Players": ["Registered players with their team, role and K/D.", "K/D (kills per death) is updated from the screenshots of approved scrim results."], "Profiles": ["Community profiles. Create yours to introduce yourself to other players.", "You can also turn email notifications on or off here."], "Scrim Results": ["The latest approved scrim results with their screenshots."], "Managers Ranking": ["A ranking of team managers.", "Only admins can add or change entries."], "Countries Ranking": ["A ranking of countries.", "Only admins can add or change entries."], "Hall of Fame": ["Honours for outstanding teams and players of the network.", "Only admins can add or change entries."], "Blacklist": ["People and teams banned from the network, with the reason and whether the ban is permanent or temporary.", "Only admins can add or remove entries."], "Support": ["Open a ticket to contact the admins about a problem or a question.", "Only you and the admins can see your ticket."], "Bio": ["About ScrimFinder, with links to our Discord server and social media."]};
+  function helpBtn(title){return HELP[title]?'<button class="hlp" type="button" data-help="'+esc(title)+'" aria-label="What is this?" title="What is this?">?</button>':''}
+  function head(title,tools){return '<div class="head"><h2>'+title+helpBtn(title)+'</h2>'+(tools||"")+'</div>'}
   function toolsHtml(ph,tiers){
     return '<div class="tools"><input id="q" type="search" placeholder="'+ph+'" value="'+esc(ui.q)+'" aria-label="Search">'+
       '<select id="tf" aria-label="Tier filter"><option value="">All tiers</option>'+tiers.map(function(t){return '<option'+(ui.tier===t?' selected':'')+'>'+t+'</option>'}).join("")+'</select></div>';
@@ -4320,6 +4331,21 @@ const claude={
     sel.value=current();
     sel.addEventListener("change",function(){apply(sel.value)});
     window.sfSkin={current:current,sync:function(v){if(!v||!sel.querySelector('option[value="'+v+'"]')||v===current())return;apply(v,true);sel.value=v}};
+  })();
+  (function(){
+    var box=null,last=null;
+    function close(){if(box)box.hidden=true;if(last&&last.focus){try{last.focus()}catch(e){}}}
+    function open(title,btn){
+      var P=HELP[title];if(!P)return;
+      if(!box){
+        box=document.createElement("div");box.className="hbox";box.hidden=true;box.setAttribute("role","dialog");box.setAttribute("aria-modal","true");document.body.appendChild(box);
+        box.addEventListener("click",function(e){if(e.target===box||(e.target.closest&&e.target.closest("[data-hclose]")))close()});
+      }
+      box.innerHTML='<div class="hc"><h3>'+esc(title)+'</h3>'+P.map(function(t){return '<p>'+esc(t)+'</p>'}).join("")+'<button class="btn" type="button" data-hclose>Got it</button></div>';
+      last=btn;box.hidden=false;var b=box.querySelector("[data-hclose]");if(b)b.focus();
+    }
+    document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-help]");if(b){e.preventDefault();open(b.getAttribute("data-help"),b)}});
+    document.addEventListener("keydown",function(e){if(e.key==="Escape"&&box&&!box.hidden)close()});
   })();
   var navTimer=null;
   window.addEventListener("hashchange",function(){
