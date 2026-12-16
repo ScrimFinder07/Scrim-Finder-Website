@@ -697,7 +697,7 @@ const claude={
   function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
   function uid(p){return p+Math.random().toString(36).slice(2,8)}
   function logoUrl(id){return id?(String(id).indexOf("data:")===0?id:"/_blob/"+encodeURIComponent(id)):""}
-  function teamMark(t){return t.logoId?'<img class="logo-img" src="'+esc(logoUrl(t.logoId))+'" alt="'+esc(t.name)+' logo">':'<div class="tagbox">'+esc(t.tag)+'</div>'}
+  function teamMark(t){return t.logoId?'<img loading="lazy" decoding="async" class="logo-img" src="'+esc(logoUrl(t.logoId))+'" alt="'+esc(t.name)+' logo">':'<div class="tagbox">'+esc(t.tag)+'</div>'}
   function validPng(u){return typeof u==="string"&&u.length<140000&&/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(u)}
   function resizePng(file){
     return new Promise(function(resolve,reject){
@@ -1382,7 +1382,7 @@ const claude={
     return '<div class="tiers">'+tiers.map(function(T){
       var items=list.filter(function(x){return x.tier===T});
       return '<div class="row '+tc(T)+'"><div class="lab">'+T+'</div><div class="chips">'+
-        (items.length?items.map(function(x){var h=hf?hf(x):"";return '<'+(h?'a href="'+esc(h)+'"':'span')+' class="chip">'+(x.logoId?'<img src="'+esc(logoUrl(x.logoId))+'" alt="">':'')+esc(x.name)+'<small>'+esc(sub(x))+'</small></'+(h?'a':'span')+'>'}).join(""):'<span class="none">'+label+'</span>')+
+        (items.length?items.map(function(x){var h=hf?hf(x):"";return '<'+(h?'a href="'+esc(h)+'"':'span')+' class="chip">'+(x.logoId?'<img loading="lazy" decoding="async" src="'+esc(logoUrl(x.logoId))+'" alt="">':'')+esc(x.name)+'<small>'+esc(sub(x))+'</small></'+(h?'a':'span')+'>'}).join(""):'<span class="none">'+label+'</span>')+
       '</div></div>'}).join("")+'</div>';
   }
   function byTier(list,tiers){return list.slice().sort(function(a,b){return tiers.indexOf(a.tier)-tiers.indexOf(b.tier)})}
@@ -1410,7 +1410,7 @@ const claude={
         '<label>Team tag<input name="tag" required maxlength="5" placeholder="e.g. NVA" autocomplete="off"></label>'+
         '<label>Team name<input name="name" required maxlength="40" placeholder="e.g. Nova Esports" autocomplete="off"></label>'+
         '<label>Country<input name="country" required maxlength="40" placeholder="e.g. Turkey" autocomplete="country-name" list="countryList"></label><datalist id="countryList">'+countryNames.map(function(n){return '<option value="'+esc(n)+'">'}).join("")+'</datalist>'+
-        '<label>Team logo (PNG, optional)<input type="file" name="logoFile" id="logoFile" accept="image/png"></label><img id="logoPrev" class="logo-img" alt="Logo preview" hidden></div>'+
+        '<label>Team logo (PNG, optional)<input type="file" name="logoFile" id="logoFile" accept="image/png"></label><img loading="lazy" decoding="async" id="logoPrev" class="logo-img" alt="Logo preview" hidden></div>'+
         '<p class="note">An admin will review your team, verify it and assign its tier. You will be the team owner and the only person who can add players to it.</p>'+
         '<p class="err" id="regErr" role="alert"></p>'+(ui.sent?'<p class="ok" role="status">Registration sent. An admin will review it soon.</p>':'')+
         '<button class="btn" type="submit" id="regBtn">Submit registration</button></form>';
@@ -1465,7 +1465,7 @@ const claude={
         '<label>Winning team tag<input name="winTag" required maxlength="5" list="tagList" placeholder="e.g. NVA" autocomplete="off"></label>'+
         '<label>Losing team tag (optional)<input name="loseTag" maxlength="5" list="tagList" placeholder="e.g. KZY" autocomplete="off"></label>'+
         '<label>Score<input name="score" required maxlength="9" placeholder="e.g. 13-7" autocomplete="off"></label>'+
-        '<label>Screenshot (SS)<input type="file" name="shotFile" id="shotFile" accept="image/png,image/jpeg,image/webp" required></label><img id="shotPrev" class="shot" alt="Screenshot preview" hidden><p class="note" id="ocrStat" role="status"></p></div>'+
+        '<label>Screenshot (SS)<input type="file" name="shotFile" id="shotFile" accept="image/png,image/jpeg,image/webp" required></label><img loading="lazy" decoding="async" id="shotPrev" class="shot" alt="Screenshot preview" hidden><p class="note" id="ocrStat" role="status"></p></div>'+
         '<datalist id="tagList">'+tags+'</datalist>'+
         '<p class="note">An admin will check the screenshot and approve the result. Approved results update both teams\' wins, losses and played matches.</p>'+
         '<p class="err" id="scrimErr" role="alert"></p>'+(ui.sentS?'<p class="ok" role="status">Scrim result sent. An admin will review it soon.</p>':'')+
@@ -1517,7 +1517,7 @@ const claude={
     "scrim-results":function(){
       var list=state.scrims.slice().sort(function(a,b){return (b.date||0)-(a.date||0)});
       return head("Scrim Results")+(list.length?'<div class="grid">'+list.map(function(x){
-        var shot=x.ssId?'<a href="'+esc(logoUrl(x.ssId))+'" target="_blank" rel="noopener noreferrer"><img class="resimg" src="'+esc(logoUrl(x.ssId))+'" alt="Scrim screenshot" loading="lazy"></a>':'';
+        var shot=x.ssId?'<a href="'+esc(logoUrl(x.ssId))+'" target="_blank" rel="noopener noreferrer"><img loading="lazy" decoding="async" class="resimg" src="'+esc(logoUrl(x.ssId))+'" alt="Scrim screenshot" loading="lazy"></a>':'';
         return '<article class="card">'+shot+'<div><b style="color:var(--good)">'+esc(x.winTag)+'</b> beat <b style="color:var(--bad)">'+esc(x.loseTag||"—")+'</b> · '+esc(x.score)+'</div>'+
           '<div class="rec"><span class="pts up">'+esc(x.winTag)+' +'+(+x.winDelta||0)+'</span>'+(x.loserId?'<span class="pts down">'+esc(x.loseTag)+' &minus;'+(+x.loseDelta||0)+'</span>':'')+'</div><div class="meta">'+fmtDate(x.date)+'</div>'+rateWidget(x)+(ui.myId?'<div class="acts"><a class="btn ghost sm" href="#report/scrim/'+encodeURIComponent(x.id)+'">Dispute result</a></div>':'')+'</article>'}).join("")+'</div>':'<div class="empty">No approved scrims yet.</div>')+
         '<p class="note">Results appear here after an admin approves the screenshot. <a href="#scrim">Register a scrim</a>.</p>';
@@ -1531,7 +1531,7 @@ const claude={
         tabs+=seasonPicker();
         var l=state.teams.filter(function(t){return t.tier!=="Disband"}).sort(function(a,b){return (+b.points||0)-(+a.points||0)||(+b.wins||0)-(+a.wins||0)||String(a.name).localeCompare(String(b.name))});
         return head("Rankings")+tabs+(l.length?'<div class="panel tablewrap"><table class="rtable"><thead><tr><th>Rank</th><th>Team</th><th>Points</th><th>Wins</th><th>Losses</th><th>Played</th><th>Tier</th></tr></thead><tbody>'+
-          l.map(function(t,i){return '<tr><td class="c-rk">'+rk(i)+'</td><td class="c-nm">'+(t.logoId?'<img src="'+esc(logoUrl(t.logoId))+'" alt="">':'')+esc(t.name)+' <span class="meta">['+esc(t.tag)+']</span></td><td data-l="Points"><b>'+(+t.points||0)+'</b></td><td data-l="Wins">'+(+t.wins||0)+'</td><td data-l="Losses">'+(+t.losses||0)+'</td><td data-l="Played">'+((+t.wins||0)+(+t.losses||0))+'</td><td data-l="Tier">'+tierBadge(t.tier)+'</td></tr>'}).join("")+'</tbody></table></div>':'<div class="empty">No teams yet.</div>')+
+          l.map(function(t,i){return '<tr><td class="c-rk">'+rk(i)+'</td><td class="c-nm">'+(t.logoId?'<img loading="lazy" decoding="async" src="'+esc(logoUrl(t.logoId))+'" alt="">':'')+esc(t.name)+' <span class="meta">['+esc(t.tag)+']</span></td><td data-l="Points"><b>'+(+t.points||0)+'</b></td><td data-l="Wins">'+(+t.wins||0)+'</td><td data-l="Losses">'+(+t.losses||0)+'</td><td data-l="Played">'+((+t.wins||0)+(+t.losses||0))+'</td><td data-l="Tier">'+tierBadge(t.tier)+'</td></tr>'}).join("")+'</tbody></table></div>':'<div class="empty">No teams yet.</div>')+
           '<p class="note">Teams are ranked by points, then wins. Disbanded teams are not ranked. Approved scrims give the winner +'+WIN_POINTS+' and take up to '+LOSS_POINTS+' from the loser.</p>'+seasonChampionsHtml();
       }
       var pl=rankPlayers();
@@ -1577,7 +1577,7 @@ const claude={
     if(ui.pendingState==="loading")return '<p class="note">Loading registrations…</p>';
     if(!ui.pending.length)return '<div class="empty">No pending registrations.</div>';
     return bulkBar("t")+'<div class="pend">'+ui.pending.map(function(r){
-      return '<div class="pitem"><input type="checkbox" class="bk" data-bk="'+esc(r.id)+'" aria-label="Select">'+(validPng(r.logo)?'<img class="logo-img" src="'+r.logo+'" alt="Logo">':'')+'<div><b>'+esc(r.name)+'</b> <span class="meta">['+esc(r.tag)+'] · '+esc(r.country)+'</span><div class="meta">Registered by '+esc(r.ownerNick||"unknown")+'</div></div>'+
+      return '<div class="pitem"><input type="checkbox" class="bk" data-bk="'+esc(r.id)+'" aria-label="Select">'+(validPng(r.logo)?'<img loading="lazy" decoding="async" class="logo-img" src="'+r.logo+'" alt="Logo">':'')+'<div><b>'+esc(r.name)+'</b> <span class="meta">['+esc(r.tag)+'] · '+esc(r.country)+'</span><div class="meta">Registered by '+esc(r.ownerNick||"unknown")+'</div></div>'+
         '<div class="acts"><select data-ptierpick="'+esc(r.id)+'" aria-label="Tier for '+esc(r.name)+'">'+tierOpts("Tierless",TEAM_TIERS)+'</select>'+
         '<button class="btn sm" data-verify="'+esc(r.id)+'" type="button">Verify</button>'+reasonSel(r.id)+
         '<button class="btn danger sm" data-reject="'+esc(r.id)+'" type="button">Reject</button></div></div>'}).join("")+'</div>';
@@ -1710,7 +1710,7 @@ const claude={
       warn+=(rp>=3?'<div class="err">Suspicious: these two teams already have '+rp+' approved scrims in the last 7 days.</div>':'');
       warn+=(dup?'<div class="err">Duplicate: '+esc(dup)+'</div>':'')+(dm?'<div class="err">Same teams and score were already approved in the last 48 hours.</div>':'');
       return '<div class="pitem"><input type="checkbox" class="bk" data-bk="'+esc(r.id)+'" aria-label="Select"><div>'+(r.tournament?'<div class="meta"><b>\uD83C\uDFC6 Tournament:</b> '+esc(r.tournament)+' (no points or W/L)</div>':'')+'<b>'+esc(r.winTag)+'</b> beat <b>'+esc(r.loseTag)+'</b> · '+esc(r.score)+warn+'</div>'+
-        (validShot(r.ss)?'<img class="shot" data-shot data-sid="'+esc(r.id)+'" src="'+r.ss+'" alt="Screenshot">'+(validShotHi(r.ssHi)?'<div class="meta">Tap the image to see the full-quality copy.</div>':''):'')+ocrBlock(r)+
+        (validShot(r.ss)?'<img loading="lazy" decoding="async" class="shot" data-shot data-sid="'+esc(r.id)+'" src="'+r.ss+'" alt="Screenshot">'+(validShotHi(r.ssHi)?'<div class="meta">Tap the image to see the full-quality copy.</div>':''):'')+ocrBlock(r)+
         '<div class="acts"><button class="btn sm" data-sok="'+esc(r.id)+'" type="button">Approve</button>'+reasonSel(r.id)+'<button class="btn danger sm" data-sno="'+esc(r.id)+'" type="button">Reject</button></div></div>'}).join("")+'</div>';
   }
   async function approveTournament(r,id){
@@ -1775,7 +1775,7 @@ const claude={
   function approvedScrimsPanel(){
     var l=state.scrims.slice().sort(function(a,b){return (b.date||0)-(a.date||0)});
     return '<div class="panel"><h3>Approved scrims ('+l.length+')</h3>'+(l.length?'<div class="pend">'+l.map(function(x){
-      return '<div class="pitem"><div><b>'+esc(x.winTag)+'</b> beat <b>'+esc(x.loseTag||"—")+'</b> · '+esc(x.score)+'<div class="meta">'+fmtDate(x.date)+' · +'+(+x.winDelta||0)+' / &minus;'+(+x.loseDelta||0)+'</div>'+(x.ssId?'<a href="'+esc(logoUrl(x.ssId))+'" target="_blank" rel="noopener noreferrer"><img class="shot" src="'+esc(logoUrl(x.ssId))+'" alt="Scrim screenshot" loading="lazy" style="margin-top:8px"></a>':'<div class="meta">No screenshot saved</div>')+'</div><div class="acts"><button class="btn danger sm" data-srm="'+esc(x.id)+'" type="button">Delete</button></div></div>'}).join("")+'</div>':'<div class="empty">No approved scrims.</div>')+
+      return '<div class="pitem"><div><b>'+esc(x.winTag)+'</b> beat <b>'+esc(x.loseTag||"—")+'</b> · '+esc(x.score)+'<div class="meta">'+fmtDate(x.date)+' · +'+(+x.winDelta||0)+' / &minus;'+(+x.loseDelta||0)+'</div>'+(x.ssId?'<a href="'+esc(logoUrl(x.ssId))+'" target="_blank" rel="noopener noreferrer"><img loading="lazy" decoding="async" class="shot" src="'+esc(logoUrl(x.ssId))+'" alt="Scrim screenshot" loading="lazy" style="margin-top:8px"></a>':'<div class="meta">No screenshot saved</div>')+'</div><div class="acts"><button class="btn danger sm" data-srm="'+esc(x.id)+'" type="button">Delete</button></div></div>'}).join("")+'</div>':'<div class="empty">No approved scrims.</div>')+
       '<p class="note">Deleting a result also takes back its win, loss, points and the K/D it added.</p></div>';
   }
   function blacklistAdmin(){
@@ -1807,10 +1807,10 @@ const claude={
       '<label>Team<select name="team">'+teamOpts+'</select></label><label>Tier<select name="tier">'+tierOpts("T3",PLAYER_TIERS)+'</select></label>'+
       '<label>K/D<input name="kd" type="number" step="0.01" min="0" value="1.00"></label><label>Photo (optional)<input name="photo" type="file" accept="image/png,image/jpeg,image/webp"></label><button class="btn" type="submit">Add</button></div></form>'+
     '<div class="panel"><h3>Teams ('+state.teams.length+')</h3><div id="ownerBox"></div><div class="tablewrap"><table><thead><tr><th>Team</th><th>Owner</th><th>Status</th><th>Tier</th><th>W / L / Pts</th><th></th></tr></thead><tbody>'+
-      state.teams.map(function(t){return '<tr><td>'+(t.logoId?'<img class="logo-img" style="width:28px;height:28px;vertical-align:middle;margin-right:6px" src="'+esc(logoUrl(t.logoId))+'" alt="">':'')+esc(t.name)+' <span class="meta">'+esc(t.tag)+'</span> <button class="btn ghost sm" data-rename="'+esc(t.id)+'" type="button">Rename</button> <label class="btn ghost sm" style="cursor:pointer;display:inline-block">Logo<input type="file" accept="image/png" data-logo="'+esc(t.id)+'" hidden></label></td><td>'+esc(t.ownerNick||"—")+' <button class="btn ghost sm" data-owner="'+esc(t.id)+'" type="button">Change</button></td><td>'+(t.verified?'<span class="verified">&#10003; Verified</span>':'<span class="meta">Unverified</span>')+'</td><td><select data-ttier="'+esc(t.id)+'" aria-label="Tier">'+tierOpts(t.tier,TEAM_TIERS)+'</select></td><td>'+'<input class="wl" type="number" min="0" data-wins="'+esc(t.id)+'" value="'+(+t.wins||0)+'" aria-label="Wins"> / <input class="wl" type="number" min="0" data-losses="'+esc(t.id)+'" value="'+(+t.losses||0)+'" aria-label="Losses"> <span class="meta">Played '+((+t.wins||0)+(+t.losses||0))+'</span> <input class="wl" type="number" data-points="'+esc(t.id)+'" value="'+(+t.points||0)+'" aria-label="Points"></td><td>'+(t.verified?'':'<button class="btn sm" data-vteam="'+esc(t.id)+'" type="button">Verify</button> ')+'<button class="btn danger sm" data-delteam="'+esc(t.id)+'" type="button">Delete</button></td></tr>'}).join("")+
+      state.teams.map(function(t){return '<tr><td>'+(t.logoId?'<img loading="lazy" decoding="async" class="logo-img" style="width:28px;height:28px;vertical-align:middle;margin-right:6px" src="'+esc(logoUrl(t.logoId))+'" alt="">':'')+esc(t.name)+' <span class="meta">'+esc(t.tag)+'</span> <button class="btn ghost sm" data-rename="'+esc(t.id)+'" type="button">Rename</button> <label class="btn ghost sm" style="cursor:pointer;display:inline-block">Logo<input type="file" accept="image/png" data-logo="'+esc(t.id)+'" hidden></label></td><td>'+esc(t.ownerNick||"—")+' <button class="btn ghost sm" data-owner="'+esc(t.id)+'" type="button">Change</button></td><td>'+(t.verified?'<span class="verified">&#10003; Verified</span>':'<span class="meta">Unverified</span>')+'</td><td><select data-ttier="'+esc(t.id)+'" aria-label="Tier">'+tierOpts(t.tier,TEAM_TIERS)+'</select></td><td>'+'<input class="wl" type="number" min="0" data-wins="'+esc(t.id)+'" value="'+(+t.wins||0)+'" aria-label="Wins"> / <input class="wl" type="number" min="0" data-losses="'+esc(t.id)+'" value="'+(+t.losses||0)+'" aria-label="Losses"> <span class="meta">Played '+((+t.wins||0)+(+t.losses||0))+'</span> <input class="wl" type="number" data-points="'+esc(t.id)+'" value="'+(+t.points||0)+'" aria-label="Points"></td><td>'+(t.verified?'':'<button class="btn sm" data-vteam="'+esc(t.id)+'" type="button">Verify</button> ')+'<button class="btn danger sm" data-delteam="'+esc(t.id)+'" type="button">Delete</button></td></tr>'}).join("")+
     '</tbody></table></div></div>'+
     '<div class="panel"><h3>Players ('+state.players.length+')</h3><div class="tablewrap"><table><thead><tr><th>Player</th><th>Team</th><th>Tier</th><th>K/D</th><th></th></tr></thead><tbody>'+
-      state.players.map(function(p){return '<tr><td>'+(playerPhoto(p)?'<img class="logo-img" style="width:28px;height:28px;vertical-align:middle;margin-right:6px;border-radius:50%;object-fit:cover" src="'+esc(playerPhoto(p))+'" alt="" referrerpolicy="no-referrer">':'')+esc(p.name)+' <label class="btn ghost sm" style="cursor:pointer;display:inline-block">Photo<input type="file" accept="image/png,image/jpeg,image/webp" data-pphoto="'+esc(p.id)+'" hidden></label> <span class="meta">'+esc(p.role||"")+(p.gameId?' · ID '+esc(p.gameId):'')+'</span></td><td><select data-pteam="'+esc(p.id)+'" aria-label="Team">'+teamSel(p.team)+'</select></td><td><select data-ptier="'+esc(p.id)+'" aria-label="Tier">'+tierOpts(p.tier,PLAYER_TIERS)+'</select></td><td><input class="wl" type="number" step="0.01" min="0" data-kd="'+esc(p.id)+'" value="'+(+p.kd||0).toFixed(2)+'" aria-label="K/D"></td><td><button class="btn danger sm" data-delplayer="'+esc(p.id)+'" type="button">Delete</button></td></tr>'}).join("")+
+      state.players.map(function(p){return '<tr><td>'+(playerPhoto(p)?'<img loading="lazy" decoding="async" class="logo-img" style="width:28px;height:28px;vertical-align:middle;margin-right:6px;border-radius:50%;object-fit:cover" src="'+esc(playerPhoto(p))+'" alt="" referrerpolicy="no-referrer">':'')+esc(p.name)+' <label class="btn ghost sm" style="cursor:pointer;display:inline-block">Photo<input type="file" accept="image/png,image/jpeg,image/webp" data-pphoto="'+esc(p.id)+'" hidden></label> <span class="meta">'+esc(p.role||"")+(p.gameId?' · ID '+esc(p.gameId):'')+'</span></td><td><select data-pteam="'+esc(p.id)+'" aria-label="Team">'+teamSel(p.team)+'</select></td><td><select data-ptier="'+esc(p.id)+'" aria-label="Tier">'+tierOpts(p.tier,PLAYER_TIERS)+'</select></td><td><input class="wl" type="number" step="0.01" min="0" data-kd="'+esc(p.id)+'" value="'+(+p.kd||0).toFixed(2)+'" aria-label="K/D"></td><td><button class="btn danger sm" data-delplayer="'+esc(p.id)+'" type="button">Delete</button></td></tr>'}).join("")+
     '</tbody></table></div><p class="note">Changes are saved to the database and everyone sees them right away.</p></div>';
   }
 
@@ -2133,7 +2133,7 @@ const claude={
       '<label>Display name<input name="name" required maxlength="30" value="'+esc(m.name||"")+'" autocomplete="nickname"></label>'+
       '<label>Bio<textarea name="bio" maxlength="300" rows="3" placeholder="Tell people about you or your team">'+esc(m.bio||"")+'</textarea></label>'+
       '<label>Profile photo (optional)<input type="file" name="photoFile" id="photoFile" accept="image/png,image/jpeg,image/webp"></label>'+
-      '<div class="acts" style="align-items:center">'+(photoOk(ui.profPhoto!=null?ui.profPhoto:(m.photo||ui.photo))?'<img class="avatar" id="photoPrev" alt="Your photo" src="'+esc(ui.profPhoto!=null?ui.profPhoto:(m.photo||ui.photo))+'" referrerpolicy="no-referrer">':'<img class="avatar" id="photoPrev" alt="Your photo" hidden>')+
+      '<div class="acts" style="align-items:center">'+(photoOk(ui.profPhoto!=null?ui.profPhoto:(m.photo||ui.photo))?'<img loading="lazy" decoding="async" class="avatar" id="photoPrev" alt="Your photo" src="'+esc(ui.profPhoto!=null?ui.profPhoto:(m.photo||ui.photo))+'" referrerpolicy="no-referrer">':'<img loading="lazy" decoding="async" class="avatar" id="photoPrev" alt="Your photo" hidden>')+
         (m.photo&&String(m.photo).indexOf("data:")===0?'<label class="meta"><input type="checkbox" name="useGoogle"> Use my Google photo instead</label>':'')+'</div>'+
       LINKS.map(function(k){return '<label>'+k[1]+' link<input name="l_'+k[0]+'" maxlength="200" inputmode="url" autocomplete="off" placeholder="https://" value="'+esc(l[k[0]]||"")+'"></label>'}).join("")+
       '</div><p class="note">Only links to the matching site are accepted.</p><p class="err" id="profErr" role="alert"></p>'+
@@ -2144,7 +2144,7 @@ const claude={
     var l=ui.profiles.filter(function(x){return !pqq||(String(x.name||'')+' '+String(x.bio||'')).toLowerCase().indexOf(pqq)>=0}).sort(function(a,b){return String(a.name||"").localeCompare(String(b.name||""))});
     if(!l.length)return '<div class="empty">No profiles found.</div>';
     return '<div class="grid">'+l.map(function(x){
-      var photo=photoOk(x.photo)?'<img class="avatar" src="'+esc(x.photo)+'" alt="" referrerpolicy="no-referrer" decoding="async">':'<div class="tagbox">'+esc((x.name||"?").slice(0,2).toUpperCase())+'</div>';
+      var photo=photoOk(x.photo)?'<img loading="lazy" decoding="async" class="avatar" src="'+esc(x.photo)+'" alt="" referrerpolicy="no-referrer" decoding="async">':'<div class="tagbox">'+esc((x.name||"?").slice(0,2).toUpperCase())+'</div>';
       var chips=LINKS.map(function(k){var u=cleanLink(k[2],(x.links||{})[k[0]]);return u?'<a class="chip" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer nofollow">'+k[1]+'</a>':''}).join("");
       return '<article class="card"><a class="top" href="#profile/'+encodeURIComponent(x.id)+'" style="text-decoration:none;color:inherit">'+photo+'<div><h3>'+esc(x.name||"Player")+'</h3><div class="meta">View profile &rarr;</div></div></a>'+(x.bio?'<div class="bio">'+esc(x.bio)+'</div>':'')+(chips?'<div class="chips">'+chips+'</div>':'')+'</article>'}).join("")+'</div>';
   }
@@ -2180,7 +2180,7 @@ const claude={
     var id=profileId(),x=ui.profiles.find(function(p){return p.id===id});
     if(!x&&id===ui.myId&&ui.profLoaded)return '<div class="empty">You have not created a profile yet. <a href="#profiles">Create your profile</a></div>';
     if(!x)return ui.profLoaded?'<div class="empty">This user has no profile yet.</div>':'<div class="empty">Loading…</div>';
-    var photo=photoOk(x.photo)?'<img class="avatar" style="width:84px;height:84px" src="'+esc(x.photo)+'" alt="" referrerpolicy="no-referrer">':'<div class="tagbox">'+esc((x.name||"?").slice(0,2).toUpperCase())+'</div>';
+    var photo=photoOk(x.photo)?'<img loading="lazy" decoding="async" class="avatar" style="width:84px;height:84px" src="'+esc(x.photo)+'" alt="" referrerpolicy="no-referrer">':'<div class="tagbox">'+esc((x.name||"?").slice(0,2).toUpperCase())+'</div>';
     var links=LINKS.map(function(k){var u=cleanLink(k[2],(x.links||{})[k[0]]);return u?'<a class="btn ghost" style="margin:0" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer nofollow">'+k[1]+'</a>':''}).join("");
     var teams=state.teams.filter(function(t){return t.ownerId===id});
     var order=rankPlayers();
@@ -2196,7 +2196,7 @@ const claude={
     if(!ui.myId){a.hidden=true;return}
     var mine=ui.profiles.find(function(x){return x.id===ui.myId}),name=(mine&&mine.name)||ui.dname||"Me",photo=(mine&&mine.photo)||ui.photo;
     a.hidden=false;a.href="#profile/"+encodeURIComponent(ui.myId);a.title="My profile";
-    a.innerHTML=(photoOk(photo)?'<img src="'+esc(photo)+'" alt="" referrerpolicy="no-referrer">':'<span class="av">'+esc(name.slice(0,1).toUpperCase())+'</span>')+'<span class="nm">'+esc(name)+'</span>';
+    a.innerHTML=(photoOk(photo)?'<img loading="lazy" decoding="async" src="'+esc(photo)+'" alt="" referrerpolicy="no-referrer">':'<span class="av">'+esc(name.slice(0,1).toUpperCase())+'</span>')+'<span class="nm">'+esc(name)+'</span>';
   }
   function paintProfiles(){
     renderMe();
@@ -2680,7 +2680,7 @@ const claude={
     return head("Rankings")+tabs+seasonPicker()+
       '<p class="note">'+esc(seasonLabel(key))+(key===cs?' &middot; '+seasonDaysLeft()+' day(s) left in this season':' &middot; season finished')+'. Season points come only from scrims approved in that month.</p>'+
       (st.length?'<div class="panel tablewrap"><table class="rtable"><thead><tr><th>Rank</th><th>Team</th><th>Season pts</th><th>Wins</th><th>Losses</th><th>Played</th><th>Tier</th></tr></thead><tbody>'+
-        st.map(function(r,i){var t=teamById(r.id);return '<tr><td class="c-rk"><span class="rk'+(i<3?' r'+(i+1):'')+'">#'+(i+1)+'</span></td><td class="c-nm">'+(t.logoId?'<img src="'+esc(logoUrl(t.logoId))+'" alt="">':'')+esc(t.name)+' <span class="meta">['+esc(t.tag)+']</span></td><td data-l="Season pts"><b>'+(r.pts>0?'+':'')+r.pts+'</b></td><td data-l="Wins">'+r.w+'</td><td data-l="Losses">'+r.l+'</td><td data-l="Played">'+(r.w+r.l)+'</td><td data-l="Tier">'+tierBadge(t.tier)+'</td></tr>'}).join("")+'</tbody></table></div>':'<div class="empty">No approved scrims in this season yet.</div>')+
+        st.map(function(r,i){var t=teamById(r.id);return '<tr><td class="c-rk"><span class="rk'+(i<3?' r'+(i+1):'')+'">#'+(i+1)+'</span></td><td class="c-nm">'+(t.logoId?'<img loading="lazy" decoding="async" src="'+esc(logoUrl(t.logoId))+'" alt="">':'')+esc(t.name)+' <span class="meta">['+esc(t.tag)+']</span></td><td data-l="Season pts"><b>'+(r.pts>0?'+':'')+r.pts+'</b></td><td data-l="Wins">'+r.w+'</td><td data-l="Losses">'+r.l+'</td><td data-l="Played">'+(r.w+r.l)+'</td><td data-l="Tier">'+tierBadge(t.tier)+'</td></tr>'}).join("")+'</tbody></table></div>':'<div class="empty">No approved scrims in this season yet.</div>')+
       seasonChampionsHtml();
   }
   function seasonBanner(){
@@ -3045,7 +3045,7 @@ const claude={
     tr.querySelectorAll(".s-sp").forEach(function(e){e.remove()});
     ui.sponsors.filter(sponsorActive).forEach(function(x){
       var u=httpsOnly(x.link),dc=discordInvite(x.discord),d=document.createElement("div");d.className="slide s-sp";
-      d.innerHTML='<img class="sbg" src="'+esc(logoUrl(x.img))+'" alt="" aria-hidden="true" decoding="async"><img class="simg" src="'+esc(logoUrl(x.img))+'" alt="'+esc(x.name)+'" decoding="async">'+(u?'<a class="slink" href="'+esc(u)+'" target="_blank" rel="sponsored nofollow noopener noreferrer" aria-label="'+esc(x.name)+'"></a>':'')+
+      d.innerHTML='<img loading="lazy" decoding="async" class="sbg" src="'+esc(logoUrl(x.img))+'" alt="" aria-hidden="true" decoding="async"><img loading="lazy" decoding="async" class="simg" src="'+esc(logoUrl(x.img))+'" alt="'+esc(x.name)+'" decoding="async">'+(u?'<a class="slink" href="'+esc(u)+'" target="_blank" rel="sponsored nofollow noopener noreferrer" aria-label="'+esc(x.name)+'"></a>':'')+
         '<div class="cap"><small>Sponsored</small>'+esc(x.name)+'</div>'+(dc?'<a class="btn sm sdc" href="'+esc(dc)+'" target="_blank" rel="sponsored nofollow noopener noreferrer">Join their Discord</a>':'');
       tr.appendChild(d);
     });
@@ -3073,7 +3073,7 @@ const claude={
   function sponsorStrip(){
     var l=ui.sponsors.filter(sponsorActive);if(!l.length)return '';
     return '<div style="height:28px"></div>'+head("Sponsors")+'<div class="sponsors">'+l.map(function(x){var u=httpsOnly(x.link);
-      var im='<img src="'+esc(logoUrl(x.img))+'" alt="'+esc(x.name)+'" decoding="async">';
+      var im='<img loading="lazy" decoding="async" src="'+esc(logoUrl(x.img))+'" alt="'+esc(x.name)+'" decoding="async">';
       var dc=discordInvite(x.discord);
       return '<div class="sponsorbox">'+(u?'<a class="sponsor" href="'+esc(u)+'" target="_blank" rel="sponsored nofollow noopener noreferrer">'+im+'</a>':'<span class="sponsor">'+im+'</span>')+(dc?'<a class="btn ghost sm" href="'+esc(dc)+'" target="_blank" rel="sponsored nofollow noopener noreferrer">Join their Discord</a>':'')+'</div>'
     }).join("")+'</div><p class="note">Sponsored content.</p>';
@@ -3123,7 +3123,7 @@ const claude={
   function sponsorAdminList(){
     var l=ui.sponsors.slice().sort(function(a,b){return (b.to||0)-(a.to||0)});
     if(!l.length)return '<div class="empty">No sponsors yet.</div>';
-    return '<div class="pend">'+l.map(function(x){return '<div class="pitem"><div><b>'+esc(x.name)+'</b> <span class="meta">'+(sponsorActive(x)?'Active':'Not active')+' &middot; until '+esc(fmtDate(x.to))+'</span><div><img class="shot" src="'+esc(logoUrl(x.img))+'" alt="" loading="lazy" style="margin-top:8px"></div></div><div class="acts"><button class="btn danger sm" data-act="spdel" data-id="'+esc(x.id)+'" type="button">Delete</button></div></div>'}).join("")+'</div>';
+    return '<div class="pend">'+l.map(function(x){return '<div class="pitem"><div><b>'+esc(x.name)+'</b> <span class="meta">'+(sponsorActive(x)?'Active':'Not active')+' &middot; until '+esc(fmtDate(x.to))+'</span><div><img loading="lazy" decoding="async" class="shot" src="'+esc(logoUrl(x.img))+'" alt="" loading="lazy" style="margin-top:8px"></div></div><div class="acts"><button class="btn danger sm" data-act="spdel" data-id="'+esc(x.id)+'" type="button">Delete</button></div></div>'}).join("")+'</div>';
   }
   /* follow alerts (while the site is open) */
   var fw={ready:false,lfs:{},scr:{}};
@@ -3162,7 +3162,7 @@ const claude={
       '<div class="f"><label>Search<input id="memQ" type="search" placeholder="Name or email" value="'+esc(ui.memQ||"")+'" autocomplete="off"></label></div>';
     if(!f.length)return h+'<div class="empty">No one matches.</div>';
     return h+'<div class="pend">'+f.map(function(m){
-      var pr=prof[m.id],ph=pr&&photoOk(pr.photo)?pr.photo:m.photo,av=ph?'<img class="logo-img" style="width:34px;height:34px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:8px" src="'+esc(ph)+'" alt="" referrerpolicy="no-referrer">':'';
+      var pr=prof[m.id],ph=pr&&photoOk(pr.photo)?pr.photo:m.photo,av=ph?'<img loading="lazy" decoding="async" class="logo-img" style="width:34px;height:34px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:8px" src="'+esc(ph)+'" alt="" referrerpolicy="no-referrer">':'';
       return '<div class="pitem"><div>'+av+'<b>'+esc(m.name||(pr&&pr.name)||"—")+'</b>'+(pr&&pr.name&&pr.name!==m.name?' <span class="meta">(profile: '+esc(pr.name)+')</span>':'')+
         '<div class="meta">'+esc(m.email||"—")+' &middot; last login '+esc(fmtDate(m.t))+(pr?' &middot; <a class="tl" href="#profile/'+encodeURIComponent(m.id)+'">View profile</a>':' &middot; no profile')+'</div></div></div>'}).join("")+'</div>';
   }
@@ -4399,7 +4399,7 @@ const claude={
     document.body.classList.toggle("signed",!!ui.myId);
     if(!ui.myId){b.innerHTML='<span class="av">?</span><span class="ut"><b>Sign in with Google</b><small>Not signed in</small></span>';if(o)o.hidden=true;return}
     var mine=ui.profiles.find(function(x){return x.id===ui.myId}),name=(mine&&mine.name)||ui.dname||"Me",photo=(mine&&mine.photo)||ui.photo;
-    b.innerHTML=(photoOk(photo)?'<img src="'+esc(photo)+'" alt="" referrerpolicy="no-referrer">':'<span class="av">'+esc(name.slice(0,1).toUpperCase())+'</span>')+'<span class="ut"><b>'+esc(name)+'</b><small><i class="dot" aria-hidden="true"></i>Online</small></span><i class="chev">'+ic("chev")+'</i>';
+    b.innerHTML=(photoOk(photo)?'<img loading="lazy" decoding="async" src="'+esc(photo)+'" alt="" referrerpolicy="no-referrer">':'<span class="av">'+esc(name.slice(0,1).toUpperCase())+'</span>')+'<span class="ut"><b>'+esc(name)+'</b><small><i class="dot" aria-hidden="true"></i>Online</small></span><i class="chev">'+ic("chev")+'</i>';
     if(o)o.hidden=false;
   }
   function renderAuthBtn(){var b=document.getElementById("authBtn");if(b)b.textContent=ui.myId?"Sign out":"Sign in";drawUserPaint()}
