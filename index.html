@@ -639,8 +639,8 @@ const firebaseConfig={
   messagingSenderId:"293018876327",
   appId:"1:293018876327:web:ecd84091ef9730f3fc5e82"
 };
-// Admin Google accounts (email -> admin nick). The same emails must be in firestore.rules.
-const ADMIN_EMAILS={"ahmetyasingucer5@gmail.com":"Toska","melihtrhh@gmail.com":"Carlex","olmayanadam31@gmail.com":"Admin","ege74077@gmail.com":"Ege","milenapanic187@gmail.com":"Milena","stepanovicmarko13@gmail.com":"Marko"};
+// Only the owner account can add or remove admins. All other admins live in the database (admins collection).
+const OWNER_EMAIL="ahmetyasingucer5@gmail.com";
 
 const fbApp=initializeApp(firebaseConfig),auth=getAuth(fbApp),fdb=getFirestore(fbApp);
 let curUser=null;
@@ -688,7 +688,7 @@ const claude={
       return x.url?'<a class="soc" href="'+esc(x.url)+'" target="_blank" rel="noopener noreferrer"><b>'+esc(x.name)+'</b><span>Open</span></a>'
                   :'<div class="soc off" aria-disabled="true"><b>'+esc(x.name)+'</b><span>Coming soon</span></div>'}).join("")+'</div></div>';
   }
-  var ADMINS=[]; // admins are Google accounts now (see ADMIN_EMAILS)
+  var ADMINS=[]; // admins are Google accounts now (see OWNER_EMAIL and the admins collection)
   var state={teams:[],players:[],scrims:[],blacklist:[]};
   var ui={q:"",tier:"",unlocked:false,loaded:false,pending:[],pendingState:"idle",unsub:null,sent:false,myId:null,pendingP:[],pendingPState:"idle",unsubP:null,sentP:false,pendingS:[],pendingSState:"idle",unsubS:null,sentS:false,shotData:""};
   var app=document.getElementById("app");
@@ -1118,10 +1118,10 @@ const claude={
       '<p class="err" id="aiStatus" role="status"></p><div class="acts"><button class="btn sm" type="button" data-act="aisave">Save</button> <button class="btn ghost sm" type="button" data-act="aitest">Test reading</button></div><div id="aiOut"></div>';
   }
   function adminsHtml(){
-    var L=ui.admList;
-    var rows=!L?'<p class="note">Loading…</p>':L.length?L.map(function(a){return '<div class="rowline"><b>'+esc(a.nick||"")+'</b> <small>'+esc(a.id)+'</small> '+(a.id===ui.myEmail?'<small>(you)</small>':'<button class="btn ghost sm" type="button" data-act="admdel" data-id="'+esc(a.id)+'">Remove</button>')+'</div>'}).join(""):'<p class="note">No admins in the database yet.</p>';
-    return rows+'<div class="acts" style="margin-top:8px"><input id="admEmail" type="email" maxlength="120" placeholder="Google e-mail" autocomplete="off"> <input id="admNick" maxlength="30" placeholder="Admin nick" autocomplete="off"> <button class="btn sm" type="button" data-act="admadd">Add admin</button></div>'
-      +'<div class="acts" style="margin-top:8px"><button class="btn ghost sm" type="button" data-act="admimport">Copy built-in list to database</button></div><p class="note">Admins are stored in the database (admins collection). Only Google accounts with a verified e-mail count.</p>';
+    var L=ui.admList,isOwner=ui.myEmail===OWNER_EMAIL;
+    var rows=!L?'<p class="note">Loading…</p>':L.length?L.map(function(a){return '<div class="rowline"><b>'+esc(a.nick||"")+'</b> <small>'+esc(a.id)+'</small> '+(a.id===ui.myEmail?'<small>(you)</small>':(isOwner?'<button class="btn ghost sm" type="button" data-act="admdel" data-id="'+esc(a.id)+'">Remove</button>':''))+'</div>'}).join(""):'<p class="note">No admins in the database yet.</p>';
+    if(!isOwner)return rows+'<p class="note">Only the owner account can add or remove admins.</p>';
+    return rows+'<div class="acts" style="margin-top:8px"><input id="admEmail" type="email" maxlength="120" placeholder="Google e-mail" autocomplete="off"> <input id="admNick" maxlength="30" placeholder="Admin nick" autocomplete="off"> <button class="btn sm" type="button" data-act="admadd">Add admin</button></div><p class="note">Admins are stored in the database (admins collection). Only Google accounts with a verified e-mail count.</p>';
   }
   function adminsLoad(){dbp().then(function(db){return db.collection("admins").get()}).then(function(sn){ui.admList=sn.docs.map(function(d){var x=d.data()||{};return {id:d.id,nick:x.nick||""}});var b=document.getElementById("adminAdm");if(b)b.innerHTML=adminsHtml()}).catch(function(){ui.admList=[];var b=document.getElementById("adminAdm");if(b)b.innerHTML=adminsHtml()})}
   function adminsPanel(){if(!ui.admList)setTimeout(adminsLoad,0);return '<div class="panel"><h3>Admins</h3><div id="adminAdm">'+adminsHtml()+'</div></div>'}
@@ -3951,16 +3951,15 @@ const claude={
       ui.discord.url=old;
     },
     admadd:async function(){
+      if(ui.myEmail!==OWNER_EMAIL){toast("Only the owner can add admins");return}
       var em=((document.getElementById("admEmail")||{}).value||"").trim().toLowerCase(),nk=((document.getElementById("admNick")||{}).value||"").trim().slice(0,30);
       if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)||em.length>120){toast("Enter a valid e-mail");return}
       try{var db=await dbp();await db.collection("admins").doc(em).set({nick:nk||em.split("@")[0],at:Date.now()});ui.admList=null;logAct("Admin added: "+(nk||em));toast("Admin added");adminsLoad()}catch(e){toast("Could not add: "+(e.message||e))}
     },
     admdel:async function(id){
+      if(ui.myEmail!==OWNER_EMAIL){toast("Only the owner can remove admins");return}
       if(!id||id===ui.myEmail)return;if(!confirm("Remove admin "+id+"?"))return;
       try{var db=await dbp();await db.collection("admins").doc(id).delete();ui.admList=null;logAct("Admin removed: "+id);toast("Admin removed");adminsLoad()}catch(e){toast("Could not remove: "+(e.message||e))}
-    },
-    admimport:async function(){
-      try{var db=await dbp(),n=0;for(var em in ADMIN_EMAILS){await db.collection("admins").doc(em).set({nick:ADMIN_EMAILS[em],at:Date.now()});n++}ui.admList=null;logAct("Built-in admin list copied to database");toast(n+" admins copied");adminsLoad()}catch(e){toast("Could not copy: "+(e.message||e))}
     },
     aisave:async function(){
       var key=aiCleanKey((document.getElementById("aiKey")||{}).value),model=((document.getElementById("aiModel")||{}).value||"").trim().replace(/[^A-Za-z0-9._-]/g,""),on=!!(document.getElementById("aiOn")||{}).checked;
@@ -4452,7 +4451,7 @@ const claude={
   function applyAuth(u){
     var em=u&&u.emailVerified?String(u.email||"").toLowerCase():"";
     ui.myId=u?u.uid:null;ui.myEmail=em;ui.photo=(u&&u.photoURL)||"";ui.dname=(u&&u.displayName)||"";
-    ui.adminNick=ADMIN_EMAILS[em]||"";ui.unlocked=!!ui.adminNick;
+    ui.adminNick=em&&em===OWNER_EMAIL?"Toska":"";ui.unlocked=!!ui.adminNick;
     if(em&&!ui.adminNick){claude.use("db").then(function(db){return db.collection("admins").doc(em).get()}).then(function(sn){if(ui.myEmail===em&&sn&&sn.exists){ui.adminNick=(sn.data()||{}).nick||em.split("@")[0];ui.unlocked=true;stopLive();softRerender()}}).catch(function(){})}
     stopLive();renderAuthBtn();renderMe();if(u)startProfiles();
     if(u){claude.use("db").then(function(db){db.collection("users").doc(u.uid).get().then(function(sn){var d=(sn&&sn.exists&&sn.data())||{};if(d.skin&&window.sfSkin)window.sfSkin.sync(d.skin);return db.collection("users").doc(u.uid).set({name:u.displayName||"Player",skin:window.sfSkin?window.sfSkin.current():(d.skin||"blue")})}).catch(function(){});db.collection("signins").doc(u.uid).set({t:Date.now()});db.collection("mailprefs").doc(u.uid).get().then(function(sn){ui.mailOn=!!(sn&&sn.exists&&sn.data().on)}).catch(function(){});db.collection("members").doc(u.uid).set({email:String(u.email||"").slice(0,120),name:String(u.displayName||"").slice(0,80),photo:/^https:\/\//.test(u.photoURL||"")?String(u.photoURL).slice(0,400):"",t:Date.now()}).catch(function(){})}).catch(function(){});startLive()}

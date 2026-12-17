@@ -4,17 +4,18 @@ service cloud.firestore {
 
     function signedIn() { return request.auth != null; }
     function me() { return request.auth.uid; }
-    // Admin Google accounts. Keep in sync with ADMIN_EMAILS in index.html.
-    function isAdmin() {
-      return isAdminDb() || (signedIn()
+    // The owner account always has admin rights and is the only one who can add or remove other admins.
+    function isOwner() {
+      return signedIn()
         && request.auth.token.email_verified == true
-        && request.auth.token.email in ['ahmetyasingucer5@gmail.com', 'melihtrhh@gmail.com', 'olmayanadam31@gmail.com', 'ege74077@gmail.com', 'milenapanic187@gmail.com', 'stepanovicmarko13@gmail.com']);
+        && request.auth.token.email == 'ahmetyasingucer5@gmail.com';
     }
     function isAdminDb() {
       return signedIn()
         && request.auth.token.email_verified == true
         && exists(/databases/$(database)/documents/admins/$(request.auth.token.email));
     }
+    function isAdmin() { return isOwner() || isAdminDb(); }
     function isPart(matchId) {
       let m = get(/databases/$(database)/documents/matches/$(matchId)).data;
       return m.fromUid == me() || m.toUid == me();
@@ -225,12 +226,12 @@ service cloud.firestore {
     }
 
     // Admin action log: admins read and append only.
-    // Admin accounts (document id = Google e-mail). Admins manage them; each person can read only their own.
+    // Admin accounts (document id = Google e-mail). Only the owner manages them; each admin can read their own.
     match /admins/{email} {
       allow read: if isAdmin() || (signedIn() && request.auth.token.email == email);
-      allow create, update: if isAdmin() && request.resource.data.keys().hasOnly(['nick', 'at'])
+      allow create, update: if isOwner() && request.resource.data.keys().hasOnly(['nick', 'at'])
         && request.resource.data.nick is string && request.resource.data.nick.size() <= 30;
-      allow delete: if isAdmin();
+      allow delete: if isOwner();
     }
     match /adminlog/{id} {
       allow read: if isAdmin();
