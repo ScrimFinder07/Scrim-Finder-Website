@@ -70,6 +70,13 @@ select.theme option{background:var(--surface);color:var(--fg)}
 @media(max-width:560px){.mechip .nm{display:none}}
 .flag{font-family:"Twemoji Country Flags","Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
 .f textarea{width:100%;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px 10px;font:inherit;resize:vertical;min-width:0}
+.pbanner{display:block;width:100%;aspect-ratio:3.2/1;object-fit:cover;border-radius:12px;margin:0 0 12px;background:var(--surface2)}.pbanner.sm{border-radius:10px;margin-bottom:10px}.pbanner[hidden]{display:none}
+.owner{position:relative;border:1px solid #f1c24b!important;background:linear-gradient(160deg,rgba(241,194,75,.16),transparent 45%),var(--surface);box-shadow:0 0 0 1px rgba(241,194,75,.35),0 10px 34px -12px rgba(241,194,75,.55)}
+.owner .top h3{background:linear-gradient(90deg,#fbe49e,#e5b957);-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-theme="light"] .owner .top h3{background:linear-gradient(90deg,#a87400,#7a5200);-webkit-background-clip:text;background-clip:text}
+:root[data-theme="light"] .owner{background:linear-gradient(160deg,rgba(241,194,75,.22),transparent 50%),var(--surface)}
+.ownchip{display:inline-block;margin-top:4px;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:800;letter-spacing:.04em;color:#3a2a00;background:linear-gradient(90deg,#fbe49e,#e5b957)}
+.owner .avatar,.owner .tagbox{border:2px solid #f1c24b;box-shadow:0 0 14px rgba(241,194,75,.6)}
 .obadge{width:30px;height:auto;vertical-align:middle;margin-left:6px;cursor:pointer;background:none;border:0;padding:0}
 .xpbox{margin:12px 0}.xpbar{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin:6px 0}.xpbar>i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2,var(--accent)))}
 .lvl{display:inline-block;background:var(--accent);color:#fff;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:700}
@@ -755,6 +762,24 @@ const claude={
           var cv=document.createElement("canvas");cv.width=cv.height=c[0];var cx=cv.getContext("2d");cx.fillStyle="#fff";cx.fillRect(0,0,c[0],c[0]);cx.drawImage(img,sx,sy,side,side,0,0,c[0],c[0]);
           var d=cv.toDataURL("image/jpeg",c[1]);if(d.length<50000){out=d;return true}return false});
         out?resolve(out):reject(new Error("The photo is too detailed. Try another one."))};
+      img.onerror=function(){URL.revokeObjectURL(url);reject(new Error("Could not read this image."))};
+      img.src=url;
+    });
+  }
+  function bannerOk(u){return typeof u==="string"&&u.length<140000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(u)}
+  function resizeBanner(file){
+    return new Promise(function(resolve,reject){
+      if(!file||!/^image\/(png|jpe?g|webp)$/.test(file.type)){reject(new Error("The banner must be a PNG, JPG or WebP image."));return}
+      if(file.size>12*1024*1024){reject(new Error("Banner file is too large (max 12 MB)."));return}
+      var url=URL.createObjectURL(file),img=new Image();
+      img.onload=function(){
+        URL.revokeObjectURL(url);
+        var out=null,ar=3.2;
+        [[960,.82],[800,.76],[640,.7],[480,.62],[360,.55]].some(function(c){
+          var w=c[0],h=Math.round(w/ar),sw=img.width,sh=sw/ar;if(sh>img.height){sh=img.height;sw=sh*ar}
+          var sx=(img.width-sw)/2,sy=(img.height-sh)/2,cv=document.createElement("canvas");cv.width=w;cv.height=h;var cx=cv.getContext("2d");cx.fillStyle="#fff";cx.fillRect(0,0,w,h);cx.drawImage(img,sx,sy,sw,sh,0,0,w,h);
+          var d=cv.toDataURL("image/jpeg",c[1]);if(d.length<120000){out=d;return true}return false});
+        out?resolve(out):reject(new Error("The banner is too detailed. Try another one."))};
       img.onerror=function(){URL.revokeObjectURL(url);reject(new Error("Could not read this image."))};
       img.src=url;
     });
@@ -2140,6 +2165,9 @@ const claude={
       '<label>Profile photo (optional)<input type="file" name="photoFile" id="photoFile" accept="image/png,image/jpeg,image/webp"></label>'+
       '<div class="acts" style="align-items:center">'+(photoOk(ui.profPhoto!=null?ui.profPhoto:(m.photo||ui.photo))?'<img loading="lazy" decoding="async" class="avatar" id="photoPrev" alt="Your photo" src="'+esc(ui.profPhoto!=null?ui.profPhoto:(m.photo||ui.photo))+'" referrerpolicy="no-referrer">':'<img loading="lazy" decoding="async" class="avatar" id="photoPrev" alt="Your photo" hidden>')+
         (m.photo&&String(m.photo).indexOf("data:")===0?'<label class="meta"><input type="checkbox" name="useGoogle"> Use my Google photo instead</label>':'')+'</div>'+
+      '<label>Profile banner (optional)<input type="file" name="bannerFile" id="bannerFile" accept="image/png,image/jpeg,image/webp"></label>'+
+      (bannerOk(ui.profBanner!=null?ui.profBanner:m.banner)?'<img loading="lazy" decoding="async" class="pbanner" id="bannerPrev" alt="Your banner" src="'+esc(ui.profBanner!=null?ui.profBanner:m.banner)+'">':'<img class="pbanner" id="bannerPrev" alt="Your banner" hidden>')+
+      (m.banner?'<label class="meta"><input type="checkbox" name="noBanner"> Remove my banner</label>':'')+
       LINKS.map(function(k){return '<label>'+k[1]+' link<input name="l_'+k[0]+'" maxlength="200" inputmode="url" autocomplete="off" placeholder="https://" value="'+esc(l[k[0]]||"")+'"></label>'}).join("")+
       '</div><p class="note">Only links to the matching site are accepted.</p><p class="err" id="profErr" role="alert"></p>'+
       '<div class="acts"><button class="btn" type="submit">Save profile</button>'+(m.id?'<button class="btn danger" data-act="profdel" type="button">Delete my profile</button>':'')+'</div></form>';
@@ -2151,7 +2179,7 @@ const claude={
     return '<div class="grid">'+l.map(function(x){
       var photo=photoOk(x.photo)?'<img loading="lazy" decoding="async" class="avatar" src="'+esc(x.photo)+'" alt="" referrerpolicy="no-referrer" decoding="async">':'<div class="tagbox">'+esc((x.name||"?").slice(0,2).toUpperCase())+'</div>';
       var chips=LINKS.map(function(k){var u=cleanLink(k[2],(x.links||{})[k[0]]);return u?'<a class="chip" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer nofollow">'+k[1]+'</a>':''}).join("");
-      return '<article class="card"><a class="top" href="#profile/'+encodeURIComponent(x.id)+'" style="text-decoration:none;color:inherit">'+photo+'<div><h3>'+esc(x.name||"Player")+(x.badge==="owner"?'<img class="obadge" src="logo-gold.png" alt="Scrim Finder Owner" title="Scrim Finder Owner" style="width:22px;margin-left:6px">':'')+'</h3><div class="meta">'+lvlChip(x.id)+' '+earnedEmoji(x.id,x)+'</div></div></a>'+(x.bio?'<div class="bio">'+esc(x.bio)+'</div>':'')+(chips?'<div class="chips">'+chips+'</div>':'')+'</article>'}).join("")+'</div>';
+      return '<article class="card'+(x.badge==="owner"?' owner':'')+'">'+(bannerOk(x.banner)?'<img loading="lazy" decoding="async" class="pbanner sm" src="'+esc(x.banner)+'" alt="">':'')+'<a class="top" href="#profile/'+encodeURIComponent(x.id)+'" style="text-decoration:none;color:inherit">'+photo+'<div><h3>'+esc(x.name||"Player")+(x.badge==="owner"?'<img class="obadge" src="logo-gold.png" alt="Scrim Finder Owner" title="Scrim Finder Owner" style="width:22px;margin-left:6px">':'')+'</h3><div class="meta">'+lvlChip(x.id)+' '+earnedEmoji(x.id,x)+'</div></div></a>'+(x.bio?'<div class="bio">'+esc(x.bio)+'</div>':'')+(chips?'<div class="chips">'+chips+'</div>':'')+'</article>'}).join("")+'</div>';
   }
   function adminProfilesHtml(){
     var l=ui.profiles.slice().sort(function(a,b){return String(a.name||"").localeCompare(String(b.name||""))});
@@ -2252,7 +2280,8 @@ const claude={
     var plHtml=state.players.filter(function(q){return q.uid===id}).map(function(q){
       return '<h3 style="margin:18px 0 8px">Player</h3><div class="pitem"><div><b>'+esc(q.name)+'</b> <span class="meta">'+(q.role?esc(q.role)+' · ':'')+esc(teamName(q.team,q))+(q.gameId?' · ID '+esc(q.gameId):'')+'</span>'+
         '<div class="meta">Rank #'+(order.indexOf(q)+1)+' of '+order.length+(q.kd?' · K/D <b>'+(+q.kd).toFixed(2)+'</b>':'')+'</div></div>'+tierBadge(q.tier)+'</div>'+'<h3 style="margin:18px 0 8px">Match history</h3>'+matchHistoryHtml(q)}).join("");
-    return '<article class="panel"><div class="top">'+photo+'<div><h3>'+esc(x.name||"Player")+ownerBadge(x,true)+'</h3></div></div>'+xpHtml(id)+(x.bio?'<div class="bio">'+esc(x.bio)+'</div>':'')+
+    var own=x.badge==="owner";
+    return '<article class="panel'+(own?' owner':'')+'">'+(bannerOk(x.banner)?'<img class="pbanner" src="'+esc(x.banner)+'" alt="">':'')+'<div class="top">'+photo+'<div><h3>'+esc(x.name||"Player")+ownerBadge(x,true)+'</h3>'+(own?'<span class="ownchip">\uD83D\uDC51 Scrim Finder Owner</span>':'')+'</div></div>'+xpHtml(id)+(x.bio?'<div class="bio">'+esc(x.bio)+'</div>':'')+
       (links?'<div class="acts" style="flex-wrap:wrap;gap:8px">'+links+'</div>':'<p class="note">No links added.</p>')+(id===ui.myId?'<div class="acts" style="margin-top:12px"><a class="btn sm" href="#profiles">Edit profile</a></div>':(ui.myId?'<div class="acts" style="margin-top:12px"><a class="btn ghost sm" href="#report/profile/'+encodeURIComponent(id)+'">Report this profile</a></div>':''))+
       achHtml2(id,x)+(id===ui.myId&&!isOwnerId(id)?questsHtml():'')+plHtml+(teams.length?'<h3 style="margin:18px 0 8px">Teams</h3><div class="pend">'+teams.map(function(t){return '<div class="pitem"><div><b>'+esc(t.name)+'</b> <span class="meta">['+esc(t.tag)+']</span></div>'+tierBadge(t.tier)+'</div>'}).join("")+'</div>':'')+'</article>';
   }
@@ -2276,7 +2305,7 @@ const claude={
       db.collection("xp").onSnapshot(function(sn){sn.docs.forEach(function(d){if(d.id!==ui.myId||!ui.xpAll[d.id])ui.xpAll[d.id]=d.data()});paintProfiles()},function(){});
       profSub=db.collection("profiles").onSnapshot(function(snap){ui.profiles=readSnap(snap);paintProfiles();
       var mp=ui.myEmail===OWNER_EMAIL&&ui.profiles.find(function(z){return z.id===ui.myId});
-      if(mp&&mp.badge!=="owner"&&!ui.badging){ui.badging=true;var np={name:mp.name,bio:mp.bio||"",links:mp.links||{},photo:mp.photo||"",updatedAt:mp.updatedAt||Date.now(),badge:"owner"};db.collection("profiles").doc(ui.myId).set(np).catch(function(){ui.badging=false})}
+      if(mp&&mp.badge!=="owner"&&!ui.badging){ui.badging=true;var np={name:mp.name,bio:mp.bio||"",links:mp.links||{},photo:mp.photo||"",updatedAt:mp.updatedAt||Date.now(),badge:"owner"};if(bannerOk(mp.banner))np.banner=mp.banner;db.collection("profiles").doc(ui.myId).set(np).catch(function(){ui.badging=false})}
       if(!ui.profLoaded){ui.profLoaded=true;var fb=document.getElementById("profFormBox"),me2=ui.myId;
         if(fb&&me2&&!fb.contains(document.activeElement))fb.innerHTML=profileForm(ui.profiles.find(function(x){return x.id===me2})||{})}},function(){profSub=null})}catch(e){profSub=null}
   }
@@ -4151,10 +4180,12 @@ const claude={
       var prof={name:String(d3.get("name")).trim().slice(0,30),bio:String(d3.get("bio")||"").trim().slice(0,300),links:links,photo:ui.photo||"",updatedAt:Date.now()};
       var curP=ui.profiles.find(function(z){return z.id===ui.myId});
       if(ui.myEmail===OWNER_EMAIL)prof.badge="owner";
+      if(ui.profBanner)prof.banner=ui.profBanner;
+      else if(!d3.get("noBanner")&&curP&&bannerOk(curP.banner))prof.banner=curP.banner;
       if(ui.profPhoto)prof.photo=ui.profPhoto;
       else if(!d3.get("useGoogle")&&curP&&String(curP.photo||"").indexOf("data:")===0)prof.photo=curP.photo;
       if(!prof.name){pe.textContent="Enter a display name.";return}
-      try{var dbq=await dbp();await dbq.collection("profiles").doc(ui.myId).set(prof);pe.textContent="";ui.profPhoto=null;toast("Profile saved")}
+      try{var dbq=await dbp();await dbq.collection("profiles").doc(ui.myId).set(prof);pe.textContent="";ui.profPhoto=null;ui.profBanner=null;toast("Profile saved")}
       catch(x){pe.textContent="Could not save your profile. Sign in and try again."}
     }
     else if(f.id==="ticketForm"){
@@ -4592,7 +4623,15 @@ const claude={
     });
   })();
   document.addEventListener("change",async function(e){
-    var t=e.target;if(!t||t.id!=="photoFile")return;
+    var t=e.target;
+    if(t&&t.id==="bannerFile"){
+      var pe2=document.getElementById("profErr"),bv=document.getElementById("bannerPrev");if(pe2)pe2.textContent="";
+      if(!t.files[0]){ui.profBanner=null;return}
+      try{ui.profBanner=await resizeBanner(t.files[0]);if(bv){bv.src=ui.profBanner;bv.hidden=false}}
+      catch(x){ui.profBanner=null;t.value="";if(pe2)pe2.textContent=x.message}
+      return;
+    }
+    if(!t||t.id!=="photoFile")return;
     var pe=document.getElementById("profErr"),pv=document.getElementById("photoPrev");if(pe)pe.textContent="";
     if(!t.files[0]){ui.profPhoto=null;return}
     try{ui.profPhoto=await resizeAvatar(t.files[0]);if(pv){pv.src=ui.profPhoto;pv.hidden=false}}

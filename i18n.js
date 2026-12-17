@@ -1107,7 +1107,13 @@ var D=[
 ["Superstar","Süperstar","Суперзвезда"],
 ["Reached level 10.","10. seviyeye ulaştı.","Достиг 10 уровня."],
 ["Profile complete","Profil Tamam","Профиль заполнен"],
-["Has a bio and a link.","Biyografisi ve bir bağlantısı var.","Есть биография и ссылка."]
+["Has a bio and a link.","Biyografisi ve bir bağlantısı var.","Есть биография и ссылка."],
+/* banner */
+["Profile banner (optional)","Profil banner'ı (isteğe bağlı)","Баннер профиля (необязательно)"],
+["Remove my banner","Banner'ımı kaldır","Удалить мой баннер"],
+["The banner must be a PNG, JPG or WebP image.","Banner PNG, JPG veya WebP olmalı.","Баннер должен быть PNG, JPG или WebP."],
+["Banner file is too large (max 12 MB).","Banner dosyası çok büyük (en fazla 12 MB).","Файл баннера слишком большой (макс. 12 МБ)."],
+["The banner is too detailed. Try another one.","Banner çok detaylı. Başka bir tane dene.","Баннер слишком детализирован. Попробуйте другой."]
 ];
 var MON=[["January","Ocak","Январь"],["February","Şubat","Февраль"],["March","Mart","Март"],["April","Nisan","Апрель"],["May","Mayıs","Май"],["June","Haziran","Июнь"],["July","Temmuz","Июль"],["August","Ağustos","Август"],["September","Eylül","Сентябрь"],["October","Ekim","Октябрь"],["November","Kasım","Ноябрь"],["December","Aralık","Декабрь"]];
 function F(f){return f;}
