@@ -2202,14 +2202,16 @@ const claude={
   function dayNo(){return Math.floor(Date.now()/864e5)}
   function lvlOf(xp){var l=1;xp=+xp||0;while(l<99&&xp>=100*l*(l+1)/2)l++;return l}
   function achOf(id,x){
-    var teams=state.teams.filter(function(t){return t.ownerId===id}),o=ui.xpAll[id]||{},wins=0;
+    var teams=state.teams.filter(function(t){return t.ownerId===id}),o=ui.xpAll[id]||{},wins=0,own=isOwnerId(id);
     teams.forEach(function(t){wins+=+t.wins||0});
-    var c={x:x||{},teams:teams,pl:state.players.filter(function(q){return q.uid===id}),wins:wins,lvl:lvlOf(o.xp),best:+o.best||0,links:Object.keys((x&&x.links)||{}).length};
+    var c={x:x||{},teams:teams,pl:state.players.filter(function(q){return q.uid===id}),wins:wins,lvl:own?99:lvlOf(o.xp),best:own?99:(+o.best||0),links:Object.keys((x&&x.links)||{}).length};
     return ACH.map(function(a){return {a:a,on:!!a[4](c)}});
   }
   function ownerBadge(x,big){return x&&x.badge==="owner"?'<button type="button" class="obadge" data-act="ownerbadge" title="Scrim Finder Owner" aria-label="Scrim Finder Owner"><img src="logo-gold.png" alt="" style="width:'+(big?"44":"26")+'px;height:auto;display:block"></button>':''}
-  function lvlChip(id){var o=ui.xpAll[id];return '<span class="lvl">Lv '+lvlOf(o&&o.xp)+'</span>'}
+  function isOwnerId(id){var p=ui.profiles.find(function(z){return z.id===id});return !!(p&&p.badge==="owner")}
+  function lvlChip(id){var o=ui.xpAll[id];return '<span class="lvl">Lv '+(isOwnerId(id)?'\u221E':lvlOf(o&&o.xp))+'</span>'}
   function xpHtml(id){
+    if(isOwnerId(id))return '<div class="xpbox"><div>'+lvlChip(id)+' <span class="meta">\u221E XP</span></div><div class="xpbar" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"><i style="width:100%"></i></div></div>';
     var o=ui.xpAll[id]||{},xp=+o.xp||0,L=lvlOf(xp),a=100*(L-1)*L/2,b=100*L*(L+1)/2,pc=Math.max(0,Math.min(100,Math.round((xp-a)*100/(b-a))));
     return '<div class="xpbox"><div>'+lvlChip(id)+' <span class="meta">'+xp+' XP</span></div><div class="xpbar" role="progressbar" aria-valuenow="'+pc+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+pc+'%"></i></div><div class="meta">'+(b-xp)+' XP <span>to the next level</span>'+(o.streak>1?' · \uD83D\uDD25 '+o.streak+' <span>day streak</span>':'')+'</div></div>';
   }
@@ -2224,7 +2226,7 @@ const claude={
   function earnedEmoji(id,x){return achOf(id,x).filter(function(z){return z.on}).slice(0,4).map(function(z){return z.a[1]}).join("")}
   var xpQ=Promise.resolve();
   function questDone(id){
-    if(!ui.myId||!ui.xpReady)return;
+    if(!ui.myId||!ui.xpReady||ui.myEmail===OWNER_EMAIL)return;
     var q=QUESTS.find(function(z){return z[0]===id});if(!q)return;
     var d=dayNo(),o=ui.xpAll[ui.myId]||{xp:0,day:d,dayxp:0,done:[],streak:0,best:0,last:0},same=o.day===d,done=same?(o.done||[]):[],dayxp=same?(+o.dayxp||0):0;
     if(done.indexOf(id)>=0)return;
@@ -2252,7 +2254,7 @@ const claude={
         '<div class="meta">Rank #'+(order.indexOf(q)+1)+' of '+order.length+(q.kd?' · K/D <b>'+(+q.kd).toFixed(2)+'</b>':'')+'</div></div>'+tierBadge(q.tier)+'</div>'+'<h3 style="margin:18px 0 8px">Match history</h3>'+matchHistoryHtml(q)}).join("");
     return '<article class="panel"><div class="top">'+photo+'<div><h3>'+esc(x.name||"Player")+ownerBadge(x,true)+'</h3></div></div>'+xpHtml(id)+(x.bio?'<div class="bio">'+esc(x.bio)+'</div>':'')+
       (links?'<div class="acts" style="flex-wrap:wrap;gap:8px">'+links+'</div>':'<p class="note">No links added.</p>')+(id===ui.myId?'<div class="acts" style="margin-top:12px"><a class="btn sm" href="#profiles">Edit profile</a></div>':(ui.myId?'<div class="acts" style="margin-top:12px"><a class="btn ghost sm" href="#report/profile/'+encodeURIComponent(id)+'">Report this profile</a></div>':''))+
-      achHtml2(id,x)+(id===ui.myId?questsHtml():'')+plHtml+(teams.length?'<h3 style="margin:18px 0 8px">Teams</h3><div class="pend">'+teams.map(function(t){return '<div class="pitem"><div><b>'+esc(t.name)+'</b> <span class="meta">['+esc(t.tag)+']</span></div>'+tierBadge(t.tier)+'</div>'}).join("")+'</div>':'')+'</article>';
+      achHtml2(id,x)+(id===ui.myId&&!isOwnerId(id)?questsHtml():'')+plHtml+(teams.length?'<h3 style="margin:18px 0 8px">Teams</h3><div class="pend">'+teams.map(function(t){return '<div class="pitem"><div><b>'+esc(t.name)+'</b> <span class="meta">['+esc(t.tag)+']</span></div>'+tierBadge(t.tier)+'</div>'}).join("")+'</div>':'')+'</article>';
   }
   function renderMe(){
     drawUserPaint();var a=document.getElementById("meChip");if(!a)return;
