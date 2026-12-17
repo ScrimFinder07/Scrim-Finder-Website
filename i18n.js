@@ -1113,7 +1113,21 @@ var D=[
 ["Remove my banner","Banner'ımı kaldır","Удалить мой баннер"],
 ["The banner must be a PNG, JPG or WebP image.","Banner PNG, JPG veya WebP olmalı.","Баннер должен быть PNG, JPG или WebP."],
 ["Banner file is too large (max 12 MB).","Banner dosyası çok büyük (en fazla 12 MB).","Файл баннера слишком большой (макс. 12 МБ)."],
-["The banner is too detailed. Try another one.","Banner çok detaylı. Başka bir tane dene.","Баннер слишком детализирован. Попробуйте другой."]
+["The banner is too detailed. Try another one.","Banner çok detaylı. Başka bir tane dene.","Баннер слишком детализирован. Попробуйте другой."],
+/* maps and cards */
+["Send a scrim request","Scrim isteği gönder","Отправьте запрос на скрим"],
+["Report a scrim result","Scrim sonucu bildir","Сообщите результат скрима"],
+["Download card","Kartı indir","Скачать карточку"],
+["Card downloaded","Kart indirildi","Карточка скачана"],
+["Could not create the card","Kart oluşturulamadı","Не удалось создать карточку"],
+["Maps","Haritalar","Карты"],
+["scrims played","scrim oynandı","скримов сыграно"],
+["Best teams","En iyi takımlar","Лучшие команды"],
+["Not enough games yet.","Henüz yeterli maç yok.","Пока недостаточно игр."],
+["No map data yet. Maps appear after scrim results with a map are approved.","Henüz harita verisi yok. Haritalı scrim sonuçları onaylanınca burada görünür.","Данных по картам пока нет. Они появятся после одобрения результатов скримов с картой."],
+["Best teams need at least 2 games on the map.","En iyi takımlar için haritada en az 2 maç gerekir.","Для списка лучших нужно минимум 2 игры на карте."],
+["Shows how often each map was played in approved scrims.","Onaylanmış scrimlerde her haritanın ne kadar oynandığını gösterir.","Показывает, как часто играли на каждой карте в одобренных скримах."],
+["For every map you can see which teams win the most there. A team needs at least 2 games on a map to be listed.","Her harita için orada en çok kazanan takımları görürsün. Listede yer almak için bir takımın haritada en az 2 maçı olmalı.","Для каждой карты видно, какие команды выигрывают чаще всего. Чтобы попасть в список, нужно минимум 2 игры на карте."]
 ];
 var MON=[["January","Ocak","Январь"],["February","Şubat","Февраль"],["March","Mart","Март"],["April","Nisan","Апрель"],["May","Mayıs","Май"],["June","Haziran","Июнь"],["July","Temmuz","Июль"],["August","Ağustos","Август"],["September","Eylül","Сентябрь"],["October","Ekim","Октябрь"],["November","Kasım","Ноябрь"],["December","Aralık","Декабрь"]];
 function F(f){return f;}

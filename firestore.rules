@@ -20,7 +20,7 @@ service cloud.firestore {
       return d.keys().hasOnly(['xp', 'day', 'dayxp', 'done', 'streak', 'best', 'last'])
         && d.xp is int && d.xp >= 0 && d.xp <= 1000000
         && d.day is int && d.day == int(request.time.toMillis() / 86400000)
-        && d.dayxp is int && d.dayxp >= 0 && d.dayxp <= 120
+        && d.dayxp is int && d.dayxp >= 0 && d.dayxp <= 160
         && d.done is list && d.done.size() <= 8
         && d.streak is int && d.streak >= 0 && d.streak <= 1000
         && d.best is int && d.best >= 0 && d.best <= 1000
@@ -120,7 +120,7 @@ service cloud.firestore {
       allow delete: if signedIn() && (id == me() || isAdmin());
     }
 
-    // XP and daily quests: everyone reads, each person writes only their own. At most 120 XP can be earned per UTC day and the day must be today.
+    // XP and daily quests: everyone reads, each person writes only their own. At most 160 XP can be earned per UTC day and the day must be today.
     match /xp/{id} {
       allow read: if true;
       allow create: if signedIn() && id == me() && validXp(request.resource.data)
