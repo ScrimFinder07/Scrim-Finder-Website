@@ -16,6 +16,16 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/admins/$(request.auth.token.email));
     }
     function isAdmin() { return isOwner() || isAdminDb(); }
+    function validXp(d) {
+      return d.keys().hasOnly(['xp', 'day', 'dayxp', 'done', 'streak', 'best', 'last'])
+        && d.xp is int && d.xp >= 0 && d.xp <= 1000000
+        && d.day is int && d.day == int(request.time.toMillis() / 86400000)
+        && d.dayxp is int && d.dayxp >= 0 && d.dayxp <= 120
+        && d.done is list && d.done.size() <= 8
+        && d.streak is int && d.streak >= 0 && d.streak <= 1000
+        && d.best is int && d.best >= 0 && d.best <= 1000
+        && d.last is int && d.last >= 0 && d.last <= d.day;
+    }
     function isPart(matchId) {
       let m = get(/databases/$(database)/documents/matches/$(matchId)).data;
       return m.fromUid == me() || m.toUid == me();
@@ -102,10 +112,27 @@ service cloud.firestore {
     match /profiles/{id} {
       allow read: if true;
       allow create, update: if signedIn() && id == me()
-        && request.resource.data.keys().hasOnly(['name', 'bio', 'links', 'photo', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['name', 'bio', 'links', 'photo', 'updatedAt', 'badge'])
+        && (!('badge' in request.resource.data) || (request.resource.data.badge == 'owner' && isOwner()))
         && request.resource.data.name is string && request.resource.data.name.size() <= 30
         && request.resource.data.bio is string && request.resource.data.bio.size() <= 300;
       allow delete: if signedIn() && (id == me() || isAdmin());
+    }
+
+    // XP and daily quests: everyone reads, each person writes only their own. At most 120 XP can be earned per UTC day and the day must be today.
+    match /xp/{id} {
+      allow read: if true;
+      allow create: if signedIn() && id == me() && validXp(request.resource.data)
+        && request.resource.data.xp == request.resource.data.dayxp && request.resource.data.streak <= 1;
+      allow update: if signedIn() && id == me() && validXp(request.resource.data)
+        && request.resource.data.xp >= resource.data.xp
+        && request.resource.data.streak <= resource.data.streak + 1
+        && ((request.resource.data.day == resource.data.day
+              && request.resource.data.dayxp >= resource.data.dayxp
+              && request.resource.data.xp - resource.data.xp == request.resource.data.dayxp - resource.data.dayxp)
+            || (request.resource.data.day != resource.data.day
+              && request.resource.data.xp - resource.data.xp == request.resource.data.dayxp));
+      allow delete: if isAdmin();
     }
 
     // Events: everyone reads, only admins write.

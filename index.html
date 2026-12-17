@@ -70,6 +70,11 @@ select.theme option{background:var(--surface);color:var(--fg)}
 @media(max-width:560px){.mechip .nm{display:none}}
 .flag{font-family:"Twemoji Country Flags","Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
 .f textarea{width:100%;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px 10px;font:inherit;resize:vertical;min-width:0}
+.obadge{width:30px;height:auto;vertical-align:middle;margin-left:6px;cursor:pointer;background:none;border:0;padding:0}
+.xpbox{margin:12px 0}.xpbar{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin:6px 0}.xpbar>i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2,var(--accent)))}
+.lvl{display:inline-block;background:var(--accent);color:#fff;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:700}
+.qlist{display:grid;gap:6px;margin:8px 0}.q{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px}.q.ok{opacity:.65}.q.ok b::before{content:"\2714  "}
+.achg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:8px 0}.ach{border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}.ach .em{font-size:28px;display:block}.ach small{display:block;opacity:.75;margin-top:2px}.ach.lock{opacity:.35;filter:grayscale(1)}
 .avatar{width:48px;height:48px;border-radius:50%;object-fit:cover;flex:none;border:1px solid var(--line)}
 .bio{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0}
 .tier.disband,.row.disband>.lab{background:var(--bad);color:#fff}
@@ -2148,7 +2153,7 @@ const claude={
     return '<div class="grid">'+l.map(function(x){
       var photo=photoOk(x.photo)?'<img loading="lazy" decoding="async" class="avatar" src="'+esc(x.photo)+'" alt="" referrerpolicy="no-referrer" decoding="async">':'<div class="tagbox">'+esc((x.name||"?").slice(0,2).toUpperCase())+'</div>';
       var chips=LINKS.map(function(k){var u=cleanLink(k[2],(x.links||{})[k[0]]);return u?'<a class="chip" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer nofollow">'+k[1]+'</a>':''}).join("");
-      return '<article class="card"><a class="top" href="#profile/'+encodeURIComponent(x.id)+'" style="text-decoration:none;color:inherit">'+photo+'<div><h3>'+esc(x.name||"Player")+'</h3><div class="meta">View profile &rarr;</div></div></a>'+(x.bio?'<div class="bio">'+esc(x.bio)+'</div>':'')+(chips?'<div class="chips">'+chips+'</div>':'')+'</article>'}).join("")+'</div>';
+      return '<article class="card"><a class="top" href="#profile/'+encodeURIComponent(x.id)+'" style="text-decoration:none;color:inherit">'+photo+'<div><h3>'+esc(x.name||"Player")+(x.badge==="owner"?'<img class="obadge" src="logo-gold.png" alt="Scrim Finder Owner" title="Scrim Finder Owner" style="width:22px;margin-left:6px">':'')+'</h3><div class="meta">'+lvlChip(x.id)+' '+earnedEmoji(x.id,x)+'</div></div></a>'+(x.bio?'<div class="bio">'+esc(x.bio)+'</div>':'')+(chips?'<div class="chips">'+chips+'</div>':'')+'</article>'}).join("")+'</div>';
   }
   function adminProfilesHtml(){
     var l=ui.profiles.slice().sort(function(a,b){return String(a.name||"").localeCompare(String(b.name||""))});
@@ -2178,6 +2183,64 @@ const claude={
       return '<div class="res"><span>'+(won===null?'':'<b class="'+(won?'w':'l')+'">'+(won?'WIN':'LOSS')+'</b> · ')+esc(r.score||"")+(opp?' vs <b>'+esc(opp)+'</b>':' · <b>'+esc(r.winTag)+'</b> beat <b>'+esc(r.loseTag||"—")+'</b>')+(r.map?' · '+esc(r.map):'')+(m.t?' · \uD83C\uDFC6 '+esc(r.tournament||"Tournament"):'')+'</span>'+
         '<span class="meta"><b>'+(+st.k||0)+' / '+(+st.d||0)+'</b> (K/D '+ratio.toFixed(2)+') · '+fmtDate(r.date)+'</span></div>'}).join("")+'</div>';
   }
+  /* XP, levels, daily quests and achievements. The XP document (xp/{uid}) is capped per day by the Firestore rules. */
+  ui.xpAll=ui.xpAll||{};
+  var QUESTS=[["in","Daily check-in",10],["rank","Look at the Rankings",10,"rankings"],["find","Look for an opponent",10,"scrim-finder"],["team","Open a team page",10,"team"],["res","Check Scrim Results",10,"scrim-results"],["srch","Use the search",10]];
+  var ACH=[
+    ["owner","\uD83D\uDC51","Scrim Finder Owner","The owner of ScrimFinder.",function(c){return c.x.badge==="owner"}],
+    ["town","\uD83D\uDEE1\uFE0F","Team Owner","Owns a registered team.",function(c){return c.teams.length>0}],
+    ["ver","\u2705","Verified Team","Owns a team verified by the admins.",function(c){return c.teams.some(function(t){return t.verified})}],
+    ["play","\uD83C\uDFAE","Registered Player","Is registered as a player.",function(c){return c.pl.length>0}],
+    ["w1","\u2694\uFE0F","First Win","Their team has won a scrim.",function(c){return c.wins>=1}],
+    ["w10","\uD83C\uDFC5","Veteran","Their team has 10 wins.",function(c){return c.wins>=10}],
+    ["w50","\uD83C\uDFC6","Champion","Their team has 50 wins.",function(c){return c.wins>=50}],
+    ["kd","\uD83C\uDFAF","Sharpshooter","A K/D of 1.5 or more.",function(c){return c.pl.some(function(q){return (+q.kd||0)>=1.5})}],
+    ["str","\uD83D\uDD25","On fire","A 7 day login streak.",function(c){return c.best>=7}],
+    ["l5","\u2B50","Rising star","Reached level 5.",function(c){return c.lvl>=5}],
+    ["l10","\uD83C\uDF1F","Superstar","Reached level 10.",function(c){return c.lvl>=10}],
+    ["prof","\uD83D\uDCDD","Profile complete","Has a bio and a link.",function(c){return !!c.x.bio&&c.links>0}]
+  ];
+  function T(s){try{return window.SFi18n?SFi18n.tx(s):s}catch(e){return s}}
+  function dayNo(){return Math.floor(Date.now()/864e5)}
+  function lvlOf(xp){var l=1;xp=+xp||0;while(l<99&&xp>=100*l*(l+1)/2)l++;return l}
+  function achOf(id,x){
+    var teams=state.teams.filter(function(t){return t.ownerId===id}),o=ui.xpAll[id]||{},wins=0;
+    teams.forEach(function(t){wins+=+t.wins||0});
+    var c={x:x||{},teams:teams,pl:state.players.filter(function(q){return q.uid===id}),wins:wins,lvl:lvlOf(o.xp),best:+o.best||0,links:Object.keys((x&&x.links)||{}).length};
+    return ACH.map(function(a){return {a:a,on:!!a[4](c)}});
+  }
+  function ownerBadge(x,big){return x&&x.badge==="owner"?'<button type="button" class="obadge" data-act="ownerbadge" title="Scrim Finder Owner" aria-label="Scrim Finder Owner"><img src="logo-gold.png" alt="" style="width:'+(big?"44":"26")+'px;height:auto;display:block"></button>':''}
+  function lvlChip(id){var o=ui.xpAll[id];return '<span class="lvl">Lv '+lvlOf(o&&o.xp)+'</span>'}
+  function xpHtml(id){
+    var o=ui.xpAll[id]||{},xp=+o.xp||0,L=lvlOf(xp),a=100*(L-1)*L/2,b=100*L*(L+1)/2,pc=Math.max(0,Math.min(100,Math.round((xp-a)*100/(b-a))));
+    return '<div class="xpbox"><div>'+lvlChip(id)+' <span class="meta">'+xp+' XP</span></div><div class="xpbar" role="progressbar" aria-valuenow="'+pc+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+pc+'%"></i></div><div class="meta">'+(b-xp)+' XP <span>to the next level</span>'+(o.streak>1?' · \uD83D\uDD25 '+o.streak+' <span>day streak</span>':'')+'</div></div>';
+  }
+  function questsHtml(){
+    var o=ui.xpAll[ui.myId]||{},d=dayNo(),done=(o.day===d&&o.done)||[];
+    return '<h3 style="margin:18px 0 8px">Daily quests</h3><div class="qlist">'+QUESTS.map(function(q){return '<div class="q'+(done.indexOf(q[0])>=0?' ok':'')+'"><b>'+q[1]+'</b><span class="meta">+'+q[2]+' XP</span></div>'}).join("")+'</div><p class="note">Quests reset every day (UTC). Keep your streak for bonus XP.</p>';
+  }
+  function achHtml2(id,x){
+    var l=achOf(id,x),n=l.filter(function(z){return z.on}).length;
+    return '<h3 style="margin:18px 0 8px">Achievements <span class="meta">'+n+' / '+l.length+'</span></h3><div class="achg">'+l.map(function(z){return '<div class="ach'+(z.on?'':' lock')+'"><span class="em">'+z.a[1]+'</span><b>'+z.a[2]+'</b><small>'+z.a[3]+'</small></div>'}).join("")+'</div>';
+  }
+  function earnedEmoji(id,x){return achOf(id,x).filter(function(z){return z.on}).slice(0,4).map(function(z){return z.a[1]}).join("")}
+  var xpQ=Promise.resolve();
+  function questDone(id){
+    if(!ui.myId||!ui.xpReady)return;
+    var q=QUESTS.find(function(z){return z[0]===id});if(!q)return;
+    var d=dayNo(),o=ui.xpAll[ui.myId]||{xp:0,day:d,dayxp:0,done:[],streak:0,best:0,last:0},same=o.day===d,done=same?(o.done||[]):[],dayxp=same?(+o.dayxp||0):0;
+    if(done.indexOf(id)>=0)return;
+    var gain=q[2],streak=+o.streak||0,last=+o.last||0;
+    if(id==="in"){streak=last===d-1?streak+1:(last===d?streak:1);last=d;gain+=Math.min(streak-1,5)*4}
+    else if(!same&&(+o.last||0)!==d)return;
+    var n={xp:(+o.xp||0)+gain,day:d,dayxp:dayxp+gain,done:done.concat(id),streak:streak,best:Math.max(+o.best||0,streak),last:last};
+    if(n.dayxp>120)return;
+    var before=lvlOf(o.xp);ui.xpAll[ui.myId]=n;
+    xpQ=xpQ.then(function(){return dbp()}).then(function(db){return db.collection("xp").doc(ui.myId).set(n)}).then(function(){
+      toast("+"+gain+" XP \u00B7 "+T(q[1]));var after=lvlOf(n.xp);if(after>before)toast(T("Level up!")+" \u2B50 "+after);paintProfiles();
+    }).catch(function(){ui.xpAll[ui.myId]=o});
+  }
+  function questRoute(r){QUESTS.forEach(function(q){if(q[3]&&q[3]===r)questDone(q[0])})}
   function profileDetailHtml(){
     var id=profileId(),x=ui.profiles.find(function(p){return p.id===id});
     if(!x&&id===ui.myId&&ui.profLoaded)return '<div class="empty">You have not created a profile yet. <a href="#profiles">Create your profile</a></div>';
@@ -2189,9 +2252,9 @@ const claude={
     var plHtml=state.players.filter(function(q){return q.uid===id}).map(function(q){
       return '<h3 style="margin:18px 0 8px">Player</h3><div class="pitem"><div><b>'+esc(q.name)+'</b> <span class="meta">'+(q.role?esc(q.role)+' · ':'')+esc(teamName(q.team,q))+(q.gameId?' · ID '+esc(q.gameId):'')+'</span>'+
         '<div class="meta">Rank #'+(order.indexOf(q)+1)+' of '+order.length+(q.kd?' · K/D <b>'+(+q.kd).toFixed(2)+'</b>':'')+'</div></div>'+tierBadge(q.tier)+'</div>'+'<h3 style="margin:18px 0 8px">Match history</h3>'+matchHistoryHtml(q)}).join("");
-    return '<article class="panel"><div class="top">'+photo+'<div><h3>'+esc(x.name||"Player")+'</h3></div></div>'+(x.bio?'<div class="bio">'+esc(x.bio)+'</div>':'')+
+    return '<article class="panel"><div class="top">'+photo+'<div><h3>'+esc(x.name||"Player")+ownerBadge(x,true)+'</h3></div></div>'+xpHtml(id)+(x.bio?'<div class="bio">'+esc(x.bio)+'</div>':'')+
       (links?'<div class="acts" style="flex-wrap:wrap;gap:8px">'+links+'</div>':'<p class="note">No links added.</p>')+(id===ui.myId?'<div class="acts" style="margin-top:12px"><a class="btn sm" href="#profiles">Edit profile</a></div>':(ui.myId?'<div class="acts" style="margin-top:12px"><a class="btn ghost sm" href="#report/profile/'+encodeURIComponent(id)+'">Report this profile</a></div>':''))+
-      plHtml+(teams.length?'<h3 style="margin:18px 0 8px">Teams</h3><div class="pend">'+teams.map(function(t){return '<div class="pitem"><div><b>'+esc(t.name)+'</b> <span class="meta">['+esc(t.tag)+']</span></div>'+tierBadge(t.tier)+'</div>'}).join("")+'</div>':'')+'</article>';
+      achHtml2(id,x)+(id===ui.myId?questsHtml():'')+plHtml+(teams.length?'<h3 style="margin:18px 0 8px">Teams</h3><div class="pend">'+teams.map(function(t){return '<div class="pitem"><div><b>'+esc(t.name)+'</b> <span class="meta">['+esc(t.tag)+']</span></div>'+tierBadge(t.tier)+'</div>'}).join("")+'</div>':'')+'</article>';
   }
   function renderMe(){
     drawUserPaint();var a=document.getElementById("meChip");if(!a)return;
@@ -2209,11 +2272,16 @@ const claude={
   }
   async function startProfiles(){
     if(profSub)return;profSub=true;
-    try{var db=await dbp();profSub=db.collection("profiles").onSnapshot(function(snap){ui.profiles=readSnap(snap);paintProfiles();
+    try{var db=await dbp();
+      db.collection("xp").onSnapshot(function(sn){sn.docs.forEach(function(d){if(d.id!==ui.myId||!ui.xpAll[d.id])ui.xpAll[d.id]=d.data()});paintProfiles()},function(){});
+      profSub=db.collection("profiles").onSnapshot(function(snap){ui.profiles=readSnap(snap);paintProfiles();
+      var mp=ui.myEmail===OWNER_EMAIL&&ui.profiles.find(function(z){return z.id===ui.myId});
+      if(mp&&mp.badge!=="owner"&&!ui.badging){ui.badging=true;var np={name:mp.name,bio:mp.bio||"",links:mp.links||{},photo:mp.photo||"",updatedAt:mp.updatedAt||Date.now(),badge:"owner"};db.collection("profiles").doc(ui.myId).set(np).catch(function(){ui.badging=false})}
       if(!ui.profLoaded){ui.profLoaded=true;var fb=document.getElementById("profFormBox"),me2=ui.myId;
         if(fb&&me2&&!fb.contains(document.activeElement))fb.innerHTML=profileForm(ui.profiles.find(function(x){return x.id===me2})||{})}},function(){profSub=null})}catch(e){profSub=null}
   }
   function liveAfterRender(r){
+    questRoute(r);
     startPub();if(r==="profiles"||r==="profile"||r==="report"||(r==="admin"&&ui.unlocked))startProfiles();
     startLive();
     if(!ui.myId)return;
@@ -3468,6 +3536,7 @@ const claude={
     return out.length>5000?null:out;
   }
   Object.assign(acts,{
+    ownerbadge:function(){toast("Scrim Finder Owner")},
     bkdl:function(){
       var d=new Date(),o={app:"scrimfinder-backup",version:1,createdAt:d.getTime(),teams:state.teams,players:state.players,scrims:state.scrims,blacklist:state.blacklist};
       bkSave("scrimfinder-backup-"+d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)+".json",JSON.stringify(o));
@@ -4081,6 +4150,7 @@ const claude={
       }
       var prof={name:String(d3.get("name")).trim().slice(0,30),bio:String(d3.get("bio")||"").trim().slice(0,300),links:links,photo:ui.photo||"",updatedAt:Date.now()};
       var curP=ui.profiles.find(function(z){return z.id===ui.myId});
+      if(ui.myEmail===OWNER_EMAIL)prof.badge="owner";
       if(ui.profPhoto)prof.photo=ui.profPhoto;
       else if(!d3.get("useGoogle")&&curP&&String(curP.photo||"").indexOf("data:")===0)prof.photo=curP.photo;
       if(!prof.name){pe.textContent="Enter a display name.";return}
@@ -4389,6 +4459,7 @@ const claude={
     function paint(){var q=inp.value.trim().toLowerCase();out.innerHTML=q.length<2?'<p class="meta">Type at least 2 letters</p>':res(q);if(window.SFi18n)try{SFi18n.apply&&SFi18n.apply(out)}catch(e){}}
     function close(){if(box)box.hidden=true}
     function open(){
+      questDone("srch");
       if(!box){
         box=document.createElement("div");box.className="hbox";box.setAttribute("role","dialog");box.setAttribute("aria-modal","true");box.setAttribute("aria-label","Search");
         box.innerHTML='<div class="hc gs"><input type="search" id="gsIn" maxlength="40" placeholder="Search teams, players, pages" aria-label="Search" autocomplete="off"><div id="gsOut"></div><button class="btn ghost sm" type="button" data-gsclose>Close</button></div>';
@@ -4453,6 +4524,8 @@ const claude={
     ui.myId=u?u.uid:null;ui.myEmail=em;ui.photo=(u&&u.photoURL)||"";ui.dname=(u&&u.displayName)||"";
     ui.adminNick=em&&em===OWNER_EMAIL?"Toska":"";ui.unlocked=!!ui.adminNick;
     if(em&&!ui.adminNick){claude.use("db").then(function(db){return db.collection("admins").doc(em).get()}).then(function(sn){if(ui.myEmail===em&&sn&&sn.exists){ui.adminNick=(sn.data()||{}).nick||em.split("@")[0];ui.unlocked=true;stopLive();softRerender()}}).catch(function(){})}
+    ui.xpReady=false;
+    if(u){claude.use("db").then(function(db){return db.collection("xp").doc(u.uid).get()}).then(function(sn){if(ui.myId!==u.uid)return;ui.xpAll[u.uid]=(sn&&sn.exists)?sn.data():null;ui.xpReady=true;questDone("in");questRoute(route());paintProfiles()}).catch(function(){})}
     stopLive();renderAuthBtn();renderMe();if(u)startProfiles();
     if(u){claude.use("db").then(function(db){db.collection("users").doc(u.uid).get().then(function(sn){var d=(sn&&sn.exists&&sn.data())||{};if(d.skin&&window.sfSkin)window.sfSkin.sync(d.skin);return db.collection("users").doc(u.uid).set({name:u.displayName||"Player",skin:window.sfSkin?window.sfSkin.current():(d.skin||"blue")})}).catch(function(){});db.collection("signins").doc(u.uid).set({t:Date.now()});db.collection("mailprefs").doc(u.uid).get().then(function(sn){ui.mailOn=!!(sn&&sn.exists&&sn.data().on)}).catch(function(){});db.collection("members").doc(u.uid).set({email:String(u.email||"").slice(0,120),name:String(u.displayName||"").slice(0,80),photo:/^https:\/\//.test(u.photoURL||"")?String(u.photoURL).slice(0,400):"",t:Date.now()}).catch(function(){})}).catch(function(){});startLive()}
     softRerender();
