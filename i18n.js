@@ -1127,7 +1127,35 @@ var D=[
 ["No map data yet. Maps appear after scrim results with a map are approved.","Henüz harita verisi yok. Haritalı scrim sonuçları onaylanınca burada görünür.","Данных по картам пока нет. Они появятся после одобрения результатов скримов с картой."],
 ["Best teams need at least 2 games on the map.","En iyi takımlar için haritada en az 2 maç gerekir.","Для списка лучших нужно минимум 2 игры на карте."],
 ["Shows how often each map was played in approved scrims.","Onaylanmış scrimlerde her haritanın ne kadar oynandığını gösterir.","Показывает, как часто играли на каждой карте в одобренных скримах."],
-["For every map you can see which teams win the most there. A team needs at least 2 games on a map to be listed.","Her harita için orada en çok kazanan takımları görürsün. Listede yer almak için bir takımın haritada en az 2 maçı olmalı.","Для каждой карты видно, какие команды выигрывают чаще всего. Чтобы попасть в список, нужно минимум 2 игры на карте."]
+["For every map you can see which teams win the most there. A team needs at least 2 games on a map to be listed.","Her harita için orada en çok kazanan takımları görürsün. Listede yer almak için bir takımın haritada en az 2 maçı olmalı.","Для каждой карты видно, какие команды выигрывают чаще всего. Чтобы попасть в список, нужно минимум 2 игры на карте."],
+/* availability and confirmations */
+["Availability","Müsaitlik","Доступность"],
+["Morning","Sabah","Утро"],
+["Afternoon","Öğleden sonra","День"],
+["Evening","Akşam","Вечер"],
+["Night","Gece","Ночь"],
+["Mon","Pzt","Пн"],
+["Tue","Sal","Вт"],
+["Wed","Çar","Ср"],
+["Thu","Per","Чт"],
+["Fri","Cum","Пт"],
+["Sat","Cmt","Сб"],
+["Sun","Paz","Вс"],
+["Save availability","Müsaitliği kaydet","Сохранить доступность"],
+["Availability saved","Müsaitlik kaydedildi","Доступность сохранена"],
+["Could not save availability","Müsaitlik kaydedilemedi","Не удалось сохранить доступность"],
+["Times are in Paris time.","Saatler Paris saatine göredir.","Время указано по Парижу."],
+[" Double ticks are times you both can play."," Çift işaretler ikinizin de oynayabildiği saatlerdir."," Двойные галочки — время, когда можете играть оба."],
+["Confirm","Onayla","Подтвердить"],
+["Dispute","İtiraz et","Оспорить"],
+["Result confirmed","Sonuç onaylandı","Результат подтверждён"],
+["Result disputed","Sonuca itiraz edildi","Результат оспорен"],
+["Could not confirm","Onaylanamadı","Не удалось подтвердить"],
+["Could not dispute","İtiraz gönderilemedi","Не удалось оспорить"],
+["A confirmed result is approved faster. A disputed one is checked closely by the admins.","Onaylanan sonuç daha hızlı kabul edilir. İtiraz edilen sonucu adminler dikkatle inceler.","Подтверждённый результат одобряется быстрее. Оспоренный администраторы проверяют внимательно."],
+["Opponent confirmed this result.","Rakip bu sonucu onayladı.","Соперник подтвердил этот результат."],
+["Opponent DISPUTED this result.","Rakip bu sonuca İTİRAZ ETTİ.","Соперник ОСПОРИЛ этот результат."],
+["Waiting for the opponent to confirm.","Rakibin onayı bekleniyor.","Ожидается подтверждение соперника."]
 ];
 var MON=[["January","Ocak","Январь"],["February","Şubat","Февраль"],["March","Mart","Март"],["April","Nisan","Апрель"],["May","Mayıs","Май"],["June","Haziran","Июнь"],["July","Temmuz","Июль"],["August","Ağustos","Август"],["September","Eylül","Сентябрь"],["October","Ekim","Октябрь"],["November","Kasım","Ноябрь"],["December","Aralık","Декабрь"]];
 function F(f){return f;}

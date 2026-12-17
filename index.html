@@ -77,6 +77,7 @@ select.theme option{background:var(--surface);color:var(--fg)}
 :root[data-theme="light"] .owner{background:linear-gradient(160deg,rgba(241,194,75,.22),transparent 50%),var(--surface)}
 .ownchip{display:inline-block;margin-top:4px;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:800;letter-spacing:.04em;color:#3a2a00;background:linear-gradient(90deg,#fbe49e,#e5b957)}
 .owner .avatar,.owner .tagbox{border:2px solid #f1c24b;box-shadow:0 0 14px rgba(241,194,75,.6)}
+.avt{border-collapse:collapse;width:100%;min-width:420px;text-align:center}.avt th,.avt td{padding:6px 4px;border:1px solid var(--line);font-size:13px}.avt th small{display:block;opacity:.65;font-weight:400}.avt td.on{background:rgba(34,224,107,.22)}.avt td.both{background:rgba(241,194,75,.38);font-weight:700}
 .obadge{width:30px;height:auto;vertical-align:middle;margin-left:6px;cursor:pointer;background:none;border:0;padding:0}
 .xpbox{margin:12px 0}.xpbar{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin:6px 0}.xpbar>i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2,var(--accent)))}
 .lvl{display:inline-block;background:var(--accent);color:#fff;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:700}
@@ -1754,6 +1755,8 @@ const claude={
       var dup=dupShot(r),dm=sameMatchDone(r);
       var rp=(w&&l&&w.id!==l.id)?repeatPair(w.id,l.id):0;
       warn+=(rp>=3?'<div class="err">Suspicious: these two teams already have '+rp+' approved scrims in the last 7 days.</div>':'');
+      var cf=ui.confAll&&ui.confAll[r.id];
+      warn+=cf?(cf.vote==="ok"?'<div class="meta"><b style="color:var(--good)">Opponent confirmed this result.</b></div>':(cf.vote==="dispute"?'<div class="err">Opponent DISPUTED this result.</div>':'<div class="meta">Waiting for the opponent to confirm.</div>')):'';
       warn+=(dup?'<div class="err">Duplicate: '+esc(dup)+'</div>':'')+(dm?'<div class="err">Same teams and score were already approved in the last 48 hours.</div>':'');
       return '<div class="pitem"><input type="checkbox" class="bk" data-bk="'+esc(r.id)+'" aria-label="Select"><div>'+(r.tournament?'<div class="meta"><b>\uD83C\uDFC6 Tournament:</b> '+esc(r.tournament)+' (no points or W/L)</div>':'')+'<b>'+esc(r.winTag)+'</b> beat <b>'+esc(r.loseTag)+'</b> · '+esc(r.score)+warn+'</div>'+
         (validShot(r.ss)?'<img loading="lazy" decoding="async" class="shot" data-shot data-sid="'+esc(r.id)+'" src="'+r.ss+'" alt="Screenshot">'+(validShotHi(r.ssHi)?'<div class="meta">Tap the image to see the full-quality copy.</div>':''):'')+ocrBlock(r)+
@@ -1910,12 +1913,14 @@ const claude={
       ui.unsubS=db.collection("scrimSubmissions").onSnapshot(function(snap){
         clearTimeout(t);ui.pendingS=readSnap(snap);ui.pendingSState="ready";paintPendingScrims();aiQueueScan();watchNew("s",ui.pendingS,function(x){return "\uD83D\uDCE5 New scrim result to review: **"+String(x.winTag||"")+"** beat **"+String(x.loseTag||"—")+"** "+String(x.score||"")});
       },function(){ui.pendingSState="error";paintPendingScrims()});
+      ui.unsubC=db.collection("confirmations").onSnapshot(function(snap){ui.confAll={};readSnap(snap).forEach(function(c){ui.confAll[c.subId||c.id]=c});paintPendingScrims()},function(){});
     }catch(e){ui.pendingState="error";ui.pendingPState="error";ui.pendingSState="error";paintPending();paintPendingPlayers();paintPendingScrims()}
   }
   function stopInbox(){
     if(ui.unsub){ui.unsub();ui.unsub=null}
     if(ui.unsubP){ui.unsubP();ui.unsubP=null}
     if(ui.unsubS){ui.unsubS();ui.unsubS=null}
+    if(ui.unsubC){ui.unsubC();ui.unsubC=null}
     ui.seen={};ui.pending=[];ui.pendingP=[];ui.pendingS=[];ui.pendingState="idle";ui.pendingPState="idle";ui.pendingSState="idle";
   }
   function paintPending(){
@@ -2129,7 +2134,7 @@ const claude={
   function stopLive(){
     liveUnsubs.forEach(function(u){try{u()}catch(e){}});liveUnsubs=[];liveStarted=false;notifSeen=null;
     ui.lfs=[];ui.matches=[];ui.notifs=[];ui.tickets=[];ui.reports=[];ui.adminlog=[];
-    ui.joinIn=[];ui.joinOut=[];ui.follows=[];ui.followsReady=false;
+    ui.confIn=[];ui.confAll={};ui.joinIn=[];ui.joinOut=[];ui.follows=[];ui.followsReady=false;
     if(logUnsub){logUnsub();logUnsub=null}
   }
   async function startLive(){
@@ -2155,6 +2160,7 @@ const claude={
         liveUnsubs.push(db.collection("matches").where("toUid","==",me).onSnapshot(function(s){mB=readSnap(s);mergeM()},noop));
         liveUnsubs.push(db.collection("tickets").where("uid","==",me).onSnapshot(function(s){ui.tickets=readSnap(s);livePaint()},noop));
       }
+      liveUnsubs.push(db.collection("confirmations").where("toUid","==",me).onSnapshot(function(s){ui.confIn=readSnap(s);if(route()==="my-scrims")softRerender()},noop));
       liveUnsubs.push(db.collection("notifs").where("toUid","==",me).onSnapshot(function(s){
         var l=readSnap(s);
         if(notifSeen){l.forEach(function(n){if(!notifSeen[n.id]&&!n.read){toast(n.text);bn(n.text)}})}
@@ -2367,7 +2373,8 @@ const claude={
     var out=M.filter(function(m){return m.fromUid===me&&(m.status==="pending"||m.status==="rejected")}).sort(byNew);
     var act=M.filter(function(m){return (m.fromUid===me||m.toUid===me)&&(m.status==="accepted"||m.status==="closed")}).sort(byNew);
     var nt=ui.notifs.slice().sort(byNew).slice(0,6);
-    var h=alertPanel()+'<div class="panel"><h3>Notifications</h3>'+(nt.length?'<div class="pend">'+nt.map(function(n){return '<div class="pitem"><div>'+esc(n.text)+'<div class="meta">'+fmtDate(n.createdAt)+'</div></div></div>'}).join("")+'</div>':'<div class="empty">No notifications.</div>')+'</div>';
+    var cw=(ui.confIn||[]).filter(function(c){return !c.vote}).sort(byNew);
+    var h=alertPanel()+(cw.length?'<div class="panel"><h3>Results waiting for your confirmation ('+cw.length+')</h3><div class="pend">'+cw.map(function(c){return '<div class="pitem"><div><b>'+esc(c.winTag)+'</b> beat <b>'+esc(c.loseTag)+'</b> '+esc(c.score)+'<div class="meta">'+fmtDate(c.at)+'</div></div><div class="acts"><button class="btn sm" type="button" data-act="confok" data-id="'+esc(c.id)+'">Confirm</button><button class="btn danger sm" type="button" data-act="confno" data-id="'+esc(c.id)+'">Dispute</button></div></div>'}).join("")+'</div><p class="note">A confirmed result is approved faster. A disputed one is checked closely by the admins.</p></div>':'')+'<div class="panel"><h3>Notifications</h3>'+(nt.length?'<div class="pend">'+nt.map(function(n){return '<div class="pitem"><div>'+esc(n.text)+'<div class="meta">'+fmtDate(n.createdAt)+'</div></div></div>'}).join("")+'</div>':'<div class="empty">No notifications.</div>')+'</div>';
     h+='<div class="panel"><h3>Scrim requests for you ('+inc.length+')</h3>'+(inc.length?'<div class="pend">'+inc.map(function(m){return '<div class="pitem"><div>'+teamLine(m.from)+'<div class="meta">wants to scrim with you · Paris time</div></div><div class="acts"><button class="btn sm" data-act="accept" data-id="'+esc(m.id)+'" type="button">Accept</button><button class="btn danger sm" data-act="reject" data-id="'+esc(m.id)+'" type="button">Reject</button></div></div>'}).join("")+'</div>':'<div class="empty">No pending requests.</div>')+'</div>';
     h+='<div class="panel"><h3>Requests you sent</h3>'+(out.length?'<div class="pend">'+out.map(function(m){return '<div class="pitem"><div>'+teamLine(m.to)+'<div class="meta">'+(m.status==="rejected"?'Rejected':'Waiting for an answer')+'</div></div>'+(m.status==="rejected"?'<div class="acts"><button class="btn ghost sm" data-act="mdismiss" data-id="'+esc(m.id)+'" type="button">Dismiss</button></div>':'')+'</div>'}).join("")+'</div>':'<div class="empty">Nothing sent.</div>')+'</div>';
     h+='<div class="panel"><h3>Matched scrims</h3>'+(act.length?'<div class="pend">'+act.map(function(m){var o=m.fromUid===me?m.to:m.from;return '<div class="pitem"><div>'+teamLine(o)+'<div class="meta">'+(m.status==="closed"?'Closed - scrim registered':'Match found')+'</div></div><div class="acts"><button class="btn sm" data-act="chatopen" data-id="'+esc(m.id)+'" type="button">Open chat</button></div></div>'}).join("")+'</div>':'<div class="empty">No matched scrims yet.</div>')+'</div>';
@@ -2582,6 +2589,25 @@ const claude={
     var best=null;Object.keys(m).forEach(function(k){if(teamById(k)&&(!best||m[k]>best[1]))best=[k,m[k]]});
     return best&&best[1]>0?{t:teamById(best[0]),pts:best[1]}:null;
   }
+  /* Weekly availability of a team (days x time slots, Paris time). Only the team owner edits it. */
+  var ADAYS=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],ASLOTS=[["m","Morning","06:00-12:00"],["a","Afternoon","12:00-18:00"],["e","Evening","18:00-24:00"],["n","Night","00:00-06:00"]];
+  function availSet(id){var a=ui.avail&&ui.avail[id];return a&&a.slots&&a.slots.length?a.slots:[]}
+  function availHtml(t,id){
+    var mine=t.ownerId&&t.ownerId===ui.myId,mt=ui.myId&&state.teams.find(function(x){return x.ownerId===ui.myId&&x.id!==id}),on=availSet(id),my=mt?availSet(mt.id):[];
+    if(!on.length&&!mine)return "";
+    var h='<div class="panel"><h3>Availability</h3>'+(mine?'<form id="availForm">':'')+'<div style="overflow-x:auto"><table class="avt"><thead><tr><th></th>'+ADAYS.map(function(d){return '<th>'+d+'</th>'}).join("")+'</tr></thead><tbody>';
+    ASLOTS.forEach(function(sl){
+      h+='<tr><th scope="row" title="'+sl[2]+'">'+sl[1]+'<small>'+sl[2]+'</small></th>';
+      ADAYS.forEach(function(d,i){
+        var k=i+"-"+sl[0],o=on.indexOf(k)>=0,both=o&&my.indexOf(k)>=0;
+        h+='<td class="'+(o?(both?'both':'on'):'')+'">'+(mine?'<input type="checkbox" name="av" value="'+k+'"'+(o?' checked':'')+' aria-label="'+d+' '+sl[1]+'">':(o?(both?'\u2713\u2713':'\u2713'):''))+'</td>';
+      });
+      h+='</tr>';
+    });
+    h+='</tbody></table></div>'+(mine?'<div class="acts" style="margin-top:10px"><button type="submit" class="btn sm">Save availability</button></div>':'')+(mine?'</form>':'')+
+      '<p class="note">Times are in Paris time.'+(!mine&&mt&&my.length?' Double ticks are times you both can play.':'')+'</p></div>';
+    return h;
+  }
   function teamDetailHtml(){
     var id=decodeURIComponent((location.hash||"").slice(1).split("/")[1]||""),t=teamById(id);
     if(!t)return head("Team",'<a class="btn ghost sm" href="#teams">&larr; All teams</a>')+'<div class="empty">Team not found.</div>';
@@ -2596,7 +2622,7 @@ const claude={
       '<div class="rec"><span>Wins <b>'+(+t.wins||0)+'</b></span><span>Losses <b>'+(+t.losses||0)+'</b></span><span>Win rate <b>'+wr+'%</b></span><span>Points <b>'+(+t.points||0)+'</b></span></div>'+
       (t.ownerNick?'<div class="meta">Owner: '+(t.ownerId?'<a href="#profile/'+encodeURIComponent(t.ownerId)+'">'+esc(t.ownerNick)+'</a>':esc(t.ownerNick))+'</div>':'')+seasonBadges(id)+achHtml(t)+vTag(t)+
       teamExtras(t)+'<div class="acts" style="margin-top:12px"><button type="button" class="btn ghost sm" data-act="share">Copy link</button><button type="button" class="btn ghost sm" data-act="tcard" data-id="'+esc(id)+'">Download card</button><a class="btn ghost sm" href="#compare/'+encodeURIComponent(id)+'">Compare</a></div>'+(ui.myId?'<div class="acts" style="margin-top:12px"><a class="btn ghost sm" href="#report/team/'+encodeURIComponent(id)+'">Report this team</a></div>':'')+'</article>'+
-      penaltiesHtml(t)+'<div class="panel"><h3>Points trend</h3>'+spark(series)+'<p class="note">Built from approved scrim results.</p></div>'+
+      penaltiesHtml(t)+availHtml(t,id)+'<div class="panel"><h3>Points trend</h3>'+spark(series)+'<p class="note">Built from approved scrim results.</p></div>'+
       '<div class="panel"><h3>Roster ('+pl.length+')</h3>'+(pl.length?'<div class="pend">'+pl.map(function(p){return '<div class="pitem"><div><b>'+esc(p.name)+'</b>'+(p.sub?' <span class="meta">Substitute</span>':'')+'<div class="meta">'+(p.role?esc(p.role):'')+(p.gameId?' · ID '+esc(p.gameId):'')+'</div></div>'+tierBadge(p.tier)+'</div>'}).join("")+'</div>':'<div class="empty">No players on this team yet.</div>')+'</div>'+
       '<div class="panel"><h3>Recent scrims</h3>'+(sc.length?'<div class="pend">'+sc.slice().reverse().slice(0,8).map(function(x){return resultRow(x,id)}).join("")+'</div>':'<div class="empty">No approved scrims yet.</div>')+'</div>'+teamInsightsHtml(t,id,sc);
   }
@@ -2700,6 +2726,7 @@ const claude={
   async function startPub(){
     if(pubSub)return;pubSub=true;
     try{var db=await dbp(),noop=function(){};
+      db.collection("avail").onSnapshot(function(s){ui.avail={};readSnap(s).forEach(function(a){ui.avail[a.id]=a});if(route()=="team")softRerender()},noop);
       db.collection("events").onSnapshot(function(s){ui.events=readSnap(s);paintPub()},noop);
       db.collection("recruits").onSnapshot(function(s){ui.recruits=readSnap(s);paintPub()},noop);
       db.collection("sponsors").onSnapshot(function(s){ui.sponsors=readSnap(s);paintPub()},noop);
@@ -3603,6 +3630,8 @@ const claude={
       var u=location.host+location.pathname.replace(/index\.html$/,"");c.textAlign="right";c.fillText(u.replace(/\/$/,""),W-80,H-48);
       cv.toBlob(function(b){if(!b){toast("Could not create the card");return}var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=(String(t.tag||"team").replace(/[^A-Za-z0-9_-]/g,"")||"team")+"-scrimfinder-card.png";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);toast("Card downloaded")},"image/png");
     },
+    confok:async function(id){try{var db=await dbp();await db.collection("confirmations").doc(id).update({vote:"ok",votedAt:Date.now()});var c=(ui.confIn||[]).find(function(z){return z.id===id});if(c)note(c.fromUid,"Your opponent confirmed the result "+c.winTag+" "+c.score+".");toast("Result confirmed")}catch(e){toast("Could not confirm")}},
+    confno:async function(id){if(!confirm("Dispute this result? The admins will check it."))return;try{var db=await dbp();await db.collection("confirmations").doc(id).update({vote:"dispute",votedAt:Date.now()});var c=(ui.confIn||[]).find(function(z){return z.id===id});if(c)note(c.fromUid,"Your opponent disputed the result "+c.winTag+" "+c.score+". The admins will check it.");toast("Result disputed")}catch(e){toast("Could not dispute")}},
     ownerbadge:function(){toast("Scrim Finder Owner")},
     bkdl:function(){
       var d=new Date(),o={app:"scrimfinder-backup",version:1,createdAt:d.getTime(),teams:state.teams,players:state.players,scrims:state.scrims,blacklist:state.blacklist};
@@ -4314,7 +4343,10 @@ const claude={
         try{
           var db=await claude.use("db");
           if(!db){err.textContent="Sign in with Google to send a scrim result, then try again.";btn.disabled=false;return}
-          if(!coolOk("scr",20000)){btn.disabled=false;return}await db.collection("scrimSubmissions").add(rec);questDone("rep");
+          if(!coolOk("scr",20000)){btn.disabled=false;return}var sref=await db.collection("scrimSubmissions").add(rec);questDone("rep");
+          try{var lt=rec.loseTag&&findTeamByTag(rec.loseTag);if(sref&&lt&&lt.ownerId&&lt.ownerId!==ui.myId&&!rec.tournament){
+            await db.collection("confirmations").doc(sref.id).set({subId:sref.id,fromUid:ui.myId,toUid:lt.ownerId,winTag:rec.winTag,loseTag:rec.loseTag,score:rec.score,at:Date.now(),vote:""});
+            note(lt.ownerId,"Please confirm the result: "+rec.winTag+" beat "+rec.loseTag+" "+rec.score+". Open My Scrims.")}}catch(e){}
           ui.sentS=true;ui.shotData="";ui.shotHi="";ui.ocr={status:"",text:"",found:0,pct:0};ui.ocrP=null;sf.reset();rerender();
         }catch(x){
           err.textContent=(x&&x.code==="permission-denied")?"Could not send the result. Make sure you are signed in.":"Could not send the result. Try again in a moment.";
@@ -4660,6 +4692,12 @@ const claude={
       else toast("On iPhone or iPad: tap the Share button, then Add to Home Screen.")
     });
   })();
+  document.addEventListener("submit",async function(e){
+    var f=e.target;if(!f||f.id!=="availForm")return;e.preventDefault();
+    var id=decodeURIComponent((location.hash||"").slice(1).split("/")[1]||""),t=teamById(id);if(!t||t.ownerId!==ui.myId)return;
+    var sl=[].slice.call(f.querySelectorAll("input[name=av]:checked")).map(function(i){return i.value}).filter(function(v){return /^[0-6]-[maen]$/.test(v)});
+    try{var db=await dbp();await db.collection("avail").doc(id).set({slots:sl,uid:ui.myId,at:Date.now()});toast("Availability saved")}catch(x){toast("Could not save availability")}
+  });
   document.addEventListener("change",async function(e){
     var t=e.target;
     if(t&&t.id==="bannerFile"){

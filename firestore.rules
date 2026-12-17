@@ -136,6 +136,33 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // Team weekly availability (doc id = team id): everyone reads, only the team owner writes.
+    match /avail/{id} {
+      allow read: if true;
+      allow create, update: if signedIn()
+        && get(/databases/$(database)/documents/teams/$(id)).data.ownerId == me()
+        && request.resource.data.keys().hasOnly(['slots', 'uid', 'at'])
+        && request.resource.data.uid == me()
+        && request.resource.data.slots is list && request.resource.data.slots.size() <= 28;
+      allow delete: if isAdmin();
+    }
+
+    // Result confirmations (doc id = scrim submission id): the submitter creates, the opponent confirms or disputes, admins read all.
+    match /confirmations/{id} {
+      allow read: if signedIn() && (resource.data.toUid == me() || resource.data.fromUid == me() || isAdmin());
+      allow create: if signedIn() && request.resource.data.fromUid == me()
+        && request.resource.data.keys().hasOnly(['subId', 'fromUid', 'toUid', 'winTag', 'loseTag', 'score', 'at', 'vote'])
+        && request.resource.data.vote == ''
+        && request.resource.data.toUid is string && request.resource.data.toUid.size() <= 128
+        && request.resource.data.winTag is string && request.resource.data.winTag.size() <= 5
+        && request.resource.data.loseTag is string && request.resource.data.loseTag.size() <= 5
+        && request.resource.data.score is string && request.resource.data.score.size() <= 9;
+      allow update: if signedIn() && resource.data.toUid == me()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['vote', 'votedAt'])
+        && request.resource.data.vote in ['ok', 'dispute'];
+      allow delete: if isAdmin();
+    }
+
     // Events: everyone reads, only admins write.
     match /events/{id} { allow read: if true; allow write: if isAdmin(); }
 
