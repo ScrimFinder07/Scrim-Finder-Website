@@ -82,6 +82,7 @@ select.theme option{background:var(--surface);color:var(--fg)}
 .xpbox{margin:12px 0}.xpbar{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin:6px 0}.xpbar>i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2,var(--accent)))}
 .lvl{display:inline-block;background:var(--accent);color:#fff;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:700}
 .qlist{display:grid;gap:6px;margin:8px 0}.q{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px}.q.ok{opacity:.65}.q.ok b::before{content:"\2714  "}
+.aic{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.2em;flex:none}.ach .em .aic{width:28px;height:28px;display:inline-block}[data-pgh]{display:none!important}
 .achg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:8px 0}.ach{border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}.ach .em{font-size:28px;display:block}.ach small{display:block;opacity:.75;margin-top:2px}.ach.lock{opacity:.35;filter:grayscale(1)}
 .avatar{width:48px;height:48px;border-radius:50%;object-fit:cover;flex:none;border:1px solid var(--line)}
 .bio{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0}
@@ -1448,7 +1449,7 @@ const claude={
     },
     "add-player":function(){
       if(!ui.myId)return head("Add Player")+'<div class="empty">Sign in with Google to add players to your team.</div>';
-      var mine=state.teams.filter(function(t){return t.verified&&t.ownerId===ui.myId});
+      var mine=state.teams.filter(function(t){return t.verified&&canManage(t)});
       if(!mine.length)return head("Add Player")+'<div class="empty">You do not own a verified team yet. <a href="#register">Register a team</a> and wait for an admin to verify it.</div>';
       var t0=mine[0];
       return head("Add Player")+'<form class="panel reg" id="apForm"><div class="f one">'+
@@ -1480,7 +1481,7 @@ const claude={
     },
     "roster":function(){
       if(!ui.myId)return head("Team Roster")+'<div class="empty">Sign in with Google to send your roster.</div>';
-      var mine=state.teams.filter(function(t){return t.verified&&t.ownerId===ui.myId});
+      var mine=state.teams.filter(function(t){return t.verified&&canManage(t)});
       if(!mine.length)return head("Team Roster")+'<div class="empty">You do not own a verified team yet. <a href="#register">Register a team</a> and wait for an admin to verify it.</div>';
       function row(i,label,req){return '<div class="rhead">'+label+'</div><div class="rrow"><label>Name<input name="n'+i+'" maxlength="30"'+(req?' required':'')+' autocomplete="off"></label><label>ID<input name="i'+i+'" maxlength="30"'+(req?' required':'')+' autocomplete="off"></label><label>Role<input name="r'+i+'" maxlength="20"'+(req?' required':'')+' autocomplete="off"></label></div>'}
       var rows="";for(var i=0;i<5;i++)rows+=row(i,"Player "+(i+1),true);for(var j=5;j<7;j++)rows+=row(j,"Substitute "+(j-4),false);
@@ -1640,7 +1641,7 @@ const claude={
     if(!ui.pendingP.length)return '<div class="empty">No pending players.</div>';
     return bulkBar("p")+'<div class="pend">'+ui.pendingP.map(function(r){
       var t=state.teams.find(function(x){return x.id===r.teamId});
-      var bad=!r.self&&(!t||t.ownerId!==r.ownerId);
+      var bad=!r.self&&(!t||(t.ownerId!==r.ownerId&&!isStaff(t.id,r.ownerId)));
       return '<div class="pitem"><input type="checkbox" class="bk" data-bk="'+esc(r.id)+'" aria-label="Select"><div><b>'+esc(r.name)+'</b> <span class="meta">ID '+esc(r.gameId)+' · '+esc(r.role||"no role")+(r.sub?' · SUB':(r.slot?' · STARTER':''))+'</span>'+
         '<div class="meta">'+(r.self?'SELF-REGISTERED · team: '+esc(r.teamName||"none")+(r.tag?' ['+esc(r.tag)+']':''):esc(r.teamName)+' ['+esc(r.tag)+'] · owner '+esc(t&&t.ownerNick?t.ownerNick:"unknown"))+'</div>'+
         (bad?'<div class="err">Sender does not own this team</div>':'')+'</div>'+
@@ -2234,6 +2235,8 @@ const claude={
   /* XP, levels, daily quests and achievements. The XP document (xp/{uid}) is capped per day by the Firestore rules. */
   ui.xpAll=ui.xpAll||{};
   var QUESTS=[["in","Daily check-in",10],["rank","Look at the Rankings",10,"rankings"],["find","Look for an opponent",10,"scrim-finder"],["team","Open a team page",10,"team"],["res","Check Scrim Results",10,"scrim-results"],["srch","Use the search",10],["req","Send a scrim request",25],["rep","Report a scrim result",30]];
+  var ACH_IC={owner:'<path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/>',town:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',ver:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',play:'<rect x="3" y="8" width="18" height="10" rx="5"/><path d="M8 11v4M6 13h4M16 12h.01M18 14h.01"/>',w1:'<path d="M4 4l10 10M20 4L10 14M3 17l4 4M21 17l-4 4M14 14l3 3M10 14l-3 3"/>',w10:'<circle cx="12" cy="9" r="5"/><path d="M9 13.5L7 21l5-3 5 3-2-7.5"/>',w50:'<path d="M8 4h8v5a4 4 0 01-8 0zM8 6H5a3 3 0 003 4M16 6h3a3 3 0 01-3 4M12 13v4M8 20h8M10 17h4"/>',kd:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="M12 12h.01"/>',str:'<path d="M12 3c1 4 5 5 5 10a5 5 0 01-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/>',l5:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',l10:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/><path d="M20 2v3M18.5 3.5h3"/>',prof:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6"/>'};
+  function achSvg(k){return '<svg class="aic" viewBox="0 0 24 24" aria-hidden="true">'+(ACH_IC[k]||ACH_IC.l5)+'</svg>'}
   var ACH=[
     ["owner","\uD83D\uDC51","Scrim Finder Owner","The owner of ScrimFinder.",function(c){return c.x.badge==="owner"}],
     ["town","\uD83D\uDEE1\uFE0F","Team Owner","Owns a registered team.",function(c){return c.teams.length>0}],
@@ -2271,9 +2274,9 @@ const claude={
   }
   function achHtml2(id,x){
     var l=achOf(id,x),n=l.filter(function(z){return z.on}).length;
-    return '<h3 style="margin:18px 0 8px">Achievements <span class="meta">'+n+' / '+l.length+'</span></h3><div class="achg">'+l.map(function(z){return '<div class="ach'+(z.on?'':' lock')+'"><span class="em">'+z.a[1]+'</span><b>'+z.a[2]+'</b><small>'+z.a[3]+'</small></div>'}).join("")+'</div>';
+    return '<h3 style="margin:18px 0 8px">Achievements <span class="meta">'+n+' / '+l.length+'</span></h3><div class="achg">'+l.map(function(z){return '<div class="ach'+(z.on?'':' lock')+'"><span class="em">'+achSvg(z.a[0])+'</span><b>'+z.a[2]+'</b><small>'+z.a[3]+'</small></div>'}).join("")+'</div>';
   }
-  function earnedEmoji(id,x){return achOf(id,x).filter(function(z){return z.on}).slice(0,4).map(function(z){return z.a[1]}).join("")}
+  function earnedEmoji(id,x){return achOf(id,x).filter(function(z){return z.on}).slice(0,4).map(function(z){return achSvg(z.a[0])}).join("")}
   var xpQ=Promise.resolve();
   function questDone(id){
     if(!ui.myId||!ui.xpReady||ui.myEmail===OWNER_EMAIL)return;
@@ -2331,9 +2334,22 @@ const claude={
       if(!ui.profLoaded){ui.profLoaded=true;var fb=document.getElementById("profFormBox"),me2=ui.myId;
         if(fb&&me2&&!fb.contains(document.activeElement))fb.innerHTML=profileForm(ui.profiles.find(function(x){return x.id===me2})||{})}},function(){profSub=null})}catch(e){profSub=null}
   }
+  ui.pg={};
+  function paginate(r){
+    if(r==='admin'||r==='my-scrims'||r==='support')return;
+    var lim=ui.pg[r]||40;
+    [].slice.call(app.querySelectorAll('.grid,.pend,.rtable tbody')).forEach(function(c){
+      var ch=[].slice.call(c.children);if(ch.length<=lim+10)return;
+      ch.slice(lim).forEach(function(x){x.setAttribute('data-pgh','1')});
+      var host=c.tagName==='TBODY'?(c.closest('table').parentNode):c.parentNode,ref=c.tagName==='TBODY'?c.closest('table'):c;
+      var d=document.createElement('div');d.className='acts';d.style.cssText='justify-content:center;margin:12px 0';
+      d.innerHTML='<button class="btn ghost" data-act="more" type="button">Show more <span>('+(ch.length-lim)+')</span></button>';
+      host.insertBefore(d,ref.nextSibling);
+    });
+  }
   function liveAfterRender(r){
-    questRoute(r);
-    startPub();if(r==="profiles"||r==="profile"||r==="report"||(r==="admin"&&ui.unlocked))startProfiles();
+    questRoute(r);paginate(r);
+    startPub();if(r==="profiles"||r==="profile"||r==="report"||(r==="team"&&ui.myId)||(r==="admin"&&ui.unlocked))startProfiles();
     startLive();
     if(!ui.myId)return;
     if(r==="my-scrims"){markRead()}
@@ -2356,7 +2372,7 @@ const claude={
     var allO=ui.lfs.filter(function(l){return l.uid!==ui.myId}),others=lfFilter(allO);
     return (mine?'<div class="panel"><h3>Your listing</h3>'+teamLine(mine)+'<div class="meta">Times are Paris time</div><div class="acts"><button class="btn danger sm" data-act="rmlist" type="button">Remove listing</button></div></div>'
       :'<p class="note">You can see every team that is looking for a scrim. Press <b>Match</b> on one: you will be asked for your team details once, then the request is sent.</p>')+
-      '<h3 style="margin:18px 0 10px">Teams looking for a scrim ('+others.length+')</h3>'+
+      suggestHtml(others)+'<h3 style="margin:18px 0 10px">Teams looking for a scrim ('+others.length+')</h3>'+
       (others.length?'<div class="grid">'+others.map(function(l){
         var busy=ui.matches.some(function(m){return (m.status==="pending"||m.status==="accepted")&&((m.fromUid===ui.myId&&m.toUid===l.uid)||(m.fromUid===l.uid&&m.toUid===ui.myId))});
         var tm=teamByTag(l.tag);return '<article class="card">'+teamLine(l)+'<div class="meta">'+(tm?tierBadge(tm.tier)+' <a href="'+teamHref(tm)+'">Team page</a> · ':'')+'Paris time</div><button class="btn" data-act="match" data-id="'+esc(l.uid)+'" type="button"'+(busy?' disabled':'')+'>'+(busy?'Requested':'Match')+'</button></article>'}).join("")+'</div>':'<div class="empty">No other teams are searching right now.</div>');
@@ -2374,7 +2390,7 @@ const claude={
     var act=M.filter(function(m){return (m.fromUid===me||m.toUid===me)&&(m.status==="accepted"||m.status==="closed")}).sort(byNew);
     var nt=ui.notifs.slice().sort(byNew).slice(0,6);
     var cw=(ui.confIn||[]).filter(function(c){return !c.vote}).sort(byNew);
-    var h=alertPanel()+(cw.length?'<div class="panel"><h3>Results waiting for your confirmation ('+cw.length+')</h3><div class="pend">'+cw.map(function(c){return '<div class="pitem"><div><b>'+esc(c.winTag)+'</b> beat <b>'+esc(c.loseTag)+'</b> '+esc(c.score)+'<div class="meta">'+fmtDate(c.at)+'</div></div><div class="acts"><button class="btn sm" type="button" data-act="confok" data-id="'+esc(c.id)+'">Confirm</button><button class="btn danger sm" type="button" data-act="confno" data-id="'+esc(c.id)+'">Dispute</button></div></div>'}).join("")+'</div><p class="note">A confirmed result is approved faster. A disputed one is checked closely by the admins.</p></div>':'')+'<div class="panel"><h3>Notifications</h3>'+(nt.length?'<div class="pend">'+nt.map(function(n){return '<div class="pitem"><div>'+esc(n.text)+'<div class="meta">'+fmtDate(n.createdAt)+'</div></div></div>'}).join("")+'</div>':'<div class="empty">No notifications.</div>')+'</div>';
+    var h=alertPanel()+upcomingHtml()+(cw.length?'<div class="panel"><h3>Results waiting for your confirmation ('+cw.length+')</h3><div class="pend">'+cw.map(function(c){return '<div class="pitem"><div><b>'+esc(c.winTag)+'</b> beat <b>'+esc(c.loseTag)+'</b> '+esc(c.score)+'<div class="meta">'+fmtDate(c.at)+'</div></div><div class="acts"><button class="btn sm" type="button" data-act="confok" data-id="'+esc(c.id)+'">Confirm</button><button class="btn danger sm" type="button" data-act="confno" data-id="'+esc(c.id)+'">Dispute</button></div></div>'}).join("")+'</div><p class="note">A confirmed result is approved faster. A disputed one is checked closely by the admins.</p></div>':'')+'<div class="panel"><h3>Notifications</h3>'+(nt.length?'<div class="pend">'+nt.map(function(n){return '<div class="pitem"><div>'+esc(n.text)+'<div class="meta">'+fmtDate(n.createdAt)+'</div></div></div>'}).join("")+'</div>':'<div class="empty">No notifications.</div>')+'</div>';
     h+='<div class="panel"><h3>Scrim requests for you ('+inc.length+')</h3>'+(inc.length?'<div class="pend">'+inc.map(function(m){return '<div class="pitem"><div>'+teamLine(m.from)+'<div class="meta">wants to scrim with you · Paris time</div></div><div class="acts"><button class="btn sm" data-act="accept" data-id="'+esc(m.id)+'" type="button">Accept</button><button class="btn danger sm" data-act="reject" data-id="'+esc(m.id)+'" type="button">Reject</button></div></div>'}).join("")+'</div>':'<div class="empty">No pending requests.</div>')+'</div>';
     h+='<div class="panel"><h3>Requests you sent</h3>'+(out.length?'<div class="pend">'+out.map(function(m){return '<div class="pitem"><div>'+teamLine(m.to)+'<div class="meta">'+(m.status==="rejected"?'Rejected':'Waiting for an answer')+'</div></div>'+(m.status==="rejected"?'<div class="acts"><button class="btn ghost sm" data-act="mdismiss" data-id="'+esc(m.id)+'" type="button">Dismiss</button></div>':'')+'</div>'}).join("")+'</div>':'<div class="empty">Nothing sent.</div>')+'</div>';
     h+='<div class="panel"><h3>Matched scrims</h3>'+(act.length?'<div class="pend">'+act.map(function(m){var o=m.fromUid===me?m.to:m.from;return '<div class="pitem"><div>'+teamLine(o)+'<div class="meta">'+(m.status==="closed"?'Closed - scrim registered':'Match found')+'</div></div><div class="acts"><button class="btn sm" data-act="chatopen" data-id="'+esc(m.id)+'" type="button">Open chat</button></div></div>'}).join("")+'</div>':'<div class="empty">No matched scrims yet.</div>')+'</div>';
@@ -2392,6 +2408,67 @@ const claude={
     var l=ui.matches.filter(function(m){return m.status==="accepted"||m.status==="closed"}).sort(byNew);
     if(!l.length)return '<div class="empty">No matched scrims yet.</div>';
     return '<div class="pend">'+l.map(function(m){return '<div class="pitem"><div><b>['+esc(m.from.tag)+']</b> vs <b>['+esc(m.to.tag)+']</b><div class="meta">'+esc(m.from.nick)+' &amp; '+esc(m.to.nick)+' · '+(m.status==="closed"?'Closed':(m.agreeFrom&&m.agreeTo?'Agreed':'Open'))+'</div></div><div class="acts"><button class="btn sm" data-act="achat" data-id="'+esc(m.id)+'" type="button">View chat</button>'+'<button class="btn danger sm" data-act="mdel" data-id="'+esc(m.id)+'" type="button">Delete</button>'+(m.status==="accepted"?'<button class="btn ghost sm" data-act="aclose" data-id="'+esc(m.id)+'" type="button">Close</button>':'')+'</div></div>'}).join("")+'</div>';
+  }
+
+  /* ---------- Team managers (roles/{teamId}: staff list). Owner adds up to 4; they can edit availability and send roster players ---------- */
+  ui.roles={};
+  function isStaff(teamId,uid){var r=ui.roles&&ui.roles[teamId];return !!(uid&&r&&(r.uids||[]).indexOf(uid)>-1)}
+  function canManage(t){return !!(ui.myId&&t&&(t.ownerId===ui.myId||isStaff(t.id,ui.myId)))}
+  function staffHtml(t){
+    var r=ui.roles&&ui.roles[t.id],l=(r&&r.staff)||[],own=!!(ui.myId&&t.ownerId===ui.myId);
+    if(!l.length&&!own)return "";
+    var h='<div class="panel"><h3>Team managers</h3>';
+    h+=l.length?'<div class="pend">'+l.map(function(u){return '<div class="pitem"><div><b>'+esc(u.name||"Player")+'</b> <span class="meta">Manager</span></div>'+(own?'<div class="acts"><button class="btn danger sm" data-act="staffdel" data-id="'+esc(t.id)+'" data-uid="'+esc(u.uid)+'" type="button">Remove</button></div>':'')+'</div>'}).join("")+'</div>':'<div class="empty">No managers yet.</div>';
+    if(own&&l.length<4){
+      var opts=(ui.profiles||[]).filter(function(p){return p.id!==ui.myId&&!l.some(function(u){return u.uid===p.id})}).sort(function(a,b){return String(a.name||"").localeCompare(String(b.name||""))}).map(function(p){return '<option value="'+esc(p.id)+'">'+esc(p.name||"Player")+'</option>'}).join("");
+      h+='<div class="acts" style="margin-top:10px"><select id="staffSel" aria-label="Choose a profile"><option value="">Choose a profile</option>'+opts+'</select><button class="btn sm" data-act="staffadd" data-id="'+esc(t.id)+'" type="button">Add manager</button></div>';
+    }
+    return h+'<p class="note">Managers can edit availability and send roster players. Only the owner can add or remove them. The person needs a profile on the site.</p></div>';
+  }
+  async function saveStaff(id,l){
+    try{var db=await dbp();await db.collection("roles").doc(id).set({staff:l,uids:l.map(function(u){return u.uid}),by:ui.myId,at:Date.now()});toast("Managers saved");return true}
+    catch(e){toast("Could not save managers",true);return false}
+  }
+
+  /* ---------- Scrim time, calendar file, reminders ---------- */
+  function whenText(ts){try{return new Date(ts).toLocaleString(uloc(),{dateStyle:"medium",timeStyle:"short"})}catch(e){return new Date(ts).toLocaleString()}}
+  function whenBox(m){
+    var w=+m.when||0;
+    return '<div class="bar-note"><span>'+(w?'Scrim time: <b>'+esc(whenText(w))+'</b>':'No scrim time set yet.')+'</span><input type="datetime-local" id="whenIn" aria-label="Scrim time (your local time)"><button class="btn sm" data-act="setwhen" data-id="'+esc(m.id)+'" type="button">Set time</button>'+(w?'<button class="btn ghost sm" data-act="ics" data-id="'+esc(m.id)+'" type="button">Add to calendar</button>':'')+'</div>';
+  }
+  function upcomingList(){var me=ui.myId,n=Date.now()-36e5;return ui.matches.filter(function(m){return me&&(m.fromUid===me||m.toUid===me)&&m.status==="accepted"&&+m.when>n}).sort(function(a,b){return a.when-b.when})}
+  function upcomingHtml(){
+    var l=upcomingList();if(!l.length)return "";
+    return '<div class="panel"><h3>Upcoming scrims</h3><div class="pend">'+l.map(function(m){var o=m.fromUid===ui.myId?m.to:m.from;
+      return '<div class="pitem"><div>'+teamLine(o)+'<div class="meta">'+esc(whenText(m.when))+'</div></div><div class="acts"><button class="btn ghost sm" data-act="ics" data-id="'+esc(m.id)+'" type="button">Add to calendar</button></div></div>'}).join("")+'</div></div>';
+  }
+  function icsFor(m){
+    var mine=m.fromUid===ui.myId?m.from:m.to,o=m.fromUid===ui.myId?m.to:m.from,st=+m.when,en=st+36e5;
+    function f(t){return new Date(t).toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"")}
+    function c(x){return String(x||"").replace(/[^A-Za-z0-9 ]/g,"").slice(0,10)}
+    return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//ScrimFinder//EN","BEGIN:VEVENT","UID:"+String(m.id).replace(/[^A-Za-z0-9]/g,"")+"@scrimfinder","DTSTAMP:"+f(Date.now()),"DTSTART:"+f(st),"DTEND:"+f(en),
+      "SUMMARY:Scrim "+c(mine.tag)+" vs "+c(o.tag),"DESCRIPTION:Scrim arranged on ScrimFinder","BEGIN:VALARM","TRIGGER:-PT30M","ACTION:DISPLAY","DESCRIPTION:Scrim in 30 minutes","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
+  }
+  function remindTick(){
+    if(!ui.myId)return;var now=Date.now();
+    upcomingList().forEach(function(m){var d=m.when-now;if(d<=0||d>18e5)return;
+      var k="sf-rem-"+m.id+"-"+m.when,seen=false;try{seen=localStorage.getItem(k)}catch(e){}if(seen)return;try{localStorage.setItem(k,"1")}catch(e){}
+      var o=m.fromUid===ui.myId?m.to:m.from,msg="Scrim vs ["+o.tag+"] starts in "+Math.max(1,Math.round(d/6e4))+" minutes.";
+      toast(msg);bn(msg)});
+  }
+  setInterval(remindTick,60000);setTimeout(remindTick,8000);
+
+  /* ---------- Suggested opponents: shared free times and similar points ---------- */
+  function suggestHtml(others){
+    var my=myTeams().filter(function(t){return t.verified})[0];if(!my)return "";
+    var ma=availSet(my.id),sc=[];
+    others.forEach(function(l){var tm=teamByTag(l.tag);if(!tm||!tm.verified||tm.id===my.id)return;
+      var oa=availSet(tm.id),ov=ma.filter(function(k){return oa.indexOf(k)>-1}).length,df=Math.abs((+tm.points||0)-(+my.points||0)),sco=ov*3+Math.max(0,6-df/30)+(tm.tier&&tm.tier===my.tier?2:0);
+      sc.push({l:l,tm:tm,ov:ov,df:df,sco:sco})});
+    sc=sc.sort(function(a,b){return b.sco-a.sco}).slice(0,3);if(!sc.length)return "";
+    return '<h3 style="margin:18px 0 10px">Suggested opponents</h3><div class="grid">'+sc.map(function(x){var l=x.l,tm=x.tm,
+      busy=ui.matches.some(function(m){return (m.status==="pending"||m.status==="accepted")&&((m.fromUid===ui.myId&&m.toUid===l.uid)||(m.fromUid===l.uid&&m.toUid===ui.myId))});
+      return '<article class="card">'+teamLine(l)+'<div class="meta">'+tierBadge(tm.tier)+' <a href="'+teamHref(tm)+'">Team page</a></div><div class="meta">'+(x.ov?x.ov+' shared free slots · ':'')+(+tm.points||0)+' pts</div><button class="btn" data-act="match" data-id="'+esc(l.uid)+'" type="button"'+(busy?' disabled':'')+'>'+(busy?'Requested':'Match')+'</button></article>'}).join("")+'</div>';
   }
   function seedPanel(){return '<div class="panel"><h3>Starter data</h3><p class="note">Imports the teams and players from data/state.json into the database (same ids are overwritten).</p><button class="btn" data-act="seed" type="button">Import starter data</button></div>'}
   function resetPanel(){return '<div class="panel"><h3>Reset records</h3><p class="note">Sets every team\'s wins, losses, played and points to 0 and clears the Scrim Results list.</p><button class="btn danger" id="resetBtn" type="button">Reset all records</button></div>'}
@@ -2450,6 +2527,7 @@ const claude={
     }else{
       h='<div class="bar-note'+(c.closed?' closed':'')+'">'+(c.closed?'This ticket is closed.':'Only you and the admins see this conversation on the site.')+'</div>';
     }
+    if(c.m&&!c.closed&&!ui.chatRef.admin)h+=whenBox(c.m);
     f.innerHTML=h;
     if(form)form.hidden=!!(c.readOnly||c.closed);
   }
@@ -2593,7 +2671,7 @@ const claude={
   var ADAYS=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],ASLOTS=[["m","Morning","06:00-12:00"],["a","Afternoon","12:00-18:00"],["e","Evening","18:00-24:00"],["n","Night","00:00-06:00"]];
   function availSet(id){var a=ui.avail&&ui.avail[id];return a&&a.slots&&a.slots.length?a.slots:[]}
   function availHtml(t,id){
-    var mine=t.ownerId&&t.ownerId===ui.myId,mt=ui.myId&&state.teams.find(function(x){return x.ownerId===ui.myId&&x.id!==id}),on=availSet(id),my=mt?availSet(mt.id):[];
+    var mine=canManage(t),mt=ui.myId&&state.teams.find(function(x){return x.ownerId===ui.myId&&x.id!==id}),on=availSet(id),my=mt?availSet(mt.id):[];
     if(!on.length&&!mine)return "";
     var h='<div class="panel"><h3>Availability</h3>'+(mine?'<form id="availForm">':'')+'<div style="overflow-x:auto"><table class="avt"><thead><tr><th></th>'+ADAYS.map(function(d){return '<th>'+d+'</th>'}).join("")+'</tr></thead><tbody>';
     ASLOTS.forEach(function(sl){
@@ -2622,7 +2700,7 @@ const claude={
       '<div class="rec"><span>Wins <b>'+(+t.wins||0)+'</b></span><span>Losses <b>'+(+t.losses||0)+'</b></span><span>Win rate <b>'+wr+'%</b></span><span>Points <b>'+(+t.points||0)+'</b></span></div>'+
       (t.ownerNick?'<div class="meta">Owner: '+(t.ownerId?'<a href="#profile/'+encodeURIComponent(t.ownerId)+'">'+esc(t.ownerNick)+'</a>':esc(t.ownerNick))+'</div>':'')+seasonBadges(id)+achHtml(t)+vTag(t)+
       teamExtras(t)+'<div class="acts" style="margin-top:12px"><button type="button" class="btn ghost sm" data-act="share">Copy link</button><button type="button" class="btn ghost sm" data-act="tcard" data-id="'+esc(id)+'">Download card</button><a class="btn ghost sm" href="#compare/'+encodeURIComponent(id)+'">Compare</a></div>'+(ui.myId?'<div class="acts" style="margin-top:12px"><a class="btn ghost sm" href="#report/team/'+encodeURIComponent(id)+'">Report this team</a></div>':'')+'</article>'+
-      penaltiesHtml(t)+availHtml(t,id)+'<div class="panel"><h3>Points trend</h3>'+spark(series)+'<p class="note">Built from approved scrim results.</p></div>'+
+      penaltiesHtml(t)+availHtml(t,id)+staffHtml(t)+'<div class="panel"><h3>Points trend</h3>'+spark(series)+'<p class="note">Built from approved scrim results.</p></div>'+
       '<div class="panel"><h3>Roster ('+pl.length+')</h3>'+(pl.length?'<div class="pend">'+pl.map(function(p){return '<div class="pitem"><div><b>'+esc(p.name)+'</b>'+(p.sub?' <span class="meta">Substitute</span>':'')+'<div class="meta">'+(p.role?esc(p.role):'')+(p.gameId?' · ID '+esc(p.gameId):'')+'</div></div>'+tierBadge(p.tier)+'</div>'}).join("")+'</div>':'<div class="empty">No players on this team yet.</div>')+'</div>'+
       '<div class="panel"><h3>Recent scrims</h3>'+(sc.length?'<div class="pend">'+sc.slice().reverse().slice(0,8).map(function(x){return resultRow(x,id)}).join("")+'</div>':'<div class="empty">No approved scrims yet.</div>')+'</div>'+teamInsightsHtml(t,id,sc);
   }
@@ -2650,7 +2728,7 @@ const claude={
       return '<div class="res"><span>vs <b>'+(ot?'<a href="'+teamHref(ot)+'">'+esc(k)+'</a>':esc(k))+'</b></span><span class="meta"><b class="'+(q.w>=q.l?'w':'l')+'">'+q.w+'W</b> / '+q.l+'L</span></div>'}).join("")+'</div></div>';
     var tm=(ui.board||[]).filter(function(x){return x.kind==="tmatch"&&(x.winTag===t.tag||x.loseTag===t.tag)}).sort(function(a,b){return (b.date||0)-(a.date||0)}).slice(0,5);
     if(tm.length)h+='<div class="panel"><h3>Tournament matches</h3><div class="pend">'+tm.map(function(x){var won=x.winTag===t.tag;
-      return '<div class="res"><span>\uD83C\uDFC6 <b>'+esc(x.tournament)+'</b> · <b class="'+(won?'w':'l')+'">'+(won?'WIN':'LOSS')+'</b> '+esc(x.score)+' vs '+esc(won?x.loseTag:x.winTag)+'</span><span class="meta">'+fmtDate(x.date)+'</span></div>'}).join("")+'</div></div>';
+      return '<div class="res"><span>'+achSvg("w50")+' <b>'+esc(x.tournament)+'</b> · <b class="'+(won?'w':'l')+'">'+(won?'WIN':'LOSS')+'</b> '+esc(x.score)+' vs '+esc(won?x.loseTag:x.winTag)+'</span><span class="meta">'+fmtDate(x.date)+'</span></div>'}).join("")+'</div></div>';
     return h;
   }
   function homeExtraHtml(){
@@ -2726,7 +2804,8 @@ const claude={
   async function startPub(){
     if(pubSub)return;pubSub=true;
     try{var db=await dbp(),noop=function(){};
-      db.collection("avail").onSnapshot(function(s){ui.avail={};readSnap(s).forEach(function(a){ui.avail[a.id]=a});if(route()=="team")softRerender()},noop);
+      db.collection("avail").onSnapshot(function(s){ui.avail={};readSnap(s).forEach(function(a){ui.avail[a.id]=a});if(route()=="team"||route()=="scrim-finder")softRerender()},noop);
+      db.collection("roles").onSnapshot(function(s){ui.roles={};readSnap(s).forEach(function(a){ui.roles[a.id]=a});var r=route();if(r==="team"||r==="register"||r==="add-player")softRerender()},noop);
       db.collection("events").onSnapshot(function(s){ui.events=readSnap(s);paintPub()},noop);
       db.collection("recruits").onSnapshot(function(s){ui.recruits=readSnap(s);paintPub()},noop);
       db.collection("sponsors").onSnapshot(function(s){ui.sponsors=readSnap(s);paintPub()},noop);
@@ -2815,7 +2894,7 @@ const claude={
   function seasonChampionsHtml(){
     var c=seasonChampions();if(!c.length)return '';
     return '<div class="panel"><h3>Season champions</h3><div class="pend">'+c.map(function(x){var t=teamById(x.top.id);
-      return '<a class="lrow" href="'+teamHref(t)+'">'+teamMark(t)+'<div><b>&#127942; '+esc(t.name)+'</b> <span class="meta">['+esc(t.tag)+']</span><div class="meta">'+esc(seasonLabel(x.key))+' &middot; '+x.top.pts+' points &middot; '+x.top.w+'W '+x.top.l+'L</div></div></a>'}).join("")+'</div></div>';
+      return '<a class="lrow" href="'+teamHref(t)+'">'+teamMark(t)+'<div><b>'+achSvg("w50")+' '+esc(t.name)+'</b> <span class="meta">['+esc(t.tag)+']</span><div class="meta">'+esc(seasonLabel(x.key))+' &middot; '+x.top.pts+' points &middot; '+x.top.w+'W '+x.top.l+'L</div></div></a>'}).join("")+'</div></div>';
   }
   function rankSeasonHtml(tabs,key){
     var st=seasonStandings(key),cs=seasonKey(Date.now());
@@ -2832,7 +2911,7 @@ const claude={
   }
   function seasonBadges(id){
     var c=seasonChampions().filter(function(x){return x.top.id===id});
-    return c.length?'<div class="rec">'+c.map(function(x){return '<span>&#127942; Season champion <b>'+esc(seasonLabel(x.key))+'</b></span>'}).join("")+'</div>':'';
+    return c.length?'<div class="rec">'+c.map(function(x){return '<span>'+achSvg("w50")+' Season champion <b>'+esc(seasonLabel(x.key))+'</b></span>'}).join("")+'</div>':'';
   }
 
   /* ---------- Discord notifications (sent from an admin browser) ---------- */
@@ -3129,7 +3208,9 @@ const claude={
   function stars(n){var r=Math.round(n),o="";for(var i=1;i<=5;i++)o+=i<=r?"★":"☆";return o}
   function teamExtras(t){
     var h="",r=ratingOf(t.id);
-    if(r)h+='<div class="meta" title="Average rating from opponents">Sportsmanship <b style="color:var(--gold)">'+stars(r.avg)+'</b> '+r.avg.toFixed(1)+' ('+r.n+')</div>';
+    if(r){h+='<div class="meta" title="Average rating from opponents">Sportsmanship <b style="color:var(--gold)">'+stars(r.avg)+'</b> '+r.avg.toFixed(1)+' ('+r.n+')</div>';
+      var fl=ui.ratings.filter(function(z){return z.targetTeamId===t.id&&z.fp>=1&&z.fp<=5&&z.cm>=1&&z.cm<=5});
+      if(fl.length){var fs=0,cs=0;fl.forEach(function(z){fs+=+z.fp;cs+=+z.cm});h+='<div class="meta">Fair play <b>'+(fs/fl.length).toFixed(1)+'</b> · Communication <b>'+(cs/fl.length).toFixed(1)+'</b> ('+fl.length+')</div>'}}
     var b='<button class="btn ghost sm" data-act="share" data-id="'+esc(t.id)+'" type="button">Share</button>';
     if(ui.myId){
       b=(followed(t.id)?'<button class="btn sm" data-act="unfollow" data-id="'+esc(t.id)+'" type="button">Following &#10003;</button>':'<button class="btn ghost sm" data-act="follow" data-id="'+esc(t.id)+'" type="button">Follow</button>')+' '+b;
@@ -3176,7 +3257,7 @@ const claude={
     var done=ui.ratings.find(function(r){return r.id===x.id+"_"+ui.myId});
     var tt=teamById(target);
     if(done)return '<div class="meta">You rated ['+esc(tt.tag)+'] <b style="color:var(--gold)">'+stars(done.stars)+'</b></div>';
-    return '<div class="acts"><select data-rsel="'+esc(x.id)+'" aria-label="Rate opponent"><option value="5">5 &#9733; Great</option><option value="4">4 &#9733;</option><option value="3">3 &#9733;</option><option value="2">2 &#9733;</option><option value="1">1 &#9733; Bad</option></select><button class="btn ghost sm" data-act="rate" data-id="'+esc(x.id)+'" data-target="'+esc(target)+'" type="button">Rate ['+esc(tt.tag)+']</button></div>';
+    return '<div class="acts"><select data-rsel="'+esc(x.id)+'" aria-label="Rate opponent"><option value="5">5 &#9733; Great</option><option value="4">4 &#9733;</option><option value="3">3 &#9733;</option><option value="2">2 &#9733;</option><option value="1">1 &#9733; Bad</option></select><label class="meta">Fair play <select data-fsel="'+esc(x.id)+'" aria-label="Fair play">'+[5,4,3,2,1].map(function(n){return '<option value="'+n+'">'+n+'</option>'}).join("")+'</select></label><label class="meta">Communication <select data-csel="'+esc(x.id)+'" aria-label="Communication">'+[5,4,3,2,1].map(function(n){return '<option value="'+n+'">'+n+'</option>'}).join("")+'</select></label><button class="btn ghost sm" data-act="rate" data-id="'+esc(x.id)+'" data-target="'+esc(target)+'" type="button">Rate ['+esc(tt.tag)+']</button></div>';
   }
   function discordInvite(u){u=String(u||'').trim();return /^https:\/\/(discord\.gg|discord\.com\/invite|discordapp\.com\/invite)\/[A-Za-z0-9-]{2,40}\/?$/.test(u)?u:''}
   var carLast=0;
@@ -3632,6 +3713,27 @@ const claude={
     },
     confok:async function(id){try{var db=await dbp();await db.collection("confirmations").doc(id).update({vote:"ok",votedAt:Date.now()});var c=(ui.confIn||[]).find(function(z){return z.id===id});if(c)note(c.fromUid,"Your opponent confirmed the result "+c.winTag+" "+c.score+".");toast("Result confirmed")}catch(e){toast("Could not confirm")}},
     confno:async function(id){if(!confirm("Dispute this result? The admins will check it."))return;try{var db=await dbp();await db.collection("confirmations").doc(id).update({vote:"dispute",votedAt:Date.now()});var c=(ui.confIn||[]).find(function(z){return z.id===id});if(c)note(c.fromUid,"Your opponent disputed the result "+c.winTag+" "+c.score+". The admins will check it.");toast("Result disputed")}catch(e){toast("Could not dispute")}},
+    staffadd:async function(id){
+      var t=teamById(id);if(!t||t.ownerId!==ui.myId)return;var sel=document.getElementById("staffSel"),uid=sel&&sel.value;if(!uid)return;
+      var p=ui.profiles.find(function(x){return x.id===uid}),r=ui.roles[id]||{},l=(r.staff||[]).slice();
+      if(l.length>=4||l.some(function(u){return u.uid===uid}))return;
+      l.push({uid:uid,name:String(p&&p.name||"Player").slice(0,30)});
+      if(await saveStaff(id,l))note(uid,"You were added as a manager of ["+t.tag+"]. You can edit its availability and send roster players.");
+    },
+    staffdel:async function(id,b){
+      var t=teamById(id);if(!t||t.ownerId!==ui.myId)return;var uid=b&&b.dataset.uid,r=ui.roles[id]||{};
+      await saveStaff(id,(r.staff||[]).filter(function(u){return u.uid!==uid}));
+    },
+    setwhen:async function(id){
+      var m=ui.matches.find(function(x){return x.id===id});if(!m)return;var inp=document.getElementById("whenIn"),ts=inp&&inp.value?new Date(inp.value).getTime():0;
+      if(!ts||ts<Date.now()||ts>Date.now()+60*864e5){toast("Pick a time in the next 60 days",true);return}
+      if(await upd("matches",id,{when:ts},"Could not set the time")){var other=m.fromUid===ui.myId?m.toUid:m.fromUid,tag=m.fromUid===ui.myId?m.from.tag:m.to.tag;note(other,"["+tag+"] set the scrim time: "+whenText(ts)+".");toast("Scrim time saved")}
+    },
+    ics:function(id){
+      var m=ui.matches.find(function(x){return x.id===id});if(!m||!(+m.when>0))return;
+      try{var a=document.createElement("a"),u=URL.createObjectURL(new Blob([icsFor(m)],{type:"text/calendar"}));a.href=u;a.download="scrim.ics";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000)}catch(e){toast("Could not create the calendar file",true)}
+    },
+    more:function(){var r=route();ui.pg[r]=(ui.pg[r]||40)+40;rerender()},
     ownerbadge:function(){toast("Scrim Finder Owner")},
     bkdl:function(){
       var d=new Date(),o={app:"scrimfinder-backup",version:1,createdAt:d.getTime(),teams:state.teams,players:state.players,scrims:state.scrims,blacklist:state.blacklist};
@@ -3852,7 +3954,7 @@ const claude={
       var en=ui.tentries.filter(function(e){return e.tid===t.id}),max=+t.max||16,started=!!(t.rounds&&Object.keys(t.rounds).length);
       var myIn=en.find(function(e){return mine.some(function(m){return m.id===e.teamId})});
       var canJoin=ui.myId&&mine.length&&!myIn&&!started&&en.length<max&&t.status!=="done";
-      var champ=t.champion?'<div class="chips"><span class="chip">&#127942; Champion: '+esc(t.champion)+'</span></div>':"";
+      var champ=t.champion?'<div class="chips"><span class="chip">'+achSvg("w50")+' Champion: '+esc(t.champion)+'</span></div>':"";
       return '<div class="panel"><div class="top"><div><h3>'+esc(t.name)+'</h3><div class="meta">'+esc(fmtWhen(t.at))+' (your local time) &middot; '+en.length+'/'+max+' teams</div></div></div>'+(t.desc?'<div class="bio">'+esc(t.desc)+'</div>':'')+champ+
         '<div class="acts" style="margin-top:10px">'+(canJoin?mine.map(function(m){return '<button class="btn sm" type="button" data-act="tjoin" data-id="'+esc(t.id)+'|'+esc(m.id)+'">Join with '+esc(m.name)+'</button>'}).join(""):"")+(myIn&&!started?'<button class="btn ghost sm" type="button" data-act="tleave" data-id="'+esc(myIn.id)+'">Leave tournament</button>':"")+
         (adm&&!started&&en.length>=2?'<button class="btn sm" type="button" data-act="tbuild" data-id="'+esc(t.id)+'">Generate bracket</button>':"")+(adm?'<button class="btn danger sm" type="button" data-act="tdel" data-id="'+esc(t.id)+'">Delete</button>':"")+'</div>'+
@@ -4033,7 +4135,9 @@ const claude={
     rate:async function(id,btn){
       var sel=document.querySelector('[data-rsel="'+id+'"]'),st=sel?+sel.value:0,target=btn&&btn.dataset.target;
       if(!(st>=1&&st<=5)||!target)return;
-      try{var db=await dbp();await db.collection("ratings").doc(id+"_"+ui.myId).set({scrimId:id,uid:ui.myId,targetTeamId:target,stars:st,at:Date.now()});toast("Thanks for rating")}catch(e){toast("Could not save your rating.",true)}
+      var fe=document.querySelector('[data-fsel="'+id+'"]'),ce=document.querySelector('[data-csel="'+id+'"]'),fp=fe?+fe.value:5,cm=ce?+ce.value:5;
+      if(!(fp>=1&&fp<=5))fp=5;if(!(cm>=1&&cm<=5))cm=5;
+      try{var db=await dbp();await db.collection("ratings").doc(id+"_"+ui.myId).set({scrimId:id,uid:ui.myId,targetTeamId:target,stars:st,fp:fp,cm:cm,at:Date.now()});toast("Thanks for rating")}catch(e){toast("Could not save your rating.",true)}
     },
     mgrseed:async function(id,b){
       if(!ui.unlocked)return;if(b&&!arm(b,b.textContent))return;
@@ -4359,7 +4463,7 @@ const claude={
     if(rf2)rf2.addEventListener("submit",async function(e){e.preventDefault();
       var f=new FormData(rf2),err=document.getElementById("rosterErr"),btn=document.getElementById("rosterBtn");
       var t=state.teams.find(function(x){return x.id===f.get("teamId")});
-      if(!t||!t.verified||t.ownerId!==ui.myId){err.textContent="Only the team owner can send the roster.";return}
+      if(!t||!t.verified||!canManage(t)){err.textContent="Only the team owner or a manager can send the roster.";return}
       var recs=[];
       for(var i=0;i<7;i++){
         var n=String(f.get("n"+i)||"").trim(),d=String(f.get("i"+i)||"").trim(),ro=String(f.get("r"+i)||"").trim();
@@ -4401,7 +4505,7 @@ const claude={
       af.addEventListener("submit",async function(e){e.preventDefault();
         var f=new FormData(af), err=document.getElementById("apErr"), btn=document.getElementById("apBtn");
         var t=state.teams.find(function(x){return x.id===f.get("teamId")});
-        if(!t||!t.verified||t.ownerId!==ui.myId){err.textContent="Only the team owner can add players.";return}
+        if(!t||!t.verified||!canManage(t)){err.textContent="Only the team owner or a manager can add players.";return}
         var rec={teamId:t.id,teamName:t.name,tag:t.tag,name:String(f.get("name")).trim().slice(0,30),gameId:String(f.get("gameId")).trim().slice(0,30),role:String(f.get("role")).trim().slice(0,20),ownerId:ui.myId,status:"pending",createdAt:Date.now()};
         if(!rec.name||!rec.gameId||!rec.role){err.textContent="Fill in all fields.";return}
         btn.disabled=true;err.textContent="";
@@ -4694,7 +4798,7 @@ const claude={
   })();
   document.addEventListener("submit",async function(e){
     var f=e.target;if(!f||f.id!=="availForm")return;e.preventDefault();
-    var id=decodeURIComponent((location.hash||"").slice(1).split("/")[1]||""),t=teamById(id);if(!t||t.ownerId!==ui.myId)return;
+    var id=decodeURIComponent((location.hash||"").slice(1).split("/")[1]||""),t=teamById(id);if(!t||!canManage(t))return;
     var sl=[].slice.call(f.querySelectorAll("input[name=av]:checked")).map(function(i){return i.value}).filter(function(v){return /^[0-6]-[maen]$/.test(v)});
     try{var db=await dbp();await db.collection("avail").doc(id).set({slots:sl,uid:ui.myId,at:Date.now()});toast("Availability saved")}catch(x){toast("Could not save availability")}
   });

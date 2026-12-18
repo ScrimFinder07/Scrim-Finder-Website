@@ -1155,7 +1155,31 @@ var D=[
 ["A confirmed result is approved faster. A disputed one is checked closely by the admins.","Onaylanan sonuç daha hızlı kabul edilir. İtiraz edilen sonucu adminler dikkatle inceler.","Подтверждённый результат одобряется быстрее. Оспоренный администраторы проверяют внимательно."],
 ["Opponent confirmed this result.","Rakip bu sonucu onayladı.","Соперник подтвердил этот результат."],
 ["Opponent DISPUTED this result.","Rakip bu sonuca İTİRAZ ETTİ.","Соперник ОСПОРИЛ этот результат."],
-["Waiting for the opponent to confirm.","Rakibin onayı bekleniyor.","Ожидается подтверждение соперника."]
+["Waiting for the opponent to confirm.","Rakibin onayı bekleniyor.","Ожидается подтверждение соперника."],
+["Team managers", "Takım yöneticileri", "Менеджеры команды"],
+["No managers yet.", "Henüz yönetici yok.", "Менеджеров пока нет."],
+["Manager", "Yönetici", "Менеджер"],
+["Remove", "Kaldır", "Удалить"],
+["Choose a profile", "Bir profil seç", "Выберите профиль"],
+["Add manager", "Yönetici ekle", "Добавить менеджера"],
+["Managers can edit availability and send roster players. Only the owner can add or remove them. The person needs a profile on the site.", "Yöneticiler müsaitliği düzenleyebilir ve kadro oyuncusu gönderebilir. Yöneticiyi sadece sahip ekleyip çıkarabilir. Kişinin sitede profili olmalı.", "Менеджеры могут менять доступность и отправлять игроков состава. Добавлять и удалять их может только владелец. У человека должен быть профиль на сайте."],
+["Upcoming scrims", "Yaklaşan scrimler", "Ближайшие скримы"],
+["Add to calendar", "Takvime ekle", "Добавить в календарь"],
+["Set time", "Saati kaydet", "Сохранить время"],
+["No scrim time set yet.", "Henüz scrim saati belirlenmedi.", "Время скрима пока не задано."],
+["Scrim time:", "Scrim saati:", "Время скрима:"],
+["Pick a time in the next 60 days", "Önümüzdeki 60 gün içinde bir saat seç", "Выберите время в ближайшие 60 дней"],
+["Could not set the time", "Saat kaydedilemedi", "Не удалось сохранить время"],
+["Scrim time saved", "Scrim saati kaydedildi", "Время скрима сохранено"],
+["Managers saved", "Yöneticiler kaydedildi", "Менеджеры сохранены"],
+["Could not save managers", "Yöneticiler kaydedilemedi", "Не удалось сохранить менеджеров"],
+["Could not create the calendar file", "Takvim dosyası oluşturulamadı", "Не удалось создать файл календаря"],
+["Fair play", "Adil oyun", "Честная игра"],
+["Communication", "İletişim", "Общение"],
+["Show more", "Daha fazla göster", "Показать ещё"],
+["Suggested opponents", "Önerilen rakipler", "Рекомендуемые соперники"],
+["Only the team owner or a manager can send the roster.", "Kadroyu sadece takım sahibi veya yönetici gönderebilir.", "Состав может отправить только владелец или менеджер команды."],
+["Only the team owner or a manager can add players.", "Oyuncuyu sadece takım sahibi veya yönetici ekleyebilir.", "Добавлять игроков может только владелец или менеджер команды."]
 ];
 var MON=[["January","Ocak","Январь"],["February","Şubat","Февраль"],["March","Mart","Март"],["April","Nisan","Апрель"],["May","Mayıs","Май"],["June","Haziran","Июнь"],["July","Temmuz","Июль"],["August","Ağustos","Август"],["September","Eylül","Сентябрь"],["October","Ekim","Октябрь"],["November","Kasım","Ноябрь"],["December","Aralık","Декабрь"]];
 function F(f){return f;}
