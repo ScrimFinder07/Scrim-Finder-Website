@@ -1441,7 +1441,7 @@ const claude={
         '<label>Team tag<input name="tag" required maxlength="5" placeholder="e.g. NVA" autocomplete="off"></label>'+
         '<label>Team name<input name="name" required maxlength="40" placeholder="e.g. Nova Esports" autocomplete="off"></label>'+
         '<label>Country<input name="country" required maxlength="40" placeholder="e.g. Turkey" autocomplete="country-name" list="countryList"></label><datalist id="countryList">'+countryNames.map(function(n){return '<option value="'+esc(n)+'">'}).join("")+'</datalist>'+
-        '<label>Team logo (PNG, optional)<input type="file" name="logoFile" id="logoFile" accept="image/png"></label><img loading="lazy" decoding="async" id="logoPrev" class="logo-img" alt="Logo preview" hidden></div>'+
+        '<label>Team logo (PNG, optional)<input type="file" name="logoFile" id="logoFile" accept="image/png"></label><img id="logoPrev" class="logo-img" alt="Logo preview" hidden></div>'+
         '<p class="note">An admin will review your team, verify it and assign its tier. You will be the team owner and the only person who can add players to it.</p>'+
         '<p class="err" id="regErr" role="alert"></p>'+(ui.sent?'<p class="ok" role="status">Registration sent. An admin will review it soon.</p>':'')+
         '<button class="btn" type="submit" id="regBtn">Submit registration</button></form>';
@@ -1496,7 +1496,7 @@ const claude={
         '<label>Winning team tag<input name="winTag" required maxlength="5" list="tagList" placeholder="e.g. NVA" autocomplete="off"></label>'+
         '<label>Losing team tag (optional)<input name="loseTag" maxlength="5" list="tagList" placeholder="e.g. KZY" autocomplete="off"></label>'+
         '<label>Score<input name="score" required maxlength="9" placeholder="e.g. 13-7" autocomplete="off"></label>'+
-        '<label>Screenshot (SS)<input type="file" name="shotFile" id="shotFile" accept="image/png,image/jpeg,image/webp" required></label><img loading="lazy" decoding="async" id="shotPrev" class="shot" alt="Screenshot preview" hidden><p class="note" id="ocrStat" role="status"></p></div>'+
+        '<label>Screenshot (SS)<input type="file" name="shotFile" id="shotFile" accept="image/png,image/jpeg,image/webp" required></label><img id="shotPrev" class="shot" alt="Screenshot preview" hidden><p class="note" id="ocrStat" role="status"></p></div>'+
         '<datalist id="tagList">'+tags+'</datalist>'+
         '<p class="note">An admin will check the screenshot and approve the result. Approved results update both teams\' wins, losses and played matches.</p>'+
         '<p class="err" id="scrimErr" role="alert"></p>'+(ui.sentS?'<p class="ok" role="status">Scrim result sent. An admin will review it soon.</p>':'')+
@@ -1624,7 +1624,7 @@ const claude={
     if(ui.pendingState==="loading")return '<p class="note">Loading registrations…</p>';
     if(!ui.pending.length)return '<div class="empty">No pending registrations.</div>';
     return bulkBar("t")+'<div class="pend">'+ui.pending.map(function(r){
-      return '<div class="pitem"><input type="checkbox" class="bk" data-bk="'+esc(r.id)+'" aria-label="Select">'+(validPng(r.logo)?'<img loading="lazy" decoding="async" class="logo-img" src="'+r.logo+'" alt="Logo">':'')+'<div><b>'+esc(r.name)+'</b> <span class="meta">['+esc(r.tag)+'] · '+esc(r.country)+'</span><div class="meta">Registered by '+esc(r.ownerNick||"unknown")+'</div></div>'+
+      return '<div class="pitem"><input type="checkbox" class="bk" data-bk="'+esc(r.id)+'" aria-label="Select">'+(validPng(r.logo)?'<img class="logo-img" src="'+r.logo+'" alt="Logo">':'')+'<div><b>'+esc(r.name)+'</b> <span class="meta">['+esc(r.tag)+'] · '+esc(r.country)+'</span><div class="meta">Registered by '+esc(r.ownerNick||"unknown")+'</div></div>'+
         '<div class="acts"><select data-ptierpick="'+esc(r.id)+'" aria-label="Tier for '+esc(r.name)+'">'+tierOpts("Tierless",TEAM_TIERS)+'</select>'+
         '<button class="btn sm" data-verify="'+esc(r.id)+'" type="button">Verify</button>'+reasonSel(r.id)+
         '<button class="btn danger sm" data-reject="'+esc(r.id)+'" type="button">Reject</button></div></div>'}).join("")+'</div>';
@@ -1759,7 +1759,7 @@ const claude={
       warn+=cf?(cf.vote==="ok"?'<div class="meta"><b style="color:var(--good)">Opponent confirmed this result.</b></div>':(cf.vote==="dispute"?'<div class="err">Opponent DISPUTED this result.</div>':'<div class="meta">Waiting for the opponent to confirm.</div>')):'';
       warn+=(dup?'<div class="err">Duplicate: '+esc(dup)+'</div>':'')+(dm?'<div class="err">Same teams and score were already approved in the last 48 hours.</div>':'');
       return '<div class="pitem"><input type="checkbox" class="bk" data-bk="'+esc(r.id)+'" aria-label="Select"><div>'+(r.tournament?'<div class="meta"><b>\uD83C\uDFC6 Tournament:</b> '+esc(r.tournament)+' (no points or W/L)</div>':'')+'<b>'+esc(r.winTag)+'</b> beat <b>'+esc(r.loseTag)+'</b> · '+esc(r.score)+warn+'</div>'+
-        (validShot(r.ss)?'<img loading="lazy" decoding="async" class="shot" data-shot data-sid="'+esc(r.id)+'" src="'+r.ss+'" alt="Screenshot">'+(validShotHi(r.ssHi)?'<div class="meta">Tap the image to see the full-quality copy.</div>':''):'')+ocrBlock(r)+
+        (validShot(r.ss)?'<img class="shot" data-shot data-sid="'+esc(r.id)+'" src="'+r.ss+'" alt="Screenshot">'+(validShotHi(r.ssHi)?'<div class="meta">Tap the image to see the full-quality copy.</div>':''):'')+ocrBlock(r)+
         '<div class="acts"><button class="btn sm" data-sok="'+esc(r.id)+'" type="button">Approve</button>'+reasonSel(r.id)+'<button class="btn danger sm" data-sno="'+esc(r.id)+'" type="button">Reject</button></div></div>'}).join("")+'</div>';
   }
   async function approveTournament(r,id){
@@ -2185,10 +2185,10 @@ const claude={
       '<label>Display name<input name="name" required maxlength="30" value="'+esc(m.name||"")+'" autocomplete="nickname"></label>'+
       '<label>Bio<textarea name="bio" maxlength="300" rows="3" placeholder="Tell people about you or your team">'+esc(m.bio||"")+'</textarea></label>'+
       '<label>Profile photo (optional)<input type="file" name="photoFile" id="photoFile" accept="image/png,image/jpeg,image/webp"></label>'+
-      '<div class="acts" style="align-items:center">'+(photoOk(ui.profPhoto!=null?ui.profPhoto:(m.photo||ui.photo))?'<img loading="lazy" decoding="async" class="avatar" id="photoPrev" alt="Your photo" src="'+esc(ui.profPhoto!=null?ui.profPhoto:(m.photo||ui.photo))+'" referrerpolicy="no-referrer">':'<img loading="lazy" decoding="async" class="avatar" id="photoPrev" alt="Your photo" hidden>')+
+      '<div class="acts" style="align-items:center">'+(photoOk(ui.profPhoto!=null?ui.profPhoto:(m.photo||ui.photo))?'<img class="avatar" id="photoPrev" alt="Your photo" src="'+esc(ui.profPhoto!=null?ui.profPhoto:(m.photo||ui.photo))+'" referrerpolicy="no-referrer">':'<img class="avatar" id="photoPrev" alt="Your photo" hidden>')+
         (m.photo&&String(m.photo).indexOf("data:")===0?'<label class="meta"><input type="checkbox" name="useGoogle"> Use my Google photo instead</label>':'')+'</div>'+
       '<label>Profile banner (optional)<input type="file" name="bannerFile" id="bannerFile" accept="image/png,image/jpeg,image/webp"></label>'+
-      (bannerOk(ui.profBanner!=null?ui.profBanner:m.banner)?'<img loading="lazy" decoding="async" class="pbanner" id="bannerPrev" alt="Your banner" src="'+esc(ui.profBanner!=null?ui.profBanner:m.banner)+'">':'<img class="pbanner" id="bannerPrev" alt="Your banner" hidden>')+
+      (bannerOk(ui.profBanner!=null?ui.profBanner:m.banner)?'<img class="pbanner" id="bannerPrev" alt="Your banner" src="'+esc(ui.profBanner!=null?ui.profBanner:m.banner)+'">':'<img class="pbanner" id="bannerPrev" alt="Your banner" hidden>')+
       (m.banner?'<label class="meta"><input type="checkbox" name="noBanner"> Remove my banner</label>':'')+
       LINKS.map(function(k){return '<label>'+k[1]+' link<input name="l_'+k[0]+'" maxlength="200" inputmode="url" autocomplete="off" placeholder="https://" value="'+esc(l[k[0]]||"")+'"></label>'}).join("")+
       '</div><p class="note">Only links to the matching site are accepted.</p><p class="err" id="profErr" role="alert"></p>'+
@@ -2201,7 +2201,7 @@ const claude={
     return '<div class="grid">'+l.map(function(x){
       var photo=photoOk(x.photo)?'<img loading="lazy" decoding="async" class="avatar" src="'+esc(x.photo)+'" alt="" referrerpolicy="no-referrer" decoding="async">':'<div class="tagbox">'+esc((x.name||"?").slice(0,2).toUpperCase())+'</div>';
       var chips=LINKS.map(function(k){var u=cleanLink(k[2],(x.links||{})[k[0]]);return u?'<a class="chip" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer nofollow">'+k[1]+'</a>':''}).join("");
-      return '<article class="card'+(x.badge==="owner"?' owner':'')+'">'+(bannerOk(x.banner)?'<img loading="lazy" decoding="async" class="pbanner sm" src="'+esc(x.banner)+'" alt="">':'')+'<a class="top" href="#profile/'+encodeURIComponent(x.id)+'" style="text-decoration:none;color:inherit">'+photo+'<div><h3>'+esc(x.name||"Player")+(x.badge==="owner"?'<img class="obadge" src="logo-gold.png" alt="Scrim Finder Owner" title="Scrim Finder Owner" style="width:22px;margin-left:6px">':'')+'</h3><div class="meta">'+lvlChip(x.id)+' '+earnedEmoji(x.id,x)+'</div></div></a>'+(x.bio?'<div class="bio">'+esc(x.bio)+'</div>':'')+(chips?'<div class="chips">'+chips+'</div>':'')+'</article>'}).join("")+'</div>';
+      return '<article class="card'+(x.badge==="owner"?' owner':'')+'">'+(bannerOk(x.banner)?'<img class="pbanner sm" src="'+esc(x.banner)+'" alt="">':'')+'<a class="top" href="#profile/'+encodeURIComponent(x.id)+'" style="text-decoration:none;color:inherit">'+photo+'<div><h3>'+esc(x.name||"Player")+(x.badge==="owner"?'<img class="obadge" src="logo-gold.png" alt="Scrim Finder Owner" title="Scrim Finder Owner" style="width:22px;margin-left:6px">':'')+'</h3><div class="meta">'+lvlChip(x.id)+' '+earnedEmoji(x.id,x)+'</div></div></a>'+(x.bio?'<div class="bio">'+esc(x.bio)+'</div>':'')+(chips?'<div class="chips">'+chips+'</div>':'')+'</article>'}).join("")+'</div>';
   }
   function adminProfilesHtml(){
     var l=ui.profiles.slice().sort(function(a,b){return String(a.name||"").localeCompare(String(b.name||""))});
