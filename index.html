@@ -3175,7 +3175,7 @@ const claude={
     return '<p class="note">New registrations, approved scrims, verified teams and players, new events and each season\'s champion are posted to your Discord channel. Messages are sent from an admin\'s browser, so at least one admin must be signed in with the site open (any page). Create the link in Discord: channel settings &rarr; Integrations &rarr; Webhooks.</p>'+
       '<div class="f"><label>Webhook link<input id="dcUrl" type="url" autocomplete="off" placeholder="https://discord.com/api/webhooks/..." value="'+esc(d.url)+'"></label>'+
       '<label><input id="dcOn" type="checkbox"'+(d.on?' checked':'')+'> Send notifications</label></div>'+
-      '<p class="err" id="dcStatus" role="status">'+(ui.discordErr?'Last Discord error: '+esc(ui.discordErr):'')+'</p><div class="acts"><button class="btn sm" type="button" data-act="dcsave">Save</button> <button class="btn ghost sm" type="button" data-act="dctest">Send test</button> </div>';
+      '<p class="err" id="dcStatus" role="status">'+(ui.discordErr?'Last Discord error: '+esc(ui.discordErr):'')+'</p><div class="acts"><button class="btn sm" type="button" data-act="dcsave">Save</button> <button class="btn ghost sm" type="button" data-act="dctest">Send test</button> <button class="btn ghost sm" type="button" data-act="dcrejtest">Send rejection test</button></div>';
   }
   function watchNew(kind,list,fmt){
     var seen=ui.seen[kind];
@@ -3533,6 +3533,44 @@ const claude={
             p:{coll:"playerSubmissions",list:function(){return ui.pendingP},box:"pendingPBox",ok:"data-vplayer",what:"player request"},
             s:{coll:"scrimSubmissions",list:function(){return ui.pendingS},box:"pendingSBox",ok:"data-sok",what:"scrim result"}};
   ui.bk={t:{},p:{},s:{}};ui.admQ="";ui.digestDone={};
+  /* ---------- Rejection cards for the Discord channel (scrim, player or team rejected, with the reason) ---------- */
+  function rejectInfo(k,r,reason){
+    r=r||{};var rs=String(reason||"").trim().slice(0,220)||"No reason given";
+    if(k==="s")return {title:"SCRIM REJECTED",head:String(r.winTag||"?").toUpperCase()+" beat "+String(r.loseTag||"?").toUpperCase(),sub:"Score "+String(r.score||"-"),rows:[["Map",r.map||"-"],["Submitted by",r.ownerNick||r.nick||"-"]],reason:rs,text:"**Scrim rejected**: "+String(r.winTag||"?")+" vs "+String(r.loseTag||"?")+" ("+String(r.score||"-")+")"};
+    if(k==="p")return {title:"PLAYER REJECTED",head:String(r.name||"Player").slice(0,30),sub:String(r.role||"").slice(0,20),rows:[["Team",r.teamName||r.tag||"-"],["Game ID",r.gameId||"-"]],reason:rs,text:"**Player rejected**: "+String(r.name||"Player").slice(0,30)};
+    return {title:"TEAM REJECTED",head:String(r.name||"Team").slice(0,40),sub:"["+String(r.tag||"").slice(0,5)+"]",rows:[["Region",r.country||"-"],["Owner",r.ownerNick||"-"]],reason:rs,text:"**Team rejected**: "+String(r.name||"Team").slice(0,40)+" ["+String(r.tag||"").slice(0,5)+"]"};
+  }
+  async function rejectCardImg(o){
+    try{if(document.fonts&&document.fonts.ready)await document.fonts.ready}catch(e){}
+    var F="'Exo 2','Segoe UI',Roboto,Arial,sans-serif",W=1200,H=630,c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d");
+    var T=function(s2,px,py,font,col,al){x.font=font;x.fillStyle=col;x.textAlign=al||"left";x.textBaseline="middle";x.fillText(s2,px,py)};
+    var lg=await cardImg("sf-laurel.png");
+    var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#160f1c");g.addColorStop(.6,"#0b0d1c");g.addColorStop(1,"#050812");x.fillStyle=g;x.fillRect(0,0,W,H);
+    var ga=x.createRadialGradient(220,200,0,220,200,520);ga.addColorStop(0,"rgba(255,90,90,.20)");ga.addColorStop(1,"rgba(255,90,90,0)");x.fillStyle=ga;x.fillRect(0,0,W,H);
+    var gb=x.createRadialGradient(1050,540,0,1050,540,500);gb.addColorStop(0,"rgba(61,140,255,.14)");gb.addColorStop(1,"rgba(61,140,255,0)");x.fillStyle=gb;x.fillRect(0,0,W,H);
+    if(lg){x.save();x.globalAlpha=.05;var lh=520,lw=lh*lg.width/lg.height;x.drawImage(lg,W-lw-40,H/2-lh/2,lw,lh);x.restore()}
+    var tb=x.createLinearGradient(0,0,W,0);tb.addColorStop(0,"#ff5a5a");tb.addColorStop(1,"#ff9a4a");x.fillStyle=tb;x.fillRect(0,0,W,6);
+    if(lg)x.drawImage(lg,44,30,40,42);
+    T("SCRIMFINDER",96,42,"800 24px "+F,"#fff");T("SF NETWORK",96,66,"700 12px "+F,"#ff8a8a");
+    x.fillStyle="#ff5a5a";rrect(x,W-300,34,256,44,22);x.fill();T(o.title,W-172,56,"800 18px "+F,"#1a0a0a","center");
+    var hs=64,hd=String(o.head);x.font="800 "+hs+"px "+F;while(x.measureText(hd).width>1100&&hs>28){hs-=4;x.font="800 "+hs+"px "+F}
+    T(hd,60,170,"800 "+hs+"px "+F,"#fff");
+    T(String(o.sub||""),60,226,"700 30px "+F,"#ff9a9a");
+    (o.rows||[]).slice(0,2).forEach(function(r,i){var ry=292+i*44;T(r[0],60,ry,"600 20px "+F,"#7f93b8");T(String(r[1]).slice(0,40),250,ry,"700 22px "+F,"#e8eefc")});
+    x.fillStyle="rgba(255,90,90,.08)";rrect(x,50,380,1100,190,22);x.fill();x.strokeStyle="rgba(255,90,90,.45)";x.lineWidth=2;x.stroke();
+    T("REASON",84,414,"800 16px "+F,"#ff8a8a");
+    var words=String(o.reason).split(/\s+/),lines=[],cur="";x.font="600 30px "+F;
+    words.forEach(function(w){var t2=cur?cur+" "+w:w;if(x.measureText(t2).width>1030&&cur){lines.push(cur);cur=w}else cur=t2});if(cur)lines.push(cur);
+    if(lines.length>3){lines=lines.slice(0,3);lines[2]=lines[2].replace(/\s*\S*$/,"")+"..."}
+    lines.forEach(function(l,i){T(l,84,462+i*40,"600 30px "+F,"#f4f7ff")});
+    x.fillStyle="rgba(255,255,255,.12)";x.fillRect(50,H-34,W-100,1);
+    T("scrimfinder · toska49.github.io/Scrim-Finder-Website",W/2,H-16,"600 13px "+F,"#5d7096","center");
+    return await new Promise(function(ok){c.toBlob(function(b){ok(b)},"image/png")});
+  }
+  async function rejectAnnounce(k,r,reason){
+    var o=rejectInfo(k,r,reason),card=null;try{card=await rejectCardImg(o)}catch(e){}
+    announceOnce("rej_"+String(r.id||Date.now()),o.text+(reason?"\nReason: "+String(reason).slice(0,220):""),card);
+  }
   async function rejectSub(k,id,reason){
     var m=SUBK[k],r=m.list().find(function(x){return x.id===id});
     await removeSub(m.coll,id);
@@ -3540,6 +3578,7 @@ const claude={
     var what=k==="t"?'"'+String(r.name||"").slice(0,40)+'"':k==="p"?String(r.name||"").slice(0,30):String(r.winTag||"")+" vs "+String(r.loseTag||"");
     if(r.ownerId)note(r.ownerId,"Your "+m.what+" ("+what+") was rejected."+(reason?" Reason: "+reason:""));
     logAct("Rejected "+m.what+" "+what+(reason?": "+reason:""));
+    rejectAnnounce(k,r,reason).catch(function(){});
   }
   function bulkBar(k){
     return '<div class="bulk" data-bulkbar="'+k+'"><label><input type="checkbox" data-bkall="'+k+'"> Select all</label>'+
@@ -4181,6 +4220,22 @@ const claude={
       if(u&&!discordOk(u)){toast("That is not a Discord webhook link",true);return}
       u=cleanHook(u);
       try{var db=await dbp();await db.collection("config").doc("discord").set({url:u,on:on&&!!u,lastSeason:ui.discord.lastSeason||""});ui.discord.url=u;ui.discord.on=on&&!!u;toast("Discord settings saved");logAct("Discord settings updated")}catch(e){toast("Could not save. Try again.",true)}
+    },
+    dcrejtest:async function(){
+      var el=document.getElementById("dcStatus"),say=function(t){if(el){el.style.color="";el.textContent=t}};
+      var u=((document.getElementById("dcUrl")||{}).value||"").trim();if(!discordOk(u)){toast("That is not a Discord webhook link",true);return}
+      var old=ui.discord.url;ui.discord.url=cleanHook(u);
+      var S=[["s",{winTag:"NVA",loseTag:"OLD",score:"13-7",map:"Sandstone",ownerNick:"Sample"},"Screenshot is unclear"],["p",{name:"SamplePlayer",role:"Sniper",teamName:"Nova",gameId:"123456"},"Incorrect information"],["t",{name:"Sample Squad",tag:"SMP",country:"Turkey",ownerNick:"Sample"},"Duplicate request"]];
+      try{
+        for(var i=0;i<S.length;i++){
+          say("Sending sample "+(i+1)+" of "+S.length+"...");
+          var o=rejectInfo(S[i][0],S[i][1],S[i][2]),card=await rejectCardImg(o),ok=await discord("TEST: "+o.text+"\nReason: "+S[i][2],true,card);
+          if(!ok){say("Could not send. "+(ui.discordErr||""));ui.discord.url=old;return}
+          trackTest();await new Promise(function(z){setTimeout(z,1200)});
+        }
+        say("Rejection test sent. The next test removes these messages.");toast("Rejection test sent");
+      }catch(e){say("Could not send the rejection test")}
+      ui.discord.url=old;
     },
     dctest:async function(){
       var el=document.getElementById("dcStatus"),say=function(t){if(el){el.style.color="";el.textContent=t}};
