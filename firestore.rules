@@ -26,6 +26,12 @@ service cloud.firestore {
         && d.best is int && d.best >= 0 && d.best <= 1000
         && d.last is int && d.last >= 0 && d.last <= d.day;
     }
+    // Team owner, or a manager the owner added in roles/{teamId}.
+    function isStaff(teamId) {
+      return get(/databases/$(database)/documents/teams/$(teamId)).data.ownerId == me()
+        || (exists(/databases/$(database)/documents/roles/$(teamId))
+            && me() in get(/databases/$(database)/documents/roles/$(teamId)).data.get('uids', []));
+    }
     function isPart(matchId) {
       let m = get(/databases/$(database)/documents/matches/$(matchId)).data;
       return m.fromUid == me() || m.toUid == me();
@@ -48,7 +54,7 @@ service cloud.firestore {
       allow create: if signedIn()
         && request.resource.data.ownerId == me() && request.resource.data.keys().size() <= 40
         && ((request.resource.data.get('self', false) == true)
-            || get(/databases/$(database)/documents/teams/$(request.resource.data.teamId)).data.ownerId == me());
+            || isStaff(request.resource.data.teamId));
       allow read, update, delete: if isAdmin();
     }
     match /scrimSubmissions/{id} {
@@ -140,11 +146,23 @@ service cloud.firestore {
     match /avail/{id} {
       allow read: if true;
       allow create, update: if signedIn()
-        && get(/databases/$(database)/documents/teams/$(id)).data.ownerId == me()
+        && isStaff(id)
         && request.resource.data.keys().hasOnly(['slots', 'uid', 'at'])
         && request.resource.data.uid == me()
         && request.resource.data.slots is list && request.resource.data.slots.size() <= 28;
       allow delete: if isAdmin();
+    }
+
+    // Team managers (doc id = team id): everyone reads, only the team owner writes (max 4 managers).
+    match /roles/{id} {
+      allow read: if true;
+      allow create, update: if signedIn()
+        && get(/databases/$(database)/documents/teams/$(id)).data.ownerId == me()
+        && request.resource.data.keys().hasOnly(['staff', 'uids', 'by', 'at'])
+        && request.resource.data.uids is list && request.resource.data.uids.size() <= 4
+        && request.resource.data.staff is list && request.resource.data.staff.size() <= 4
+        && !(me() in request.resource.data.uids);
+      allow delete: if isAdmin() || (signedIn() && get(/databases/$(database)/documents/teams/$(id)).data.ownerId == me());
     }
 
     // Result confirmations (doc id = scrim submission id): the submitter creates, the opponent confirms or disputes, admins read all.
@@ -209,6 +227,8 @@ service cloud.firestore {
         && request.resource.data.uid == me()
         && id == request.resource.data.scrimId + '_' + me()
         && request.resource.data.stars is int && request.resource.data.stars >= 1 && request.resource.data.stars <= 5
+        && (!('fp' in request.resource.data) || (request.resource.data.fp is int && request.resource.data.fp >= 1 && request.resource.data.fp <= 5))
+        && (!('cm' in request.resource.data) || (request.resource.data.cm is int && request.resource.data.cm >= 1 && request.resource.data.cm <= 5))
         && (
           (get(/databases/$(database)/documents/teams/$(get(/databases/$(database)/documents/scrims/$(request.resource.data.scrimId)).data.winnerId)).data.ownerId == me()
             && request.resource.data.targetTeamId == get(/databases/$(database)/documents/scrims/$(request.resource.data.scrimId)).data.loserId)
