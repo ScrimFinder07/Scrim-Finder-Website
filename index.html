@@ -721,7 +721,7 @@ const claude={
   function validPng(u){return typeof u==="string"&&u.length<140000&&/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(u)}
   function resizePng(file){
     return new Promise(function(resolve,reject){
-      if(!file||file.type!=="image/png"){reject(new Error("The logo must be a PNG file."));return}
+      if(!file||(file.type!=="image/png"&&file.type!=="image/jpeg")){reject(new Error("The logo must be a PNG or JPG file."));return}
       if(file.size>3*1024*1024){reject(new Error("Logo file is too large (max 3 MB)."));return}
       var url=URL.createObjectURL(file),img=new Image();
       img.onload=function(){
@@ -1353,8 +1353,8 @@ const claude={
   }
   function hdrSub(){var e=document.getElementById("hdrSub");if(!e)return;var n=(document.getElementById("liveN")||{}).textContent||"1";e.innerHTML='<i class="dot" aria-hidden="true"></i>'+n+' online \u00B7 '+((ui.signins||[]).length)+' signed in'}
   function tabbarHtml(cur){
-    var T=[["home","Home"],["teams","Teams"],["scrim-finder","Find Scrim"],["rankings","Rankings"],["profiles","Profiles"]];
-    return T.map(function(t){return '<a href="#'+t[0]+'"'+(t[0]===cur?' aria-current="page"':'')+(t[0]==="scrim-finder"?' class="mid"':'')+'>'+(t[0]==="scrim-finder"?'<span class="pb">'+ic("play")+'</span>':ic(t[0]))+'<span>'+t[1]+'</span></a>'}).join("");
+    var T=[["home","Home"],["teams","Teams"],["scrim-finder","Find Scrim"],["profiles","Profiles"],["more","More"]];
+    return T.map(function(t){if(t[0]==="more")return '<a href="#" data-more="1" role="button" aria-label="Open menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>More</span></a>';return '<a href="#'+t[0]+'"'+(t[0]===cur?' aria-current="page"':'')+(t[0]==="scrim-finder"?' class="mid"':'')+'>'+(t[0]==="scrim-finder"?'<span class="pb">'+ic("play")+'</span>':ic(t[0]))+'<span>'+t[1]+'</span></a>'}).join("");
   }
   function renderNav(){
     var cur=route();if(cur==="profile")cur="profiles";else if(cur==="team")cur="teams";else if(cur==="report")cur="home";
@@ -1444,11 +1444,13 @@ const claude={
     "player-tiers":function(){return head("Player Tiers")+tierBoard(state.players,"No players in this tier",function(p){return [p.role,p.gameId?"ID "+p.gameId:""].filter(Boolean).join(" · ")},PLAYER_TIERS)},
     "register":function(){
       return head("Register Team")+'<form class="panel reg" id="regForm"><div class="f one">'+
-        '<label>Your nick<input name="ownerNick" required maxlength="30" placeholder="Your in-game nick" autocomplete="off"></label>'+
-        '<label>Team tag<input name="tag" required maxlength="5" placeholder="e.g. NVA" autocomplete="off"></label>'+
+        '<label>Your nick<input name="ownerNick" required maxlength="30" placeholder="Your in-game nick" autocomplete="off" value="'+esc(((ui.profiles||[]).find(function(x){return x.id===ui.myId})||{}).name||ui.dname||"")+'"></label>'+
+        '<label>Team tag<input name="tag" required maxlength="5" minlength="2" pattern="[A-Za-z0-9_\\-]{2,5}" placeholder="e.g. NVA" autocomplete="off"></label><div class="meta" id="tagChk" aria-live="polite">Tag: 2-5 characters, A-Z, 0-9, - or _</div>'+
         '<label>Team name<input name="name" required maxlength="40" placeholder="e.g. Nova Esports" autocomplete="off"></label>'+
         '<label>Country<input name="country" required maxlength="40" placeholder="e.g. Turkey" autocomplete="country-name" list="countryList"></label><datalist id="countryList">'+countryNames.map(function(n){return '<option value="'+esc(n)+'">'}).join("")+'</datalist>'+
-        '<label>Team logo (PNG, optional)<input type="file" name="logoFile" id="logoFile" accept="image/png"></label><img id="logoPrev" class="logo-img" alt="Logo preview" hidden></div>'+
+        '<label>Description (optional)<textarea name="desc" maxlength="200" rows="3" placeholder="Tell us about the team"></textarea></label>'+
+        '<label>Max members<input type="number" name="maxMembers" min="5" max="15" value="10" inputmode="numeric"></label>'+
+        '<label>Team logo (PNG or JPG, optional)<input type="file" name="logoFile" id="logoFile" accept="image/png,image/jpeg"></label><img id="logoPrev" class="logo-img" alt="Logo preview" hidden></div>'+
         '<p class="note">An admin will review your team, verify it and assign its tier. You will be the team owner and the only person who can add players to it.</p>'+
         '<p class="err" id="regErr" role="alert"></p>'+(ui.sent?'<p class="ok" role="status">Registration sent. An admin will review it soon.</p>':'')+
         '<button class="btn" type="submit" id="regBtn">Submit registration</button></form>';
@@ -1966,6 +1968,7 @@ const claude={
       var pick=box.querySelector('[data-ptierpick="'+id+'"]');
       var tier=pick?pick.value:"T3";
       var nt={id:uid("t"),name:String(r.name||"").slice(0,40),tag:String(r.tag||"").slice(0,5).toUpperCase(),region:String(r.country||"").slice(0,40),tier:tier,wins:0,losses:0,verified:true,ownerNick:String(r.ownerNick||"").slice(0,30),ownerId:String(r.ownerId||"")};
+      if(r.desc)nt.desc=String(r.desc).slice(0,200);if(+r.maxMembers)nt.maxMembers=Math.max(5,Math.min(15,+r.maxMembers));
       state.teams.push(nt);
       ui.pending=ui.pending.filter(function(x){return x.id!==id});
       rerender();
@@ -2213,10 +2216,55 @@ const claude={
       if(!hosts.some(function(x){return h===x||h.endsWith("."+x)}))return null;
       u.protocol="https:";return u.href.slice(0,200)}catch(e){return null}
   }
+  // ===== unique display names (handles) + Standoff 2 ID + live checks
+  var RESERVED=["admin","owner","scrimfinder","moderator","support","staff","toska"];
+  function hkey(n){return String(n||"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\u0131/g,"i").replace(/[^a-z0-9]+/g,"_").replace(/^_+|_+$/g,"").slice(0,30)}
+  async function handleState(name){
+    var k=hkey(name);if(k.length<2)return {k:k,st:"bad"};
+    if(RESERVED.indexOf(k)>=0&&ui.myEmail!==OWNER_EMAIL)return {k:k,st:"taken"};
+    var db=await dbp(),sn=await db.collection("handles").doc(k).get();
+    if(sn&&sn.exists&&(sn.data()||{}).uid!==ui.myId)return {k:k,st:"taken"};
+    return {k:k,st:"free"};
+  }
+  function chkSet(el,st,msg){if(!el)return;el.textContent=msg;el.style.color=st==="free"?"#3ddc84":st==="wait"?"":"#ff6b6b"}
+  var nameT=null,tagT=null;
+  function tagState(v){
+    v=String(v||"").toUpperCase();
+    if(!/^[A-Z0-9_-]{2,5}$/.test(v))return "bad";
+    if(state.teams.some(function(t){return String(t.tag||"").toUpperCase()===v}))return "taken";
+    return "free";
+  }
+  document.addEventListener("input",function(e){
+    var t=e.target;if(!t||!t.form)return;
+    if(t.form.id==="profileForm"&&t.name==="name"){
+      var el=document.getElementById("nameChk");chkSet(el,"wait","Checking...");clearTimeout(nameT);
+      nameT=setTimeout(async function(){
+        var v=t.value;if(!v.trim()){chkSet(el,"wait","");return}
+        try{var r=await handleState(v);if(t.value!==v)return;
+          chkSet(el,r.st,r.st==="free"?"Name available":r.st==="taken"?"Name already taken":"Use at least 2 letters or digits")}catch(x){chkSet(el,"wait","")}
+      },350);
+    }else if(t.form.id==="profileForm"&&t.name==="s2id"){
+      t.value=t.value.replace(/\D/g,"").slice(0,12);
+    }else if(t.form.id==="regForm"&&t.name==="tag"){
+      t.value=t.value.toUpperCase().replace(/[^A-Z0-9_-]/g,"").slice(0,5);
+      var tg=document.getElementById("tagChk"),st=tagState(t.value);
+      chkSet(tg,t.value?st:"wait",!t.value?"Tag: 2-5 characters, A-Z, 0-9, - or _":st==="free"?"Tag available":st==="taken"?"That tag is already used by a team":"Tag: 2-5 characters, A-Z, 0-9, - or _");
+    }
+  });
+  function ownerIdTxt(t){
+    try{startProfiles()}catch(e){}
+    var op=(ui.profiles||[]).find(function(x){return x.id===t.ownerId});
+    return op&&op.s2id?' &middot; Standoff 2 ID <b>'+esc(op.s2id)+'</b>':'';
+  }
+  function teamAbout(t){
+    var n=state.players.filter(function(p){return p.teamId===t.id}).length;
+    return (t.desc?'<p class="note">'+esc(t.desc)+'</p>':'')+(t.maxMembers?'<div class="meta">Members <b>'+n+' / '+(+t.maxMembers)+'</b></div>':'');
+  }
   function profileForm(m){
     var l=m.links||{};
     return '<form class="panel reg" id="profileForm"><h3>My profile</h3><div class="f one">'+
-      '<label>Display name<input name="name" required maxlength="30" value="'+esc(m.name||"")+'" autocomplete="nickname"></label>'+
+      '<label>Display name<input name="name" required maxlength="30" value="'+esc(m.name||"")+'" autocomplete="nickname"></label><div class="meta" id="nameChk" aria-live="polite"></div>'+
+      '<label>Standoff 2 ID<input name="s2id" required inputmode="numeric" pattern="[0-9]{5,12}" maxlength="12" value="'+esc(m.s2id||"")+'" autocomplete="off" placeholder="e.g. 66619529"></label><div class="meta">Digits only. Your in-game ID, so teams can add you.</div>'+
       '<label>Bio<textarea name="bio" maxlength="300" rows="3" placeholder="Tell people about you or your team">'+esc(m.bio||"")+'</textarea></label>'+
       '<label>Profile photo (optional)<input type="file" name="photoFile" id="photoFile" accept="image/png,image/jpeg,image/webp"></label>'+
       '<div class="acts" style="align-items:center">'+(photoOk(ui.profPhoto!=null?ui.profPhoto:(m.photo||ui.photo))?'<img class="avatar" id="photoPrev" alt="Your photo" src="'+esc(ui.profPhoto!=null?ui.profPhoto:(m.photo||ui.photo))+'" referrerpolicy="no-referrer">':'<img class="avatar" id="photoPrev" alt="Your photo" hidden>')+
@@ -2235,7 +2283,7 @@ const claude={
     if(!l.length)return '<div class="empty">No profiles found.</div>';
     return '<div class="grid">'+l.map(function(x){
       var photo=photoOk(x.photo)?'<img loading="lazy" decoding="async" class="avatar" src="'+esc(x.photo)+'" alt="" referrerpolicy="no-referrer" decoding="async">':'<div class="tagbox">'+esc((x.name||"?").slice(0,2).toUpperCase())+'</div>';
-      var chips=LINKS.map(function(k){var u=cleanLink(k[2],(x.links||{})[k[0]]);return u?'<a class="chip" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer nofollow">'+brandIc(k[0])+k[1]+'</a>':''}).join("");
+      var chips=(x.s2id?'<span class="chip">Standoff 2 ID '+esc(x.s2id)+'</span>':'')+LINKS.map(function(k){var u=cleanLink(k[2],(x.links||{})[k[0]]);return u?'<a class="chip" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer nofollow">'+brandIc(k[0])+k[1]+'</a>':''}).join("");
       return '<article class="card'+(x.badge==="owner"?' owner':'')+'">'+(bannerOk(x.banner)?'<img class="pbanner sm" src="'+esc(x.banner)+'" alt="">':'')+'<a class="top" href="#profile/'+encodeURIComponent(x.id)+'" style="text-decoration:none;color:inherit">'+photo+'<div><h3>'+esc(x.name||"Player")+(x.badge==="owner"?'<img class="obadge" src="logo-gold.png" alt="Scrim Finder Owner" title="Scrim Finder Owner" style="width:22px;margin-left:6px">':'')+'</h3><div class="meta">'+lvlChip(x.id)+' '+earnedEmoji(x.id,x)+'</div></div></a>'+(x.bio?'<div class="bio">'+esc(x.bio)+'</div>':'')+(chips?'<div class="chips">'+chips+'</div>':'')+'</article>'}).join("")+'</div>';
   }
   function adminProfilesHtml(){
@@ -2333,7 +2381,7 @@ const claude={
     if(!x&&id===ui.myId&&ui.profLoaded)return '<div class="empty">You have not created a profile yet. <a href="#profiles">Create your profile</a></div>';
     if(!x)return ui.profLoaded?'<div class="empty">This user has no profile yet.</div>':'<div class="empty">Loading…</div>';
     var photo=photoOk(x.photo)?'<img loading="lazy" decoding="async" class="avatar" style="width:84px;height:84px" src="'+esc(x.photo)+'" alt="" referrerpolicy="no-referrer">':'<div class="tagbox">'+esc((x.name||"?").slice(0,2).toUpperCase())+'</div>';
-    var links=LINKS.map(function(k){var u=cleanLink(k[2],(x.links||{})[k[0]]);return u?'<a class="btn ghost" style="margin:0" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer nofollow">'+brandIc(k[0])+k[1]+'</a>':''}).join("");
+    var links=(x.s2id?'<span class="chip">Standoff 2 ID '+esc(x.s2id)+'</span> ':'')+LINKS.map(function(k){var u=cleanLink(k[2],(x.links||{})[k[0]]);return u?'<a class="btn ghost" style="margin:0" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer nofollow">'+brandIc(k[0])+k[1]+'</a>':''}).join("");
     var teams=state.teams.filter(function(t){return t.ownerId===id});
     var order=rankPlayers();
     var plHtml=state.players.filter(function(q){return q.uid===id}).map(function(q){
@@ -2420,7 +2468,7 @@ const claude={
       db.collection("xp").onSnapshot(function(sn){sn.docs.forEach(function(d){if(d.id!==ui.myId||!ui.xpAll[d.id])ui.xpAll[d.id]=d.data()});paintProfiles()},function(){});
       profSub=db.collection("profiles").onSnapshot(function(snap){ui.profiles=readSnap(snap);paintProfiles();profWatch(ui.profiles);if(ui.chatRef&&document.getElementById("chatLog"))paintChatLog();
       var mp=ui.myEmail===OWNER_EMAIL&&ui.profiles.find(function(z){return z.id===ui.myId});
-      if(mp&&mp.badge!=="owner"&&!ui.badging){ui.badging=true;var np={name:mp.name,bio:mp.bio||"",links:mp.links||{},photo:mp.photo||"",updatedAt:mp.updatedAt||Date.now(),badge:"owner"};if(bannerOk(mp.banner))np.banner=mp.banner;db.collection("profiles").doc(ui.myId).set(np).catch(function(){ui.badging=false})}
+      if(mp&&mp.badge!=="owner"&&!ui.badging){ui.badging=true;var np={name:mp.name,bio:mp.bio||"",links:mp.links||{},photo:mp.photo||"",updatedAt:mp.updatedAt||Date.now(),badge:"owner"};if(bannerOk(mp.banner))np.banner=mp.banner;if(mp.s2id)np.s2id=mp.s2id;if(mp.bubble)np.bubble=mp.bubble;db.collection("profiles").doc(ui.myId).set(np).catch(function(){ui.badging=false})}
       if(!ui.profLoaded){ui.profLoaded=true;var fb=document.getElementById("profFormBox"),me2=ui.myId;
         if(fb&&me2&&!fb.contains(document.activeElement))fb.innerHTML=profileForm(ui.profiles.find(function(x){return x.id===me2})||{})}},function(){profSub=null})}catch(e){profSub=null}
   }
@@ -2684,7 +2732,7 @@ const claude={
       if(!b.dataset.arm){b.dataset.arm="1";b.textContent="Sure?";setTimeout(function(){b.dataset.arm="";b.textContent="Delete"},4000);return}
       try{var db=await dbp();await db.collection("profiles").doc(id).delete();toast("Profile deleted");logAct("Profile deleted ("+String(id).slice(0,8)+")")}catch(e){toast("Could not delete the profile",true)}
     },
-    profdel:async function(){try{var db=await dbp();await db.collection("profiles").doc(ui.myId).delete();toast("Profile deleted");rerender()}catch(e){toast("Could not delete",true)}},
+    profdel:async function(){try{var db=await dbp();var cp=ui.profiles.find(function(z){return z.id===ui.myId});await db.collection("profiles").doc(ui.myId).delete();if(cp&&cp.name){try{await db.collection("handles").doc(hkey(cp.name)).delete()}catch(e0){}}toast("Profile deleted");rerender()}catch(e){toast("Could not delete",true)}},
     signin:function(){claude.signIn().catch(function(){toast("Sign-in failed. Allow pop-ups and try again.",true)})},
     signout:function(){claude.signOut()},
     seed:async function(id,b){
@@ -2807,7 +2855,7 @@ const claude={
     return head(esc(t.name),'<a class="btn ghost sm" href="#teams">&larr; All teams</a>')+
       '<article class="panel"><div class="top">'+teamMark(t)+'<div><h3>'+esc(t.name)+'</h3><div class="meta">['+esc(t.tag)+'] · '+(flagOf(t.region)?'<span class="flag">'+flagOf(t.region)+'</span> ':'')+esc(t.region)+'</div></div><div style="margin-left:auto">'+tierBadge(t.tier)+'</div></div>'+
       '<div class="rec"><span>Wins <b>'+(+t.wins||0)+'</b></span><span>Losses <b>'+(+t.losses||0)+'</b></span><span>Win rate <b>'+wr+'%</b></span><span>Points <b>'+(+t.points||0)+'</b></span></div>'+
-      (t.ownerNick?'<div class="meta">Owner: '+(t.ownerId?'<a href="#profile/'+encodeURIComponent(t.ownerId)+'">'+esc(t.ownerNick)+'</a>':esc(t.ownerNick))+'</div>':'')+seasonBadges(id)+achHtml(t)+vTag(t)+
+      (t.ownerNick?'<div class="meta">Owner: '+(t.ownerId?'<a href="#profile/'+encodeURIComponent(t.ownerId)+'">'+esc(t.ownerNick)+'</a>':esc(t.ownerNick))+ownerIdTxt(t)+'</div>':'')+teamAbout(t)+seasonBadges(id)+achHtml(t)+vTag(t)+
       teamExtras(t)+'<div class="acts" style="margin-top:12px"><button type="button" class="btn ghost sm" data-act="share">Copy link</button><button type="button" class="btn ghost sm" data-act="tcard" data-id="'+esc(id)+'">Download card</button><a class="btn ghost sm" href="#compare/'+encodeURIComponent(id)+'">Compare</a></div>'+(ui.myId?'<div class="acts" style="margin-top:12px"><a class="btn ghost sm" href="#report/team/'+encodeURIComponent(id)+'">Report this team</a></div>':'')+'</article>'+
       penaltiesHtml(t)+availHtml(t,id)+staffHtml(t)+'<div class="panel"><h3>Points trend</h3>'+spark(series)+'<p class="note">Built from approved scrim results.</p></div>'+
       '<div class="panel"><h3>Roster ('+pl.length+')</h3>'+(pl.length?'<div class="pend">'+pl.map(function(p){return '<div class="pitem"><div><b>'+esc(p.name)+'</b>'+(p.sub?' <span class="meta">Substitute</span>':'')+'<div class="meta">'+(p.role?esc(p.role):'')+(p.gameId?' · ID '+esc(p.gameId):'')+'</div></div>'+tierBadge(p.tier)+'</div>'}).join("")+'</div>':'<div class="empty">No players on this team yet.</div>')+'</div>'+
@@ -4526,7 +4574,17 @@ const claude={
       if(ui.profPhoto)prof.photo=ui.profPhoto;
       else if(!d3.get("useGoogle")&&curP&&String(curP.photo||"").indexOf("data:")===0)prof.photo=curP.photo;
       if(!prof.name){pe.textContent="Enter a display name.";return}
-      try{var dbq=await dbp();await dbq.collection("profiles").doc(ui.myId).set(prof);pe.textContent="";ui.profPhoto=null;ui.profBanner=null;toast("Profile saved")}
+      var sid=String(d3.get("s2id")||"").trim();
+      if(!/^[0-9]{5,12}$/.test(sid)){pe.textContent="Enter your Standoff 2 ID (5 to 12 digits).";return}
+      prof.s2id=sid;
+      try{var dbq=await dbp();
+        var hs=await handleState(prof.name);
+        if(hs.st==="bad"){pe.textContent="Use at least 2 letters or digits in your name.";return}
+        if(hs.st==="taken"){pe.textContent="That name is already taken. Pick another one.";return}
+        await dbq.collection("handles").doc(hs.k).set({uid:ui.myId,at:Date.now()});
+        var ok0=curP&&curP.name?hkey(curP.name):"";
+        if(ok0&&ok0!==hs.k){try{await dbq.collection("handles").doc(ok0).delete()}catch(e0){}}
+        await dbq.collection("profiles").doc(ui.myId).set(prof);pe.textContent="";ui.profPhoto=null;ui.profBanner=null;toast("Profile saved")}
       catch(x){pe.textContent="Could not save your profile. Sign in and try again."}
     }
     else if(f.id==="ticketForm"){
@@ -4554,8 +4612,11 @@ const claude={
     var rf=document.getElementById("regForm");
     if(rf)rf.addEventListener("submit",async function(e){e.preventDefault();
       var f=new FormData(rf), err=document.getElementById("regErr"), btn=document.getElementById("regBtn");
-      var rec={logo:ui.logoData||"",ownerNick:String(f.get("ownerNick")).trim().slice(0,30),ownerId:ui.myId||"",tag:String(f.get("tag")).trim().toUpperCase().slice(0,5),name:String(f.get("name")).trim().slice(0,40),country:String(f.get("country")).trim().slice(0,40),status:"pending",createdAt:Date.now()};
+      var rec={logo:ui.logoData||"",ownerNick:String(f.get("ownerNick")).trim().slice(0,30),ownerId:ui.myId||"",tag:String(f.get("tag")).trim().toUpperCase().slice(0,5),name:String(f.get("name")).trim().slice(0,40),country:String(f.get("country")).trim().slice(0,40),desc:String(f.get("desc")||"").trim().slice(0,200),maxMembers:Math.max(5,Math.min(15,parseInt(f.get("maxMembers"),10)||10)),status:"pending",createdAt:Date.now()};
       if(!rec.ownerNick||!rec.tag||!rec.name||!rec.country){err.textContent="Fill in all fields.";return}
+      var tgs=tagState(rec.tag);
+      if(tgs==="bad"){err.textContent="Tag: 2-5 characters, A-Z, 0-9, - or _";return}
+      if(tgs==="taken"){err.textContent="That tag is already used by a team";return}
       if(!rec.ownerId){err.textContent="Sign in with Google to register a team, then try again.";return}
       btn.disabled=true;err.textContent="";
       try{
@@ -4786,6 +4847,7 @@ const claude={
   function openMenu(){document.documentElement.classList.add("menuopen");drawer.classList.add("open");scrim.hidden=false;menuBtn.setAttribute("aria-expanded","true");document.getElementById("menuClose").focus()}
   function closeMenu(){document.documentElement.classList.remove("menuopen");drawer.classList.remove("open");scrim.hidden=true;menuBtn.setAttribute("aria-expanded","false")}
   menuBtn.addEventListener("click",function(){drawer.classList.contains("open")?closeMenu():openMenu()});
+  document.addEventListener("click",function(e){var mo=e.target.closest&&e.target.closest("[data-more]");if(mo){e.preventDefault();openMenu()}});
   document.getElementById("menuClose").addEventListener("click",function(){closeMenu();menuBtn.focus()});
   scrim.addEventListener("click",closeMenu);
   drawer.addEventListener("click",function(e){if(e.target.closest("a"))closeMenu()});

@@ -118,13 +118,26 @@ service cloud.firestore {
     match /profiles/{id} {
       allow read: if true;
       allow create, update: if signedIn() && id == me()
-        && request.resource.data.keys().hasOnly(['name', 'bio', 'links', 'photo', 'updatedAt', 'badge', 'banner', 'bubble'])
+        && request.resource.data.keys().hasOnly(['name', 'bio', 'links', 'photo', 'updatedAt', 'badge', 'banner', 'bubble', 's2id'])
+        && (!('s2id' in request.resource.data) || (request.resource.data.s2id is string && request.resource.data.s2id.matches('^[0-9]{5,12}$')))
         && (!('bubble' in request.resource.data) || request.resource.data.bubble in ['', 'ocean', 'mint', 'sunset', 'violet', 'rose', 'graphite'])
         && (!('badge' in request.resource.data) || (request.resource.data.badge == 'owner' && isOwner()))
         && request.resource.data.name is string && request.resource.data.name.size() <= 30
         && request.resource.data.bio is string && request.resource.data.bio.size() <= 300
         && (!('banner' in request.resource.data) || (request.resource.data.banner is string && request.resource.data.banner.size() <= 140000 && request.resource.data.banner.matches('data:image/jpeg;base64,.*')));
       allow delete: if signedIn() && (id == me() || isAdmin());
+    }
+
+    // Unique display names (doc id = lower-case name key). First come first served; only the holder can change or free it.
+    match /handles/{id} {
+      allow read: if true;
+      allow create: if signedIn() && id.matches('^[a-z0-9_]{2,30}$')
+        && request.resource.data.keys().hasOnly(['uid', 'at'])
+        && request.resource.data.uid == me()
+        && (isOwner() || !(id in ['admin', 'owner', 'scrimfinder', 'moderator', 'support', 'staff', 'toska']));
+      allow update: if signedIn() && resource.data.uid == me() && request.resource.data.uid == me()
+        && request.resource.data.keys().hasOnly(['uid', 'at']);
+      allow delete: if signedIn() && (resource.data.uid == me() || isAdmin());
     }
 
     // XP and daily quests: everyone reads, each person writes only their own. At most 160 XP can be earned per UTC day and the day must be today.

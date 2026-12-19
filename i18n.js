@@ -1385,7 +1385,26 @@ var RULES=[
  [/^Reports \((\d+) open\)$/,{tr:"Raporlar ($1 açık)",ru:"Жалобы ($1 открыто)"}],
  [/^Account (.+)$/,{tr:"Hesap $1",ru:"Аккаунт $1"}],
  [/^Tier for (.+)$/,{tr:"$1 için tier",ru:"Тир для $1"}],
- [/^(\d+) players?$/,{tr:"$1 oyuncu",ru:"$1 игр."}]
+ [/^(\d+) players?$/,{tr:"$1 oyuncu",ru:"$1 игр."}],
+  ["Standoff 2 ID", "Standoff 2 ID", "Standoff 2 ID"],
+  ["Digits only. Your in-game ID, so teams can add you.", "Sadece rakam. Oyun içi ID'n, takımlar seni ekleyebilsin.", "Только цифры. Ваш игровой ID, чтобы команды могли добавить вас."],
+  ["Checking...", "Kontrol ediliyor...", "Проверка..."],
+  ["Name available", "İsim müsait", "Имя свободно"],
+  ["Name already taken", "Bu isim alınmış", "Имя уже занято"],
+  ["Use at least 2 letters or digits", "En az 2 harf veya rakam kullan", "Используйте минимум 2 буквы или цифры"],
+  ["Tag: 2-5 characters, A-Z, 0-9, - or _", "Etiket: 2-5 karakter, A-Z, 0-9, - veya _", "Тег: 2-5 символов, A-Z, 0-9, - или _"],
+  ["Tag available", "Etiket müsait", "Тег свободен"],
+  ["That tag is already used by a team", "Bu etiketi başka bir takım kullanıyor", "Этот тег уже занят другой командой"],
+  ["Description (optional)", "Açıklama (isteğe bağlı)", "Описание (необязательно)"],
+  ["Tell us about the team", "Takımdan bahset", "Расскажите о команде"],
+  ["Max members", "Maksimum üye", "Макс. участников"],
+  ["Team logo (PNG or JPG, optional)", "Takım logosu (PNG veya JPG, isteğe bağlı)", "Логотип команды (PNG или JPG, необязательно)"],
+  ["Members", "Üyeler", "Участники"],
+  ["More", "Daha fazla", "Ещё"],
+  ["Enter your Standoff 2 ID (5 to 12 digits).", "Standoff 2 ID'ni gir (5-12 rakam).", "Введите ваш Standoff 2 ID (5-12 цифр)."],
+  ["That name is already taken. Pick another one.", "Bu isim alınmış. Başka bir isim seç.", "Это имя уже занято. Выберите другое."],
+  ["Use at least 2 letters or digits in your name.", "Adında en az 2 harf veya rakam olsun.", "В имени должно быть минимум 2 буквы или цифры."],
+  ["The logo must be a PNG or JPG file.", "Logo PNG veya JPG olmalı.", "Логотип должен быть PNG или JPG."],
 ];
 var lang="en",store=new WeakMap(),attrStore=new WeakMap(),busy=false,cache={tr:Object.create(null),ru:Object.create(null)};
 var ATTRS=["placeholder","title","aria-label","alt"];
