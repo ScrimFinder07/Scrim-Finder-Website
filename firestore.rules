@@ -32,6 +32,21 @@ service cloud.firestore {
         || (exists(/databases/$(database)/documents/roles/$(teamId))
             && me() in get(/databases/$(database)/documents/roles/$(teamId)).data.get('uids', []));
     }
+    // Wallet (coins, skins, loadout). Valid shape for every write; the day must be today and daily earnings are capped.
+    function validW(d) {
+      return d.keys().hasOnly(['coins', 'inv', 'eq', 'day', 'dayearn', 'streak', 'last', 'opened'])
+        && d.coins is int && d.coins >= 0 && d.coins <= 1000000
+        && d.inv is list && d.inv.size() <= 400
+        && d.eq is map && d.eq.keys().hasOnly(['w', 'k', 'g'])
+        && (!('w' in d.eq) || (d.eq.w is string && d.eq.w in d.inv))
+        && (!('k' in d.eq) || (d.eq.k is string && d.eq.k in d.inv))
+        && (!('g' in d.eq) || (d.eq.g is string && d.eq.g in d.inv))
+        && d.day is int && d.day == int(request.time.toMillis() / 86400000)
+        && d.dayearn is int && d.dayearn >= 0 && d.dayearn <= 150
+        && d.streak is int && d.streak >= 0 && d.streak <= 7
+        && d.last is int && d.last >= 0 && d.last <= d.day
+        && d.opened is int && d.opened >= 0 && d.opened <= 100000;
+    }
     function isPart(matchId) {
       let m = get(/databases/$(database)/documents/matches/$(matchId)).data;
       return m.fromUid == me() || m.toUid == me();
@@ -153,6 +168,37 @@ service cloud.firestore {
               && request.resource.data.xp - resource.data.xp == request.resource.data.dayxp - resource.data.dayxp)
             || (request.resource.data.day != resource.data.day
               && request.resource.data.xp - resource.data.xp == request.resource.data.dayxp));
+      allow delete: if isAdmin();
+    }
+
+    // Wallet: everyone reads (loadouts show on profiles), each person writes only their own.
+    // A write is exactly one of: earn coins, buy one item, or change the equipped items.
+    match /wallet/{id} {
+      allow read: if true;
+      allow create: if signedIn() && id == me() && validW(request.resource.data)
+        && request.resource.data.coins == request.resource.data.dayearn
+        && request.resource.data.inv.size() == 0 && request.resource.data.eq.keys().size() == 0
+        && request.resource.data.streak <= 1 && request.resource.data.opened == 0;
+      allow update: if signedIn() && id == me() && validW(request.resource.data)
+        && request.resource.data.opened >= resource.data.opened
+        && request.resource.data.streak <= resource.data.streak + 1
+        && request.resource.data.last >= resource.data.last
+        && (
+          (request.resource.data.inv == resource.data.inv && request.resource.data.opened == resource.data.opened
+            && ((request.resource.data.day == resource.data.day
+                  && request.resource.data.dayearn >= resource.data.dayearn
+                  && request.resource.data.coins - resource.data.coins == request.resource.data.dayearn - resource.data.dayearn)
+                || (request.resource.data.day != resource.data.day
+                  && request.resource.data.coins - resource.data.coins == request.resource.data.dayearn)))
+          || (request.resource.data.day == resource.data.day && request.resource.data.dayearn == resource.data.dayearn
+              && (resource.data.coins - request.resource.data.coins) in [80, 100, 200, 250, 500, 1200, 2500]
+              && request.resource.data.inv.size() == resource.data.inv.size() + 1
+              && request.resource.data.inv[0:resource.data.inv.size()] == resource.data.inv
+              && request.resource.data.opened <= resource.data.opened + 1)
+          || (request.resource.data.coins == resource.data.coins && request.resource.data.inv == resource.data.inv
+              && request.resource.data.day == resource.data.day && request.resource.data.dayearn == resource.data.dayearn
+              && request.resource.data.opened == resource.data.opened)
+        );
       allow delete: if isAdmin();
     }
 
