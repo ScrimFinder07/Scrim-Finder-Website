@@ -637,6 +637,7 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding-block:26px}
 <button class="totop" id="toTop" type="button" aria-label="Back to top" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14l6-6 6 6"/></svg></button>
 <div id="toastBox"></div>
 <script src="i18n.js"></script>
+<script src="fx.js" defer></script>
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
@@ -2290,7 +2291,7 @@ const claude={
     if(n.dayxp>160)return;
     var before=lvlOf(o.xp);ui.xpAll[ui.myId]=n;
     xpQ=xpQ.then(function(){return dbp()}).then(function(db){return db.collection("xp").doc(ui.myId).set(n)}).then(function(){
-      toast("+"+gain+" XP \u00B7 "+T(q[1]));var after=lvlOf(n.xp);if(after>before)toast(T("Level up!")+" \u2B50 "+after);paintProfiles();
+      toast("+"+gain+" XP \u00B7 "+T(q[1]));var after=lvlOf(n.xp);if(after>before){toast(T("Level up!")+" "+after);try{window.dispatchEvent(new Event("sf-levelup"))}catch(e){}}paintProfiles();
     }).catch(function(){ui.xpAll[ui.myId]=o});
   }
   function questRoute(r){QUESTS.forEach(function(q){if(q[3]&&q[3]===r)questDone(q[0])})}

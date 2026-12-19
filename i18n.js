@@ -1180,7 +1180,12 @@ var D=[
 ["Suggested opponents", "Önerilen rakipler", "Рекомендуемые соперники"],
 ["Only the team owner or a manager can send the roster.", "Kadroyu sadece takım sahibi veya yönetici gönderebilir.", "Состав может отправить только владелец или менеджер команды."],
 ["Only the team owner or a manager can add players.", "Oyuncuyu sadece takım sahibi veya yönetici ekleyebilir.", "Добавлять игроков может только владелец или менеджер команды."],
-["Send rejection test","Red kartı testi gönder","Отправить тест отказа"]
+["Send rejection test","Red kartı testi gönder","Отправить тест отказа"],
+["Sound", "Ses", "Звук"],
+["Theme music", "Tema müziği", "Музыка темы"],
+["Interface sounds", "Arayüz sesleri", "Звуки интерфейса"],
+["Volume", "Ses seviyesi", "Громкость"],
+["Now playing", "Çalıyor", "Играет"]
 ];
 var MON=[["January","Ocak","Январь"],["February","Şubat","Февраль"],["March","Mart","Март"],["April","Nisan","Апрель"],["May","Mayıs","Май"],["June","Haziran","Июнь"],["July","Temmuz","Июль"],["August","Ağustos","Август"],["September","Eylül","Сентябрь"],["October","Ekim","Октябрь"],["November","Kasım","Ноябрь"],["December","Aralık","Декабрь"]];
 function F(f){return f;}
