@@ -253,6 +253,10 @@ fieldset.times{border:1px solid var(--line);border-radius:8px;margin:12px 0;padd
 .msg{max-width:80%;align-self:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 12px;overflow-wrap:anywhere}
 .msg.me{align-self:flex-end;border-color:var(--accent)}
 .msg .who{font-size:12px;color:var(--muted);display:flex;gap:10px;justify-content:space-between}
+.msg.bub-ocean{background:linear-gradient(135deg,rgba(61,140,255,.30),rgba(61,140,255,.10));border-color:#3d8cff}.msg.bub-mint{background:linear-gradient(135deg,rgba(61,220,132,.28),rgba(61,220,132,.08));border-color:#3ddc84}.msg.bub-sunset{background:linear-gradient(135deg,rgba(255,154,74,.30),rgba(255,90,120,.12));border-color:#ff9a4a}.msg.bub-violet{background:linear-gradient(135deg,rgba(168,120,255,.30),rgba(168,120,255,.10));border-color:#a878ff}.msg.bub-rose{background:linear-gradient(135deg,rgba(255,110,170,.30),rgba(255,110,170,.10));border-color:#ff6eaa}.msg.bub-graphite{background:linear-gradient(135deg,rgba(150,160,180,.28),rgba(150,160,180,.08));border-color:#9aa6bd}
+.msg.bub-owner{background:linear-gradient(135deg,rgba(255,213,74,.30),rgba(255,154,74,.12) 60%,rgba(255,213,74,.06));border:1px solid #ffd54a;box-shadow:0 0 0 1px rgba(255,213,74,.25),0 8px 22px -10px rgba(255,190,60,.6);position:relative}.msg.bub-owner::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(120deg,transparent 40%,rgba(255,255,255,.10) 50%,transparent 60%)}
+.ownerTag{display:inline-flex;align-items:center;gap:4px;background:linear-gradient(90deg,#ffd54a,#ff9a4a);color:#2a1a00;border-radius:4px;padding:1px 7px 1px 5px;font-size:11px;font-weight:800;text-transform:uppercase}.ownerTag img{width:13px;height:auto;display:block;filter:brightness(0)}
+.bubprev{max-width:260px;margin-top:6px}
 .adminTag{background:var(--accent);color:var(--on-accent);border-radius:4px;padding:1px 6px;font-size:11px;font-weight:700;text-transform:uppercase}
 .bar-note{padding:10px 12px;border-radius:8px;background:var(--surface2);border:1px solid var(--line);font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .bar-note.done{border-color:var(--good);color:var(--good)}.bar-note.closed{border-color:var(--bad)}
@@ -2220,6 +2224,7 @@ const claude={
       '<label>Profile banner (optional)<input type="file" name="bannerFile" id="bannerFile" accept="image/png,image/jpeg,image/webp"></label>'+
       (bannerOk(ui.profBanner!=null?ui.profBanner:m.banner)?'<img class="pbanner" id="bannerPrev" alt="Your banner" src="'+esc(ui.profBanner!=null?ui.profBanner:m.banner)+'">':'<img class="pbanner" id="bannerPrev" alt="Your banner" hidden>')+
       (m.banner?'<label class="meta"><input type="checkbox" name="noBanner"> Remove my banner</label>':'')+
+      (m.badge==='owner'?'<p class="note">Your message bubbles are gold. This style belongs to the owner.</p>':'<label>Message bubble<select name="bubble" id="bubSel">'+BUBS.map(function(b){return '<option value="'+b[0]+'"'+((m.bubble||'')===b[0]?' selected':'')+'>'+b[1]+'</option>'}).join('')+'</select></label><div class="msg me bubprev'+(m.bubble?' bub-'+esc(m.bubble):'')+'" id="bubPrev"><div class="who"><span>Preview</span></div>Your messages will look like this.</div>')+
       LINKS.map(function(k){return '<label>'+k[1]+' link<input name="l_'+k[0]+'" maxlength="200" inputmode="url" autocomplete="off" placeholder="https://" value="'+esc(l[k[0]]||"")+'"></label>'}).join("")+
       '</div><p class="note">Only links to the matching site are accepted.</p><p class="err" id="profErr" role="alert"></p>'+
       '<div class="acts"><button class="btn" type="submit">Save profile</button>'+(m.id?'<button class="btn danger" data-act="profdel" type="button">Delete my profile</button>':'')+'</div></form>';
@@ -2413,7 +2418,7 @@ const claude={
     if(profSub)return;profSub=true;
     try{var db=await dbp();
       db.collection("xp").onSnapshot(function(sn){sn.docs.forEach(function(d){if(d.id!==ui.myId||!ui.xpAll[d.id])ui.xpAll[d.id]=d.data()});paintProfiles()},function(){});
-      profSub=db.collection("profiles").onSnapshot(function(snap){ui.profiles=readSnap(snap);paintProfiles();profWatch(ui.profiles);
+      profSub=db.collection("profiles").onSnapshot(function(snap){ui.profiles=readSnap(snap);paintProfiles();profWatch(ui.profiles);if(ui.chatRef&&document.getElementById("chatLog"))paintChatLog();
       var mp=ui.myEmail===OWNER_EMAIL&&ui.profiles.find(function(z){return z.id===ui.myId});
       if(mp&&mp.badge!=="owner"&&!ui.badging){ui.badging=true;var np={name:mp.name,bio:mp.bio||"",links:mp.links||{},photo:mp.photo||"",updatedAt:mp.updatedAt||Date.now(),badge:"owner"};if(bannerOk(mp.banner))np.banner=mp.banner;db.collection("profiles").doc(ui.myId).set(np).catch(function(){ui.badging=false})}
       if(!ui.profLoaded){ui.profLoaded=true;var fb=document.getElementById("profFormBox"),me2=ui.myId;
@@ -2598,19 +2603,25 @@ const claude={
     var box=document.getElementById("chatBox");if(!box)return;
     var c=chatCfg(ref);if(!c){box.innerHTML="";return}
     if(logUnsub){logUnsub();logUnsub=null}
-    ui.chatRef=ref;ui.chatMsgs=[];
+    ui.chatRef=ref;ui.chatMsgs=[];try{startProfiles()}catch(e){}
     box.innerHTML='<div class="panel chat"><div class="chathead"><h3>'+esc(c.title)+'</h3><button class="btn ghost sm" data-act="closechat" type="button">Hide</button></div><div id="chatLog" class="chatlog" aria-live="polite"></div><div id="chatFoot"></div><form id="chatForm" class="chatform"><input name="text" maxlength="500" autocomplete="off" placeholder="Type a message" aria-label="Message" required><button class="btn" type="submit">Send</button></form></div>';
     paintChatFooter();paintChatLog();
     try{var db=await dbp();if(!db)return;
       logUnsub=db.collection(c.coll).where(c.key,"==",c.id).onSnapshot(function(s){ui.chatMsgs=readSnap(s);paintChatLog()},function(){});
     }catch(e){}
   }
+  /* Message bubbles: each person picks a colour in their profile; the owner always gets the gold bubble (decided by the owner badge on the profile, so nobody can copy it) */
+  var BUBS=[["","Default"],["ocean","Ocean"],["mint","Mint"],["sunset","Sunset"],["violet","Violet"],["rose","Rose"],["graphite","Graphite"]];
+  function bubOf(uid){var p=ui.profiles.find(function(z){return z.id===uid});if(p&&p.badge==="owner")return "owner";return p&&p.bubble&&BUBS.some(function(b){return b[0]===p.bubble})?p.bubble:""}
+  function ownerTagHtml(){return '<span class="ownerTag"><img src="logo-gold.png" alt="">Owner</span>'}
+  document.addEventListener("change",function(e){var t=e.target;if(t&&t.id==="bubSel"){var pv=document.getElementById("bubPrev");if(pv)pv.className="msg me bubprev"+(t.value?" bub-"+t.value:"")}});
   function paintChatLog(){
     var el=document.getElementById("chatLog");if(!el)return;
     var admTicket=!!(ui.chatRef&&ui.chatRef.kind==="ticket"&&ui.chatRef.admin);
     el.innerHTML=ui.chatMsgs.length?ui.chatMsgs.map(function(x){
       var me=x.admin?admTicket:(x.uid===ui.myId&&!admTicket);
-      return '<div class="msg'+(me?' me':'')+'"><div class="who"><span>'+(x.admin?'<span class="adminTag">Admin</span> '+esc(x.adminNick||""):esc(x.nick))+'</span><time>'+new Date(x.createdAt||0).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})+'</time></div>'+esc(x.text)+'</div>'}).join(""):'<div class="meta">No messages yet.</div>';
+      var bb=bubOf(x.uid),own=bb==="owner";
+      return '<div class="msg'+(me?' me':'')+(bb?' bub-'+bb:'')+'"><div class="who"><span>'+(own?ownerTagHtml()+' '+esc(x.admin?(x.adminNick||x.nick||""):(x.nick||"")):(x.admin?'<span class="adminTag">Admin</span> '+esc(x.adminNick||""):esc(x.nick)))+'</span><time>'+new Date(x.createdAt||0).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})+'</time></div>'+esc(x.text)+'</div>'}).join(""):'<div class="meta">No messages yet.</div>';
     el.scrollTop=el.scrollHeight;
   }
   function paintChatFooter(){
@@ -4509,6 +4520,7 @@ const claude={
       var prof={name:String(d3.get("name")).trim().slice(0,30),bio:String(d3.get("bio")||"").trim().slice(0,300),links:links,photo:ui.photo||"",updatedAt:Date.now()};
       var curP=ui.profiles.find(function(z){return z.id===ui.myId});
       if(ui.myEmail===OWNER_EMAIL)prof.badge="owner";
+      else{var bv=String(d3.get("bubble")||"");if(bv&&BUBS.some(function(b){return b[0]===bv}))prof.bubble=bv}
       if(ui.profBanner)prof.banner=ui.profBanner;
       else if(!d3.get("noBanner")&&curP&&bannerOk(curP.banner))prof.banner=curP.banner;
       if(ui.profPhoto)prof.photo=ui.profPhoto;

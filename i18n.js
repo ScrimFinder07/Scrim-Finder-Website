@@ -1289,7 +1289,19 @@ var D=[
 ["Release notes", "Sürüm notları", "Заметки о выпуске"],
 ["News coverage", "Haber kaynağı", "Новостной материал"],
 ["All official update notes", "Tüm resmi güncelleme notları", "Все официальные заметки об обновлениях"],
-["Official update notes", "Resmi güncelleme notları", "Официальные заметки об обновлении"]
+["Official update notes", "Resmi güncelleme notları", "Официальные заметки об обновлении"],
+["Owner", "Owner", "Владелец"],
+["Message bubble", "Mesaj baloncuğu", "Пузырь сообщений"],
+["Default", "Varsayılan", "По умолчанию"],
+["Ocean", "Okyanus", "Океан"],
+["Mint", "Nane", "Мята"],
+["Sunset", "Gün batımı", "Закат"],
+["Violet", "Mor", "Фиолетовый"],
+["Rose", "Gül", "Роза"],
+["Graphite", "Grafit", "Графит"],
+["Preview", "Önizleme", "Предпросмотр"],
+["Your messages will look like this.", "Mesajların böyle görünecek.", "Ваши сообщения будут выглядеть так."],
+["Your message bubbles are gold. This style belongs to the owner.", "Mesaj baloncukların altın renkli. Bu stil owner'a özeldir.", "Ваши пузыри сообщений золотые. Этот стиль принадлежит владельцу."]
 ];
 var MON=[["January","Ocak","Январь"],["February","Şubat","Февраль"],["March","Mart","Март"],["April","Nisan","Апрель"],["May","Mayıs","Май"],["June","Haziran","Июнь"],["July","Temmuz","Июль"],["August","Ağustos","Август"],["September","Eylül","Сентябрь"],["October","Ekim","Октябрь"],["November","Kasım","Ноябрь"],["December","Aralık","Декабрь"]];
 function F(f){return f;}
