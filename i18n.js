@@ -1185,7 +1185,8 @@ var D=[
 ["Theme music", "Tema müziği", "Музыка темы"],
 ["Interface sounds", "Arayüz sesleri", "Звуки интерфейса"],
 ["Volume", "Ses seviyesi", "Громкость"],
-["Now playing", "Çalıyor", "Играет"]
+["Now playing", "Çalıyor", "Играет"],
+["Send card test","Kart testi gönder","Отправить тест карточек"]
 ];
 var MON=[["January","Ocak","Январь"],["February","Şubat","Февраль"],["March","Mart","Март"],["April","Nisan","Апрель"],["May","Mayıs","Май"],["June","Haziran","Июнь"],["July","Temmuz","Июль"],["August","Ağustos","Август"],["September","Eylül","Сентябрь"],["October","Ekim","Октябрь"],["November","Kasım","Ноябрь"],["December","Aralık","Декабрь"]];
 function F(f){return f;}

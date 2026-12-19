@@ -82,7 +82,7 @@ select.theme option{background:var(--surface);color:var(--fg)}
 .xpbox{margin:12px 0}.xpbar{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin:6px 0}.xpbar>i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2,var(--accent)))}
 .lvl{display:inline-block;background:var(--accent);color:#fff;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:700}
 .qlist{display:grid;gap:6px;margin:8px 0}.q{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px}.q.ok{opacity:.65}.q.ok b::before{content:"\2714  "}
-.aic{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.2em;flex:none}.ach .em .aic{width:28px;height:28px;display:inline-block}[data-pgh]{display:none!important}
+.bic{width:1.2em;height:1.2em;vertical-align:-.25em;margin-right:6px;flex:none}.aic{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.2em;flex:none}.ach .em .aic{width:28px;height:28px;display:inline-block}[data-pgh]{display:none!important}
 .achg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:8px 0}.ach{border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}.ach .em{font-size:28px;display:block}.ach small{display:block;opacity:.75;margin-top:2px}.ach.lock{opacity:.35;filter:grayscale(1)}
 .avatar{width:48px;height:48px;border-radius:50%;object-fit:cover;flex:none;border:1px solid var(--line)}
 .bio{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0}
@@ -1896,6 +1896,7 @@ const claude={
   }
   function readSnap(snap){return snap.docs.map(function(d){var x=Object.assign({},d.data()||{});x.id=d.id;if(x.tier==="Tiersiz"||x.tier==="\u0411\u0435\u0437 \u0442\u0438\u0440\u0430")x.tier="Tierless";return x}).sort(function(a,b){return (a.createdAt||0)-(b.createdAt||0)})}
   async function startInbox(){
+    try{startProfiles()}catch(e){}
     if(ui.unsub||ui.unsubP||ui.unsubS)return;
     ui.pendingState="loading";ui.pendingPState="loading";ui.pendingSState="loading";
     try{
@@ -2202,14 +2203,14 @@ const claude={
     if(!l.length)return '<div class="empty">No profiles found.</div>';
     return '<div class="grid">'+l.map(function(x){
       var photo=photoOk(x.photo)?'<img loading="lazy" decoding="async" class="avatar" src="'+esc(x.photo)+'" alt="" referrerpolicy="no-referrer" decoding="async">':'<div class="tagbox">'+esc((x.name||"?").slice(0,2).toUpperCase())+'</div>';
-      var chips=LINKS.map(function(k){var u=cleanLink(k[2],(x.links||{})[k[0]]);return u?'<a class="chip" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer nofollow">'+k[1]+'</a>':''}).join("");
+      var chips=LINKS.map(function(k){var u=cleanLink(k[2],(x.links||{})[k[0]]);return u?'<a class="chip" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer nofollow">'+brandIc(k[0])+k[1]+'</a>':''}).join("");
       return '<article class="card'+(x.badge==="owner"?' owner':'')+'">'+(bannerOk(x.banner)?'<img class="pbanner sm" src="'+esc(x.banner)+'" alt="">':'')+'<a class="top" href="#profile/'+encodeURIComponent(x.id)+'" style="text-decoration:none;color:inherit">'+photo+'<div><h3>'+esc(x.name||"Player")+(x.badge==="owner"?'<img class="obadge" src="logo-gold.png" alt="Scrim Finder Owner" title="Scrim Finder Owner" style="width:22px;margin-left:6px">':'')+'</h3><div class="meta">'+lvlChip(x.id)+' '+earnedEmoji(x.id,x)+'</div></div></a>'+(x.bio?'<div class="bio">'+esc(x.bio)+'</div>':'')+(chips?'<div class="chips">'+chips+'</div>':'')+'</article>'}).join("")+'</div>';
   }
   function adminProfilesHtml(){
     var l=ui.profiles.slice().sort(function(a,b){return String(a.name||"").localeCompare(String(b.name||""))});
     if(!l.length)return '<div class="empty">No profiles yet.</div>';
     return '<div class="pend">'+l.map(function(x){
-      var links=LINKS.map(function(k){var u=cleanLink(k[2],(x.links||{})[k[0]]);return u?'<a href="'+esc(u)+'" target="_blank" rel="noopener noreferrer nofollow">'+k[1]+'</a>':''}).filter(Boolean).join(" · ");
+      var links=LINKS.map(function(k){var u=cleanLink(k[2],(x.links||{})[k[0]]);return u?'<a href="'+esc(u)+'" target="_blank" rel="noopener noreferrer nofollow">'+brandIc(k[0])+k[1]+'</a>':''}).filter(Boolean).join(" · ");
       return '<div class="pitem"><div><b>'+esc(x.name||"Player")+'</b>'+(x.bio?'<div class="bio">'+esc(x.bio)+'</div>':'')+(links?'<div class="meta">'+links+'</div>':'')+'<div class="meta">Account '+esc(String(x.id).slice(0,8))+'…</div></div><div class="acts"><button class="btn danger sm" data-act="profrm" data-id="'+esc(x.id)+'" type="button">Delete</button></div></div>'}).join("")+'</div>';
   }
   function adminProfilesPanel(){return '<div class="panel"><h3>Profiles ('+ui.profiles.length+')</h3><div id="adminProf">'+adminProfilesHtml()+'</div></div>'}
@@ -2300,7 +2301,7 @@ const claude={
     if(!x&&id===ui.myId&&ui.profLoaded)return '<div class="empty">You have not created a profile yet. <a href="#profiles">Create your profile</a></div>';
     if(!x)return ui.profLoaded?'<div class="empty">This user has no profile yet.</div>':'<div class="empty">Loading…</div>';
     var photo=photoOk(x.photo)?'<img loading="lazy" decoding="async" class="avatar" style="width:84px;height:84px" src="'+esc(x.photo)+'" alt="" referrerpolicy="no-referrer">':'<div class="tagbox">'+esc((x.name||"?").slice(0,2).toUpperCase())+'</div>';
-    var links=LINKS.map(function(k){var u=cleanLink(k[2],(x.links||{})[k[0]]);return u?'<a class="btn ghost" style="margin:0" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer nofollow">'+k[1]+'</a>':''}).join("");
+    var links=LINKS.map(function(k){var u=cleanLink(k[2],(x.links||{})[k[0]]);return u?'<a class="btn ghost" style="margin:0" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer nofollow">'+brandIc(k[0])+k[1]+'</a>':''}).join("");
     var teams=state.teams.filter(function(t){return t.ownerId===id});
     var order=rankPlayers();
     var plHtml=state.players.filter(function(q){return q.uid===id}).map(function(q){
@@ -2325,11 +2326,67 @@ const claude={
     var a=document.getElementById("adminProf");if(a)a.innerHTML=adminProfilesHtml();
     var h=document.querySelector("#adminProf")&&document.querySelector("#adminProf").parentNode.querySelector("h3");if(h)h.textContent="Profiles ("+ui.profiles.length+")";
   }
+  /* ---------- Brand icons for profile links, and the profile card posted to Discord ---------- */
+  var BRAND={
+    discord:'<path fill="currentColor" stroke="none" d="M19.6 5.3A16.5 16.5 0 0015.5 4l-.5 1a15 15 0 00-4 0L10.5 4a16.5 16.5 0 00-4.1 1.3C3.8 9.2 3.1 13 3.4 16.8a16.6 16.6 0 005 2.5l1.1-1.8a10.8 10.8 0 01-1.7-.8l.4-.3a11.8 11.8 0 0010.2 0l.4.3c-.5.3-1.1.6-1.7.8l1.1 1.8a16.6 16.6 0 005-2.5c.4-4.4-.7-8.2-3-11.5zM9.3 14.5c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2zm5.4 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2z"/>',
+    youtube:'<rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path fill="currentColor" d="M10 9.4v5.2l4.6-2.6z"/>',
+    instagram:'<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r=".9" fill="currentColor"/>',
+    x:'<path d="M4.5 4.5l15 15M19.5 4.5l-15 15" stroke-width="2.4"/>',
+    twitch:'<path d="M5 3h15v10l-4 4h-4l-3 3v-3H5z"/><path d="M11 7.5v4M15.5 7.5v4"/>',
+    tiktok:'<path d="M14 3v11.2a3.7 3.7 0 11-3.7-3.7"/><path d="M14 3c.4 2.7 2.2 4.2 5 4.5"/>'
+  };
+  function brandIc(k){return '<svg class="bic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(BRAND[k]||"")+'</svg>'}
+  function brandImg(k,col){return cardImg("data:image/svg+xml;charset=utf-8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="96" height="96" fill="none" stroke="'+col+'" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" color="'+col+'">'+(BRAND[k]||"")+'</svg>'))}
+  function achImg(k,col){return cardImg("data:image/svg+xml;charset=utf-8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="96" height="96" fill="none" stroke="'+col+'" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+(ACH_IC[k]||ACH_IC.l5)+'</svg>'))}
+  async function profileCardImg(x,o){
+    o=o||{};try{if(document.fonts&&document.fonts.ready)await document.fonts.ready}catch(e){}
+    var F="'Exo 2','Segoe UI',Roboto,Arial,sans-serif",W=1200,H=630,own=x.badge==="owner",ac=own?"#ffd54a":"#5aa8ff";
+    var c=document.createElement("canvas");c.width=W;c.height=H;var q=c.getContext("2d");
+    var T=function(s2,px,py,font,col,al){q.font=font;q.fillStyle=col;q.textAlign=al||"left";q.textBaseline="middle";q.fillText(s2,px,py)};
+    var list=achOf(x.id,x),LK=LINKS.map(function(k){var u=cleanLink(k[2],(x.links||{})[k[0]]);return u?k:null}).filter(Boolean);
+    var imgs=await Promise.all([cardImg("sf-laurel.png"),bannerOk(x.banner)?cardImg(x.banner):null,photoOk(x.photo)?cardImg(x.photo):null,Promise.all(list.map(function(z){return achImg(z.a[0],z.on?ac:"#4a5a7e")})),Promise.all(LK.map(function(k){return brandImg(k[0],"#e8eefc")}))]);
+    var lg=imgs[0],bn2=imgs[1],ph=imgs[2],aic=imgs[3],bic=imgs[4];
+    var g=q.createLinearGradient(0,0,0,H);g.addColorStop(0,own?"#1a1408":"#0b1630");g.addColorStop(1,"#040813");q.fillStyle=g;q.fillRect(0,0,W,H);
+    if(bn2){var k2=Math.max(W/bn2.width,240/bn2.height),bw=bn2.width*k2,bh=bn2.height*k2;q.save();q.beginPath();q.rect(0,0,W,240);q.clip();q.drawImage(bn2,(W-bw)/2,(240-bh)/2,bw,bh);q.restore()}
+    else{var gb=q.createLinearGradient(0,0,W,240);gb.addColorStop(0,own?"#6b4a0e":"#12306b");gb.addColorStop(1,own?"#2a1d06":"#0d1d3d");q.fillStyle=gb;q.fillRect(0,0,W,240);if(lg){q.save();q.globalAlpha=.12;q.drawImage(lg,W-300,-40,320,330);q.restore()}}
+    var fd=q.createLinearGradient(0,150,0,240);fd.addColorStop(0,"rgba(4,8,19,0)");fd.addColorStop(1,"rgba(4,8,19,.85)");q.fillStyle=fd;q.fillRect(0,150,W,90);
+    var tb=q.createLinearGradient(0,0,W,0);tb.addColorStop(0,own?"#ffd54a":"#3ddc84");tb.addColorStop(1,own?"#ff9a4a":"#3d8cff");q.fillStyle=tb;q.fillRect(0,0,W,6);
+    if(lg)q.drawImage(lg,36,24,34,36);T("SCRIMFINDER",80,36,"800 20px "+F,"#fff");T(o.label||"NEW PLAYER PROFILE",80,58,"700 12px "+F,ac);
+    var cx=150,cy=250;q.save();q.shadowColor=ac;q.shadowBlur=24;q.fillStyle="#0e1b38";q.beginPath();q.arc(cx,cy,84,0,7);q.fill();q.restore();
+    if(ph){q.save();q.beginPath();q.arc(cx,cy,78,0,7);q.clip();var kk=Math.max(156/ph.width,156/ph.height);q.drawImage(ph,cx-ph.width*kk/2,cy-ph.height*kk/2,ph.width*kk,ph.height*kk);q.restore()}
+    else T(String(x.name||"?").slice(0,2).toUpperCase(),cx,cy+3,"800 50px "+F,"#fff","center");
+    q.lineWidth=5;q.strokeStyle=ac;q.beginPath();q.arc(cx,cy,84,0,7);q.stroke();
+    var nm=String(x.name||"Player"),fs=54;q.font="800 "+fs+"px "+F;while(q.measureText(nm).width>760&&fs>26){fs-=2;q.font="800 "+fs+"px "+F}
+    T(nm,264,274,"800 "+fs+"px "+F,"#fff");
+    var xp=ui.xpAll[x.id]||{},lvl=own?"Lv \u221E":"Lv "+lvlOf(xp.xp);q.fillStyle=ac;rrect(q,264,306,own?96:84,32,16);q.fill();T(lvl,264+(own?48:42),322,"800 17px "+F,"#0b1020","center");
+    if(own)T("SCRIM FINDER OWNER",376,322,"800 16px "+F,ac);
+    var bio=String(x.bio||"").replace(/\s+/g," ").slice(0,160);
+    if(bio){var words=bio.split(" "),ln=[],cur="";q.font="500 22px "+F;words.forEach(function(w){var t2=cur?cur+" "+w:w;if(q.measureText(t2).width>860&&cur){ln.push(cur);cur=w}else cur=t2});if(cur)ln.push(cur);ln.slice(0,2).forEach(function(l,i){T(l,264,362+i*28,"500 22px "+F,"#b8c6e6")})}
+    var n=list.filter(function(z){return z.on}).length;
+    T("ACHIEVEMENTS  "+n+" / "+list.length,60,438,"700 14px "+F,"#7f93b8");
+    list.forEach(function(z,i){var bx=60+i*92,by=456;q.fillStyle=z.on?"rgba(255,213,74,.10)":"rgba(255,255,255,.04)";if(!own&&z.on)q.fillStyle="rgba(90,168,255,.12)";rrect(q,bx,by,80,72,16);q.fill();q.strokeStyle=z.on?ac:"rgba(255,255,255,.10)";q.lineWidth=z.on?2:1;q.stroke();var im=aic[i];if(im){q.save();q.globalAlpha=z.on?1:.5;q.drawImage(im,bx+20,by+14,40,40);q.restore()}});
+    T("LINKS",60,556,"700 14px "+F,"#7f93b8");
+    if(!LK.length)T("No links added",60,584,"600 18px "+F,"#5d7096");
+    var lx=60;LK.forEach(function(k,i){var lab=k[1],wd;q.font="700 18px "+F;wd=q.measureText(lab).width;var pw=18+26+8+wd+22;q.fillStyle="rgba(255,255,255,.07)";rrect(q,lx,566,pw,36,18);q.fill();q.strokeStyle="rgba(255,255,255,.14)";q.lineWidth=1;q.stroke();if(bic[i])q.drawImage(bic[i],lx+16,572,24,24);T(lab,lx+16+26+6,584,"700 18px "+F,"#e8eefc");lx+=pw+12});
+    T("toska49.github.io/Scrim-Finder-Website",W-40,600,"600 13px "+F,"#5d7096","right");
+    return await new Promise(function(ok){c.toBlob(function(b){ok(b)},"image/png")});
+  }
+  function profileAnnounce(x,fresh){
+    var u=+x.updatedAt||Date.now();
+    profileCardImg(x,{label:fresh?"NEW PLAYER PROFILE":"PROFILE UPDATED"}).then(function(card){
+      announceOnce("pf_"+x.id+"_"+Math.floor(u/12e5),(fresh?"**New player profile**: ":"**Profile updated**: ")+String(x.name||"Player").slice(0,30)+"\nhttps://toska49.github.io/Scrim-Finder-Website/#profile/"+encodeURIComponent(x.id),card);
+    }).catch(function(){});
+  }
+  function profWatch(list){
+    var m=ui.seenProf;
+    if(!m){ui.seenProf={};list.forEach(function(x){ui.seenProf[x.id]=+x.updatedAt||0});return}
+    list.forEach(function(x){var u=+x.updatedAt||0,fresh=!(x.id in m);if(!fresh&&m[x.id]===u)return;m[x.id]=u;if(!u||Date.now()-u>6e5)return;profileAnnounce(x,fresh)});
+  }
   async function startProfiles(){
     if(profSub)return;profSub=true;
     try{var db=await dbp();
       db.collection("xp").onSnapshot(function(sn){sn.docs.forEach(function(d){if(d.id!==ui.myId||!ui.xpAll[d.id])ui.xpAll[d.id]=d.data()});paintProfiles()},function(){});
-      profSub=db.collection("profiles").onSnapshot(function(snap){ui.profiles=readSnap(snap);paintProfiles();
+      profSub=db.collection("profiles").onSnapshot(function(snap){ui.profiles=readSnap(snap);paintProfiles();profWatch(ui.profiles);
       var mp=ui.myEmail===OWNER_EMAIL&&ui.profiles.find(function(z){return z.id===ui.myId});
       if(mp&&mp.badge!=="owner"&&!ui.badging){ui.badging=true;var np={name:mp.name,bio:mp.bio||"",links:mp.links||{},photo:mp.photo||"",updatedAt:mp.updatedAt||Date.now(),badge:"owner"};if(bannerOk(mp.banner))np.banner=mp.banner;db.collection("profiles").doc(ui.myId).set(np).catch(function(){ui.badging=false})}
       if(!ui.profLoaded){ui.profLoaded=true;var fb=document.getElementById("profFormBox"),me2=ui.myId;
@@ -3176,7 +3233,7 @@ const claude={
     return '<p class="note">New registrations, approved scrims, verified teams and players, new events and each season\'s champion are posted to your Discord channel. Messages are sent from an admin\'s browser, so at least one admin must be signed in with the site open (any page). Create the link in Discord: channel settings &rarr; Integrations &rarr; Webhooks.</p>'+
       '<div class="f"><label>Webhook link<input id="dcUrl" type="url" autocomplete="off" placeholder="https://discord.com/api/webhooks/..." value="'+esc(d.url)+'"></label>'+
       '<label><input id="dcOn" type="checkbox"'+(d.on?' checked':'')+'> Send notifications</label></div>'+
-      '<p class="err" id="dcStatus" role="status">'+(ui.discordErr?'Last Discord error: '+esc(ui.discordErr):'')+'</p><div class="acts"><button class="btn sm" type="button" data-act="dcsave">Save</button> <button class="btn ghost sm" type="button" data-act="dctest">Send test</button> <button class="btn ghost sm" type="button" data-act="dcrejtest">Send rejection test</button></div>';
+      '<p class="err" id="dcStatus" role="status">'+(ui.discordErr?'Last Discord error: '+esc(ui.discordErr):'')+'</p><div class="acts"><button class="btn sm" type="button" data-act="dcsave">Save</button> <button class="btn ghost sm" type="button" data-act="dctest">Send test</button> <button class="btn ghost sm" type="button" data-act="dcrejtest">Send card test</button></div>';
   }
   function watchNew(kind,list,fmt){
     var seen=ui.seen[kind];
@@ -4234,7 +4291,12 @@ const claude={
           if(!ok){say("Could not send. "+(ui.discordErr||""));ui.discord.url=old;return}
           trackTest();await new Promise(function(z){setTimeout(z,1200)});
         }
-        say("Rejection test sent. The next test removes these messages.");toast("Rejection test sent");
+        say("Sending the profile card...");
+        var sp={id:"sample",name:"SamplePlayer",bio:"Standoff 2 player, looking for a team.",links:{discord:"https://discord.gg/sample",youtube:"https://youtube.com/@sample",tiktok:"https://tiktok.com/@sample",instagram:"https://instagram.com/sample"}},
+            pc=await profileCardImg(sp,{label:"NEW PLAYER PROFILE"});
+        if(!(await discord("TEST: **New player profile**: SamplePlayer",true,pc))){say("Could not send. "+(ui.discordErr||""));ui.discord.url=old;return}
+        trackTest();
+        say("Card test sent. The next test removes these messages.");toast("Card test sent");
       }catch(e){say("Could not send the rejection test")}
       ui.discord.url=old;
     },
