@@ -694,6 +694,15 @@ body[data-route="market"] .head h2::before,body[data-route="cases"] .head h2::be
 @media (prefers-reduced-motion:reduce){.copen .csvg{animation:none}}
 :is(.item,.slot,.rcell,.ci,.nrow,.dropbox).r0{--rc:#9aa4b2}:is(.item,.slot,.rcell,.ci,.nrow,.dropbox).r1{--rc:#4aa3ff}:is(.item,.slot,.rcell,.ci,.nrow,.dropbox).r2{--rc:#3ddc84}:is(.item,.slot,.rcell,.ci,.nrow,.dropbox).r3{--rc:#b066ff}:is(.item,.slot,.rcell,.ci,.nrow,.dropbox).r4{--rc:#ffc83d}
 img.isvg,img.csvg{display:block;width:100%;height:auto;object-fit:contain;-webkit-user-drag:none;user-select:none}
+/* baseline for inputs that no component styles (zero specificity, everything else wins) */
+:where(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]):not([type=color]),select,textarea){background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:inherit;max-width:100%}
+#admOv label{display:grid;gap:6px;margin-top:12px;font-size:13px;color:var(--muted)}
+input[type=file]{color:var(--muted);font:inherit;font-size:13px;max-width:100%}
+input[type=file]::file-selector-button{margin-right:10px;border:1px solid var(--line);background:var(--surface2);color:var(--fg);border-radius:10px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer}
+input[type=file]::-webkit-file-upload-button{margin-right:10px;border:1px solid var(--line);background:var(--surface2);color:var(--fg);border-radius:10px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer}
+input[type=file]::file-selector-button:hover{border-color:var(--accent)}
+.shopnav{display:flex;gap:6px;flex-wrap:wrap}.shopnav .chipbtn{text-decoration:none;font-size:13px}
+@media(max-width:600px){.head .shopnav{width:100%}.shopnav .chipbtn{flex:1 1 0;text-align:center;padding:7px 6px}}
 </style>
 </head><body>
 <header class="bar"><div class="wrap">
@@ -2370,7 +2379,7 @@ const claude={
     var btn="";
     if(mode==="inv")btn='<div class="acts"><button class="btn sm'+(on?' ghost':'')+'" type="button" data-act="'+(on?"shopuneq":"shopeq")+'" data-id="'+esc(it.id)+'">'+(on?"Unequip":"Equip")+'</button><button class="btn ghost sm" type="button" data-act="shopsell" data-id="'+esc(it.id)+'">Sell <span class="cn"></span>'+sellPrice(it)+'</button></div>';
     else if(mode==="mkt")btn=ow[it.id]?'<button class="btn ghost sm" type="button" disabled>Owned</button>':'<button class="btn sm" type="button" data-act="shopbuy" data-id="'+esc(it.id)+'"><span class="cn"></span>'+PR[it.r]+'</button>';
-    return '<div class="item r'+it.r+(it.st?' stt':'')+(on&&mode==="inv"?' eqd':'')+'">'+itemSvg(it)+'<div class="nm">'+esc(it.n)+(mode==="inv"&&ow[it.id]>1?' <span class="meta">x'+ow[it.id]+'</span>':'')+'</div><div class="rl">'+RAR[it.r][0]+' &middot; '+TYPE_N[it.t]+'</div>'+(mode==="inv"?stLine(it,(ui.wl&&ui.wl.st)||{},ui.myId):'')+btn+'</div>';
+    return '<div class="item r'+it.r+(it.st?' stt':'')+(on&&mode==="inv"?' eqd':'')+'">'+itemSvg(it)+'<div class="nm">'+esc(it.n)+(mode==="inv"&&ow[it.id]>1?' <span class="meta">x'+ow[it.id]+'</span>':'')+'</div><div class="rl"><span>'+RAR[it.r][0]+'</span> &middot; <span>'+TYPE_N[it.t]+'</span></div>'+(mode==="inv"?stLine(it,(ui.wl&&ui.wl.st)||{},ui.myId):'')+btn+'</div>';
   }
   function walletBar(){
     var w=ui.wl||{};
@@ -2397,7 +2406,7 @@ const claude={
       '<div class="casegrid">'+CASES.map(function(c){
         var open=(ui.caseOpen||{})[c.id],sum=c.odds.reduce(function(a,b){return a+b},0);
         return '<div class="panel casecard" data-case="'+c.id+'">'+caseArt(c)+'<h3>'+c.n+'</h3><p class="meta">'+c.d+'</p><div class="odds">'+c.odds.map(function(o,i){return o?'<span class="od"><i style="background:'+RAR[i][1]+'"></i>'+RAR[i][0]+' <b>'+(Math.round(o*100/sum*10)/10)+'%</b></span>':''}).join("")+'</div>'+
-          '<div class="acts"><button class="btn" type="button" data-act="caseopen" data-id="'+c.id+'"'+(ui.rollBusy?' disabled':'')+'><span class="cn"></span>'+c.price+' &middot; Open case</button><button class="btn ghost sm" type="button" data-act="caseinfo" data-id="'+c.id+'">'+(open?"Hide contents":"Contents")+'</button></div>'+
+          '<div class="acts"><button class="btn" type="button" data-act="caseopen" data-id="'+c.id+'"'+(ui.rollBusy?' disabled':'')+'><span class="cn"></span>'+c.price+' &middot; <span>Open case</span></button><button class="btn ghost sm" type="button" data-act="caseinfo" data-id="'+c.id+'">'+(open?"Hide contents":"Contents")+'</button></div>'+
           (open?'<div class="citems">'+ITEMS.filter(function(i){return i.t===c.t&&c.odds[i.r]>0}).sort(function(a,b){return b.r-a.r}).map(function(i){return '<span class="ci r'+i.r+'">'+esc(i.n)+'</span>'}).join("")+'</div>':'')+'</div>'}).join("")+'</div>';
   }
   function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -2417,7 +2426,7 @@ const claude={
     if(!ui.wlReady)return '<div class="empty">Loading…</div>';
     return r==="inventory"?invHtml():r==="cases"?casesHtml():marketHtml();
   }
-  function shopTools(){return '<a class="btn ghost sm" href="#inventory">Inventory</a> <a class="btn ghost sm" href="#cases">Cases</a> <a class="btn ghost sm" href="#market">Market</a> <a class="btn ghost sm" href="#promo">Promo</a>'}
+  function shopTools(){var r=route();return '<nav class="shopnav" aria-label="Shop">'+[["inventory","Inventory"],["cases","Cases"],["market","Market"],["promo","Promo"]].map(function(x){return '<a class="chipbtn'+(r===x[0]?' on':'')+'" href="#'+x[0]+'"'+(r===x[0]?' aria-current="page"':'')+'>'+x[1]+'</a>'}).join("")+'</nav>'}
   function paintWallet(){
     var c=document.getElementById("coinChip");
     if(c){c.hidden=!ui.myId;var n=document.getElementById("coinN");if(n)n.textContent=ownerMe()?"\u221E":ui.wl?String(ui.wl.coins):"0"}
@@ -2505,7 +2514,7 @@ const claude={
     if(!l.length)return '<div class="empty">No notifications yet.</div>';
     return '<div class="pend">'+l.map(function(n){
       var it=n.item&&gi(n.item);
-      if(it)return '<div class="pitem nrow r'+it.r+'"><div class="nimg">'+itemSvg(it)+'</div><div><b>'+esc(it.n)+'</b><div class="rl">'+RAR[it.r][0]+' &middot; '+TYPE_N[it.t]+'</div><div class="meta">Dropped from a case &middot; '+fmtDate(n.createdAt)+'</div></div></div>';
+      if(it)return '<div class="pitem nrow r'+it.r+'"><div class="nimg">'+itemSvg(it)+'</div><div><b>'+esc(it.n)+'</b><div class="rl"><span>'+RAR[it.r][0]+'</span> &middot; <span>'+TYPE_N[it.t]+'</span></div><div class="meta"><span>Dropped from a case</span> &middot; '+fmtDate(n.createdAt)+'</div></div></div>';
       return '<div class="pitem"><div>'+esc(n.text||"")+'<div class="meta">'+fmtDate(n.createdAt)+'</div></div></div>';
     }).join("")+'</div>';
   }
@@ -4552,7 +4561,7 @@ const claude={
   }
   function achHtml(t){
     var A=achievementsOf(t);
-    return '<div class="chips" aria-label="Achievements">'+(A.length?A.map(function(a){return '<span class="chip" title="'+esc(a[1])+'">&#9733; '+esc(a[0])+'</span>'}).join(""):'<span class="meta">No achievements yet. Play scrims to earn them.</span>')+'</div>';
+    return '<div class="chips" aria-label="Achievements">'+(A.length?A.map(function(a){return '<span class="chip" title="'+esc(a[1])+'">&#9733; <span>'+esc(a[0])+'</span></span>'}).join(""):'<span class="meta">No achievements yet. Play scrims to earn them.</span>')+'</div>';
   }
   function cmpStat(t){var p=(+t.wins||0)+(+t.losses||0);return {p:p,wr:p?Math.round((+t.wins||0)*100/p):0}}
   function compareHtml(){

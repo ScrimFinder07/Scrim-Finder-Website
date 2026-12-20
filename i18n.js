@@ -835,7 +835,6 @@ var D=[
 ["Snow","Kar","Снег"],
 ["Back to top","Başa dön","Наверх"],
 ["Footer","Alt bilgi","Нижнее меню"],
-["Hall of Fame","Hall of Fame","Зал славы"],
 ["Find scrims. Climb the ranks.","Scrim bul. Sıralamada yüksel.","Находи скримы. Поднимайся в рейтинге."],
 /* extra */
 ["Sakura","Sakura","Сакура"],
@@ -1290,7 +1289,6 @@ var D=[
 ["News coverage", "Haber kaynağı", "Новостной материал"],
 ["All official update notes", "Tüm resmi güncelleme notları", "Все официальные заметки об обновлениях"],
 ["Official update notes", "Resmi güncelleme notları", "Официальные заметки об обновлении"],
-["Owner", "Owner", "Владелец"],
 ["Message bubble", "Mesaj baloncuğu", "Пузырь сообщений"],
 ["Default", "Varsayılan", "По умолчанию"],
 ["Ocean", "Okyanus", "Океан"],
@@ -1403,6 +1401,11 @@ var D=[
   ["kills", "öldürme", "убийств"],
   ["Coins come from visiting the site: a daily bonus plus a little for every minute you are active. Skins are for fun only. They cannot be traded and have no real value, but you can sell them back for coins. About 1 in 8 drops is a StatTrak copy that counts your kills.", "Coinler siteye girerek kazanılır: günlük bonus ve aktif olduğun her dakika için biraz. Skinler sadece eğlence içindir, takas edilemez ve gerçek değeri yoktur ama coin karşılığı geri satabilirsin. Çıkanların yaklaşık 8de 1i, öldürmelerini sayan StatTrak kopyadır.", "Монеты начисляются за посещение сайта: ежедневный бонус и немного за каждую активную минуту. Скины только для развлечения, их нельзя обменивать, но можно продать за монеты. Примерно каждый 8-й дроп это StatTrak, считающий ваши убийства."],
   [" Skins are for fun only. You can sell them back for coins from your inventory.", " Skinler sadece eğlence içindir. Envanterinden coin karşılığı geri satabilirsin.", " Скины только для развлечения. Их можно продать за монеты из инвентаря."],
+  ["Sources:", "Kaynaklar:", "Источники:"],
+  ["About", "Hakkında", "О чём"],
+  ["Allies", "Müttefikler", "Союзники"],
+  ["Competitive", "Rekabetçi", "Соревновательный"],
+  ["Duel", "Düello", "Дуэль"],
 ];
 var MON=[["January","Ocak","Январь"],["February","Şubat","Февраль"],["March","Mart","Март"],["April","Nisan","Апрель"],["May","Mayıs","Май"],["June","Haziran","Июнь"],["July","Temmuz","Июль"],["August","Ağustos","Август"],["September","Eylül","Сентябрь"],["October","Ekim","Октябрь"],["November","Kasım","Ноябрь"],["December","Aralık","Декабрь"]];
 function F(f){return f;}
