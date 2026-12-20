@@ -34,7 +34,7 @@ service cloud.firestore {
     }
     // Wallet (coins, skins, loadout). Valid shape for every write; the day must be today and daily earnings are capped.
     function validW(d) {
-      return d.keys().hasOnly(['coins', 'inv', 'eq', 'day', 'dayearn', 'streak', 'last', 'opened'])
+      return d.keys().hasOnly(['coins', 'inv', 'eq', 'day', 'dayearn', 'streak', 'last', 'opened', 'rc'])
         && d.coins is int && d.coins >= 0 && d.coins <= 1000000
         && d.inv is list && d.inv.size() <= 400
         && d.eq is map && d.eq.keys().hasOnly(['w', 'k', 'g'])
@@ -45,7 +45,8 @@ service cloud.firestore {
         && d.dayearn is int && d.dayearn >= 0 && d.dayearn <= 150
         && d.streak is int && d.streak >= 0 && d.streak <= 7
         && d.last is int && d.last >= 0 && d.last <= d.day
-        && d.opened is int && d.opened >= 0 && d.opened <= 100000;
+        && d.opened is int && d.opened >= 0 && d.opened <= 100000
+        && (!('rc' in d) || (d.rc is string && d.rc.size() <= 20));
     }
     function isPart(matchId) {
       let m = get(/databases/$(database)/documents/matches/$(matchId)).data;
@@ -185,21 +186,71 @@ service cloud.firestore {
         && request.resource.data.last >= resource.data.last
         && (
           (request.resource.data.inv == resource.data.inv && request.resource.data.opened == resource.data.opened
+            && request.resource.data.get('rc', '') == resource.data.get('rc', '')
             && ((request.resource.data.day == resource.data.day
                   && request.resource.data.dayearn >= resource.data.dayearn
                   && request.resource.data.coins - resource.data.coins == request.resource.data.dayearn - resource.data.dayearn)
                 || (request.resource.data.day != resource.data.day
                   && request.resource.data.coins - resource.data.coins == request.resource.data.dayearn)))
           || (request.resource.data.day == resource.data.day && request.resource.data.dayearn == resource.data.dayearn
+              && request.resource.data.get('rc', '') == resource.data.get('rc', '')
               && (resource.data.coins - request.resource.data.coins) in [80, 100, 200, 250, 500, 1200, 2500]
               && request.resource.data.inv.size() == resource.data.inv.size() + 1
               && request.resource.data.inv[0:resource.data.inv.size()] == resource.data.inv
               && request.resource.data.opened <= resource.data.opened + 1)
           || (request.resource.data.coins == resource.data.coins && request.resource.data.inv == resource.data.inv
               && request.resource.data.day == resource.data.day && request.resource.data.dayearn == resource.data.dayearn
-              && request.resource.data.opened == resource.data.opened)
+              && request.resource.data.opened == resource.data.opened
+              && request.resource.data.get('rc', '') == resource.data.get('rc', ''))
+          // redeem a promo code: one batch writes the redeem record, the code's use counter and this wallet
+          || (request.resource.data.get('rc', '') != resource.data.get('rc', '')
+              && request.resource.data.rc.matches('^[A-Z0-9-]{4,20}$')
+              && request.resource.data.inv == resource.data.inv && request.resource.data.opened == resource.data.opened
+              && request.resource.data.day == resource.data.day && request.resource.data.dayearn == resource.data.dayearn
+              && !exists(/databases/$(database)/documents/redeems/$(request.resource.data.rc + '_' + me()))
+              && existsAfter(/databases/$(database)/documents/redeems/$(request.resource.data.rc + '_' + me()))
+              && getAfter(/databases/$(database)/documents/promos/$(request.resource.data.rc)).data.used
+                 == get(/databases/$(database)/documents/promos/$(request.resource.data.rc)).data.used + 1
+              && request.resource.data.coins - resource.data.coins
+                 == get(/databases/$(database)/documents/promos/$(request.resource.data.rc)).data.coins)
         );
+      // The site owner has unlimited coins: free purchases and cases, same shape checks.
+      allow update: if isOwner() && id == me() && validW(request.resource.data);
       allow delete: if isAdmin();
+    }
+
+    // Promo codes (doc id = code). The owner creates them; anyone signed in can look one up and use it once.
+    match /promos/{code} {
+      allow get: if signedIn();
+      allow list: if isAdmin() || (signedIn() && resource.data.to == me());
+      allow create: if isOwner() && code.matches('^[A-Z0-9-]{4,20}$')
+        && request.resource.data.keys().hasOnly(['coins', 'max', 'used', 'exp', 'to', 'by', 'at', 'note'])
+        && request.resource.data.coins is int && request.resource.data.coins >= 1 && request.resource.data.coins <= 100000
+        && request.resource.data.max is int && request.resource.data.max >= 1 && request.resource.data.max <= 100000
+        && request.resource.data.used == 0
+        && request.resource.data.exp is int && request.resource.data.exp >= 0
+        && request.resource.data.to is string && request.resource.data.to.size() <= 40;
+      // Anyone may only add one use, and only together with their own redeem record in the same batch.
+      allow update: if isOwner()
+        || (signedIn()
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['used'])
+            && request.resource.data.used == resource.data.used + 1
+            && request.resource.data.used <= resource.data.max
+            && (resource.data.exp == 0 || request.time.toMillis() < resource.data.exp)
+            && (resource.data.to == '' || resource.data.to == me())
+            && !exists(/databases/$(database)/documents/redeems/$(code + '_' + me()))
+            && existsAfter(/databases/$(database)/documents/redeems/$(code + '_' + me())));
+      allow delete: if isOwner();
+    }
+    match /redeems/{id} {
+      allow read: if signedIn() && (resource.data.uid == me() || isAdmin());
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['uid', 'code', 'at'])
+        && request.resource.data.uid == me()
+        && request.resource.data.code is string
+        && id == request.resource.data.code + '_' + me()
+        && exists(/databases/$(database)/documents/promos/$(request.resource.data.code));
+      allow update, delete: if false;
     }
 
     // Team weekly availability (doc id = team id): everyone reads, only the team owner writes.
