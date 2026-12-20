@@ -80,7 +80,7 @@ select.theme option{background:var(--surface);color:var(--fg)}
 .rcell{--rc:#9aa4b2;flex:0 0 120px;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:6px 8px;border-right:1px solid var(--line);background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 22%,transparent),transparent)}.rcell .nm{font-size:11px;text-align:center}.rcell .isvg{width:100%;height:auto}
 .rmark{position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:var(--accent);box-shadow:0 0 12px var(--accent);z-index:2}
 .dropbox{border-color:var(--rc)}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:10px}.inl{display:flex;gap:8px}.inl input{flex:1;min-width:0}
+@media(max-width:600px){header.bar:has(#coinChip:not([hidden])) .logo .lt{display:none}}
 @media(max-width:560px){.slots{grid-template-columns:repeat(3,minmax(0,1fr))}.slot{padding:6px}.slot .nm{font-size:11px}}
 /* flag backdrop */
 @font-face{font-family:"Twemoji Country Flags";unicode-range:U+1F1E6-1F1FF,U+1F3F4,U+E0062-E0063,U+E0065,U+E0067,U+E006C,U+E006E,U+E0073-E0074,U+E0077,U+E007F;src:url("https://cdn.jsdelivr.net/npm/country-flag-emoji-polyfill@0.1/dist/TwemojiCountryFlags.woff2") format("woff2");font-display:swap}
@@ -2487,11 +2487,11 @@ const claude={
   }
   function promoBody(){
     if(!ui.myId)return '<div class="empty">Sign in with Google to earn coins and collect skins.</div>';
-    var h='<div class="panel"><h3>Redeem a code</h3><div class="inl"><input id="promoCode" maxlength="20" autocomplete="off" placeholder="Enter code"><button class="btn" type="button" data-act="promoredeem">Redeem</button></div><div class="meta" id="promoMsg" aria-live="polite"></div></div>';
+    var h='<div class="panel"><h3>Redeem a code</h3><div class="f"><label>Code<input id="promoCode" maxlength="20" autocomplete="off" placeholder="Enter code"></label><button class="btn" type="button" data-act="promoredeem">Redeem</button></div><div class="meta" id="promoMsg" aria-live="polite"></div></div>';
     if(!ownerMe())return h;
     var people=(ui.profiles||[]).filter(function(p){return p.id!==ui.myId&&p.name}).sort(function(a,b){return String(a.name).localeCompare(String(b.name))});
-    h+='<div class="panel"><h3>Create code</h3><div class="grid2"><label>Code<input id="pcCode" maxlength="20" placeholder="Leave empty to generate"></label><label>Coins<input id="pcCoins" type="number" min="1" max="100000" value="100" inputmode="numeric"></label><label>Max uses<input id="pcMax" type="number" min="1" max="100000" value="1" inputmode="numeric"></label><label>Valid days (0 = never)<input id="pcDays" type="number" min="0" max="365" value="0" inputmode="numeric"></label></div><button class="btn" type="button" data-act="promocreate">Create code</button></div>';
-    h+='<div class="panel"><h3>Gift coins</h3><div class="grid2"><label>Player<select id="gfUser">'+people.map(function(p){return '<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>'}).join("")+'</select></label><label>Coins<input id="gfCoins" type="number" min="1" max="100000" value="100" inputmode="numeric"></label></div><button class="btn" type="button" data-act="giftsend"'+(people.length?'':' disabled')+'>Send gift</button></div>';
+    h+='<div class="panel"><h3>Create code</h3><div class="f" style="margin-bottom:12px"><label>Code<input id="pcCode" maxlength="20" placeholder="Leave empty to generate"></label><label>Coins<input id="pcCoins" type="number" min="1" max="100000" value="100" inputmode="numeric"></label><label>Max uses<input id="pcMax" type="number" min="1" max="100000" value="1" inputmode="numeric"></label><label>Valid days (0 = never)<input id="pcDays" type="number" min="0" max="365" value="0" inputmode="numeric"></label></div><button class="btn" type="button" data-act="promocreate">Create code</button></div>';
+    h+='<div class="panel"><h3>Gift coins</h3><div class="f" style="margin-bottom:12px"><label>Player<select id="gfUser">'+people.map(function(p){return '<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>'}).join("")+'</select></label><label>Coins<input id="gfCoins" type="number" min="1" max="100000" value="100" inputmode="numeric"></label></div><button class="btn" type="button" data-act="giftsend"'+(people.length?'':' disabled')+'>Send gift</button></div>';
     var L=ui.promoList;
     h+='<div class="panel"><h3>Codes</h3>'+(!L?'<p class="note">Loading…</p>':!L.length?'<p class="note">No codes yet.</p>':L.map(function(p){
       var ex=p.exp?new Date(p.exp).toISOString().slice(0,10):"never";
