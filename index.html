@@ -65,7 +65,7 @@ select.theme option{background:var(--surface);color:var(--fg)}
 .coinchip{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--fg);font-weight:700}.coinchip[hidden]{display:none}
 .coinchip i,.cn{display:inline-block;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#f2b705 60%,#a87400);box-shadow:inset 0 0 0 2px rgba(0,0,0,.2)}.cn{margin-right:6px;vertical-align:-2px}
 .wbar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}.wbar .st{flex:1 1 120px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.wbar .st b{display:block;font-size:20px}.wbar .st span{font-size:12px;color:var(--muted)}
-.r0{--rc:#9aa4b2}.r1{--rc:#4aa3ff}.r2{--rc:#a066ff}.r3{--rc:#ff4fb0}.r4{--rc:#ffc83d}
+.r0{--rc:#9aa4b2}.r1{--rc:#4aa3ff}.r2{--rc:#3ddc84}.r3{--rc:#b066ff}.r4{--rc:#ffc83d}
 .itemgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.itemgrid.one{grid-template-columns:minmax(170px,240px)}
 .item,.slot{--rc:#9aa4b2;background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 16%,var(--surface)),var(--surface));border:1px solid color-mix(in srgb,var(--rc) 60%,var(--line));border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px;min-width:0}
 .item .isvg,.slot .isvg{width:100%;height:auto;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35))}
@@ -678,6 +678,15 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding-block:26px}
 body[data-route="market"] .head h2::before,body[data-route="cases"] .head h2::before,body[data-route="inventory"] .head h2::before,body[data-route="promo"] .head h2::before{content:"BETA";display:inline-block;vertical-align:middle;margin-right:10px;padding:4px 9px;border-radius:99px;background:#ffc83d;color:#2a2000;font-size:11px;font-weight:800;letter-spacing:.14em;font-style:normal;line-height:1;position:relative;top:-3px}
 .f input[type=checkbox],:root[data-skin] .f input[type=checkbox]{width:22px;height:22px;min-width:22px;padding:0;margin:0 8px 0 0;flex:none;-webkit-appearance:checkbox;appearance:auto;accent-color:var(--accent);vertical-align:middle}
 .f label:has(>input[type=checkbox]){display:flex;align-items:center;gap:6px;min-height:44px;cursor:pointer}
+
+/* frames for every rarity */
+.item,.slot,.rcell{border-width:2px!important;border-style:solid!important;border-color:var(--rc)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--rc) 16%,transparent),0 0 18px -8px var(--rc)}
+.item.r0,.slot.r0{box-shadow:none}
+.item.r4,.slot.r4{border-color:#ffc83d!important}
+.item.stt{background:radial-gradient(120% 90% at 100% 0,rgba(255,122,26,.18),transparent 55%),linear-gradient(180deg,color-mix(in srgb,var(--rc) 14%,var(--surface)),var(--surface))}
+.stk{display:inline-flex;align-items:baseline;gap:6px;margin:4px 0;padding:3px 10px;border-radius:99px;background:rgba(255,122,26,.16);border:1px solid #ff7a1a;color:#ffb27a;font-size:11px;font-weight:700}
+.stk b{color:#fff;font-size:14px}.stk span:first-child{text-transform:uppercase;letter-spacing:.08em;color:#ff9b4d}
+.item .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
 </style>
 </head><body>
 <header class="bar"><div class="wrap">
@@ -2290,7 +2299,7 @@ const claude={
     }catch(e){liveStarted=false}
   }
   // ===== Inventory, cases and market (virtual coins, cosmetic only)
-  var RAR=[["Common","#9aa4b2"],["Uncommon","#4aa3ff"],["Rare","#a066ff"],["Epic","#ff4fb0"],["Legendary","#ffc83d"]];
+  var RAR=[["Common","#9aa4b2"],["Uncommon","#4aa3ff"],["Rare","#3ddc84"],["Epic","#b066ff"],["Legendary","#ffc83d"]];
   var PR=[80,200,500,1200,2500],ACT_CAP=115;
   // skin key, name, colour 1, colour 2, pattern, rarity
   var SK=[["gr","Graphite","#3b4250","#8a94a6","none",0],["sd","Sandstorm","#a8793a","#f0d28c","camo",0],["fr","Frostbite","#2a6f9e","#bfe8ff","stripes",1],["tx","Toxic","#1d6b2a","#7cff6b","hex",1],["cr","Crimson Tide","#6b0f1a","#ff4a5e","stripes",2],["nd","Neon Drift","#2b1a6b","#ff4fd8","dots",2],["vl","Voltage","#0e2d6b","#ffe14a","bolt",3],["em","Ember","#4a0e00","#ff9a1f","flame",3],["au","Aurora","#0b3b4a","#7bffd4","wave",3],["rg","Royal Gold","#3a2a00","#ffd24a","hex",4],["ph","Phantom","#0a0a12","#a9b6ff","wave",4]];
@@ -2347,6 +2356,26 @@ const claude={
   addItems(KB,"k",{n:5,f:function(i,k){return (i+k*2)%9+2}});
   addItems(GB,"g",{n:5,f:function(i,k){return (i+k)%9+2}});
   var TYPE_N={w:"Weapon",k:"Knife",g:"Gloves"};
+  /* StatTrak copies are stored as "<item id>~s"; they count the owner's real kills (from scrim stats) since the drop. */
+  var STI={};
+  function gi(id){
+    id=String(id||"");var st=/~s$/.test(id),b=ITEM[id.replace(/~s$/,"")];
+    if(!b)return undefined;if(!st)return b;
+    return STI[id]||(STI[id]=Object.assign({},b,{id:id,st:true,n:"StatTrak "+b.n}));
+  }
+  var SELL=[32,80,200,480,1000];
+  function sellPrice(it){return Math.round(SELL[it.r]*(it.st?1.5:1))}
+  function killsOf(uid){
+    var pf=(ui.profiles||[]).find(function(z){return z.id===uid}),id=pf&&String(pf.s2id||"").trim().toLowerCase();
+    if(!id)return 0;
+    var p=(state.players||[]).find(function(x){return String(x.gameId||"").trim().toLowerCase()===id});
+    return p?Math.max(0,+p.kills||0):0;
+  }
+  function stLine(it,st,uid){
+    if(!it||!it.st)return "";
+    var base=+((st||{})[it.id])||0;
+    return '<div class="stk"><span>StatTrak</span> <b>'+Math.max(0,killsOf(uid)-base)+'</b> <span>kills</span></div>';
+  }
   var CASES=[
     {id:"recon",n:"Recon Case",d:"Weapon skins, mostly common and uncommon.",price:100,t:"w",odds:[60,26,10,3.5,.5]},
     {id:"arsenal",n:"Arsenal Case",d:"Weapon skins with a better chance of rare finds.",price:250,t:"w",odds:[20,35,28,14,3]},
@@ -2362,38 +2391,39 @@ const claude={
     for(var d=1;!pool.length&&d<5;d++){pool=ITEMS.filter(function(it){return it.t===cs.t&&(it.r===ri-d||it.r===ri+d)})}
     var un=pool.filter(function(it){return !ow[it.id]});
     if(un.length)pool=un;else{var any=ITEMS.filter(function(it){return it.t===cs.t&&!ow[it.id]});if(any.length)pool=any}
-    return pool[Math.floor(rnd()*pool.length)];
+    var pk=pool[Math.floor(rnd()*pool.length)];
+    return pk&&rnd()<.12?gi(pk.id+"~s"):pk;
   }
   function today(){return Math.floor(Date.now()/864e5)}
   function ownerMe(){return ui.myEmail===OWNER_EMAIL}
   function itemCard(it,mode){
     var ow=ownedSet(),eq=(ui.wl&&ui.wl.eq)||{},slot=it.t==="w"?"w":it.t==="k"?"k":"g",on=eq[slot]===it.id;
     var btn="";
-    if(mode==="inv")btn='<button class="btn sm'+(on?' ghost':'')+'" type="button" data-act="'+(on?"shopuneq":"shopeq")+'" data-id="'+esc(it.id)+'">'+(on?"Unequip":"Equip")+'</button>';
+    if(mode==="inv")btn='<div class="acts"><button class="btn sm'+(on?' ghost':'')+'" type="button" data-act="'+(on?"shopuneq":"shopeq")+'" data-id="'+esc(it.id)+'">'+(on?"Unequip":"Equip")+'</button><button class="btn ghost sm" type="button" data-act="shopsell" data-id="'+esc(it.id)+'">Sell <span class="cn"></span>'+sellPrice(it)+'</button></div>';
     else if(mode==="mkt")btn=ow[it.id]?'<button class="btn ghost sm" type="button" disabled>Owned</button>':'<button class="btn sm" type="button" data-act="shopbuy" data-id="'+esc(it.id)+'"><span class="cn"></span>'+PR[it.r]+'</button>';
-    return '<div class="item r'+it.r+(on&&mode==="inv"?' eqd':'')+'">'+itemSvg(it)+'<div class="nm">'+esc(it.n)+(mode==="inv"&&ow[it.id]>1?' <span class="meta">x'+ow[it.id]+'</span>':'')+'</div><div class="rl">'+RAR[it.r][0]+' &middot; '+TYPE_N[it.t]+'</div>'+btn+'</div>';
+    return '<div class="item r'+it.r+(it.st?' stt':'')+(on&&mode==="inv"?' eqd':'')+'">'+itemSvg(it)+'<div class="nm">'+esc(it.n)+(mode==="inv"&&ow[it.id]>1?' <span class="meta">x'+ow[it.id]+'</span>':'')+'</div><div class="rl">'+RAR[it.r][0]+' &middot; '+TYPE_N[it.t]+'</div>'+(mode==="inv"?stLine(it,(ui.wl&&ui.wl.st)||{},ui.myId):'')+btn+'</div>';
   }
   function walletBar(){
     var w=ui.wl||{};
     return '<div class="wbar"><div class="st"><span>Coins</span><b>'+(ownerMe()?'\u221E':(+w.coins||0))+'</b></div><div class="st"><span>Daily streak</span><b>'+(+w.streak||0)+'</b></div><div class="st"><span>Earned today</span><b>'+(+w.dayearn||0)+' / '+ACT_CAP+'</b></div><div class="st"><span>Cases opened</span><b>'+(+w.opened||0)+'</b></div></div>';
   }
-  function slotsHtml(eq,own){
+  function slotsHtml(eq,own,st,uid){
     return '<div class="slots">'+[["w","Weapon"],["k","Knife"],["g","Gloves"]].map(function(s){
-      var it=ITEM[eq[s[0]]];
-      return '<div class="slot'+(it?' r'+it.r:'')+'"><div class="sl">'+s[1]+'</div>'+(it?itemSvg(it)+'<div class="nm">'+esc(it.n)+'</div>'+(own?'<button class="btn ghost sm" type="button" data-act="shopuneq" data-id="'+esc(it.id)+'">Unequip</button>':''):'<div class="meta empty0">Empty</div>')+'</div>'}).join("")+'</div>';
+      var it=gi(eq[s[0]]);
+      return '<div class="slot'+(it?' r'+it.r:'')+'"><div class="sl">'+s[1]+'</div>'+(it?itemSvg(it)+'<div class="nm">'+esc(it.n)+'</div>'+stLine(it,st,uid)+(own?'<button class="btn ghost sm" type="button" data-act="shopuneq" data-id="'+esc(it.id)+'">Unequip</button>':''):'<div class="meta empty0">Empty</div>')+'</div>'}).join("")+'</div>';
   }
   function invHtml(){
     var w=ui.wl||{},inv=w.inv||[],seen={},list=[];
-    inv.forEach(function(id){if(ITEM[id]&&!seen[id]){seen[id]=1;list.push(ITEM[id])}});
+    inv.forEach(function(id){if(gi(id)&&!seen[id]){seen[id]=1;list.push(gi(id))}});
     var tab=ui.invTab||"all";
     var shown=list.filter(function(i){return tab==="all"||i.t===tab}).sort(function(a,b){return b.r-a.r||a.n.localeCompare(b.n)});
-    return walletBar()+'<div class="panel"><h3>Loadout</h3>'+slotsHtml(w.eq||{},true)+'</div>'+
+    return walletBar()+'<div class="panel"><h3>Loadout</h3>'+slotsHtml(w.eq||{},true,w.st||{},ui.myId)+'</div>'+
       '<div class="tabs shoptabs">'+[["all","All"],["w","Weapons"],["k","Knives"],["g","Gloves"]].map(function(t){return '<button type="button" class="chipbtn'+(tab===t[0]?' on':'')+'" data-act="shoptab" data-id="'+t[0]+'">'+t[1]+'</button>'}).join("")+'</div>'+
       (shown.length?'<div class="itemgrid">'+shown.map(function(i){return itemCard(i,"inv")}).join("")+'</div>':'<div class="empty">You have no skins yet. Open a case or visit the market.</div>');
   }
   function casesHtml(){
-    var drop=ui.lastDrop&&ITEM[ui.lastDrop]?'<div class="panel dropbox r'+ITEM[ui.lastDrop].r+'"><h3>You got</h3><div class="itemgrid one">'+itemCard(ITEM[ui.lastDrop],"inv")+'</div></div>':'';
-    return walletBar()+'<p class="note">Coins come from visiting the site: a daily bonus plus a little for every minute you are active. Skins are for fun only. They cannot be traded or sold and have no real value.</p>'+
+    var drop=ui.lastDrop&&gi(ui.lastDrop)?'<div class="panel dropbox r'+gi(ui.lastDrop).r+'"><h3>You got</h3><div class="itemgrid one">'+itemCard(gi(ui.lastDrop),"inv")+'</div></div>':'';
+    return walletBar()+'<p class="note">Coins come from visiting the site: a daily bonus plus a little for every minute you are active. Skins are for fun only. They cannot be traded and have no real value, but you can sell them back for coins. About 1 in 8 drops is a StatTrak copy that counts your kills.</p>'+
       '<div id="roulBox"></div>'+drop+
       '<div class="casegrid">'+CASES.map(function(c){
         var open=(ui.caseOpen||{})[c.id],sum=c.odds.reduce(function(a,b){return a+b},0);
@@ -2411,7 +2441,7 @@ const claude={
   }
   function marketHtml(){
     var ms=864e5-(Date.now()%864e5),h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4);
-    return walletBar()+'<p class="note">New stock every day at 00:00 UTC. <span>Resets in</span> <b>'+h+'h '+m+'m</b>. Skins are for fun only and cannot be traded or sold.</p><div class="itemgrid">'+marketStock().map(function(i){return itemCard(i,"mkt")}).join("")+'</div>';
+    return walletBar()+'<p class="note">New stock every day at 00:00 UTC. <span>Resets in</span> <b>'+h+'h '+m+'m</b>. Skins are for fun only. You can sell them back for coins from your inventory.</p><div class="itemgrid">'+marketStock().map(function(i){return itemCard(i,"mkt")}).join("")+'</div>';
   }
   function shopBody(r){
     if(!ui.myId)return '<div class="empty">Sign in with Google to earn coins and collect skins.</div>';
@@ -2492,7 +2522,7 @@ const claude={
     var db=await dbp();
     for(var i=0;i<list.length;i++){
       var d=list[i];if(dropBusy[d.id])continue;dropBusy[d.id]=1;
-      var it=ITEM[d.item];
+      var it=gi(d.item);
       try{
         if(it&&Date.now()-(+d.at||0)<864e5){
           var bl=null;try{bl=await dropCardImg(it,String(d.nick||"A player"))}catch(e){}
@@ -2506,7 +2536,7 @@ const claude={
     var l=ui.notifs.slice().sort(byNew).slice(0,8);
     if(!l.length)return '<div class="empty">No notifications yet.</div>';
     return '<div class="pend">'+l.map(function(n){
-      var it=n.item&&ITEM[n.item];
+      var it=n.item&&gi(n.item);
       if(it)return '<div class="pitem nrow r'+it.r+'"><div class="nimg">'+itemSvg(it)+'</div><div><b>'+esc(it.n)+'</b><div class="rl">'+RAR[it.r][0]+' &middot; '+TYPE_N[it.t]+'</div><div class="meta">Dropped from a case &middot; '+fmtDate(n.createdAt)+'</div></div></div>';
       return '<div class="pitem"><div>'+esc(n.text||"")+'<div class="meta">'+fmtDate(n.createdAt)+'</div></div></div>';
     }).join("")+'</div>';
@@ -2517,7 +2547,7 @@ const claude={
     if(!ownerMe()&&(+ui.wl.coins||0)<cs.price){toast(T("Not enough coins"),true);return}
     var it=rollItem(cs);if(!it)return;
     ui.rollBusy=true;ui.lastDrop="";
-    try{await wlSave({coins:ownerMe()?ui.wl.coins:ui.wl.coins-cs.price,inv:(ui.wl.inv||[]).concat([it.id]),opened:(+ui.wl.opened||0)+1})}
+    try{await wlSave({coins:ownerMe()?ui.wl.coins:ui.wl.coins-cs.price,inv:(ui.wl.inv||[]).concat([it.id]),opened:(+ui.wl.opened||0)+1,st:it.st?Object.assign({},ui.wl.st||{},(function(){var o={};o[it.id]=killsOf(ui.myId);return o})()):(ui.wl.st||{})})}
     catch(e){ui.rollBusy=false;toast(T("Could not complete that. Try again."),true);return}
     var c=document.getElementById("coinN");if(c)c.textContent=ownerMe()?"\u221E":String(ui.wl.coins);
     var box=document.getElementById("roulBox"),pool=ITEMS.filter(function(x){return x.t===cs.t}),cells=[],WIN=36,CW=120;
@@ -2532,13 +2562,24 @@ const claude={
     setTimeout(function(){ui.rollBusy=false;ui.lastDrop=it.id;paintWallet();dropNote(it);try{if(it.r>=3&&window.SFfx)window.SFfx.level()}catch(e){}},ui.reduceMotion||(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)?200:5600);
   }
   async function equipItem(id,on){
-    var it=ITEM[id];if(!it||!ui.wl)return;
+    var it=gi(id);if(!it||!ui.wl)return;
     var eq=Object.assign({},ui.wl.eq||{}),s=it.t;
     if(on){if(!(ui.wl.inv||[]).includes(id))return;eq[s]=id}else if(eq[s]===id)delete eq[s];else return;
     try{await wlSave({eq:eq});paintWallet()}catch(e){toast(T("Could not complete that. Try again."),true)}
   }
+  async function sellItem(id){
+    var it=gi(id);if(!it||!ui.wl||ui.wlBusy||ui.rollBusy)return;
+    var inv=(ui.wl.inv||[]).slice(),i=inv.indexOf(id);if(i<0)return;
+    var gain=sellPrice(it);
+    if(!window.confirm(T("Sell")+" "+it.n+" "+T("for")+" "+gain+" "+T("coins")+"?"))return;
+    inv.splice(i,1);
+    var eq=Object.assign({},ui.wl.eq||{}),st=Object.assign({},ui.wl.st||{});
+    if(inv.indexOf(id)<0){if(eq[it.t]===id)delete eq[it.t];delete st[id]}
+    try{await wlSave({coins:ownerMe()?ui.wl.coins:Math.min(1000000,(+ui.wl.coins||0)+gain),inv:inv,eq:eq,st:st});toast(T("Sold")+": "+it.n+" +"+gain);paintWallet()}
+    catch(e){toast(T("Could not complete that. Try again."),true)}
+  }
   async function buyItem(id){
-    var it=ITEM[id];if(!it||!ui.wl||ui.wlBusy||ui.rollBusy)return;
+    var it=gi(id);if(!it||!ui.wl||ui.wlBusy||ui.rollBusy)return;
     if((ui.wl.inv||[]).includes(id))return;
     var price=PR[it.r];
     if(!ownerMe()&&(+ui.wl.coins||0)<price){toast(T("Not enough coins"),true);return}
@@ -2550,7 +2591,7 @@ const claude={
     try{var db=await dbp(),sn=await db.collection("wallet").doc(uid).get();
       var d=sn&&sn.exists?sn.data():null,eq=(d&&d.eq)||{};
       if(!Object.keys(eq).length||profileId()!==uid){box.innerHTML="";return}
-      box.innerHTML='<div class="panel"><h3>Loadout</h3>'+slotsHtml(eq,false)+'</div>';
+      box.innerHTML='<div class="panel"><h3>Loadout</h3>'+slotsHtml(eq,false,(d&&d.st)||{},uid)+'</div>';
     }catch(e){}
   }
   // ===== Promo codes and gifts (owner creates, everyone redeems)
@@ -4342,6 +4383,7 @@ const claude={
     more:function(){var r=route();ui.pg[r]=(ui.pg[r]||40)+40;rerender()},
     shoptab:function(id){ui.invTab=id;paintWallet()},
     shopeq:function(id){equipItem(id,true)},
+    shopsell:function(id){sellItem(id)},
     shopuneq:function(id){equipItem(id,false)},
     shopbuy:function(id){buyItem(id)},
     caseopen:function(id){openCase(id)},

@@ -34,7 +34,7 @@ service cloud.firestore {
     }
     // Wallet (coins, skins, loadout). Valid shape for every write; the day must be today and daily earnings are capped.
     function validW(d) {
-      return d.keys().hasOnly(['coins', 'inv', 'eq', 'day', 'dayearn', 'streak', 'last', 'opened', 'rc'])
+      return d.keys().hasOnly(['coins', 'inv', 'eq', 'day', 'dayearn', 'streak', 'last', 'opened', 'rc', 'st'])
         && d.coins is int && d.coins >= 0 && d.coins <= 1000000
         && d.inv is list && d.inv.size() <= 400
         && d.eq is map && d.eq.keys().hasOnly(['w', 'k', 'g'])
@@ -46,7 +46,8 @@ service cloud.firestore {
         && d.streak is int && d.streak >= 0 && d.streak <= 7
         && d.last is int && d.last >= 0 && d.last <= d.day
         && d.opened is int && d.opened >= 0 && d.opened <= 100000
-        && (!('rc' in d) || (d.rc is string && d.rc.size() <= 20));
+        && (!('rc' in d) || (d.rc is string && d.rc.size() <= 20))
+        && (!('st' in d) || (d.st is map && d.st.size() <= 400));
     }
     function isPart(matchId) {
       let m = get(/databases/$(database)/documents/matches/$(matchId)).data;
@@ -202,6 +203,13 @@ service cloud.firestore {
               && request.resource.data.day == resource.data.day && request.resource.data.dayearn == resource.data.dayearn
               && request.resource.data.opened == resource.data.opened
               && request.resource.data.get('rc', '') == resource.data.get('rc', ''))
+          // sell one skin back: inventory loses exactly one entry and coins rise by a sell price
+          || (request.resource.data.day == resource.data.day && request.resource.data.dayearn == resource.data.dayearn
+              && request.resource.data.opened == resource.data.opened
+              && request.resource.data.get('rc', '') == resource.data.get('rc', '')
+              && (request.resource.data.coins - resource.data.coins) in [32, 48, 80, 120, 200, 300, 480, 720, 1000, 1500]
+              && request.resource.data.inv.size() == resource.data.inv.size() - 1
+              && resource.data.inv.hasAll(request.resource.data.inv))
           // redeem a promo code: one batch writes the redeem record, the code's use counter and this wallet
           || (request.resource.data.get('rc', '') != resource.data.get('rc', '')
               && request.resource.data.rc.matches('^[A-Z0-9-]{4,20}$')

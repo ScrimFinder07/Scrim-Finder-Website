@@ -1396,6 +1396,13 @@ var D=[
   ["Notifications", "Bildirimler", "Уведомления"],
   ["No notifications yet.", "Henüz bildirim yok.", "Пока нет уведомлений."],
   ["Dropped from a case", "Kasadan çıktı", "Выпало из кейса"],
+  ["Sell", "Sat", "Продать"],
+  ["for", "karşılığında", "за"],
+  ["Sold", "Satıldı", "Продано"],
+  ["coins", "coin", "монет"],
+  ["kills", "öldürme", "убийств"],
+  ["Coins come from visiting the site: a daily bonus plus a little for every minute you are active. Skins are for fun only. They cannot be traded and have no real value, but you can sell them back for coins. About 1 in 8 drops is a StatTrak copy that counts your kills.", "Coinler siteye girerek kazanılır: günlük bonus ve aktif olduğun her dakika için biraz. Skinler sadece eğlence içindir, takas edilemez ve gerçek değeri yoktur ama coin karşılığı geri satabilirsin. Çıkanların yaklaşık 8de 1i, öldürmelerini sayan StatTrak kopyadır.", "Монеты начисляются за посещение сайта: ежедневный бонус и немного за каждую активную минуту. Скины только для развлечения, их нельзя обменивать, но можно продать за монеты. Примерно каждый 8-й дроп это StatTrak, считающий ваши убийства."],
+  [" Skins are for fun only. You can sell them back for coins from your inventory.", " Skinler sadece eğlence içindir. Envanterinden coin karşılığı geri satabilirsin.", " Скины только для развлечения. Их можно продать за монеты из инвентаря."],
 ];
 var MON=[["January","Ocak","Январь"],["February","Şubat","Февраль"],["March","Mart","Март"],["April","Nisan","Апрель"],["May","Mayıs","Май"],["June","Haziran","Июнь"],["July","Temmuz","Июль"],["August","Ağustos","Август"],["September","Eylül","Сентябрь"],["October","Ekim","Октябрь"],["November","Kasım","Ноябрь"],["December","Aralık","Декабрь"]];
 function F(f){return f;}
