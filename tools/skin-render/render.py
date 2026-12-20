@@ -35,7 +35,7 @@ def fbm(scale,seed,oct=4,ax=1,ay=1):
     return s/t
 def frac(x):return x-np.floor(x)
 
-RMAX={'b':16.0,'d':12.0,'m':10.0,'g':8.0,'c':5.0}
+RMAX={'b':16.0,'d':12.0,'m':10.0,'g':8.0,'c':5.0,'n':11.0}
 _geo={}
 def geometry(name):
     if name in _geo:return _geo[name]
@@ -46,8 +46,8 @@ def geometry(name):
         t,fn=q[0],q[1]
         a=np.asarray(Image.open(f"{MASKS}/{name}/{fn}").convert('RGBA'))[:,:,3].astype(np.float32)/255
         parts.append((t,a));
-        if t in 'bdmgc':nrms.append(q[2] if len(q)>2 else None)
-    sol=[(t,a) for t,a in parts if t in 'bdmgc']
+        if t in 'bdmgcn':nrms.append(q[2] if len(q)>2 else None)
+    sol=[(t,a) for t,a in parts if t in 'bdmgcn']
     lab=np.full((H,W),-1,np.int16);cover=np.zeros((H,W),np.float32)
     for k,(t,a) in enumerate(sol):
         lab[a>0.5]=k;cover=np.maximum(cover,a)
@@ -71,6 +71,9 @@ def geometry(name):
         if t=='k':K=np.maximum(K,a)
         if t=='e':E=np.maximum(E,a)
     K*=(lab>=0)
+    dp=f"{MASKS}/{name}/detail.npy"
+    if os.path.exists(dp):
+        dt=np.load(dp)*(lab>=0);dy_,dx_=np.gradient(dt);gx+=dx_;gy+=dy_
     Dk=-2.4*ndi.gaussian_filter(K,0.9)
     ky,kx=np.gradient(Dk)
     gx+=kx;gy+=ky
@@ -212,6 +215,7 @@ def render(name,key,out=None,size=(600,270)):
     fine=noise(1.5,7)
     m=typ=='d';alb[m]=lin('#2b3038')*(0.9+0.2*fine[m])[:,None];rough[m]=0.46+0.15*fine[m]
     m=typ=='m';alb[m]=lin('#c9ced6')*(0.85+0.25*noise(2,9,ax=20)[m])[:,None];metal[m]=1;rough[m]=0.28
+    m=typ=='n';alb[m]=lin('#3d434c')*(0.9+0.2*noise(2,13,ax=12)[m])[:,None];metal[m]=0.8;rough[m]=0.33
     m=typ=='g';alb[m]=lin('#06182a');rough[m]=0.04;cc[m]=1.0;emis[m]=lin('#2a7fc4')*0.25
     m=typ=='c';alb[m]=sk['acc'];rough[m]=0.35;cc[m]=0.5;emis[m]=sk['acc']*0.15
     m=typ=='b'
@@ -221,7 +225,7 @@ def render(name,key,out=None,size=(600,270)):
         hd=ndi.gaussian_filter(sk['hd']*m,0.8);hy,hx=np.gradient(hd);gx+=hx;gy+=hy
     # worn edges on painted parts reveal bare steel
     if sk['wear']>0:
-        wr=(g['dist']<5.5)&m&(noise(5,131)>1-sk['wear']*1.6)
+        wr=(g['dist']<3.5)&(g['dist']>0.8)&m&(noise(5,131)>1-sk['wear']*1.2)
         wr=ndi.gaussian_filter(wr.astype(np.float32),0.8)
         alb=mixc(alb,lin('#a7afba'),wr);metal=metal*(1-wr)+wr;rough=rough*(1-wr)+0.35*wr;cc=cc*(1-wr)
     E=g['E']*inside

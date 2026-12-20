@@ -8,3 +8,7 @@ Builds the shop images in `skins/` and `cases/`.
 4. `batch.py 0 1` renders every item to `skins/<weapon>.<skin>.webp`.
 
 After re-rendering, bump `ART_V` in `index.html` so browsers fetch the new images.
+
+## Shapes traced from reference photos
+
+`trace.py` builds the AKR and G22 part masks from side-view reference photos (the photos themselves are not stored here, only the masks in `traced/`). It segments the gun from the background, splits it into parts (stock, receiver, magazine, slide, frame ...), adds groove lines from the real edges and a stipple height map. Copy `traced/<name>` into `masks/<name>` before running `render.py`/`batch.py`.
