@@ -80,7 +80,8 @@ select.theme option{background:var(--surface);color:var(--fg)}
 .rcell{--rc:#9aa4b2;flex:0 0 120px;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:6px 8px;border-right:1px solid var(--line);background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 22%,transparent),transparent)}.rcell .nm{font-size:11px;text-align:center}.rcell .isvg{width:100%;height:auto}
 .rmark{position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:var(--accent);box-shadow:0 0 12px var(--accent);z-index:2}
 .dropbox{border-color:var(--rc)}
-@media(max-width:600px){header.bar:has(#coinChip:not([hidden])) .logo .lt{display:none}}
+.livestrip{display:none}
+@media(max-width:600px){header.bar:has(#coinChip:not([hidden])) .logo .lt{display:none}.livestrip{display:flex;justify-content:center;align-items:center;gap:6px;margin:8px 16px 0;font-size:12px;font-weight:600;color:var(--muted)}.livestrip .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#22e06b;box-shadow:0 0 6px rgba(34,224,107,.7)}}
 @media(max-width:560px){.slots{grid-template-columns:repeat(3,minmax(0,1fr))}.slot{padding:6px}.slot .nm{font-size:11px}}
 /* flag backdrop */
 @font-face{font-family:"Twemoji Country Flags";unicode-range:U+1F1E6-1F1FF,U+1F3F4,U+E0062-E0063,U+E0065,U+E0067,U+E006C,U+E006E,U+E0073-E0074,U+E0077,U+E007F;src:url("https://cdn.jsdelivr.net/npm/country-flag-emoji-polyfill@0.1/dist/TwemojiCountryFlags.woff2") format("woff2");font-display:swap}
@@ -680,7 +681,7 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding-block:26px}
     <select class="theme" id="langSel" aria-label="Language"><option value="en">English</option></select>
     <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><span></span><span></span><span></span></button>
   </div>
-</div></header>
+</div></header><div id="liveStrip" class="livestrip" aria-live="polite"></div>
 <div class="scrim" id="scrim" hidden></div>
 <aside class="drawer" id="drawer" aria-label="Menu">
   <div class="drawer-head"><b>Menu</b><button class="menu-close" id="menuClose" type="button" aria-label="Close menu">&times;</button></div>
@@ -1417,7 +1418,7 @@ const claude={
       readSnap(snap).forEach(function(x){if(!have[x.id])db.collection("signins").doc(x.id).set({t:0}).catch(function(){})});
     })}).catch(function(){});
   }
-  function hdrSub(){var e=document.getElementById("hdrSub");if(!e)return;var n=(document.getElementById("liveN")||{}).textContent||"1";e.innerHTML='<i class="dot" aria-hidden="true"></i>'+n+' online \u00B7 '+((ui.signins||[]).length)+' signed in'}
+  function hdrSub(){var e=document.getElementById("hdrSub");if(!e)return;var n=(document.getElementById("liveN")||{}).textContent||"1";var h='<i class="dot" aria-hidden="true"></i>'+n+' online \u00B7 '+((ui.signins||[]).length)+' signed in';e.innerHTML=h;var ls=document.getElementById("liveStrip");if(ls)ls.innerHTML=h}
   function tabbarHtml(cur){
     var T=[["home","Home"],["teams","Teams"],["scrim-finder","Find Scrim"],["profiles","Profiles"],["more","More"]];
     return T.map(function(t){if(t[0]==="more")return '<a href="#" data-more="1" role="button" aria-label="Open menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>More</span></a>';return '<a href="#'+t[0]+'"'+(t[0]===cur?' aria-current="page"':'')+(t[0]==="scrim-finder"?' class="mid"':'')+'>'+(t[0]==="scrim-finder"?'<span class="pb">'+ic("play")+'</span>':ic(t[0]))+'<span>'+t[1]+'</span></a>'}).join("");
