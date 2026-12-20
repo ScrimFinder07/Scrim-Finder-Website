@@ -12,3 +12,7 @@ After re-rendering, bump `ART_V` in `index.html` so browsers fetch the new image
 ## Shapes traced from reference photos
 
 `trace.py` builds the AKR and G22 part masks from side-view reference photos (the photos themselves are not stored here, only the masks in `traced/`). It segments the gun from the background, splits it into parts (stock, receiver, magazine, slide, frame ...), adds groove lines from the real edges and a stipple height map. Copy `traced/<name>` into `masks/<name>` before running `render.py`/`batch.py`.
+
+## Photo-guided shapes (second batch)
+
+`photo/` holds the scripts that turned side-view reference photos into masks for the bayonet, butterfly, karambit, dagger, tanto, kunai, FP6, Desert Eagle, P350, USP, Mac-10, MP7, UMP45, AWM, FAL and M4: `prep.py`/`prep2.py` segment the photo (white background threshold or GrabCut), `norm.py` rotates it so the muzzle or tip points right, and `build2.py` splits it into parts (thin parts become steel, the body is split at narrow necks, knives are split into blade, guard and handle) and adds groove lines from real edges only for plain product photos, never from painted skin artwork. The reference photos and the stipple detail maps (`*.npy`) are not stored; the resulting masks are in `traced/`.
