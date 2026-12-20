@@ -3359,7 +3359,11 @@ const claude={
     return '<div class="pend">'+l.map(function(x){return '<div class="pitem"><div><b>'+esc(x.admin)+'</b> '+esc(x.text)+'</div><span class="meta">'+esc(fmtWhen(x.at))+'</span></div>'}).join("")+'</div>';
   }
   async function logAct(text){try{if(!ui.unlocked||!ui.myId)return;var db=await dbp();await db.collection("adminlog").add({admin:ui.adminNick||"Admin",text:String(text).slice(0,200),at:Date.now()})}catch(e){}}
-  function bn(text){try{if("Notification" in window&&Notification.permission==="granted"&&document.hidden)new Notification("ScrimFinder",{body:String(text),icon:"logo-gold.png"})}catch(e){}}
+  function bn(text){try{if(!("Notification" in window)||Notification.permission!=="granted"||!document.hidden)return;
+    var o={body:String(text),icon:"logo-gold.png",badge:"logo-gold.png"};
+    /* iPad/iPhone home-screen apps and Android only allow notifications through the service worker */
+    if(navigator.serviceWorker&&navigator.serviceWorker.ready)navigator.serviceWorker.ready.then(function(r){return r.showNotification("ScrimFinder",o)}).catch(function(){try{new Notification("ScrimFinder",o)}catch(e){}});
+    else new Notification("ScrimFinder",o)}catch(e){}}
   function alertPanel(){return ("Notification" in window&&Notification.permission==="default")?'<div class="panel"><h3>Browser alerts</h3><p class="note">Get a pop-up when you receive a scrim request while this tab is in the background.</p><button class="btn sm" data-act="notifyperm" type="button">Enable alerts</button></div>':''}
   var pubSub=false;
   async function startPub(){
