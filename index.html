@@ -2265,6 +2265,7 @@ const claude={
       liveUnsubs.push(db.collection("joinreqs").where("uid","==",me).onSnapshot(function(s){ui.joinOut=readSnap(s);var r=route();if(r==="team")softRerender()},noop));
       if(ui.unlocked){
         liveUnsubs.push(db.collection("matches").onSnapshot(function(s){mA=readSnap(s);mergeM()},noop));
+        liveUnsubs.push(db.collection("drops").onSnapshot(function(s){dropPump(readSnap(s))},noop));
         liveUnsubs.push(db.collection("tickets").onSnapshot(function(s){ui.tickets=readSnap(s);livePaint()},noop));
         liveUnsubs.push(db.collection("reports").onSnapshot(function(s){ui.reports=readSnap(s);var a=document.getElementById("adminRep");if(a){a.innerHTML=reportsHtml();var h=a.parentNode.querySelector("h3");if(h)h.textContent="Reports ("+ui.reports.filter(function(r){return r.status!=="done"}).length+" open)"}},noop));
         liveUnsubs.push(db.collection("config").onSnapshot(function(s){var cfg=readSnap(s),d=cfg.find(function(x){return x.id==="discord"}),vz=cfg.find(function(x){return x.id==="vision"});if(d)ui.discord={url:String(d.url||""),on:!!d.on,lastSeason:String(d.lastSeason||"")};if(vz){ui.vision={key:String(vz.key||""),model:String(vz.model||""),on:!!vz.on};var av=document.getElementById("adminAi");if(av&&!av.contains(document.activeElement))av.innerHTML=visionHtml();aiQueueScan()}var a=document.getElementById("adminDc");if(a&&!a.contains(document.activeElement))a.innerHTML=discordHtml();setTimeout(function(){seasonAnnounce();adminDigest();adminWeekly();adminReminders()},3000)},noop));
@@ -2462,7 +2463,41 @@ const claude={
   document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")wlFlush();else if(ui.myId&&ui.wlReady&&ui.wl&&ui.wl.day!==today())wlLoad()});
   function wlStop(){ui.wl=null;ui.wlReady=false;ui.pend=0;paintWallet()}
   async function dropNote(it){
-    try{var db=await dbp();await db.collection("notifs").add({toUid:ui.myId,text:"Case drop: "+it.n+" ("+RAR[it.r][0]+")",item:it.id,rar:it.r,createdAt:Date.now(),read:false})}catch(e){}
+    try{var db=await dbp();await db.collection("notifs").add({toUid:ui.myId,text:"Case drop: "+it.n+" ("+RAR[it.r][0]+")",item:it.id,rar:it.r,createdAt:Date.now(),read:false});
+      if(it.r>=2){var pf=(ui.profiles||[]).find(function(z){return z.id===ui.myId});await db.collection("drops").add({uid:ui.myId,nick:String((pf&&pf.name)||"A player").slice(0,30),item:it.id,rar:it.r,at:Date.now()})}}catch(e){}
+  }
+  /* Rare and better case drops go to Discord. Players only queue a small record; an admin's open browser (which holds the webhook) sends it. */
+  var dropBusy={};
+  async function dropCardImg(it,nick){
+    try{if(document.fonts&&document.fonts.ready)await document.fonts.ready}catch(e){}
+    var W=1000,H=520,col=RAR[it.r][1],F="'Exo 2','Segoe UI',Roboto,Arial,sans-serif",c=document.createElement("canvas");c.width=W;c.height=H;var q=c.getContext("2d");
+    var g=q.createLinearGradient(0,0,0,H);g.addColorStop(0,"#171a26");g.addColorStop(1,"#0b0c14");q.fillStyle=g;q.fillRect(0,0,W,H);
+    var rg=q.createRadialGradient(W/2,200,20,W/2,200,380);rg.addColorStop(0,col+"55");rg.addColorStop(1,"rgba(0,0,0,0)");q.fillStyle=rg;q.fillRect(0,0,W,H);
+    var svg=itemSvg(it).replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" width="720" height="324" ');
+    var img=await new Promise(function(ok,no){var i=new Image();i.onload=function(){ok(i)};i.onerror=no;i.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg)});
+    q.drawImage(img,(W-720)/2,40,720,324);
+    q.textAlign="center";q.textBaseline="middle";
+    q.font="800 44px "+F;q.fillStyle="#ffffff";q.fillText(it.n,W/2,408,900);
+    q.font="700 24px "+F;q.fillStyle=col;q.fillText(RAR[it.r][0].toUpperCase()+"  \u00B7  "+TYPE_N[it.t].toUpperCase(),W/2,452);
+    q.font="600 22px "+F;q.fillStyle="#9aa4b2";q.fillText("Opened by "+nick,W/2,488);
+    q.lineWidth=it.r===4?12:6;q.strokeStyle=col;q.strokeRect(q.lineWidth/2,q.lineWidth/2,W-q.lineWidth,H-q.lineWidth);
+    if(it.r===4){q.lineWidth=2;q.strokeStyle="rgba(255,236,160,.7)";q.strokeRect(18,18,W-36,H-36)}
+    return await new Promise(function(ok){c.toBlob(ok,"image/png")});
+  }
+  async function dropPump(list){
+    if(!ui.unlocked||!ui.discord||!ui.discord.on||!discordOk(ui.discord.url))return;
+    var db=await dbp();
+    for(var i=0;i<list.length;i++){
+      var d=list[i];if(dropBusy[d.id])continue;dropBusy[d.id]=1;
+      var it=ITEM[d.item];
+      try{
+        if(it&&Date.now()-(+d.at||0)<864e5){
+          var bl=null;try{bl=await dropCardImg(it,String(d.nick||"A player"))}catch(e){}
+          await announceOnce("drop_"+d.id,"Case drop: **"+String(d.nick||"A player").replace(/[*_`~|>@]/g,"")+"** opened a case and got **"+it.n+"** ("+RAR[it.r][0]+")",bl);
+        }
+        await db.collection("drops").doc(d.id).delete();
+      }catch(e){delete dropBusy[d.id]}
+    }
   }
   function notifRows(){
     var l=ui.notifs.slice().sort(byNew).slice(0,8);

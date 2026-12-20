@@ -406,6 +406,18 @@ service cloud.firestore {
       allow create, update: if request.resource.data.size() <= 300;
     }
 
+    // Rare+ case drops waiting to be posted to Discord by an admin's browser.
+    match /drops/{id} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['uid', 'nick', 'item', 'rar', 'at'])
+        && request.resource.data.uid == me()
+        && request.resource.data.nick is string && request.resource.data.nick.size() <= 30
+        && request.resource.data.item is string && request.resource.data.item.size() <= 40
+        && request.resource.data.rar is int && request.resource.data.rar >= 2 && request.resource.data.rar <= 4
+        && request.resource.data.at is number;
+      allow read, delete: if isAdmin();
+    }
+
     // Site settings (Discord webhook): admins only.
     match /config/{id} {
       allow read, write: if isAdmin();
