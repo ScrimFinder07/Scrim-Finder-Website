@@ -68,7 +68,7 @@ select.theme option{background:var(--surface);color:var(--fg)}
 .r0{--rc:#9aa4b2}.r1{--rc:#4aa3ff}.r2{--rc:#3ddc84}.r3{--rc:#b066ff}.r4{--rc:#ffc83d}
 .itemgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.itemgrid.one{grid-template-columns:minmax(170px,240px)}
 .item,.slot{--rc:#9aa4b2;background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 16%,var(--surface)),var(--surface));border:1px solid color-mix(in srgb,var(--rc) 60%,var(--line));border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px;min-width:0}
-.item .isvg,.slot .isvg{width:100%;height:auto;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35))}
+.item .isvg,.slot .isvg{width:100%;height:auto}
 .item.r4,.slot.r4{box-shadow:0 0 18px -4px var(--rc)}
 .item .nm,.slot .nm{font-weight:700;font-size:13px;line-height:1.25}.item .rl{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--rc)}
 .item.eqd{outline:2px solid var(--accent)}.item .btn{width:100%;justify-content:center}
@@ -687,6 +687,12 @@ body[data-route="market"] .head h2::before,body[data-route="cases"] .head h2::be
 .stk{display:inline-flex;align-items:baseline;gap:6px;margin:4px 0;padding:3px 10px;border-radius:99px;background:rgba(255,122,26,.16);border:1px solid #ff7a1a;color:#ffb27a;font-size:11px;font-weight:700}
 .stk b{color:#fff;font-size:14px}.stk span:first-child{text-transform:uppercase;letter-spacing:.08em;color:#ff9b4d}
 .item .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.casecard .csvg{display:block;width:100%;max-width:230px;margin:-4px auto 4px;transition:transform .2s ease}
+.casecard:hover .csvg{transform:translateY(-3px) scale(1.03)}
+.copen{display:flex;justify-content:center;padding:10px 0}.copen .csvg{width:220px;max-width:70vw;animation:cshake .7s ease-in-out infinite;filter:drop-shadow(0 0 22px rgba(255,255,255,.18))}
+@keyframes cshake{0%,100%{transform:rotate(0) scale(1)}20%{transform:rotate(-4deg) scale(1.03)}40%{transform:rotate(4deg) scale(1.05)}60%{transform:rotate(-3deg) scale(1.04)}80%{transform:rotate(2deg) scale(1.02)}}
+@media (prefers-reduced-motion:reduce){.copen .csvg{animation:none}}
+:is(.item,.slot,.rcell,.ci,.nrow,.dropbox).r0{--rc:#9aa4b2}:is(.item,.slot,.rcell,.ci,.nrow,.dropbox).r1{--rc:#4aa3ff}:is(.item,.slot,.rcell,.ci,.nrow,.dropbox).r2{--rc:#3ddc84}:is(.item,.slot,.rcell,.ci,.nrow,.dropbox).r3{--rc:#b066ff}:is(.item,.slot,.rcell,.ci,.nrow,.dropbox).r4{--rc:#ffc83d}
 </style>
 </head><body>
 <header class="bar"><div class="wrap">
@@ -728,6 +734,7 @@ body[data-route="market"] .head h2::before,body[data-route="cases"] .head h2::be
 <g transform="translate(230 8)"><path d="M0 40h95c8 0 14 6 14 14v6H12C4 60 0 52 0 40z" fill="#c4161c"/><path d="M-6 74c30 8 90 8 120 0" stroke="#d9a441" stroke-width="3" stroke-linecap="round" fill="none"/><circle cx="48" cy="30" r="12" fill="#c4161c"/><circle cx="48" cy="16" r="7" fill="#ffd9b3"/><path d="M41 18c3 10 11 10 14 0z" fill="#fff"/><path d="M41 12c0-9 14-9 14 0z" fill="#c4161c"/><circle cx="48" cy="5" r="2.6" fill="#fff"/><rect x="70" y="26" width="26" height="22" rx="3" fill="#2e7d32"/><path d="M70 36h26M83 26v22" stroke="#ffd166" stroke-width="2"/></g></svg></div>
 <button class="totop" id="toTop" type="button" aria-label="Back to top" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14l6-6 6 6"/></svg></button>
 <div id="toastBox"></div>
+<script src="art.js"></script>
 <script src="i18n.js"></script>
 <script src="fx.js" defer></script>
 
@@ -2303,53 +2310,12 @@ const claude={
   var PR=[80,200,500,1200,2500],ACT_CAP=115;
   // skin key, name, colour 1, colour 2, pattern, rarity
   var SK=[["gr","Graphite","#3b4250","#8a94a6","none",0],["sd","Sandstorm","#a8793a","#f0d28c","camo",0],["fr","Frostbite","#2a6f9e","#bfe8ff","stripes",1],["tx","Toxic","#1d6b2a","#7cff6b","hex",1],["cr","Crimson Tide","#6b0f1a","#ff4a5e","stripes",2],["nd","Neon Drift","#2b1a6b","#ff4fd8","dots",2],["vl","Voltage","#0e2d6b","#ffe14a","bolt",3],["em","Ember","#4a0e00","#ff9a1f","flame",3],["au","Aurora","#0b3b4a","#7bffd4","wave",3],["rg","Royal Gold","#3a2a00","#ffd24a","hex",4],["ph","Phantom","#0a0a12","#a9b6ff","wave",4]];
-  var WB=[["akr","AKR","rifleA"],["m4","M4","rifleB"],["fal","FAL","rifleC"],["awm","AWM","sniper"],["m40","M40","sniper2"],["ump","UMP45","smg"],["mp7","MP7","mp7"],["mac","Mac-10","mac"],["usp","USP","pistol"],["g22","G22","pistol2"],["p350","P350","pistol2"],["deagle","Desert Eagle","deagle"],["fp6","FP6","shotgun"]];
+  var WB=[["akr","AKR","akr"],["m4","M4","m4"],["fal","FAL","fal"],["awm","AWM","sniper"],["m40","M40","sniper2"],["ump","UMP45","smg"],["mp7","MP7","mp7"],["mac","Mac-10","mac"],["usp","USP","usp"],["g22","G22","g22"],["p350","P350","p350"],["deagle","Desert Eagle","deagle"],["fp6","FP6","shotgun"]];
   var KB=[["kara","Karambit","kara"],["bfly","Butterfly Knife","bfly"],["kunai","Kunai","kunai"],["tanto","Tanto","tanto"],["bayo","Bayonet","bayo"],["dag","Dagger","dag"]];
-  var GB=[["sport","Sport Gloves","glove"],["racer","Racer Gloves","glove"],["moto","Moto Gloves","glove"],["wrap","Wrap Gloves","glove"],["hydra","Hydra Gloves","glove"]];
-  var SIL={
-    rifleA:[["d","M3 41L30 37L38 39V55L28 57L9 61Z"],["b","M36 36H100L106 40H114V51H36Z"],["b","M114 38H152V51H114Z"],["d","M114 32H154V37H114Z"],["d","M148 34H158V45H148Z"],["d","M156 43H190V46H156Z"],["d","M188 40H198V49H188Z"],["d","M176 36H180V43H176Z"],["d","M96 31H104V37H96Z"],["d","M72 51H90C91 66 98 77 111 83L104 89C83 83 73 69 72 51Z"],["d","M42 51H57L62 73L49 75Z"],["d","M58 51H72V57H62Z"],["l","M44 44H94"],["l","M120 44H146"],["l","M118 40V49M126 40V49M134 40V49M142 40V49"]],
-    rifleB:[["d","M4 38H30L36 36V52H30L22 56H4Z"],["d","M30 40H40V46H30Z"],["b","M38 34H104V50H38Z"],["d","M44 27H112V33H44Z"],["b","M104 36H146V49H104Z"],["d","M146 40H180V44H146Z"],["d","M178 37H196V47H178Z"],["d","M150 29H156V40H150Z"],["d","M70 50H86L90 78H74Z"],["d","M44 50H58L62 70L50 72Z"],["d","M58 50H70V55H62Z"],["l","M52 28V33M60 28V33M68 28V33M76 28V33M84 28V33M92 28V33M100 28V33"],["l","M110 42H140M110 45H140"],["l","M46 42H98"]],
-    rifleC:[["d","M4 40L34 36V54L8 58Z"],["b","M34 34H100V50H34Z"],["d","M48 24H98L102 34H46Z"],["b","M100 36H150V50H100Z"],["d","M150 41H182V45H150Z"],["d","M180 38H198V48H180Z"],["d","M62 50H80L82 74H64Z"],["d","M40 50H54L58 70L46 72Z"],["d","M54 50H62V55H56Z"],["l","M108 40H142M108 44H142M108 48H142"],["l","M40 42H94"]],
-    sniper:[["d","M3 38L40 34V60L28 64L8 56ZM18 44H30V52H18Z"],["b","M40 36H116V50H40Z"],["d","M56 18H116V26H56Z"],["d","M52 16H58V28H52ZM112 15H122V29H112Z"],["d","M68 26H74V36H68ZM98 26H104V36H98Z"],["d","M58 31H64V36H58ZM50 29H60V32H50Z"],["d","M116 41H182V45H116Z"],["d","M180 38H198V48H180Z"],["d","M74 50H90V62H74Z"],["l","M120 45L110 68M138 45L148 68"],["l","M46 43H110"]],
-    sniper2:[["d","M3 40L36 36V56L8 60Z"],["b","M36 36H112V50H36Z"],["b","M112 38H152V52H112Z"],["d","M62 22H108V28H62Z"],["d","M58 20H64V30H58ZM104 19H112V31H104Z"],["d","M70 28H76V36H70ZM96 28H102V36H96Z"],["d","M152 42H180V46H152Z"],["d","M178 39H196V49H178Z"],["d","M56 33H62V38H56ZM50 31H58V34H50Z"],["d","M62 50H76V60H62Z"],["l","M118 44H148"]],
-    smg:[["d","M4 36H28V46H4ZM6 46H20L18 54H6Z"],["b","M28 34H114V50H28Z"],["b","M114 36H160V48H114Z"],["d","M160 40H186V44H160Z"],["d","M184 37H198V47H184Z"],["d","M70 50H84L86 82H72Z"],["d","M36 50H50L52 72L40 74Z"],["d","M92 28H104V34H92Z"],["l","M34 42H108"],["l","M120 42H154"]],
-    mp7:[["d","M2 34H8V46H2ZM8 38H30V42H8Z"],["b","M30 34H100V50H30Z"],["d","M40 27H96V34H40Z"],["b","M100 36H140V48H100Z"],["d","M140 38H190V46H140Z"],["d","M62 50H76L78 78H64Z"],["d","M38 50H52L55 72L42 74Z"],["l","M106 42H134"],["l","M146 42H186"]],
-    mac:[["d","M6 36H40V39H6ZM6 36H9V52H6Z"],["b","M40 36H118V54H40Z"],["d","M118 40H150V48H118Z"],["d","M150 38H190V50H150Z"],["d","M60 54H76L78 86H62Z"],["d","M100 31H110V36H100Z"],["d","M44 54H56L56 62H44Z"],["l","M48 44H112"]],
-    pistol:[["b","M44 28H146L150 44H44Z"],["d","M44 44H112L108 52H70L60 80L42 78Z"],["d","M70 52H102V58H70Z"],["d","M146 32H168V40H146Z"],["d","M48 24H56V28H48ZM136 24H144V28H136Z"],["l","M54 36H68M72 36H86M90 36H104"],["l","M48 70H58"]],
-    pistol2:[["b","M42 26H146L154 44H42Z"],["d","M42 44H112L108 52H68L60 82L40 80Z"],["d","M68 52H102V58H68Z"],["d","M148 30H160V40H148Z"],["d","M46 22H54V26H46ZM138 22H146V26H138Z"],["l","M120 32L124 40M126 32L130 40M132 32L136 40"],["l","M46 70H56M46 74H56"]],
-    deagle:[["b","M38 26H160L168 46H38Z"],["d","M38 46H120L112 54H76L66 84L40 82Z"],["d","M76 54H108V60H76Z"],["d","M160 30H192V44H160Z"],["d","M42 22H52V26H42ZM150 22H160V26H150Z"],["l","M44 30H150"],["l","M50 36H72M76 36H98M102 36H124"]],
-    shotgun:[["d","M3 36L34 34V54L8 58Z"],["b","M34 34H100V50H34Z"],["d","M100 36H194V42H100Z"],["d","M190 33H198V44H190Z"],["d","M100 44H180V50H100Z"],["b","M120 42H160V56H120Z"],["d","M44 50H58L56 70L46 68Z"],["l","M126 46H154M126 50H154"],["l","M40 42H96"]],
-    kara:[["b","M92 12C150 8 186 40 182 84C170 58 142 46 104 50Z"],["m","M98 46H108V66H98Z"],["d","M24 50L98 50L96 62L28 70Z"],["d","M34 62a14 14 0 1 0 -28 0a14 14 0 1 0 28 0ZM27 62a7 7 0 1 1 -14 0a7 7 0 1 1 14 0Z"],["l","M112 46C140 38 166 50 176 72"],["l","M40 58H90M40 63H88"]],
-    bfly:[["m","M14 62H112V73H14Z"],["m","M14 50H112V61H14Z"],["b","M108 44L188 36L194 48L108 62Z"],["m","M110 56a7 7 0 1 0 -14 0a7 7 0 1 0 14 0Z"],["l","M114 53L186 44"],["l","M22 56H104"]],
-    kunai:[["b","M108 45L146 16L194 45L146 74Z"],["d","M40 41H108V49H40Z"],["d","M50 45a14 14 0 1 0 -28 0a14 14 0 1 0 28 0ZM43 45a7 7 0 1 1 -14 0a7 7 0 1 1 14 0Z"],["m","M104 38H112V52H104Z"],["l","M112 45H186"],["l","M56 41L60 49M64 41L68 49M72 41L76 49M80 41L84 49M88 41L92 49M96 41L100 49"]],
-    tanto:[["b","M64 37H172L198 23L190 47L64 52Z"],["m","M58 30H68V58H58Z"],["d","M12 38H58V52H12Z"],["l","M68 46H184"],["l","M16 38L22 52M24 38L30 52M32 38L38 52M40 38L46 52M48 38L54 52"]],
-    bayo:[["b","M64 40H176L196 47L176 53H64Z"],["m","M58 32H68V60H58Z"],["d","M12 38H58V54H12Z"],["l","M70 46H176"],["l","M18 44H52M18 48H52"]],
-    dag:[["b","M60 36L192 45L60 54Z"],["m","M52 28H62V64H52Z"],["d","M12 40H52V52H12Z"],["m","M5 40H13V52H5Z"],["l","M66 45H172"],["l","M18 40V52M26 40V52M34 40V52M42 40V52"]],
-    glove:[["b","M60 40H140L146 78H56Z"],["b","M64 40V16Q64 10 70 10Q76 10 76 16V40Z"],["b","M82 40V8Q82 2 88 2Q94 2 94 8V40Z"],["b","M100 40V6Q100 0 106 0Q112 0 112 6V40Z"],["b","M118 40V14Q118 8 124 8Q130 8 130 14V40Z"],["b","M58 54L34 38Q28 32 34 28Q40 26 46 32L66 48Z"],["d","M56 78H146V88H56Z"],["d","M62 34H138V44H62Z"],["l","M70 18V34M88 12V34M106 10V34M124 18V34"],["l","M62 52H140M60 62H142"],["l","M60 83H142"]]
-  };
-  function patDef(k,id,c){
-    var o='<pattern id="'+id+'" patternUnits="userSpaceOnUse" ';
-    if(k==="stripes")return o+'width="14" height="14" patternTransform="rotate(35)"><rect width="5" height="14" fill="'+c+'" opacity=".55"/></pattern>';
-    if(k==="dots")return o+'width="12" height="12"><circle cx="6" cy="6" r="2.6" fill="'+c+'" opacity=".6"/></pattern>';
-    if(k==="hex")return o+'width="16" height="14"><path d="M8 1L14 4.5V10.5L8 14L2 10.5V4.5Z" fill="none" stroke="'+c+'" stroke-width="1.2" opacity=".6"/></pattern>';
-    if(k==="camo")return o+'width="40" height="30"><ellipse cx="9" cy="8" rx="8" ry="5" fill="'+c+'" opacity=".45"/><ellipse cx="28" cy="18" rx="9" ry="6" fill="'+c+'" opacity=".4"/><ellipse cx="14" cy="24" rx="6" ry="3.5" fill="'+c+'" opacity=".45"/></pattern>';
-    if(k==="bolt")return o+'width="20" height="16"><path d="M3 1L11 8L7 8L15 15" fill="none" stroke="'+c+'" stroke-width="1.6" opacity=".7"/></pattern>';
-    if(k==="flame")return o+'width="18" height="22"><path d="M9 21C2 16 6 11 8 8C9 11 11 11 11 7C16 12 16 17 9 21Z" fill="'+c+'" opacity=".5"/></pattern>';
-    if(k==="wave")return o+'width="24" height="12"><path d="M0 6Q6 0 12 6T24 6" fill="none" stroke="'+c+'" stroke-width="1.6" opacity=".6"/></pattern>';
-    return "";
-  }
-  var svgN=0;
-  function itemSvg(it){
-    var s=SK[it.si],n=++svgN,g="sg"+n,p="sp"+n,pat=s[4]!=="none",parts=SIL[it.shape]||[];
-    var out='<svg class="isvg" viewBox="0 0 200 90" role="img" aria-label="'+esc(it.n)+'"><defs><linearGradient id="'+g+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+s[2]+'"/><stop offset="1" stop-color="'+s[3]+'"/></linearGradient>'+(pat?patDef(s[4],p,s[3]):"")+'</defs>';
-    parts.forEach(function(q){
-      if(q[0]==="b"){out+='<path d="'+q[1]+'" fill="url(#'+g+')" stroke="rgba(0,0,0,.5)" stroke-width="1.2" fill-rule="evenodd"/>';if(pat)out+='<path d="'+q[1]+'" fill="url(#'+p+')" fill-rule="evenodd"/>'}
-      else if(q[0]==="m")out+='<path d="'+q[1]+'" fill="#8a94a6" stroke="rgba(0,0,0,.55)" stroke-width="1" fill-rule="evenodd"/>';
-      else if(q[0]==="l")out+='<path d="'+q[1]+'" fill="none" stroke="rgba(255,255,255,.38)" stroke-width="1.1" stroke-linecap="round"/>';
-      else out+='<path d="'+q[1]+'" fill="#2f3747" stroke="rgba(255,255,255,.3)" stroke-width="1" fill-rule="evenodd"/>';
-    });
-    return out+'</svg>';
-  }
+  var GB=[["sport","Sport Gloves","gsport"],["racer","Racer Gloves","gracer"],["moto","Moto Gloves","gmoto"],["wrap","Wrap Gloves","gwrap"],["hydra","Hydra Gloves","ghydra"]];
+  /* the artwork itself lives in art.js (window.SFArt) */
+  function itemSvg(it){return window.SFArt?window.SFArt.item(it.shape,SK[it.si],it.n):""}
+  function caseArt(c){return window.SFArt&&window.SFArt.caseSvg?window.SFArt.caseSvg(c.id,c.n):""}
   var ITEMS=[],ITEM={};
   function addItems(list,t,pick){list.forEach(function(b,i){for(var k=0;k<pick.n;k++){var si=pick.f(i,k),s=SK[si],it={id:b[0]+"."+s[0],t:t,base:b[0],bn:b[1],shape:b[2],si:si,sk:s[0],n:b[1]+" | "+s[1],r:s[5]};ITEMS.push(it);ITEM[it.id]=it}})}
   addItems(WB,"w",{n:6,f:function(i,k){return (i*2+k*2)%SK.length}});
@@ -2427,7 +2393,7 @@ const claude={
       '<div id="roulBox"></div>'+drop+
       '<div class="casegrid">'+CASES.map(function(c){
         var open=(ui.caseOpen||{})[c.id],sum=c.odds.reduce(function(a,b){return a+b},0);
-        return '<div class="panel casecard"><h3>'+c.n+'</h3><p class="meta">'+c.d+'</p><div class="odds">'+c.odds.map(function(o,i){return o?'<span class="od"><i style="background:'+RAR[i][1]+'"></i>'+RAR[i][0]+' <b>'+(Math.round(o*100/sum*10)/10)+'%</b></span>':''}).join("")+'</div>'+
+        return '<div class="panel casecard" data-case="'+c.id+'">'+caseArt(c)+'<h3>'+c.n+'</h3><p class="meta">'+c.d+'</p><div class="odds">'+c.odds.map(function(o,i){return o?'<span class="od"><i style="background:'+RAR[i][1]+'"></i>'+RAR[i][0]+' <b>'+(Math.round(o*100/sum*10)/10)+'%</b></span>':''}).join("")+'</div>'+
           '<div class="acts"><button class="btn" type="button" data-act="caseopen" data-id="'+c.id+'"'+(ui.rollBusy?' disabled':'')+'><span class="cn"></span>'+c.price+' &middot; Open case</button><button class="btn ghost sm" type="button" data-act="caseinfo" data-id="'+c.id+'">'+(open?"Hide contents":"Contents")+'</button></div>'+
           (open?'<div class="citems">'+ITEMS.filter(function(i){return i.t===c.t&&c.odds[i.r]>0}).sort(function(a,b){return b.r-a.r}).map(function(i){return '<span class="ci r'+i.r+'">'+esc(i.n)+'</span>'}).join("")+'</div>':'')+'</div>'}).join("")+'</div>';
   }
@@ -2506,7 +2472,7 @@ const claude={
     var W=1000,H=520,col=RAR[it.r][1],F="'Exo 2','Segoe UI',Roboto,Arial,sans-serif",c=document.createElement("canvas");c.width=W;c.height=H;var q=c.getContext("2d");
     var g=q.createLinearGradient(0,0,0,H);g.addColorStop(0,"#171a26");g.addColorStop(1,"#0b0c14");q.fillStyle=g;q.fillRect(0,0,W,H);
     var rg=q.createRadialGradient(W/2,200,20,W/2,200,380);rg.addColorStop(0,col+"55");rg.addColorStop(1,"rgba(0,0,0,0)");q.fillStyle=rg;q.fillRect(0,0,W,H);
-    var svg=itemSvg(it).replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" width="720" height="324" ');
+    var svg=itemSvg(it).replace("<svg ",'<svg width="720" height="324" ');
     var img=await new Promise(function(ok,no){var i=new Image();i.onload=function(){ok(i)};i.onerror=no;i.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg)});
     q.drawImage(img,(W-720)/2,40,720,324);
     q.textAlign="center";q.textBaseline="middle";
@@ -2547,8 +2513,11 @@ const claude={
     if(!ownerMe()&&(+ui.wl.coins||0)<cs.price){toast(T("Not enough coins"),true);return}
     var it=rollItem(cs);if(!it)return;
     ui.rollBusy=true;ui.lastDrop="";
+    var rb0=document.getElementById("roulBox");if(rb0){rb0.innerHTML='<div class="copen">'+caseArt(cs)+'</div>';rb0.scrollIntoView({block:"center",behavior:"smooth"})}
+    var still0=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches,t0=Date.now();
     try{await wlSave({coins:ownerMe()?ui.wl.coins:ui.wl.coins-cs.price,inv:(ui.wl.inv||[]).concat([it.id]),opened:(+ui.wl.opened||0)+1,st:it.st?Object.assign({},ui.wl.st||{},(function(){var o={};o[it.id]=killsOf(ui.myId);return o})()):(ui.wl.st||{})})}
-    catch(e){ui.rollBusy=false;toast(T("Could not complete that. Try again."),true);return}
+    catch(e){ui.rollBusy=false;if(rb0)rb0.innerHTML="";toast(T("Could not complete that. Try again."),true);return}
+    if(!still0&&Date.now()-t0<900)await new Promise(function(r){setTimeout(r,900-(Date.now()-t0))});
     var c=document.getElementById("coinN");if(c)c.textContent=ownerMe()?"\u221E":String(ui.wl.coins);
     var box=document.getElementById("roulBox"),pool=ITEMS.filter(function(x){return x.t===cs.t}),cells=[],WIN=36,CW=120;
     for(var i=0;i<44;i++)cells.push(i===WIN?it:pool[Math.floor(rnd()*pool.length)]);
