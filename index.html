@@ -12,7 +12,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"ScrimFinder","alternateName":"SF Network ScrimFinder","url":"https://toska49.github.io/Scrim-Finder-Website/"}</script>
 <script>try{var v=localStorage.getItem("sf-skin"),d=document.documentElement;if(v==="light"){d.setAttribute("data-theme","light")}else if(v&&v!=="blue"&&/^(standoff2|cs2|gta6|gold|sakura|desert|minecraft|newyear|nova)$/.test(v)){d.setAttribute("data-theme","dark");d.setAttribute("data-skin",v)}else if(v==="blue"){d.setAttribute("data-theme","dark")}else if(!v){d.setAttribute("data-theme","dark");d.setAttribute("data-skin","nova")}}catch(e){}</script>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,500;0,700;1,800;1,900&family=Inter:wght@400;500;600&family=Silkscreen:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,500;0,700;1,800;1,900&family=Inter:wght@400;500;600;700;800&family=Silkscreen:wght@400;700&display=swap">
 <style>
 *,*::before,*::after{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0}
 /* Layout: sticky slanted top bar, banner hero, then one view at a time (hash routed). Blue esports skin. Merged with live data/state.json. Team logos via assets. Scrims + blacklist. Social banner. Rankings + results + finder v3. */
@@ -5313,8 +5313,12 @@ const claude={
       if(v==="light"){el.setAttribute("data-theme","light");el.removeAttribute("data-skin")}
       else{el.setAttribute("data-theme","dark");if(v==="blue")el.removeAttribute("data-skin");else el.setAttribute("data-skin",v)}
       try{localStorage.setItem("sf-skin",v)}catch(e){}
+      themeColor();
       if(!fromSync&&ui.myId)claude.use("db").then(function(db){return db.collection("users").doc(ui.myId).update({skin:v})}).catch(function(){});
     }
+    /* browser bar colour follows the theme background */
+    function themeColor(){try{var mc=document.querySelector('meta[name="theme-color"]'),bg=getComputedStyle(el).getPropertyValue("--bg").trim();if(mc&&bg)mc.setAttribute("content",bg)}catch(e){}}
+    themeColor();
     sel.value=current();
     sel.addEventListener("change",function(){apply(sel.value)});
     window.sfSkin={current:current,sync:function(v){if(!v||!sel.querySelector('option[value="'+v+'"]')||v===current())return;apply(v,true);sel.value=v}};
