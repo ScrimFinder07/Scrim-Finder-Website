@@ -1393,6 +1393,9 @@ var D=[
   ["Gift received", "Hediye geldi", "Подарок получен"],
   ["Promo", "Promo", "Промо"],
   ["Nova", "Nova", "Nova"],
+  ["Notifications", "Bildirimler", "Уведомления"],
+  ["No notifications yet.", "Henüz bildirim yok.", "Пока нет уведомлений."],
+  ["Dropped from a case", "Kasadan çıktı", "Выпало из кейса"],
 ];
 var MON=[["January","Ocak","Январь"],["February","Şubat","Февраль"],["March","Mart","Март"],["April","Nisan","Апрель"],["May","Mayıs","Май"],["June","Haziran","Июнь"],["July","Temmuz","Июль"],["August","Ağustos","Август"],["September","Eylül","Сентябрь"],["October","Ekim","Октябрь"],["November","Kasım","Ноябрь"],["December","Aralık","Декабрь"]];
 function F(f){return f;}

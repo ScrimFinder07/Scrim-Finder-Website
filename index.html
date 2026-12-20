@@ -672,6 +672,9 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding-block:26px}
 .item.r4::before,.slot.r4::before{content:"LEGENDARY";position:absolute;top:-9px;left:50%;transform:translateX(-50%);background:#ffc83d;color:#2a2000;font-size:9px;font-weight:800;letter-spacing:.14em;padding:2px 9px;border-radius:99px;white-space:nowrap}
 .rcell.r4{border:2px solid #ffc83d;box-shadow:inset 0 0 22px rgba(255,200,61,.45)}
 body[data-route="market"] .head h2::after,body[data-route="cases"] .head h2::after,body[data-route="inventory"] .head h2::after,body[data-route="promo"] .head h2::after,.drawer nav a[href="#market"]::after,.drawer nav a[href="#cases"]::after,.drawer nav a[href="#inventory"]::after{content:"BETA";display:inline-block;vertical-align:middle;margin-left:8px;padding:3px 8px;border-radius:99px;background:#ffc83d;color:#2a2000;font-size:10px;font-weight:800;letter-spacing:.14em;font-style:normal;line-height:1}
+
+.nrow{--rc:#9aa4b2;align-items:center;gap:14px;border-left:3px solid var(--rc)}.nrow .nimg{flex:0 0 120px}.nrow .nimg .isvg{width:100%;height:auto}.nrow .rl{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--rc)}
+.nrow.r4{border:2px solid #ffc83d;box-shadow:0 0 18px -6px #ffc83d,inset 0 0 0 1px rgba(255,236,160,.3);background:radial-gradient(120% 120% at 0 0,rgba(255,200,61,.18),transparent 60%)}
 </style>
 </head><body>
 <header class="bar"><div class="wrap">
@@ -2458,6 +2461,18 @@ const claude={
   },60000);
   document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")wlFlush();else if(ui.myId&&ui.wlReady&&ui.wl&&ui.wl.day!==today())wlLoad()});
   function wlStop(){ui.wl=null;ui.wlReady=false;ui.pend=0;paintWallet()}
+  async function dropNote(it){
+    try{var db=await dbp();await db.collection("notifs").add({toUid:ui.myId,text:"Case drop: "+it.n+" ("+RAR[it.r][0]+")",item:it.id,rar:it.r,createdAt:Date.now(),read:false})}catch(e){}
+  }
+  function notifRows(){
+    var l=ui.notifs.slice().sort(byNew).slice(0,8);
+    if(!l.length)return '<div class="empty">No notifications yet.</div>';
+    return '<div class="pend">'+l.map(function(n){
+      var it=n.item&&ITEM[n.item];
+      if(it)return '<div class="pitem nrow r'+it.r+'"><div class="nimg">'+itemSvg(it)+'</div><div><b>'+esc(it.n)+'</b><div class="rl">'+RAR[it.r][0]+' &middot; '+TYPE_N[it.t]+'</div><div class="meta">Dropped from a case &middot; '+fmtDate(n.createdAt)+'</div></div></div>';
+      return '<div class="pitem"><div>'+esc(n.text||"")+'<div class="meta">'+fmtDate(n.createdAt)+'</div></div></div>';
+    }).join("")+'</div>';
+  }
   async function openCase(id){
     var cs=CASES.find(function(c){return c.id===id});
     if(!cs||!ui.myId||!ui.wl||ui.rollBusy||ui.wlBusy)return;
@@ -2476,7 +2491,7 @@ const claude={
           still=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
       if(!still){st.style.transition="transform 5.2s cubic-bezier(.12,.72,.14,1)";requestAnimationFrame(function(){requestAnimationFrame(function(){st.style.transform="translateX(-"+tx+"px)"})})}
     }
-    setTimeout(function(){ui.rollBusy=false;ui.lastDrop=it.id;paintWallet();try{if(it.r>=3&&window.SFfx)window.SFfx.level()}catch(e){}},ui.reduceMotion||(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)?200:5600);
+    setTimeout(function(){ui.rollBusy=false;ui.lastDrop=it.id;paintWallet();dropNote(it);try{if(it.r>=3&&window.SFfx)window.SFfx.level()}catch(e){}},ui.reduceMotion||(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)?200:5600);
   }
   async function equipItem(id,on){
     var it=ITEM[id];if(!it||!ui.wl)return;
@@ -2880,7 +2895,8 @@ const claude={
     var act=M.filter(function(m){return (m.fromUid===me||m.toUid===me)&&(m.status==="accepted"||m.status==="closed")}).sort(byNew);
     var nt=ui.notifs.slice().sort(byNew).slice(0,6);
     var cw=(ui.confIn||[]).filter(function(c){return !c.vote}).sort(byNew);
-    var h=alertPanel()+upcomingHtml()+(cw.length?'<div class="panel"><h3>Results waiting for your confirmation ('+cw.length+')</h3><div class="pend">'+cw.map(function(c){return '<div class="pitem"><div><b>'+esc(c.winTag)+'</b> beat <b>'+esc(c.loseTag)+'</b> '+esc(c.score)+'<div class="meta">'+fmtDate(c.at)+'</div></div><div class="acts"><button class="btn sm" type="button" data-act="confok" data-id="'+esc(c.id)+'">Confirm</button><button class="btn danger sm" type="button" data-act="confno" data-id="'+esc(c.id)+'">Dispute</button></div></div>'}).join("")+'</div><p class="note">A confirmed result is approved faster. A disputed one is checked closely by the admins.</p></div>':'')+'<div class="panel"><h3>Notifications</h3>'+(nt.length?'<div class="pend">'+nt.map(function(n){return '<div class="pitem"><div>'+esc(n.text)+'<div class="meta">'+fmtDate(n.createdAt)+'</div></div></div>'}).join("")+'</div>':'<div class="empty">No notifications.</div>')+'</div>';
+    var h=alertPanel()+upcomingHtml()+(cw.length?'<div class="panel"><h3>Results waiting for your confirmation ('+cw.length+')</h3><div class="pend">'+cw.map(function(c){return '<div class="pitem"><div><b>'+esc(c.winTag)+'</b> beat <b>'+esc(c.loseTag)+'</b> '+esc(c.score)+'<div class="meta">'+fmtDate(c.at)+'</div></div><div class="acts"><button class="btn sm" type="button" data-act="confok" data-id="'+esc(c.id)+'">Confirm</button><button class="btn danger sm" type="button" data-act="confno" data-id="'+esc(c.id)+'">Dispute</button></div></div>'}).join("")+'</div><p class="note">A confirmed result is approved faster. A disputed one is checked closely by the admins.</p></div>':'');
+    h+='<div class="panel"><h3>Notifications</h3>'+notifRows()+'</div>';
     h+='<div class="panel"><h3>Scrim requests for you ('+inc.length+')</h3>'+(inc.length?'<div class="pend">'+inc.map(function(m){return '<div class="pitem"><div>'+teamLine(m.from)+'<div class="meta">wants to scrim with you · Paris time</div></div><div class="acts"><button class="btn sm" data-act="accept" data-id="'+esc(m.id)+'" type="button">Accept</button><button class="btn danger sm" data-act="reject" data-id="'+esc(m.id)+'" type="button">Reject</button></div></div>'}).join("")+'</div>':'<div class="empty">No pending requests.</div>')+'</div>';
     h+='<div class="panel"><h3>Requests you sent</h3>'+(out.length?'<div class="pend">'+out.map(function(m){return '<div class="pitem"><div>'+teamLine(m.to)+'<div class="meta">'+(m.status==="rejected"?'Rejected':'Waiting for an answer')+'</div></div>'+(m.status==="rejected"?'<div class="acts"><button class="btn ghost sm" data-act="mdismiss" data-id="'+esc(m.id)+'" type="button">Dismiss</button></div>':'')+'</div>'}).join("")+'</div>':'<div class="empty">Nothing sent.</div>')+'</div>';
     h+='<div class="panel"><h3>Matched scrims</h3>'+(act.length?'<div class="pend">'+act.map(function(m){var o=m.fromUid===me?m.to:m.from;return '<div class="pitem"><div>'+teamLine(o)+'<div class="meta">'+(m.status==="closed"?'Closed - scrim registered':'Match found')+'</div></div><div class="acts"><button class="btn sm" data-act="chatopen" data-id="'+esc(m.id)+'" type="button">Open chat</button></div></div>'}).join("")+'</div>':'<div class="empty">No matched scrims yet.</div>')+'</div>';
