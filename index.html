@@ -693,6 +693,7 @@ body[data-route="market"] .head h2::before,body[data-route="cases"] .head h2::be
 @keyframes cshake{0%,100%{transform:rotate(0) scale(1)}20%{transform:rotate(-4deg) scale(1.03)}40%{transform:rotate(4deg) scale(1.05)}60%{transform:rotate(-3deg) scale(1.04)}80%{transform:rotate(2deg) scale(1.02)}}
 @media (prefers-reduced-motion:reduce){.copen .csvg{animation:none}}
 :is(.item,.slot,.rcell,.ci,.nrow,.dropbox).r0{--rc:#9aa4b2}:is(.item,.slot,.rcell,.ci,.nrow,.dropbox).r1{--rc:#4aa3ff}:is(.item,.slot,.rcell,.ci,.nrow,.dropbox).r2{--rc:#3ddc84}:is(.item,.slot,.rcell,.ci,.nrow,.dropbox).r3{--rc:#b066ff}:is(.item,.slot,.rcell,.ci,.nrow,.dropbox).r4{--rc:#ffc83d}
+img.isvg,img.csvg{display:block;width:100%;height:auto;object-fit:contain;-webkit-user-drag:none;user-select:none}
 </style>
 </head><body>
 <header class="bar"><div class="wrap">
@@ -734,7 +735,6 @@ body[data-route="market"] .head h2::before,body[data-route="cases"] .head h2::be
 <g transform="translate(230 8)"><path d="M0 40h95c8 0 14 6 14 14v6H12C4 60 0 52 0 40z" fill="#c4161c"/><path d="M-6 74c30 8 90 8 120 0" stroke="#d9a441" stroke-width="3" stroke-linecap="round" fill="none"/><circle cx="48" cy="30" r="12" fill="#c4161c"/><circle cx="48" cy="16" r="7" fill="#ffd9b3"/><path d="M41 18c3 10 11 10 14 0z" fill="#fff"/><path d="M41 12c0-9 14-9 14 0z" fill="#c4161c"/><circle cx="48" cy="5" r="2.6" fill="#fff"/><rect x="70" y="26" width="26" height="22" rx="3" fill="#2e7d32"/><path d="M70 36h26M83 26v22" stroke="#ffd166" stroke-width="2"/></g></svg></div>
 <button class="totop" id="toTop" type="button" aria-label="Back to top" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14l6-6 6 6"/></svg></button>
 <div id="toastBox"></div>
-<script src="art.js"></script>
 <script src="i18n.js"></script>
 <script src="fx.js" defer></script>
 
@@ -2314,8 +2314,11 @@ const claude={
   var KB=[["kara","Karambit","kara"],["bfly","Butterfly Knife","bfly"],["kunai","Kunai","kunai"],["tanto","Tanto","tanto"],["bayo","Bayonet","bayo"],["dag","Dagger","dag"]];
   var GB=[["sport","Sport Gloves","gsport"],["racer","Racer Gloves","gracer"],["moto","Moto Gloves","gmoto"],["wrap","Wrap Gloves","gwrap"],["hydra","Hydra Gloves","ghydra"]];
   /* the artwork itself lives in art.js (window.SFArt) */
-  function itemSvg(it){return window.SFArt?window.SFArt.item(it.shape,SK[it.si],it.n):""}
-  function caseArt(c){return window.SFArt&&window.SFArt.caseSvg?window.SFArt.caseSvg(c.id,c.n):""}
+  /* rendered skin images (tools/skin-render builds them); bump ART_V after re-rendering */
+  var ART_V="1";
+  function itemImg(it){return "skins/"+it.base+"."+it.sk+".webp?v="+ART_V}
+  function itemSvg(it,eager){return '<img class="isvg" src="'+itemImg(it)+'" alt="'+esc(it.n)+'" width="600" height="270" decoding="async"'+(eager?'':' loading="lazy"')+'>'}
+  function caseArt(c){return '<img class="csvg" src="cases/'+c.id+'.webp?v='+ART_V+'" alt="'+esc(c.n)+'" width="432" height="360" decoding="async">'}
   var ITEMS=[],ITEM={};
   function addItems(list,t,pick){list.forEach(function(b,i){for(var k=0;k<pick.n;k++){var si=pick.f(i,k),s=SK[si],it={id:b[0]+"."+s[0],t:t,base:b[0],bn:b[1],shape:b[2],si:si,sk:s[0],n:b[1]+" | "+s[1],r:s[5]};ITEMS.push(it);ITEM[it.id]=it}})}
   addItems(WB,"w",{n:6,f:function(i,k){return (i*2+k*2)%SK.length}});
@@ -2472,8 +2475,7 @@ const claude={
     var W=1000,H=520,col=RAR[it.r][1],F="'Exo 2','Segoe UI',Roboto,Arial,sans-serif",c=document.createElement("canvas");c.width=W;c.height=H;var q=c.getContext("2d");
     var g=q.createLinearGradient(0,0,0,H);g.addColorStop(0,"#171a26");g.addColorStop(1,"#0b0c14");q.fillStyle=g;q.fillRect(0,0,W,H);
     var rg=q.createRadialGradient(W/2,200,20,W/2,200,380);rg.addColorStop(0,col+"55");rg.addColorStop(1,"rgba(0,0,0,0)");q.fillStyle=rg;q.fillRect(0,0,W,H);
-    var svg=itemSvg(it).replace("<svg ",'<svg width="720" height="324" ');
-    var img=await new Promise(function(ok,no){var i=new Image();i.onload=function(){ok(i)};i.onerror=no;i.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg)});
+    var img=await new Promise(function(ok,no){var i=new Image();i.onload=function(){ok(i)};i.onerror=no;i.src=itemImg(it)});
     q.drawImage(img,(W-720)/2,40,720,324);
     q.textAlign="center";q.textBaseline="middle";
     q.font="800 44px "+F;q.fillStyle="#ffffff";q.fillText(it.n,W/2,408,900);
@@ -2522,7 +2524,7 @@ const claude={
     var box=document.getElementById("roulBox"),pool=ITEMS.filter(function(x){return x.t===cs.t}),cells=[],WIN=36,CW=120;
     for(var i=0;i<44;i++)cells.push(i===WIN?it:pool[Math.floor(rnd()*pool.length)]);
     if(box){
-      box.innerHTML='<div class="roul"><div class="rmark"></div><div class="rstrip" id="rstrip">'+cells.map(function(x){return '<div class="rcell r'+x.r+'">'+itemSvg(x)+'<div class="nm">'+esc(x.n)+'</div></div>'}).join("")+'</div></div>';
+      box.innerHTML='<div class="roul"><div class="rmark"></div><div class="rstrip" id="rstrip">'+cells.map(function(x){return '<div class="rcell r'+x.r+'">'+itemSvg(x,1)+'<div class="nm">'+esc(x.n)+'</div></div>'}).join("")+'</div></div>';
       box.scrollIntoView({block:"center",behavior:"smooth"});
       var st=document.getElementById("rstrip"),W=box.firstChild.clientWidth,jit=(rnd()-.5)*CW*.6,tx=WIN*CW+CW/2-W/2+jit,
           still=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
