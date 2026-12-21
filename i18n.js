@@ -1408,6 +1408,70 @@ var D=[
   ["Duel", "Düello", "Дуэль"],
 ["Sent to","Gönderileceği adres:","Отправляется на"],
 ["You can turn it off at any time.","İstediğin zaman kapatabilirsin.","Можно отключить в любой момент."],
+["Collection","Koleksiyon","Коллекция"],
+["Map veto","Harita veto","Вето карт"],
+["Rated scrims","Puanlı scrimler","Рейтинговые скримы"],
+["No rated scrims yet.","Henüz puanlanan scrim yok.","Пока нет рейтинговых скримов."],
+["Elo starts at 1000. Beating a stronger team gives more points than beating a weaker one, and a bigger score gap counts a little more. Only scrims between two registered teams are rated.","Elo 1000'den başlar. Güçlü bir takımı yenmek zayıf bir takımı yenmekten daha çok puan kazandırır, farklı skorlar biraz daha fazla etki eder. Sadece kayıtlı iki takım arasındaki scrimler puanlanır.","Эло начинается с 1000. Победа над сильной командой даёт больше очков, чем над слабой, а крупный счёт влияет немного сильнее. Учитываются только скримы между двумя зарегистрированными командами."],
+["Reliability","Güvenilirlik","Надёжность"],
+["No-show reports","Gelmeme bildirimleri","Жалобы на неявку"],
+["did not show up","maça gelmedi","не явилась"],
+["Reported by","Bildiren","Сообщил"],
+["Scrim time","Scrim saati","Время скрима"],
+["No open reports.","Açık bildirim yok.","Открытых жалоб нет."],
+["A confirmed no-show lowers that team's reliability on its team page. Check the chat first.","Onaylanan bir gelmeme, o takımın sayfasındaki güvenilirlik oranını düşürür. Önce sohbete bak.","Подтверждённая неявка снижает надёжность команды на её странице. Сначала проверь чат."],
+["View chat","Sohbeti gör","Открыть чат"],
+["Recent drops","Son düşenler","Последние дропы"],
+["Open a case","Kasa aç","Открыть кейс"],
+["Sign in with Google to track your collection.","Koleksiyonunu takip etmek için Google ile giriş yap.","Войди через Google, чтобы следить за коллекцией."],
+["skins collected","skin toplandı","скинов собрано"],
+["Complete","Tamamlandı","Собрано"],
+["Trade-up contract","Takas sözleşmesi","Контракт обмена"],
+["Pick 5 skins of the same rarity. You get 1 random skin of the next rarity. If all 5 are StatTrak, the new skin is StatTrak too.","Aynı nadirlikte 5 skin seç. Karşılığında bir üst nadirlikte rastgele 1 skin alırsın. 5'i de StatTrak ise yeni skin de StatTrak olur.","Выбери 5 скинов одной редкости. Получишь 1 случайный скин следующей редкости. Если все 5 — StatTrak, новый тоже будет StatTrak."],
+["You need at least 5 skins of the same rarity (Common to Epic).","Aynı nadirlikte en az 5 skinin olmalı (Common ile Epic arası).","Нужно минимум 5 скинов одной редкости (от Common до Epic)."],
+["Start a trade-up","Takas başlat","Начать обмен"],
+["Trade up","Takas et","Обменять"],
+["Clear","Temizle","Очистить"],
+["Equipped","Kuşanılmış","Экипировано"],
+["Not available yet","Henüz kullanılamıyor","Пока недоступно"],
+["Publish the new Firestore rules (Firebase console, Firestore Database, Rules) to turn this on.","Bunu açmak için yeni Firestore kurallarını yayınla (Firebase konsolu, Firestore Database, Rules).","Чтобы включить это, опубликуй новые правила Firestore (консоль Firebase, Firestore Database, Rules)."],
+["This part of the site is being set up. Try again later.","Sitenin bu bölümü hazırlanıyor. Daha sonra tekrar dene.","Этот раздел сайта ещё настраивается. Попробуй позже."],
+["Veto not found.","Veto bulunamadı.","Вето не найдено."],
+["No map veto has been started for this scrim yet.","Bu scrim için henüz harita vetosu başlatılmadı.","Для этого скрима вето карт ещё не начато."],
+["Veto finished.","Veto bitti.","Вето завершено."],
+["Your turn: pick a map","Sıra sende: bir harita seç","Твой ход: выбери карту"],
+["Your turn: ban a map","Sıra sende: bir harita yasakla","Твой ход: забань карту"],
+["Waiting for","Bekleniyor:","Ждём"],
+["to pick a map","harita seçecek","выбор карты"],
+["to ban a map","harita yasaklayacak","бан карты"],
+["Picked by","Seçen","Выбрала"],
+["Banned by","Yasaklayan","Забанила"],
+["Decider","Belirleyici","Решающая"],
+["Start over","Baştan başla","Начать заново"],
+["sent the scrim request, so they go first.","scrim isteğini gönderdiği için ilk sırada.","отправила запрос на скрим, поэтому ходит первой."],
+["Order: ban, ban, pick, pick, then bans until one map is left for the decider.","Sıra: yasak, yasak, seçim, seçim, sonra belirleyici harita kalana kadar yasaklar.","Порядок: бан, бан, пик, пик, затем баны, пока не останется решающая карта."],
+["Both teams ban in turns until one map is left.","Tek harita kalana kadar iki takım sırayla yasaklar.","Команды по очереди банят, пока не останется одна карта."],
+["Anyone with the link can watch.","Linke sahip herkes izleyebilir.","Смотреть может любой, у кого есть ссылка."],
+["Start a map veto","Harita vetosu başlat","Начать вето карт"],
+["Against","Rakip:","Против"],
+["The team that sent the request goes first.","İsteği gönderen takım ilk başlar.","Первой ходит команда, отправившая запрос."],
+["Format","Format","Формат"],
+["Bo1 (one map)","Bo1 (tek harita)","Bo1 (одна карта)"],
+["Bo3 (three maps)","Bo3 (üç harita)","Bo3 (три карты)"],
+["Map pool (5 to 9 maps)","Harita havuzu (5 ile 9 harita)","Пул карт (от 5 до 9)"],
+["Start veto","Vetoyu başlat","Начать вето"],
+["No-show reported","Gelmeme bildirildi","Неявка отмечена"],
+["Opponent did not show up","Rakip gelmedi","Соперник не пришёл"],
+["Daily selling limit reached (3000 coins). Try again tomorrow.","Günlük satış sınırına ulaştın (3000 coin). Yarın tekrar dene.","Достигнут дневной лимит продаж (3000 монет). Попробуй завтра."],
+["Pick 5 to 9 maps.","5 ile 9 arası harita seç.","Выбери от 5 до 9 карт."],
+["Could not start the veto. Try again.","Veto başlatılamadı. Tekrar dene.","Не удалось начать вето. Попробуй ещё раз."],
+["Could not save. Reload the page and try again.","Kaydedilemedi. Sayfayı yenileyip tekrar dene.","Не удалось сохранить. Обнови страницу и попробуй ещё раз."],
+["Not available yet. Try again later.","Henüz kullanılamıyor. Daha sonra tekrar dene.","Пока недоступно. Попробуй позже."],
+["Reported. The admins will check it.","Bildirildi. Adminler inceleyecek.","Отправлено. Админы проверят."],
+["Could not send the report. Try again.","Bildirim gönderilemedi. Tekrar dene.","Не удалось отправить жалобу. Попробуй ещё раз."],
+["Confirmed","Onaylandı","Подтверждено"],
+["Map (optional)","Harita (isteğe bağlı)","Карта (необязательно)"],
+["Read it from the screenshot","Ekran görüntüsünden okunsun","Определить по скриншоту"],
 ];
 var MON=[["January","Ocak","Январь"],["February","Şubat","Февраль"],["March","Mart","Март"],["April","Nisan","Апрель"],["May","Mayıs","Май"],["June","Haziran","Июнь"],["July","Temmuz","Июль"],["August","Ağustos","Август"],["September","Eylül","Сентябрь"],["October","Ekim","Октябрь"],["November","Kasım","Ноябрь"],["December","Aralık","Декабрь"]];
 function F(f){return f;}
@@ -1417,6 +1481,13 @@ D.forEach(function(r){DICT[r[0]]={tr:r[1],ru:r[2]};});
 Object.keys(DICT).forEach(function(k){if((k.length>=10&&/[ (:\]·]/.test(k))||(/:$/.test(k)&&k.length>=5))FR.push(k);});
 FR.sort(function(a,b){return b.length-a.length;});
 var RULES=[
+  [/^Case drop: (.+)$/,{tr:"Kasadan çıktı: $1",ru:"Выпало из кейса: $1"}],
+  [/^\[(.+)\] started a map veto for your scrim\. Open My Scrims to take your turn\.$/,{tr:"[$1] scrimin için harita vetosu başlattı. Sıranı oynamak için Scrimlerim'i aç.",ru:"[$1] начали вето карт для вашего скрима. Открой «Мои скримы», чтобы сделать ход."}],
+  [/^An admin confirmed that \[(.+)\] did not show up for a scrim\. This lowers your team's reliability\.$/,{tr:"Bir admin [$1] takımının scrime gelmediğini onayladı. Bu, takımının güvenilirliğini düşürür.",ru:"Админ подтвердил, что [$1] не явились на скрим. Это снижает надёжность вашей команды."}],
+  [/^Your no-show report about \[(.+)\] was rejected by the admins\.$/,{tr:"[$1] hakkındaki gelmeme bildirimin adminler tarafından reddedildi.",ru:"Твоя жалоба на неявку [$1] отклонена админами."}],
+  [/^Trade-up: (.+)$/,{tr:"Takas: $1",ru:"Обмен: $1"}],
+  [/^No-show confirmed: \[(.+)\]$/,{tr:"Gelmeme onaylandı: [$1]",ru:"Неявка подтверждена: [$1]"}],
+  [/^No-show rejected: \[(.+)\]$/,{tr:"Gelmeme reddedildi: [$1]",ru:"Неявка отклонена: [$1]"}],
   [/^(\d+)h (\d+)m$/,F(function(l,m){return l==="tr"?m[1]+"sa "+m[2]+"dk":m[1]+"ч "+m[2]+"м"})],
  [/^Show more \((\d+)\)$/,{tr:"Daha fazla göster ($1)",ru:"Показать ещё ($1)"}],
  [/^Round (\d+)$/,{tr:"$1. tur",ru:"Раунд $1"}],
@@ -1495,7 +1566,7 @@ var RULES=[
  [/^(\d+) players?$/,{tr:"$1 oyuncu",ru:"$1 игр."}],
 ];
 var lang="en",store=new WeakMap(),attrStore=new WeakMap(),busy=false,cache={tr:Object.create(null),ru:Object.create(null)};
-var ATTRS=["placeholder","title","aria-label","alt"];
+var ATTRS=["placeholder","title","aria-label","alt","data-l"];
 function pick(en,l){var e=DICT[en];return e?e[l]:null;}
 var NAMES=[],NRE=null;
 function setNames(arr){
@@ -1557,12 +1628,13 @@ function doAttrs(el){
   }
 }
 var SKIP={SCRIPT:1,STYLE:1,TEXTAREA:1,CODE:1,NOSCRIPT:1};
+function noTr(el){return !!(el&&el.closest&&el.closest('[translate="no"]'))}
 function walk(root){
   if(!root)return;
-  if(root.nodeType===3){if(!(root.parentNode&&SKIP[root.parentNode.nodeName]))doText(root);return;}
-  if(root.nodeType!==1)return;if(root.nodeName==="TEXTAREA"){doAttrs(root);return;}if(SKIP[root.nodeName])return;
+  if(root.nodeType===3){if(!(root.parentNode&&(SKIP[root.parentNode.nodeName]||noTr(root.parentNode))))doText(root);return;}
+  if(root.nodeType!==1)return;if(root.nodeName==="TEXTAREA"){doAttrs(root);return;}if(SKIP[root.nodeName]||noTr(root))return;
   doAttrs(root);
-  var w=document.createTreeWalker(root,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT,{acceptNode:function(n){return n.nodeType===1&&SKIP[n.nodeName]&&n.nodeName!=="TEXTAREA"?NodeFilter.FILTER_REJECT:(n.nodeType===3&&n.parentNode&&n.parentNode.nodeName==="TEXTAREA"?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT);}});
+  var w=document.createTreeWalker(root,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT,{acceptNode:function(n){return n.nodeType===1&&((SKIP[n.nodeName]&&n.nodeName!=="TEXTAREA")||n.getAttribute("translate")==="no")?NodeFilter.FILTER_REJECT:(n.nodeType===3&&n.parentNode&&n.parentNode.nodeName==="TEXTAREA"?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT);}});
   var n;while((n=w.nextNode())){if(n.nodeType===3)doText(n);else doAttrs(n);}
 }
 var titleOrig=null,titleOut=null;

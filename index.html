@@ -157,7 +157,7 @@ main{padding-block:26px 60px}
   font-family:var(--font-d);font-style:italic;font-weight:900;color:var(--accent2);font-size:15px;clip-path:polygon(12% 0,100% 0,88% 100%,0 100%)}
 .card h3{font-size:17px;overflow-wrap:anywhere}
 .meta{color:var(--muted);font-size:13px}
-.rec{display:flex;gap:14px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.rec{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
 .rec b{color:var(--fg)}
 .tier{display:inline-grid;place-items:center;min-width:30px;height:26px;padding:0 8px;font-family:var(--font-d);font-style:italic;font-weight:900;font-size:14px;
   clip-path:polygon(15% 0,100% 0,85% 100%,0 100%);color:#061224}
@@ -675,7 +675,7 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding-block:26px}
 
 .nrow{--rc:#9aa4b2;align-items:center;gap:14px;border-left:3px solid var(--rc)}.nrow .nimg{flex:0 0 120px}.nrow .nimg .isvg{width:100%;height:auto}.nrow .rl{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--rc)}
 .nrow.r4{border:2px solid #ffc83d;box-shadow:0 0 18px -6px #ffc83d,inset 0 0 0 1px rgba(255,236,160,.3);background:radial-gradient(120% 120% at 0 0,rgba(255,200,61,.18),transparent 60%)}
-body[data-route="market"] .head h2::before,body[data-route="cases"] .head h2::before,body[data-route="inventory"] .head h2::before,body[data-route="promo"] .head h2::before{content:"BETA";display:inline-block;vertical-align:middle;margin-right:10px;padding:4px 9px;border-radius:99px;background:#ffc83d;color:#2a2000;font-size:11px;font-weight:800;letter-spacing:.14em;font-style:normal;line-height:1;position:relative;top:-3px}
+body[data-route="market"] .head h2::before,body[data-route="collection"] .head h2::before,body[data-route="cases"] .head h2::before,body[data-route="inventory"] .head h2::before,body[data-route="promo"] .head h2::before{content:"BETA";display:inline-block;vertical-align:middle;margin-right:10px;padding:4px 9px;border-radius:99px;background:#ffc83d;color:#2a2000;font-size:11px;font-weight:800;letter-spacing:.14em;font-style:normal;line-height:1;position:relative;top:-3px}
 .f input[type=checkbox],:root[data-skin] .f input[type=checkbox]{width:22px;height:22px;min-width:22px;padding:0;margin:0 8px 0 0;flex:none;-webkit-appearance:checkbox;appearance:auto;accent-color:var(--accent);vertical-align:middle}
 .f label:has(>input[type=checkbox]){display:flex;align-items:center;gap:6px;min-height:44px;cursor:pointer}
 
@@ -703,6 +703,44 @@ input[type=file]::-webkit-file-upload-button{margin-right:10px;border:1px solid 
 input[type=file]::file-selector-button:hover{border-color:var(--accent)}
 .shopnav{display:flex;gap:6px;flex-wrap:wrap}.shopnav .chipbtn{text-decoration:none;font-size:13px}
 @media(max-width:600px){.head .shopnav{width:100%}.shopnav .chipbtn{flex:1 1 0;text-align:center;padding:7px 6px}}
+/* trade-up, collection, recent drops, map veto */
+:is(.tuc,.citem,.fitem){--rc:#9aa4b2}:is(.tuc,.citem,.fitem).r1{--rc:#4aa3ff}:is(.tuc,.citem,.fitem).r2{--rc:#3ddc84}:is(.tuc,.citem,.fitem).r3{--rc:#b066ff}:is(.tuc,.citem,.fitem).r4{--rc:#ffc83d}
+.warnbox{border-color:color-mix(in srgb,#ffc83d 55%,var(--line))}.warnbox b{color:#ffc83d}
+.feedrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.fitem{display:flex;flex-direction:column;gap:4px;text-decoration:none;color:var(--fg);background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 16%,var(--surface)),var(--surface));border:1px solid color-mix(in srgb,var(--rc) 60%,var(--line));border-radius:12px;padding:10px;min-width:0}
+.fitem:hover{border-color:var(--rc)}.fitem .isvg{width:100%;height:auto}.fitem b{font-size:13px;line-height:1.25}.fitem .rl{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--rc)}.fitem.r4{box-shadow:0 0 18px -4px var(--rc)}
+.cprog .cpt{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.cprog .cpt b{font-size:22px}
+.pbar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:10px 0 12px}.pbar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.chip.cdone,.cdone{color:#3ddc84;border-color:color-mix(in srgb,#3ddc84 60%,var(--line))}
+span.cdone{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;border:1px solid;border-radius:99px;padding:2px 8px}
+.crow{padding:10px 0;border-top:1px solid var(--line)}.crow:first-of-type{border-top:0}
+.cbase{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.citem{display:flex;flex-direction:column;gap:4px;border:1px solid var(--line);border-radius:10px;padding:6px;background:var(--surface);font-size:12px;font-weight:600;min-width:0}
+.citem .isvg{width:100%;height:auto;filter:grayscale(1) brightness(.55);opacity:.45}.citem span{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.citem.own{border-color:color-mix(in srgb,var(--rc) 60%,var(--line));background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 14%,var(--surface)),var(--surface))}
+.citem.own .isvg{filter:none;opacity:1}.citem.own span{color:var(--fg)}
+.tubar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 12px;position:sticky;top:64px;z-index:2;background:var(--surface);padding:8px 0}
+.tubar b{font-size:18px}.tubar .sp{flex:1}
+.tugrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.tuc{display:flex;flex-direction:column;gap:4px;align-items:stretch;text-align:left;font:inherit;font-size:12px;font-weight:600;color:var(--fg);cursor:pointer;border:1px solid color-mix(in srgb,var(--rc) 50%,var(--line));border-radius:10px;padding:6px;background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 12%,var(--surface)),var(--surface));min-width:0}
+.tuc .isvg{width:100%;height:auto}.tuc span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tuc small{color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.05em}
+.tuc.on{outline:2px solid var(--rc);box-shadow:0 0 14px -4px var(--rc)}.tuc:disabled{opacity:.35;cursor:not-allowed}
+.vhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:20px;margin-bottom:6px}.vhead .chip{font-size:12px}
+.vstat{margin:6px 0 12px;font-weight:600}.vstat.you{color:var(--accent)}.vstat.ok{color:#3ddc84}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.vmap{position:relative;min-height:92px;border-radius:12px;border:1px solid var(--line);background:linear-gradient(135deg,var(--surface2),var(--surface)) center/cover no-repeat;color:#fff;font:inherit;text-align:left;padding:10px;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;cursor:pointer;overflow:hidden;isolation:isolate}
+.vmap::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.72));z-index:-1}
+.vmap b{font-size:15px;text-shadow:0 1px 3px rgba(0,0,0,.7)}.vmap small{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.vmap:not(:disabled):hover{outline:2px solid var(--accent)}.vmap:disabled{cursor:default}
+.vmap.ban{filter:grayscale(1);opacity:.55}.vmap.ban small{color:#ff8a8a}
+.vmap.pick{outline:2px solid #3ddc84}.vmap.pick small{color:#7dffb5}
+.vmap.dec{outline:2px solid #ffc83d}.vmap.dec small{color:#ffd970}
+.vres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 12px}.vres.one{grid-template-columns:minmax(0,260px)}
+.vres>div{border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:2px;background:var(--surface2)}.vres b{font-size:18px}
+.vpool{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0;display:flex;flex-wrap:wrap;gap:8px 14px}.vpool legend{padding:0 6px;font-weight:700}
+.vpool .chk{display:inline-flex;align-items:center;gap:6px;font-weight:600}
+@media(max-width:600px){.vres{grid-template-columns:1fr}.vgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.tugrid,.cgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.tubar{top:56px}}
 </style>
 </head><body>
 <header class="bar"><div class="wrap">
@@ -775,7 +813,8 @@ function wrapQuery(q){
 const dbApi={batch:function(){const b=writeBatch(fdb),api={set:function(col,id,d){b.set(fsDoc(fsCol(fdb,col),id),d);return api},update:function(col,id,d){b.update(fsDoc(fsCol(fdb,col),id),d);return api},commit:function(){return b.commit()}};return api},collection:function(name){
   const c=fsCol(fdb,name),w=wrapQuery(c);
   return {onSnapshot:w.onSnapshot,where:w.where,get:w.get,add:function(d){return addDoc(c,d)},
-    doc:function(id){const r=fsDoc(c,id);return {get:function(){return getDoc(r).then(function(s){return {exists:s.exists(),data:function(){return s.data()}}})},set:function(d){return setDoc(r,d)},update:function(d){return updateDoc(r,d)},delete:function(){return deleteDoc(r)}}}};
+    doc:function(id){const r=fsDoc(c,id);return {get:function(){return getDoc(r).then(function(s){return {exists:s.exists(),data:function(){return s.data()}}})},set:function(d){return setDoc(r,d)},update:function(d){return updateDoc(r,d)},delete:function(){return deleteDoc(r)},
+      onSnapshot:function(ok,err){return onSnapshot(r,function(s){ok({exists:s.exists(),data:function(){return s.data()}})},err||function(){})}}}};
 }};
 function blobToDataUrl(b){return new Promise(function(res,rej){const r=new FileReader();r.onload=function(){res(r.result)};r.onerror=rej;r.readAsDataURL(b)})}
 const claude={
@@ -796,7 +835,7 @@ const claude={
   var PLAYER_TIERS=["T1","T2","T2-High","T2-Mid","T2-Low","T3","Tierless"];
   var TEAM_TIERS=["T1","T2","T3","Tierless","Disband"];
   var WIN_POINTS=25,LOSS_POINTS=10; // winner gains WIN_POINTS, loser loses up to LOSS_POINTS (never below 0)
-  var ROUTES=[["home","Home"],["recruit","Find Team / Players"],["events","Events"],["profiles","Profiles"],["teams","Teams"],["players","Players"],["team-tiers","Team Tiers"],["compare","Compare Teams"],["tournaments","Tournaments"],["player-tiers","Player Tiers"],["register","Register Team"],["add-player","Add Player"],["register-player","Register as Player"],["roster","Team Roster"],["scrim","Scrim Register"],["tournament-match","Tournament Match"],["scrim-results","Scrim Results"],["rankings","Rankings"],["maps","Maps"],["inventory","Inventory"],["cases","Cases"],["market","Market"],["promo","Promo Codes"],["standoff2","Standoff 2"],["s2-guide","Standoff 2 Guide"],["managers","Managers Ranking"],["country-ranking","Countries Ranking"],["hall-of-fame","Hall of Fame"],["scrim-finder","Scrim Finder"],["my-scrims","My Scrims"],["support","Support"],["blacklist","Blacklist"],["bio","Bio"],["privacy","Privacy & Terms"],["admin","Admin"]];
+  var ROUTES=[["home","Home"],["recruit","Find Team / Players"],["events","Events"],["profiles","Profiles"],["teams","Teams"],["players","Players"],["team-tiers","Team Tiers"],["compare","Compare Teams"],["tournaments","Tournaments"],["player-tiers","Player Tiers"],["register","Register Team"],["add-player","Add Player"],["register-player","Register as Player"],["roster","Team Roster"],["scrim","Scrim Register"],["tournament-match","Tournament Match"],["scrim-results","Scrim Results"],["rankings","Rankings"],["maps","Maps"],["inventory","Inventory"],["collection","Collection"],["cases","Cases"],["market","Market"],["promo","Promo Codes"],["standoff2","Standoff 2"],["s2-guide","Standoff 2 Guide"],["managers","Managers Ranking"],["country-ranking","Countries Ranking"],["hall-of-fame","Hall of Fame"],["scrim-finder","Scrim Finder"],["my-scrims","My Scrims"],["support","Support"],["blacklist","Blacklist"],["bio","Bio"],["privacy","Privacy & Terms"],["admin","Admin"]];
   // Social links: fill in "url" later (https only). Empty url shows "Coming soon".
   var SOCIALS=[
     {name:"Discord",url:"https://discord.gg/C5hs5rzxHP"},
@@ -1441,11 +1480,11 @@ const claude={
     });
   }
   try{var lbT=0;new MutationObserver(function(){clearTimeout(lbT);lbT=setTimeout(function(){labelTables(document)},60)}).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
-  function route(){var h=(location.hash||"").slice(1),h0=h.split("/")[0];if(h0==="profile"||h0==="team"||h0==="report"||h0==="compare")return h0;return ROUTES.some(function(r){return r[0]===h})?h:"home"}
+  function route(){var h=(location.hash||"").slice(1),h0=h.split("/")[0];if(h0==="profile"||h0==="team"||h0==="report"||h0==="compare"||h0==="veto")return h0;return ROUTES.some(function(r){return r[0]===h})?h:"home"}
 
-  var GROUPS=[["Home",["home","teams","players","blacklist"]],["Standoff 2",["standoff2","inventory","cases","market","promo","s2-guide","maps"]],["Tiers & Rankings",["team-tiers","compare","player-tiers","rankings","maps","managers","country-ranking","hall-of-fame"]],["Profile",["profiles","bio"]],["Community",["recruit","events","tournaments"]],["Register",["register","add-player","roster","register-player"]],["Scrim",["scrim","tournament-match","scrim-results","scrim-finder","my-scrims"]],["Support",["support"]],["Admin",["admin"]]];
+  var GROUPS=[["Home",["home","teams","players","blacklist"]],["Standoff 2",["standoff2","inventory","collection","cases","market","promo","s2-guide","maps"]],["Tiers & Rankings",["team-tiers","compare","player-tiers","rankings","maps","managers","country-ranking","hall-of-fame"]],["Profile",["profiles","bio"]],["Community",["recruit","events","tournaments"]],["Register",["register","add-player","roster","register-player"]],["Scrim",["scrim","tournament-match","scrim-results","scrim-finder","my-scrims"]],["Support",["support"]],["Admin",["admin"]]];
   var navOpen={};
-  var ICONS={promo:'<path d="M3 9a2 2 0 002-2h14a2 2 0 002 2v0a2 2 0 000 6v0a2 2 0 00-2 2H5a2 2 0 00-2-2v0a2 2 0 000-6z"/><path d="M13 7v10" stroke-dasharray="2 2"/>',inventory:'<path d="M8 8V6a4 4 0 018 0v2"/><rect x="4" y="8" width="16" height="13" rx="3"/><path d="M9 14h6"/>',cases:'<path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',market:'<path d="M4 9h16l-1.5-5h-13z"/><path d="M5 9v11h14V9"/><path d="M9 20v-6h6v6"/>',standoff2:'<circle cx="12" cy="12" r="7.5"/><path d="M12 2.5v5M12 16.5v5M2.5 12h5M16.5 12h5"/><circle cx="12" cy="12" r="1.2"/>','s2-guide':'<path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M8 4v13M11 8h5M11 11.5h5"/>',tournaments:'<path d="M4 5h5v5H4zM4 14h5v5H4zM15 9.5h5v5h-5zM9 7.5h3v9H9M12 12h3"/>',compare:'<path d="M4 8h13M13 4l4 4-4 4M20 16H7M11 12l-4 4 4 4"/>',home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',teams:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.5 0 4.5 2 4.5 5"/>',players:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/>',blacklist:'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',"team-tiers":'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',"player-tiers":'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',rankings:'<path d="M8 4h8v5a4 4 0 01-8 0z"/><path d="M8 6H4v1a4 4 0 004 4M16 6h4v1a4 4 0 01-4 4"/><path d="M12 13v4M8 21h8M10 17h4"/>',managers:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2M3 13h18"/>',"country-ranking":'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',"hall-of-fame":'<circle cx="12" cy="9" r="5"/><path d="M9 13.5L7.5 21 12 18.5 16.5 21 15 13.5"/>',profiles:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.5 18c1.2-2.4 3-3.5 5.5-3.5s4.3 1.1 5.5 3.5"/>',bio:'<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>',recruit:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',events:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',register:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 8v8M8 12h8"/>',"add-player":'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7M19 8v6M16 11h6"/>',roster:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h6"/>',"register-player":'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.5-2 5.5-2 6 0M14 10h4M14 14h4"/>',scrim:'<circle cx="12" cy="12" r="8"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/>',"scrim-results":'<path d="M9 6h12M9 12h12M9 18h12"/><path d="M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/>',"scrim-finder":'<circle cx="12" cy="12" r="3"/><path d="M12 3a9 9 0 019 9M12 7a5 5 0 015 5M12 21a9 9 0 01-9-9M12 17a5 5 0 01-5-5"/>',"my-scrims":'<path d="M4 5h16v11H9l-5 4z"/>',support:'<path d="M4 14v-2a8 8 0 0116 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>',admin:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',play:'<path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/>',chev:'<path d="M9 6l6 6-6 6"/>'};
+  var ICONS={collection:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><path d="M13 16.5h7M16.5 13v7"/>',promo:'<path d="M3 9a2 2 0 002-2h14a2 2 0 002 2v0a2 2 0 000 6v0a2 2 0 00-2 2H5a2 2 0 00-2-2v0a2 2 0 000-6z"/><path d="M13 7v10" stroke-dasharray="2 2"/>',inventory:'<path d="M8 8V6a4 4 0 018 0v2"/><rect x="4" y="8" width="16" height="13" rx="3"/><path d="M9 14h6"/>',cases:'<path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',market:'<path d="M4 9h16l-1.5-5h-13z"/><path d="M5 9v11h14V9"/><path d="M9 20v-6h6v6"/>',standoff2:'<circle cx="12" cy="12" r="7.5"/><path d="M12 2.5v5M12 16.5v5M2.5 12h5M16.5 12h5"/><circle cx="12" cy="12" r="1.2"/>','s2-guide':'<path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M8 4v13M11 8h5M11 11.5h5"/>',tournaments:'<path d="M4 5h5v5H4zM4 14h5v5H4zM15 9.5h5v5h-5zM9 7.5h3v9H9M12 12h3"/>',compare:'<path d="M4 8h13M13 4l4 4-4 4M20 16H7M11 12l-4 4 4 4"/>',home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',teams:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.5 0 4.5 2 4.5 5"/>',players:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/>',blacklist:'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',"team-tiers":'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',"player-tiers":'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',rankings:'<path d="M8 4h8v5a4 4 0 01-8 0z"/><path d="M8 6H4v1a4 4 0 004 4M16 6h4v1a4 4 0 01-4 4"/><path d="M12 13v4M8 21h8M10 17h4"/>',managers:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2M3 13h18"/>',"country-ranking":'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',"hall-of-fame":'<circle cx="12" cy="9" r="5"/><path d="M9 13.5L7.5 21 12 18.5 16.5 21 15 13.5"/>',profiles:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.5 18c1.2-2.4 3-3.5 5.5-3.5s4.3 1.1 5.5 3.5"/>',bio:'<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>',recruit:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',events:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',register:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 8v8M8 12h8"/>',"add-player":'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7M19 8v6M16 11h6"/>',roster:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h6"/>',"register-player":'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.5-2 5.5-2 6 0M14 10h4M14 14h4"/>',scrim:'<circle cx="12" cy="12" r="8"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/>',"scrim-results":'<path d="M9 6h12M9 12h12M9 18h12"/><path d="M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/>',"scrim-finder":'<circle cx="12" cy="12" r="3"/><path d="M12 3a9 9 0 019 9M12 7a5 5 0 015 5M12 21a9 9 0 01-9-9M12 17a5 5 0 01-5-5"/>',"my-scrims":'<path d="M4 5h16v11H9l-5 4z"/>',support:'<path d="M4 14v-2a8 8 0 0116 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>',admin:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',play:'<path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/>',chev:'<path d="M9 6l6 6-6 6"/>'};
   function ic(n){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(ICONS[n]||ICONS.home)+'</svg>'}
   function backfillSignins(){
     if(!ui.unlocked||ui.bfDone||!ui.signins)return;ui.bfDone=true;
@@ -1504,7 +1543,7 @@ const claude={
   function flagOf(name){var c=flagMap[String(name||"").trim().toLowerCase()];return c?flagEmoji(c):""}
   function teamCard(t){
     return '<article class="card"><div class="top">'+teamMark(t)+'<div><h3><a class="tl" href="'+teamHref(t)+'">'+esc(t.name)+'</a></h3><div class="meta">['+esc(t.tag)+'] · '+(flagOf(t.region)?'<span class="flag">'+flagOf(t.region)+'</span> ':'')+esc(t.region)+'</div></div><div style="margin-left:auto">'+tierBadge(t.tier)+'</div></div>'+
-      '<div class="rec"><span>Wins <b>'+(+t.wins||0)+'</b></span><span>Losses <b>'+(+t.losses||0)+'</b></span><span>Played <b>'+((+t.wins||0)+(+t.losses||0))+'</b></span><span>Points <b>'+(+t.points||0)+'</b></span></div>'+(t.ownerNick?'<div class="meta">Owner: '+(t.ownerId?'<a href="#profile/'+encodeURIComponent(t.ownerId)+'">'+esc(t.ownerNick)+'</a>':esc(t.ownerNick))+'</div>':'')+vTag(t)+exTag(t)+'</article>';
+      '<div class="rec"><span>Wins <b>'+(+t.wins||0)+'</b></span><span>Losses <b>'+(+t.losses||0)+'</b></span><span>Played <b>'+((+t.wins||0)+(+t.losses||0))+'</b></span><span>Points <b>'+(+t.points||0)+'</b></span>'+relChip(t)+'</div>'+(t.ownerNick?'<div class="meta">Owner: '+(t.ownerId?'<a href="#profile/'+encodeURIComponent(t.ownerId)+'">'+esc(t.ownerNick)+'</a>':esc(t.ownerNick))+'</div>':'')+vTag(t)+exTag(t)+'</article>';
   }
   function rankPlayers(){return state.players.slice().sort(function(a,b){return PLAYER_TIERS.indexOf(a.tier)-PLAYER_TIERS.indexOf(b.tier)||(+b.kd||0)-(+a.kd||0)||String(a.name).localeCompare(String(b.name))})}
   function nameLink(p){return p.uid?'<a class="tl" href="#profile/'+encodeURIComponent(p.uid)+'">'+esc(p.name)+'</a>':esc(p.name)}
@@ -1608,6 +1647,7 @@ const claude={
         '<label>Winning team tag<input name="winTag" required maxlength="5" list="tagList" placeholder="e.g. NVA" autocomplete="off"></label>'+
         '<label>Losing team tag (optional)<input name="loseTag" maxlength="5" list="tagList" placeholder="e.g. KZY" autocomplete="off"></label>'+
         '<label>Score<input name="score" required maxlength="9" placeholder="e.g. 13-7" autocomplete="off"></label>'+
+        '<label>Map (optional)<select name="map"><option value="">Read it from the screenshot</option>'+MAPS.map(function(m){return '<option>'+esc(m)+'</option>'}).join("")+'</select></label>'+
         '<label>Screenshot (SS)<input type="file" name="shotFile" id="shotFile" accept="image/png,image/jpeg,image/webp" required></label><img id="shotPrev" class="shot" alt="Screenshot preview" hidden><p class="note" id="ocrStat" role="status"></p></div>'+
         '<datalist id="tagList">'+tags+'</datalist>'+
         '<p class="note">An admin will check the screenshot and approve the result. Approved results update both teams\' wins, losses and played matches.</p>'+
@@ -1692,6 +1732,8 @@ const claude={
       '<div class="panel"><h3>Official links</h3><div class="acts"><a class="btn ghost" href="https://help.standoff2.com" target="_blank" rel="noopener noreferrer">Standoff 2 Help Center</a><a class="btn ghost" href="https://x.com/Standoff2EN" target="_blank" rel="noopener noreferrer">Standoff 2 on X</a></div></div>';
     },
     "inventory":function(){return head("Inventory",shopTools())+'<div id="shopBox">'+shopBody("inventory")+'</div>'},
+    "collection":function(){return head("Collection",shopTools())+'<div id="shopBox">'+collectionHtml()+'</div>'},
+    "veto":function(){return head("Map veto",'<a class="btn ghost sm" href="#my-scrims">&larr; <span>My Scrims</span></a>')+'<div id="vetoBox">'+vetoHtml(vetoId())+'</div>'},
     "cases":function(){return head("Cases",shopTools())+'<div id="shopBox">'+shopBody("cases")+'</div>'},
     "market":function(){return head("Market",shopTools())+'<div id="shopBox">'+shopBody("market")+'</div>'},
     "promo":function(){return head("Promo Codes",shopTools())+'<div id="promoBox">'+promoBody()+'</div>'},
@@ -1713,7 +1755,8 @@ const claude={
     },
     "rankings":function(){
       var tab=ui.rankTab||"teams";
-      var tabs='<div class="tabs" role="tablist"><button type="button" class="tab'+(tab==="teams"?' on':'')+'" data-rtab="teams">Teams</button><button type="button" class="tab'+(tab==="players"?' on':'')+'" data-rtab="players">Players</button></div>';
+      var tabs='<div class="tabs" role="tablist"><button type="button" class="tab'+(tab==="teams"?' on':'')+'" data-rtab="teams">Teams</button><button type="button" class="tab'+(tab==="players"?' on':'')+'" data-rtab="players">Players</button><button type="button" class="tab'+(tab==="elo"?' on':'')+'" data-rtab="elo">Elo</button></div>';
+      if(tab==="elo")return eloTableHtml(tabs);
       function rk(i){return '<span class="rk'+(i<3?' r'+(i+1):'')+'">#'+(i+1)+'</span>'}
       if(tab==="teams"){
         var sk=curRankSeason();if(sk!=="all")return rankSeasonHtml(tabs,sk);
@@ -1987,7 +2030,7 @@ const claude={
     return head("Admin panel",'<button class="btn ghost sm" id="lockBtn" type="button">Log out</button>')+admOverview()+
     '<div class="panel"><h3>Pending registrations</h3><div id="pendingBox">'+pendingHtml()+'</div></div>'+
     '<div class="panel"><h3>Pending players</h3><div id="pendingPBox">'+pendingPlayersHtml()+'</div></div>'+
-    '<div class="panel"><h3>Pending scrims</h3><div id="pendingSBox">'+pendingScrimsHtml()+'</div></div>'+approvedScrimsPanel()+suspiciousPanel()+teamFilePanel()+dupPanel()+penaltyPanel()+backupPanel()+resetPanel()+seedPanel()+discordPanel()+adminsPanel()+visionPanel()+sponsorPanel()+boardPanel()+membersPanel()+adminProfilesPanel()+reportsPanel()+eventsAdminPanel()+adminLogPanel()+adminLivePanels()+verifiedPanel()+blacklistAdmin()+
+    '<div class="panel"><h3>Pending scrims</h3><div id="pendingSBox">'+pendingScrimsHtml()+'</div></div>'+approvedScrimsPanel()+suspiciousPanel()+teamFilePanel()+dupPanel()+penaltyPanel()+backupPanel()+resetPanel()+seedPanel()+discordPanel()+adminsPanel()+visionPanel()+sponsorPanel()+boardPanel()+membersPanel()+adminProfilesPanel()+reportsPanel()+noshowPanel()+eventsAdminPanel()+adminLogPanel()+adminLivePanels()+verifiedPanel()+blacklistAdmin()+
     '<form class="panel" id="teamForm"><h3>Add team</h3><div class="f">'+
       '<label>Team name<input name="name" required maxlength="40"></label><label>Tag<input name="tag" required maxlength="5"></label>'+
       '<label>Country<input name="region" value="" maxlength="40"></label><label>Tier<select name="tier">'+tierOpts("T3",TEAM_TIERS)+'</select></label>'+
@@ -2341,7 +2384,7 @@ const claude={
     if(!b)return undefined;if(!st)return b;
     return STI[id]||(STI[id]=Object.assign({},b,{id:id,st:true,n:"StatTrak "+b.n}));
   }
-  var SELL=[32,80,200,480,1000];
+  var SELL=[32,80,200,480,1000],SELL_CAP=3000;
   function sellPrice(it){return Math.round(SELL[it.r]*(it.st?1.5:1))}
   function killsOf(uid){
     var pf=(ui.profiles||[]).find(function(z){return z.id===uid}),id=pf&&String(pf.s2id||"").trim().toLowerCase();
@@ -2397,7 +2440,7 @@ const claude={
     var shown=list.filter(function(i){return tab==="all"||i.t===tab}).sort(function(a,b){return b.r-a.r||a.n.localeCompare(b.n)});
     return walletBar()+'<div class="panel"><h3>Loadout</h3>'+slotsHtml(w.eq||{},true,w.st||{},ui.myId)+'</div>'+
       '<div class="tabs shoptabs">'+[["all","All"],["w","Weapons"],["k","Knives"],["g","Gloves"]].map(function(t){return '<button type="button" class="chipbtn'+(tab===t[0]?' on':'')+'" data-act="shoptab" data-id="'+t[0]+'">'+t[1]+'</button>'}).join("")+'</div>'+
-      (shown.length?'<div class="itemgrid">'+shown.map(function(i){return itemCard(i,"inv")}).join("")+'</div>':'<div class="empty">You have no skins yet. Open a case or visit the market.</div>');
+      (shown.length?'<div class="itemgrid">'+shown.map(function(i){return itemCard(i,"inv")}).join("")+'</div>':'<div class="empty">You have no skins yet. Open a case or visit the market.</div>')+tuHtml();
   }
   function casesHtml(){
     var drop=ui.lastDrop&&gi(ui.lastDrop)?'<div class="panel dropbox r'+gi(ui.lastDrop).r+'"><h3>You got</h3><div class="itemgrid one">'+itemCard(gi(ui.lastDrop),"inv")+'</div></div>':'';
@@ -2426,12 +2469,13 @@ const claude={
     if(!ui.wlReady)return '<div class="empty">Loading…</div>';
     return r==="inventory"?invHtml():r==="cases"?casesHtml():marketHtml();
   }
-  function shopTools(){var r=route();return '<nav class="shopnav" aria-label="Shop">'+[["inventory","Inventory"],["cases","Cases"],["market","Market"],["promo","Promo"]].map(function(x){return '<a class="chipbtn'+(r===x[0]?' on':'')+'" href="#'+x[0]+'"'+(r===x[0]?' aria-current="page"':'')+'>'+x[1]+'</a>'}).join("")+'</nav>'}
+  function shopTools(){var r=route();return '<nav class="shopnav" aria-label="Shop">'+[["inventory","Inventory"],["collection","Collection"],["cases","Cases"],["market","Market"],["promo","Promo"]].map(function(x){return '<a class="chipbtn'+(r===x[0]?' on':'')+'" href="#'+x[0]+'"'+(r===x[0]?' aria-current="page"':'')+'>'+x[1]+'</a>'}).join("")+'</nav>'}
   function paintWallet(){
     var c=document.getElementById("coinChip");
     if(c){c.hidden=!ui.myId;var n=document.getElementById("coinN");if(n)n.textContent=ownerMe()?"\u221E":ui.wl?String(ui.wl.coins):"0"}
     var r=route(),box=document.getElementById("shopBox");
     if(box&&!ui.rollBusy&&(r==="inventory"||r==="cases"||r==="market"))box.innerHTML=shopBody(r);
+    else if(box&&r==="collection")box.innerHTML=collectionHtml();
   }
   // wallet state: one doc per user, loaded on sign-in, written only through wlSave
   async function wlLoad(){
@@ -2473,9 +2517,12 @@ const claude={
   },60000);
   document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")wlFlush();else if(ui.myId&&ui.wlReady&&ui.wl&&ui.wl.day!==today())wlLoad()});
   function wlStop(){ui.wl=null;ui.wlReady=false;ui.pend=0;paintWallet()}
-  async function dropNote(it){
-    try{var db=await dbp();await db.collection("notifs").add({toUid:ui.myId,text:"Case drop: "+it.n+" ("+RAR[it.r][0]+")",item:it.id,rar:it.r,createdAt:Date.now(),read:false});
-      if(it.r>=2){var pf=(ui.profiles||[]).find(function(z){return z.id===ui.myId});await db.collection("drops").add({uid:ui.myId,nick:String((pf&&pf.name)||"A player").slice(0,30),item:it.id,rar:it.r,at:Date.now()})}}catch(e){}
+  async function dropNote(it,src){
+    try{var db=await dbp(),tu=src==="tu";await db.collection("notifs").add({from:ui.myId,toUid:ui.myId,text:(tu?"Trade-up: ":"Case drop: ")+it.n+" ("+RAR[it.r][0]+")",item:it.id,rar:it.r,createdAt:Date.now(),read:false});
+      if(it.r>=2){var pf=(ui.profiles||[]).find(function(z){return z.id===ui.myId}),nick=String((pf&&pf.name)||"A player").slice(0,30);
+        if(!tu)await db.collection("drops").add({uid:ui.myId,nick:nick,item:it.id,rar:it.r,at:Date.now()});
+        if(!ownerMe()&&(await rulesV2()))await db.collection("feed").add({uid:ui.myId,nick:nick,item:it.id,at:Date.now()});
+      }}catch(e){}
   }
   /* Rare and better case drops go to Discord. Players only queue a small record; an admin's open browser (which holds the webhook) sends it. */
   var dropBusy={};
@@ -2550,12 +2597,15 @@ const claude={
   async function sellItem(id){
     var it=gi(id);if(!it||!ui.wl||ui.wlBusy||ui.rollBusy)return;
     var inv=(ui.wl.inv||[]).slice(),i=inv.indexOf(id);if(i<0)return;
-    var gain=sellPrice(it);
+    var gain=sellPrice(it),v2=await rulesV2(),d0=today(),sold=(+ui.wl.sd===d0)?(+ui.wl.se||0):0;
+    if(v2&&!ownerMe()&&sold+gain>SELL_CAP){toast(T("Daily selling limit reached (3000 coins). Try again tomorrow."),true);return}
     if(!window.confirm(T("Sell")+" "+it.n+" "+T("for")+" "+gain+" "+T("coins")+"?"))return;
     inv.splice(i,1);
     var eq=Object.assign({},ui.wl.eq||{}),st=Object.assign({},ui.wl.st||{});
     if(inv.indexOf(id)<0){if(eq[it.t]===id)delete eq[it.t];delete st[id]}
-    try{await wlSave({coins:ownerMe()?ui.wl.coins:Math.min(1000000,(+ui.wl.coins||0)+gain),inv:inv,eq:eq,st:st});toast(T("Sold")+": "+it.n+" +"+gain);paintWallet()}
+    var patch={coins:ownerMe()?ui.wl.coins:Math.min(1000000,(+ui.wl.coins||0)+gain),inv:inv,eq:eq,st:st};
+    if(v2&&!ownerMe()){patch.si=i;patch.sd=d0;patch.se=sold+gain}
+    try{await wlSave(patch);toast(T("Sold")+": "+it.n+" +"+gain);paintWallet()}
     catch(e){toast(T("Could not complete that. Try again."),true)}
   }
   async function buyItem(id){
@@ -2912,6 +2962,7 @@ const claude={
     });
   }
   function liveAfterRender(r){
+    if(r==="veto")vetoWatch(vetoId());else if(vetoSub||vetoSubId)vetoStop();
     questRoute(r);paginate(r);if(r==="profile")showLoadout(profileId());if(r==="promo"){startProfiles();promoLoad()}
     startPub();if(r==="profiles"||r==="profile"||r==="report"||(r==="team"&&ui.myId)||(r==="admin"&&ui.unlocked))startProfiles();
     startLive();
@@ -2929,7 +2980,8 @@ const claude={
   }
   async function markRead(){
     var l=ui.notifs.filter(function(n){return !n.read&&!marking[n.id]});if(!l.length)return;
-    try{var db=await dbp();l.forEach(function(n){marking[n.id]=1;db.collection("notifs").doc(n.id).update({read:true}).catch(function(){})})}catch(e){}
+    l.forEach(function(n){marking[n.id]=1});
+    try{var db=await dbp();l.forEach(function(n){db.collection("notifs").doc(n.id).update({read:true}).catch(function(){})})}catch(e){}
   }
   function lfsHtml(){
     var mine=myListing();
@@ -2958,7 +3010,7 @@ const claude={
     h+='<div class="panel"><h3>Notifications</h3>'+notifRows()+'</div>';
     h+='<div class="panel"><h3>Scrim requests for you ('+inc.length+')</h3>'+(inc.length?'<div class="pend">'+inc.map(function(m){return '<div class="pitem"><div>'+teamLine(m.from)+'<div class="meta">wants to scrim with you · Paris time</div></div><div class="acts"><button class="btn sm" data-act="accept" data-id="'+esc(m.id)+'" type="button">Accept</button><button class="btn danger sm" data-act="reject" data-id="'+esc(m.id)+'" type="button">Reject</button></div></div>'}).join("")+'</div>':'<div class="empty">No pending requests.</div>')+'</div>';
     h+='<div class="panel"><h3>Requests you sent</h3>'+(out.length?'<div class="pend">'+out.map(function(m){return '<div class="pitem"><div>'+teamLine(m.to)+'<div class="meta">'+(m.status==="rejected"?'Rejected':'Waiting for an answer')+'</div></div>'+(m.status==="rejected"?'<div class="acts"><button class="btn ghost sm" data-act="mdismiss" data-id="'+esc(m.id)+'" type="button">Dismiss</button></div>':'')+'</div>'}).join("")+'</div>':'<div class="empty">Nothing sent.</div>')+'</div>';
-    h+='<div class="panel"><h3>Matched scrims</h3>'+(act.length?'<div class="pend">'+act.map(function(m){var o=m.fromUid===me?m.to:m.from;return '<div class="pitem"><div>'+teamLine(o)+'<div class="meta">'+(m.status==="closed"?'Closed - scrim registered':'Match found')+'</div></div><div class="acts"><button class="btn sm" data-act="chatopen" data-id="'+esc(m.id)+'" type="button">Open chat</button></div></div>'}).join("")+'</div>':'<div class="empty">No matched scrims yet.</div>')+'</div>';
+    h+='<div class="panel"><h3>Matched scrims</h3>'+(act.length?'<div class="pend">'+act.map(function(m){var o=m.fromUid===me?m.to:m.from;return '<div class="pitem"><div>'+teamLine(o)+'<div class="meta">'+(m.status==="closed"?'Closed - scrim registered':'Match found')+(m.status==="accepted"&&noshowMine(m.id)?' &middot; <span>No-show reported</span>':'')+'</div></div><div class="acts"><button class="btn sm" data-act="chatopen" data-id="'+esc(m.id)+'" type="button">Open chat</button><a class="btn ghost sm" href="#veto/'+encodeURIComponent(m.id)+'">Map veto</a>'+(m.status==="accepted"&&!noshowMine(m.id)&&(!m.when||Date.now()>m.when+18e5)?'<button class="btn danger sm" data-act="noshow" data-id="'+esc(m.id)+'" type="button">Opponent did not show up</button>':'')+'</div></div>'}).join("")+'</div>':'<div class="empty">No matched scrims yet.</div>')+'</div>';
     return h;
   }
   function ticketsHtml(adm){
@@ -3125,22 +3177,27 @@ const claude={
       var db=await dbp();await db.collection(c.coll).add(rec);
       if(c.t){
         await db.collection("tickets").doc(c.t.id).update({lastBy:isAdm?"admin":"user",lastAt:Date.now()});
-        if(isAdm)await db.collection("notifs").add({toUid:c.t.uid,text:"An admin replied to your support ticket: "+c.t.subject,createdAt:Date.now(),read:false});
+        if(isAdm)await db.collection("notifs").add({from:ui.myId,toUid:c.t.uid,text:"An admin replied to your support ticket: "+c.t.subject,createdAt:Date.now(),read:false});
       }
       if(c.m){
         var other=c.m.fromUid===ui.myId?c.m.toUid:c.m.fromUid,tag=c.m.fromUid===ui.myId?c.m.from.tag:c.m.to.tag;
-        await db.collection("notifs").add({toUid:other,text:"New message from "+tag,createdAt:Date.now(),read:false});
+        await db.collection("notifs").add({from:ui.myId,toUid:other,text:"New message from "+tag,createdAt:Date.now(),read:false});
       }
     }catch(e){toast("Message not sent",true);inp.value=text}
   }
   async function upd(coll,id,data,fail){try{var db=await dbp();await db.collection(coll).doc(id).update(data);return true}catch(e){toast(fail||"Could not update",true);return false}}
-  async function note(uidTo,text){try{var db=await dbp();await db.collection("notifs").add({toUid:uidTo,text:text,createdAt:Date.now(),read:false})}catch(e){}mailTo(uidTo,"SF Network: new notification",text)}
+  async function note(uidTo,text){try{var db=await dbp();await db.collection("notifs").add({from:ui.myId,toUid:uidTo,text:text,createdAt:Date.now(),read:false})}catch(e){}mailTo(uidTo,"SF Network: new notification",text)}
   /* ===== email notifications (EmailJS). People opt in on the Profiles page; mails are queued and sent by an admin browser, so no address is ever readable by users */
   var EMAILJS={service:"service_46fuclb",template:"template_sed4ijs",key:"pZluVPGDDS_ONX-Rl"};
   async function mailTo(uidTo,subject,text){
-    if(!uidTo)return;
-    try{var db=await dbp();await db.collection("mailq").add({toUid:String(uidTo).slice(0,128),subject:String(subject).slice(0,120),text:String(text).slice(0,900),t:Date.now()})}catch(e){}
+    if(!uidTo)return;var to=String(uidTo).slice(0,128);
+    try{var db=await dbp();
+      if(ui.unlocked)await db.collection("mailq").add({toUid:to,subject:String(subject).slice(0,120),text:String(text).slice(0,900),t:Date.now()});
+      else await db.collection("mailq").doc(to).set({toUid:to,subject:"n",text:"",t:Date.now()});
+    }catch(e){}
   }
+  /* the fixed mail for notifications that players trigger (no player-written text is ever emailed) */
+  var MAIL_N={subject:"SF Network: new notifications / yeni bildirimler",text:"You have new notifications on SF Network. Open the site to read them.\n\nSF Network'te yeni bildirimlerin var. Okumak için siteyi aç."};
   async function sendMail(to,name,subject,text){
     var r=await fetch("https://api.emailjs.com/api/v1.0/email/send",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({service_id:EMAILJS.service,template_id:EMAILJS.template,user_id:EMAILJS.key,template_params:{to_email:to,to_name:name||"player",subject:subject,message:text,site_url:"https://toska49.github.io/Scrim-Finder-Website/"}})});
     if(!r.ok)throw new Error(await r.text());
@@ -3150,7 +3207,7 @@ const claude={
     var pr=ui.mailprefs||[];
     for(var i=0;i<docs.length;i++){var d=docs[i];if(mailBusy[d.id])continue;mailBusy[d.id]=1;
       var pf=pr.find(function(x){return x.id===d.toUid});
-      try{if(pf&&pf.on&&pf.email){await sendMail(pf.email,pf.name,d.subject,d.text)}}catch(e){ui.mailErr=String(e.message||e).slice(0,160);delete mailBusy[d.id];continue}
+      try{if(pf&&pf.on&&pf.email){if(d.subject==="n")await sendMail(pf.email,pf.name,MAIL_N.subject,MAIL_N.text);else await sendMail(pf.email,pf.name,d.subject,d.text)}}catch(e){ui.mailErr=String(e.message||e).slice(0,160);delete mailBusy[d.id];continue}
       try{await db.collection("mailq").doc(d.id).delete()}catch(e){}
     }
   }
@@ -3242,8 +3299,8 @@ const claude={
     return '<svg class="chart" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" aria-label="Points over time"><path class="ar" d="'+d+" L"+pts[pts.length-1][0].toFixed(1)+" "+H+" L"+pts[0][0].toFixed(1)+" "+H+'Z"/><path class="ln" d="'+d+'"/></svg>';
   }
   function resultRow(x,forId){
-    var won=forId?x.winnerId===forId:null;
-    return '<div class="pitem"><div><b style="color:var(--good)">'+esc(x.winTag)+'</b> beat <b style="color:var(--bad)">'+esc(x.loseTag||"—")+'</b> · '+esc(x.score)+'<div class="meta">'+fmtDate(x.date)+(x.ssId?' · <a href="'+esc(logoUrl(x.ssId))+'" target="_blank" rel="noopener noreferrer">View SS</a>':'')+'</div></div>'+(won===null?'':'<span class="pts '+(won?'up':'down')+'">'+(won?"+"+(+x.winDelta||0):"&minus;"+(+x.loseDelta||0))+'</span>')+'</div>';
+    var won=forId?x.winnerId===forId:null,ed=forId?eloAll().d[x.id]:null;
+    return '<div class="pitem"><div><b style="color:var(--good)">'+esc(x.winTag)+'</b> beat <b style="color:var(--bad)">'+esc(x.loseTag||"—")+'</b> · '+esc(x.score)+'<div class="meta">'+fmtDate(x.date)+(x.ssId?' · <a href="'+esc(logoUrl(x.ssId))+'" target="_blank" rel="noopener noreferrer">View SS</a>':'')+(ed?' · Elo '+(won?'+'+ed.w:'&minus;'+ed.l):'')+'</div></div>'+(won===null?'':'<span class="pts '+(won?'up':'down')+'">'+(won?"+"+(+x.winDelta||0):"&minus;"+(+x.loseDelta||0))+'</span>')+'</div>';
   }
   function weeklyTeam(){
     var cut=Date.now()-7*864e5,m={};
@@ -3281,7 +3338,7 @@ const claude={
     var played=(+t.wins||0)+(+t.losses||0),wr=played?Math.round((+t.wins||0)*100/played):0;
     return head(esc(t.name),'<a class="btn ghost sm" href="#teams">&larr; All teams</a>')+
       '<article class="panel"><div class="top">'+teamMark(t)+'<div><h3>'+esc(t.name)+'</h3><div class="meta">['+esc(t.tag)+'] · '+(flagOf(t.region)?'<span class="flag">'+flagOf(t.region)+'</span> ':'')+esc(t.region)+'</div></div><div style="margin-left:auto">'+tierBadge(t.tier)+'</div></div>'+
-      '<div class="rec"><span>Wins <b>'+(+t.wins||0)+'</b></span><span>Losses <b>'+(+t.losses||0)+'</b></span><span>Win rate <b>'+wr+'%</b></span><span>Points <b>'+(+t.points||0)+'</b></span></div>'+
+      '<div class="rec"><span>Wins <b>'+(+t.wins||0)+'</b></span><span>Losses <b>'+(+t.losses||0)+'</b></span><span>Win rate <b>'+wr+'%</b></span><span>Points <b>'+(+t.points||0)+'</b></span>'+(eloOf(id)!=null?'<span>Elo <b>'+eloOf(id)+'</b></span>':'')+relChip(t)+'</div>'+
       (t.ownerNick?'<div class="meta">Owner: '+(t.ownerId?'<a href="#profile/'+encodeURIComponent(t.ownerId)+'">'+esc(t.ownerNick)+'</a>':esc(t.ownerNick))+ownerIdTxt(t)+'</div>':'')+teamAbout(t)+seasonBadges(id)+achHtml(t)+vTag(t)+
       teamExtras(t)+'<div class="acts" style="margin-top:12px"><button type="button" class="btn ghost sm" data-act="share">Copy link</button><button type="button" class="btn ghost sm" data-act="tcard" data-id="'+esc(id)+'">Download card</button><a class="btn ghost sm" href="#compare/'+encodeURIComponent(id)+'">Compare</a></div>'+(ui.myId?'<div class="acts" style="margin-top:12px"><a class="btn ghost sm" href="#report/team/'+encodeURIComponent(id)+'">Report this team</a></div>':'')+'</article>'+
       penaltiesHtml(t)+availHtml(t,id)+staffHtml(t)+'<div class="panel"><h3>Points trend</h3>'+spark(series)+'<p class="note">Built from approved scrim results.</p></div>'+
@@ -3318,7 +3375,7 @@ const claude={
   function homeExtraHtml(){
     var w=weeklyTeam(),last=state.scrims.slice().sort(function(a,b){return (b.date||0)-(a.date||0)}).slice(0,5);
     return soonHtml()+seasonBanner()+'<div style="height:28px"></div>'+head("Team of the week")+(w?'<a class="lrow" href="'+teamHref(w.t)+'">'+teamMark(w.t)+'<div><b>'+esc(w.t.name)+'</b> <span class="meta">['+esc(w.t.tag)+']</span><div class="meta">+'+w.pts+' points in the last 7 days</div></div>'+tierBadge(w.t.tier)+'</a>':'<div class="empty">No scrims approved in the last 7 days.</div>')+
-      '<div style="height:28px"></div>'+head("Latest results",'<a class="btn ghost sm" href="#scrim-results">All results</a>')+(last.length?'<div class="pend">'+last.map(function(x){return resultRow(x)}).join("")+'</div>':'<div class="empty">No approved scrims yet.</div>')+
+      '<div style="height:28px"></div>'+head("Latest results",'<a class="btn ghost sm" href="#scrim-results">All results</a>')+(last.length?'<div class="pend">'+last.map(function(x){return resultRow(x)}).join("")+'</div>':'<div class="empty">No approved scrims yet.</div>')+'<div id="feedBox">'+feedHtml()+'</div>'+
       '<div style="height:28px"></div>'+head("Upcoming events",'<a class="btn ghost sm" href="#events">All events</a>')+'<div id="homeEvBox">'+eventsHtml(3)+'</div>'+followingHtml();
   }
   function upcomingEvents(){var cut=Date.now()-3*36e5;return ui.events.filter(function(e){return (e.at||0)>=cut}).sort(function(a,b){return a.at-b.at})}
@@ -3402,6 +3459,10 @@ const claude={
       db.collection("signins").onSnapshot(function(s){ui.signins=readSnap(s);hdrSub();backfillSignins()},noop);
       db.collection("board").onSnapshot(function(s){ui.board=readSnap(s);paintPub()},noop);
       db.collection("ratings").onSnapshot(function(s){ui.ratings=readSnap(s);var r=route();if(r==="team"||r==="scrim-results")softRerender()},noop);
+      rulesV2().then(function(ok){if(!ok)return;
+        db.collection("feed").onSnapshot(function(s){ui.feed=readSnap(s);var b=document.getElementById("feedBox");if(b)b.innerHTML=feedHtml();feedTrim(ui.feed)},noop);
+        db.collection("noshows").onSnapshot(function(s){ui.noshows=readSnap(s);var r=route();if(r==="team"||r==="teams"||r==="my-scrims")softRerender();var a=document.getElementById("adminNs");if(a&&r==="admin")a.parentNode.outerHTML=noshowPanel()},noop);
+      });
     }catch(e){pubSub=false}
   }
   function paintPub(){
@@ -4383,7 +4444,7 @@ const claude={
       if(!ownerMe()||!u||!(coins>=1&&coins<=100000)){toast(T("Check the code and amount"),true);return}
       try{var db=await dbp(),code="G-"+randCode(8);
         await db.collection("promos").doc(code).set({coins:coins,max:1,used:0,exp:0,to:u,by:ui.myId,at:Date.now(),note:"gift"});
-        await db.collection("notifs").add({toUid:u,text:"You received a gift of "+coins+" coins. It is added the next time you open the site.",createdAt:Date.now(),read:false});
+        await db.collection("notifs").add({from:ui.myId,toUid:u,text:"You received a gift of "+coins+" coins. It is added the next time you open the site.",createdAt:Date.now(),read:false});
         toast(T("Gift sent"));promoLoad()}catch(e){toast(T("Could not complete that. Try again."),true)}},
     ownerbadge:function(){toast("Scrim Finder Owner")},
     bkdl:function(){
@@ -4999,6 +5060,244 @@ const claude={
     repdel:async function(id,b){if(!arm(b,"Delete"))return;try{var db=await dbp();await db.collection("reports").doc(id).delete();logAct("Report deleted")}catch(e){toast("Could not delete",true)}},
     notifyperm:function(){try{Notification.requestPermission().then(function(){rerender()})}catch(e){}}
   });
+  /* ===== Newer Firestore rules: reading rulesv/v2 only works once they are published. Features that need them wait for this. */
+  var rv2P=null;
+  function rulesV2(){
+    if(!rv2P)rv2P=(async function(){try{var db=await dbp();await db.collection("rulesv").doc("v2").get();ui.rv2=true}catch(e){ui.rv2=false}return ui.rv2})();
+    return rv2P;
+  }
+  function rulesNeededHtml(){
+    return '<div class="panel warnbox"><b>Not available yet</b><p class="note">'+(ui.unlocked?'Publish the new Firestore rules (Firebase console, Firestore Database, Rules) to turn this on.':'This part of the site is being set up. Try again later.')+'</p></div>';
+  }
+
+  /* ===== Team Elo: built from approved scrims between two registered teams, oldest first. Everyone starts at 1000.
+     K is 40 for a team's first 10 rated scrims, then 24. A bigger score gap moves the rating a little more (up to 1.5x). */
+  var eloMemo={k:"",v:null};
+  function eloAll(){
+    var l=state.scrims.filter(function(x){return x.winnerId&&x.loserId&&x.winnerId!==x.loserId}).slice().sort(function(a,b){return (a.date||0)-(b.date||0)});
+    var last=l[l.length-1],key=l.length+":"+(last?last.id+":"+(last.date||0):"");
+    if(eloMemo.k===key&&eloMemo.v)return eloMemo.v;
+    var R={},N={},D={};
+    l.forEach(function(x){
+      var a=x.winnerId,b=x.loserId,ra=R[a]||1000,rb=R[b]||1000,na=N[a]||0,nb=N[b]||0;
+      var ea=1/(1+Math.pow(10,(rb-ra)/400)),sc=String(x.score||"").match(/(\d+)\D+(\d+)/),gap=sc?Math.abs(+sc[1]-+sc[2]):0,mov=1+Math.min(gap,10)/20;
+      var da=Math.max(1,Math.round((na<10?40:24)*mov*(1-ea))),dl=Math.max(1,Math.round((nb<10?40:24)*mov*(1-ea)));
+      R[a]=ra+da;R[b]=rb-dl;N[a]=na+1;N[b]=nb+1;D[x.id]={w:da,l:dl};
+    });
+    eloMemo={k:key,v:{r:R,n:N,d:D}};return eloMemo.v;
+  }
+  function eloOf(id){var e=eloAll();return e.n[id]?e.r[id]:null}
+  function eloTableHtml(tabs){
+    var e=eloAll(),l=state.teams.filter(function(t){return t.tier!=="Disband"&&e.n[t.id]}).sort(function(a,b){return e.r[b.id]-e.r[a.id]||e.n[b.id]-e.n[a.id]});
+    function rk(i){return '<span class="rk'+(i<3?' r'+(i+1):'')+'">#'+(i+1)+'</span>'}
+    return head("Rankings")+tabs+(l.length?'<div class="panel tablewrap"><table class="rtable"><thead><tr><th>Rank</th><th>Team</th><th>Elo</th><th>Rated scrims</th><th>Tier</th></tr></thead><tbody>'+
+      l.map(function(t,i){return '<tr><td class="c-rk">'+rk(i)+'</td><td class="c-nm">'+(t.logoId?'<img loading="lazy" decoding="async" src="'+esc(logoUrl(t.logoId))+'" alt="">':'')+'<a class="tl" href="'+teamHref(t)+'">'+esc(t.name)+'</a> <span class="meta">['+esc(t.tag)+']</span></td><td data-l="Elo"><b>'+e.r[t.id]+'</b></td><td data-l="Rated scrims">'+e.n[t.id]+'</td><td data-l="Tier">'+tierBadge(t.tier)+'</td></tr>'}).join("")+'</tbody></table></div>':'<div class="empty">No rated scrims yet.</div>')+
+      '<p class="note">Elo starts at 1000. Beating a stronger team gives more points than beating a weaker one, and a bigger score gap counts a little more. Only scrims between two registered teams are rated.</p>';
+  }
+
+  /* ===== Reliability: confirmed no-shows against scrims played (shown after 3 scrims or the first confirmed no-show) */
+  function relOf(t){
+    var tag=String(t&&t.tag||"").toUpperCase();if(!tag)return null;
+    var ns=(ui.noshows||[]).filter(function(n){return n.st==="yes"&&String(n.tag||"").toUpperCase()===tag}).length,played=(+t.wins||0)+(+t.losses||0);
+    if(!ns&&played<3)return null;
+    return {pct:Math.round(100*played/Math.max(1,played+ns)),ns:ns};
+  }
+  function relChip(t){var r=relOf(t);return r?'<span title="'+r.ns+' no-show">Reliability <b>'+r.pct+'%</b></span>':''}
+  function noshowMine(mid){return (ui.noshows||[]).some(function(n){return n.id===mid+"_"+ui.myId})}
+  function noshowPanel(){
+    var l=(ui.noshows||[]).filter(function(n){return n.st==="open"}).sort(function(a,b){return (b.at||0)-(a.at||0)});
+    return '<div class="panel"><h3><span>No-show reports</span> ('+l.length+')</h3><div id="adminNs">'+(l.length?'<div class="pend">'+l.map(function(n){
+      var m=(ui.matches||[]).find(function(x){return x.id===n.m}),rep=m?(m.fromUid===n.by?m.from:m.to):null;
+      return '<div class="pitem"><div><b>['+esc(n.tag)+']</b> '+esc(n.name||"")+' <span class="meta"><span>did not show up</span></span><div class="meta"><span>Reported by</span> '+(rep?'['+esc(rep.tag)+'] ':'')+'&middot; '+fmtDate(n.at)+(m&&m.when?' &middot; <span>Scrim time</span> '+esc(fmtWhen(m.when)):'')+'</div></div><div class="acts"><button class="btn sm" type="button" data-act="nsyes" data-id="'+esc(n.id)+'">Confirm</button><button class="btn ghost sm" type="button" data-act="nsno" data-id="'+esc(n.id)+'">Reject</button>'+(m?'<button class="btn ghost sm" type="button" data-act="achat" data-id="'+esc(m.id)+'">View chat</button>':'')+'</div></div>'}).join("")+'</div>':'<div class="empty">No open reports.</div>')+'</div><p class="note">A confirmed no-show lowers that team\'s reliability on its team page. Check the chat first.</p></div>';
+  }
+
+  /* ===== Recent Rare+ drops on the home page (feed). Admin browsers keep it short. */
+  function feedHtml(){
+    var l=(ui.feed||[]).filter(function(f){return gi(f.item)}).sort(function(a,b){return (b.at||0)-(a.at||0)}).slice(0,8);
+    if(!l.length)return '';
+    return '<div style="height:28px"></div>'+head("Recent drops",'<a class="btn ghost sm" href="#cases">Open a case</a>')+'<div class="feedrow">'+l.map(function(f){var it=gi(f.item);
+      return '<a class="fitem r'+it.r+(it.st?' stt':'')+'" href="#profile/'+encodeURIComponent(f.uid)+'">'+itemSvg(it)+'<b>'+esc(it.n)+'</b><span class="rl"><span>'+RAR[it.r][0]+'</span></span><span class="meta">'+esc(f.nick||"")+' &middot; '+fmtDate(f.at)+'</span></a>'}).join("")+'</div>';
+  }
+  var feedDel={},feedBusy=false;
+  async function feedTrim(l){
+    if(!ui.unlocked||feedBusy)return;
+    var s=l.slice().sort(function(a,b){return (b.at||0)-(a.at||0)}),old=Date.now()-7*864e5;
+    var gone=s.filter(function(f,i){return (i>=40||(f.at||0)<old)&&!feedDel[f.id]}).slice(0,20);if(!gone.length)return;
+    feedBusy=true;gone.forEach(function(f){feedDel[f.id]=1});
+    try{var db=await dbp();for(var i=0;i<gone.length;i++){try{await db.collection("feed").doc(gone[i].id).delete()}catch(e){}}}catch(e){}
+    feedBusy=false;
+  }
+
+  /* ===== Collection book: every skin, owned ones in colour */
+  function collectionHtml(){
+    var own={};((ui.wl&&ui.wl.inv)||[]).forEach(function(x){own[String(x).replace(/~s$/,"")]=1});
+    var got=ITEMS.filter(function(i){return own[i.id]}).length,pct=Math.round(got*100/ITEMS.length);
+    var h=(ui.myId?'':'<p class="note">Sign in with Google to track your collection.</p>')+
+      '<div class="panel cprog"><div class="cpt"><b>'+got+' / '+ITEMS.length+'</b> <span class="meta"><span>skins collected</span> &middot; '+pct+'%</span></div><div class="pbar"><i style="width:'+pct+'%"></i></div>'+
+      '<div class="chips">'+[["w","Weapons"],["k","Knives"],["g","Gloves"]].map(function(g){var its=ITEMS.filter(function(i){return i.t===g[0]}),n=its.filter(function(i){return own[i.id]}).length;
+        return '<span class="chip'+(n===its.length?' cdone':'')+'"><span>'+g[1]+'</span> '+n+'/'+its.length+'</span>'}).join("")+'</div></div>';
+    [["w","Weapons",WB],["k","Knives",KB],["g","Gloves",GB]].forEach(function(g){
+      h+='<div class="panel"><h3>'+g[1]+'</h3>'+g[2].map(function(b){
+        var bi=ITEMS.filter(function(i){return i.base===b[0]}).sort(function(x,y){return x.r-y.r||x.n.localeCompare(y.n)}),bn=bi.filter(function(i){return own[i.id]}).length;
+        return '<div class="crow"><div class="cbase"><b>'+esc(b[1])+'</b> <span class="meta">'+bn+' / '+bi.length+'</span>'+(bn===bi.length?' <span class="cdone">Complete</span>':'')+'</div><div class="cgrid">'+
+          bi.map(function(i){var o=!!own[i.id];return '<div class="citem r'+i.r+(o?' own':'')+'" title="'+esc(i.n)+'">'+itemSvg(i)+'<span translate="no">'+esc(i.n.split(" | ")[1]||i.n)+'</span></div>'}).join("")+'</div></div>'}).join("")+'</div>';
+    });
+    return h;
+  }
+
+  /* ===== Trade-up contract: 5 skins of one rarity become 1 random skin of the next rarity */
+  function tuHtml(){
+    var inv=(ui.wl&&ui.wl.inv)||[],sel=(ui.tuSel||[]).filter(function(i){return i<inv.length}),r0=sel.length?gi(inv[sel[0]]):null;
+    var rows=inv.map(function(id,i){return {i:i,it:gi(id)}}).filter(function(x){return x.it&&x.it.r<4});
+    var last=ui.tuLast&&gi(ui.tuLast);
+    var h='<div class="panel" id="tuBox"><h3>Trade-up contract</h3><p class="note">Pick 5 skins of the same rarity. You get 1 random skin of the next rarity. If all 5 are StatTrak, the new skin is StatTrak too.</p>';
+    if(last)h+='<div class="dropbox r'+last.r+'"><h3>You got</h3><div class="itemgrid one">'+itemCard(last,"inv")+'</div></div>';
+    var cnt=[0,0,0,0];rows.forEach(function(x){cnt[x.it.r]++});
+    if(!cnt.some(function(c){return c>=5}))return h+'<div class="empty">You need at least 5 skins of the same rarity (Common to Epic).</div></div>';
+    if(!ui.tuOpen)return h+'<div class="acts"><button class="btn sm" type="button" data-act="tuopen">Start a trade-up</button></div></div>';
+    if(ui.rv2===false)return h+rulesNeededHtml()+'</div>';
+    rows.sort(function(a,b){return a.it.r-b.it.r||a.it.n.localeCompare(b.it.n)||a.i-b.i});
+    var eq=(ui.wl&&ui.wl.eq)||{},eqd={};Object.keys(eq).forEach(function(k){eqd[eq[k]]=1});
+    h+='<div class="tubar"><b>'+sel.length+' / 5</b>'+(r0?' <span class="meta"><span>'+RAR[r0.r][0]+'</span> &rarr; <span>'+RAR[r0.r+1][0]+'</span></span>':'')+
+      '<span class="sp"></span><button class="btn sm" type="button" data-act="tugo"'+(sel.length===5&&!ui.wlBusy?'':' disabled')+'>Trade up</button><button class="btn ghost sm" type="button" data-act="tuclr">'+(sel.length?'Clear':'Close')+'</button></div>'+
+      '<div class="tugrid">'+rows.map(function(x){var on=sel.indexOf(x.i)>-1,dis=!on&&(sel.length>=5||(r0&&x.it.r!==r0.r));
+        return '<button type="button" class="tuc r'+x.it.r+(on?' on':'')+(x.it.st?' stt':'')+'" data-act="tusel" data-id="'+x.i+'"'+(dis?' disabled':'')+' aria-pressed="'+(on?'true':'false')+'">'+itemSvg(x.it)+'<span>'+esc(x.it.n)+'</span>'+(eqd[x.it.id]?'<small><span>Equipped</span></small>':'')+'</button>'}).join("")+'</div></div>';
+    return h;
+  }
+  function paintTu(){var b=document.getElementById("tuBox");if(b)b.outerHTML=tuHtml()}
+  async function tradeUp(){
+    var w=ui.wl,inv=(w&&w.inv)||[],sel=(ui.tuSel||[]).slice().sort(function(a,b){return a-b});
+    if(sel.length!==5||!ui.myId||!w||ui.wlBusy||ui.rollBusy)return;
+    if(!(await rulesV2())){paintTu();return}
+    var its=sel.map(function(i){return gi(inv[i])});if(its.some(function(x){return !x}))return;
+    var r=its[0].r;if(r>=4||its.some(function(x){return x.r!==r}))return;
+    var t=its.every(function(x){return x.t===its[0].t})?its[0].t:"w",pool=ITEMS.filter(function(x){return x.t===t&&x.r===r+1});
+    if(!pool.length)pool=ITEMS.filter(function(x){return x.r===r+1});
+    var ow=ownedSet(),un=pool.filter(function(x){return !ow[x.id]});if(un.length)pool=un;
+    var pk=pool[Math.floor(rnd()*pool.length)],out=its.every(function(x){return x.st})?gi(pk.id+"~s"):pk;
+    var ni=inv.filter(function(_,i){return sel.indexOf(i)<0}).concat([out.id]);
+    var eq=Object.assign({},w.eq||{}),stm=Object.assign({},w.st||{});
+    Object.keys(eq).forEach(function(k){if(ni.indexOf(eq[k])<0)delete eq[k]});
+    its.forEach(function(x){if(ni.indexOf(x.id)<0)delete stm[x.id]});
+    if(out.st)stm[out.id]=killsOf(ui.myId);
+    ui.wlBusy=true;paintTu();
+    try{await wlSave({inv:ni,eq:eq,st:stm,tu:sel})}
+    catch(e){ui.wlBusy=false;paintTu();toast(T("Could not complete that. Try again."),true);return}
+    ui.wlBusy=false;ui.tuSel=[];ui.tuLast=out.id;
+    paintWallet();var b=document.getElementById("tuBox");if(b)b.scrollIntoView({block:"start",behavior:"smooth"});
+    dropNote(out,"tu");try{if(out.r>=3&&window.SFfx)window.SFfx.level()}catch(e){}
+  }
+
+  /* ===== Map veto for a matched scrim (vetos/{matchId}). Side A is the team that sent the request and starts.
+     Bo1: bans in turns until one map is left. Bo3: ban, ban, pick, pick, then bans; the last map left is the decider. */
+  var VMAPS=["Sandstone","Province","Rust","Prison","Breeze","Dune","Hanami"],VIMG={sandstone:1,province:1,rust:1,prison:1,breeze:1,dune:1,hanami:1};
+  var vetoSub=null,vetoSubId="";
+  function vetoId(){return decodeURIComponent(String(location.hash||"").split("/")[1]||"")}
+  function vetoStop(){if(vetoSub){try{vetoSub()}catch(e){}}vetoSub=null;vetoSubId="";ui.veto=null;ui.vetoReady=false}
+  function vetoWatch(id){
+    if(vetoSub&&vetoSubId===id)return;
+    vetoStop();if(!id)return;vetoSubId=id;
+    rulesV2().then(function(ok){if(!ok||vetoSubId!==id){ui.vetoReady=true;paintVeto();return}
+      return dbp().then(function(db){if(vetoSubId!==id)return;vetoSub=db.collection("vetos").doc(id).onSnapshot(function(s){ui.veto=s.exists?Object.assign({id:id},s.data()):null;ui.vetoReady=true;paintVeto()},function(){ui.veto=null;ui.vetoReady=true;paintVeto()})});
+    }).catch(function(){ui.vetoReady=true;paintVeto()});
+  }
+  function paintVeto(){var b=document.getElementById("vetoBox"),a=document.activeElement;if(b&&!(a&&a.form&&b.contains(a)))b.innerHTML=vetoHtml(vetoId())}
+  function vetoKind(v,i){return +v.fmt===3&&(i===2||i===3)?"pick":"ban"}
+  function vetoState(v){
+    var acts=v.acts||[],pool=v.pool||[],st={};
+    acts.forEach(function(m,i){st[m]={k:vetoKind(v,i),s:i%2?"b":"a"}});
+    var left=pool.filter(function(m){return !st[m]}),done=acts.length>=pool.length-1;
+    if(done&&left.length===1)st[left[0]]={k:"dec",s:""};
+    return {st:st,left:left,done:done,turn:done?"":(acts.length%2?"b":"a"),next:done?"":vetoKind(v,acts.length)};
+  }
+  function vetoDefaultPool(){
+    var cnt={};state.scrims.forEach(function(x){var m=String(x.map||"").trim();if(m&&MAPS.indexOf(m)>-1)cnt[m]=(cnt[m]||0)+1});
+    var top=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a]});
+    return top.length>=7?top.slice(0,7):VMAPS.slice();
+  }
+  function vetoTile(mp,x,can,tagOf){
+    var sl=mapSlug(mp),lab=x?(x.k==="dec"?"Decider":(x.k==="pick"?"Picked by":"Banned by")):"";
+    return '<button type="button" class="vmap'+(x?' '+x.k+(x.s?' s'+x.s:''):'')+'"'+(can?' data-act="vetopick" data-id="'+esc(mp)+'"':' disabled')+(VIMG[sl]?' style="background-image:url(maps/'+sl+'.jpg)"':'')+'><b>'+esc(mp)+'</b>'+(x?'<small><span>'+lab+'</span>'+(x.s?' ['+esc(tagOf(x.s))+']':'')+'</small>':'')+'</button>';
+  }
+  function vetoHtml(id){
+    if(!id)return '<div class="empty">Veto not found.</div>';
+    if(ui.rv2===false)return rulesNeededHtml();
+    if(!ui.vetoReady)return '<div class="empty">Loading…</div>';
+    var v=ui.veto,me=ui.myId,m=(ui.matches||[]).find(function(x){return x.id===id});
+    if(!v){
+      if(m&&me&&(m.fromUid===me||m.toUid===me)&&m.status==="accepted")return vetoSetupHtml(m);
+      return '<div class="empty">No map veto has been started for this scrim yet.</div>';
+    }
+    var s=vetoState(v),side=me&&me===v.a?"a":(me&&me===v.b?"b":""),tagOf=function(x){return x==="a"?v.ta:v.tb};
+    var status=s.done?'<p class="vstat ok" role="status"><span>Veto finished.</span></p>':
+      (side&&side===s.turn?'<p class="vstat you" role="status"><span>'+(s.next==="pick"?"Your turn: pick a map":"Your turn: ban a map")+'</span></p>':
+        '<p class="vstat" role="status"><span>Waiting for</span> <b>['+esc(tagOf(s.turn))+']</b> <span>'+(s.next==="pick"?"to pick a map":"to ban a map")+'</span></p>');
+    var res="";
+    if(s.done){
+      var dec=s.left[0]||"";
+      if(+v.fmt===3){var pa=(v.acts||[])[2],pb=(v.acts||[])[3];
+        res='<div class="vres"><div><span class="meta"><span>Map</span> 1</span><b>'+esc(pa||"-")+'</b><span class="meta"><span>Picked by</span> ['+esc(v.ta)+']</span></div><div><span class="meta"><span>Map</span> 2</span><b>'+esc(pb||"-")+'</b><span class="meta"><span>Picked by</span> ['+esc(v.tb)+']</span></div><div><span class="meta"><span>Map</span> 3</span><b>'+esc(dec)+'</b><span class="meta"><span>Decider</span></span></div></div>';
+      }else res='<div class="vres one"><div><span class="meta"><span>Map</span></span><b>'+esc(dec)+'</b></div></div>';
+    }
+    return '<div class="panel"><div class="vhead"><b>['+esc(v.ta)+']</b><span class="meta">vs</span><b>['+esc(v.tb)+']</b><span class="chip">'+(+v.fmt===3?"Bo3":"Bo1")+'</span></div>'+status+res+
+      '<div class="vgrid">'+(v.pool||[]).map(function(mp){var x=s.st[mp];return vetoTile(mp,x,!s.done&&side&&side===s.turn&&!x,tagOf)}).join("")+'</div>'+
+      '<div class="acts"><button type="button" class="btn ghost sm" data-act="share">Copy link</button>'+(side?'<button type="button" class="btn ghost sm" data-act="vetoreset">Start over</button>':'')+'</div></div>'+
+      '<p class="note">['+esc(v.ta)+'] <span>sent the scrim request, so they go first.</span> '+(+v.fmt===3?'<span>Order: ban, ban, pick, pick, then bans until one map is left for the decider.</span>':'<span>Both teams ban in turns until one map is left.</span>')+' <span>Anyone with the link can watch.</span></p>';
+  }
+  function vetoSetupHtml(m){
+    var pool=vetoDefaultPool();
+    return '<form class="panel" id="vetoForm" data-id="'+esc(m.id)+'"><h3>Start a map veto</h3><p class="note"><span>Against</span> <b>['+esc((m.fromUid===ui.myId?m.to:m.from).tag)+']</b>. <span>The team that sent the request goes first.</span></p>'+
+      '<div class="f one"><label>Format<select name="fmt"><option value="1">Bo1 (one map)</option><option value="3">Bo3 (three maps)</option></select></label></div>'+
+      '<fieldset class="vpool"><legend>Map pool (5 to 9 maps)</legend>'+MAPS.map(function(mp){return '<label class="chk"><input type="checkbox" name="pool" value="'+esc(mp)+'"'+(pool.indexOf(mp)>-1?' checked':'')+'><span>'+esc(mp)+'</span></label>'}).join("")+'</fieldset>'+
+      '<p class="err" id="vetoErr" role="alert"></p><button class="btn" type="submit">Start veto</button></form>';
+  }
+  async function vetoCreate(f){
+    var id=f.dataset.id,m=(ui.matches||[]).find(function(x){return x.id===id}),err=document.getElementById("vetoErr");
+    if(!m||!ui.myId||(m.fromUid!==ui.myId&&m.toUid!==ui.myId))return;
+    var d=new FormData(f),pool=d.getAll("pool").map(String).filter(function(x){return MAPS.indexOf(x)>-1}),fmt=String(d.get("fmt"))==="3"?3:1;
+    if(pool.length<5||pool.length>9){if(err)err.textContent=T("Pick 5 to 9 maps.");return}
+    if(!(await rulesV2())){paintVeto();return}
+    try{var db=await dbp();
+      await db.collection("vetos").doc(id).set({a:m.fromUid,b:m.toUid,ta:String(m.from.tag||"").slice(0,8),tb:String(m.to.tag||"").slice(0,8),fmt:fmt,pool:pool,acts:[],at:Date.now(),by:ui.myId});
+      var other=m.fromUid===ui.myId?m.toUid:m.fromUid,mine=m.fromUid===ui.myId?m.from:m.to;
+      note(other,"["+mine.tag+"] started a map veto for your scrim. Open My Scrims to take your turn.");
+    }catch(e){if(err)err.textContent=T("Could not start the veto. Try again.")}
+  }
+  app.addEventListener("submit",function(e){if(e.target&&e.target.id==="vetoForm"){e.preventDefault();vetoCreate(e.target)}});
+
+  Object.assign(acts,{
+    tuopen:function(){ui.tuOpen=true;ui.tuSel=[];rulesV2().then(paintTu);paintTu()},
+    tuclr:function(){if((ui.tuSel||[]).length)ui.tuSel=[];else ui.tuOpen=false;paintTu()},
+    tusel:function(id){var i=+id,s=(ui.tuSel||[]).slice(),k=s.indexOf(i);if(k>-1)s.splice(k,1);else if(s.length<5)s.push(i);ui.tuSel=s;paintTu()},
+    tugo:function(){tradeUp()},
+    vetopick:async function(mp){
+      var v=ui.veto;if(!v||!ui.myId)return;var s=vetoState(v),side=ui.myId===v.a?"a":(ui.myId===v.b?"b":"");
+      if(!side||side!==s.turn||s.st[mp]||(v.pool||[]).indexOf(mp)<0)return;
+      try{var db=await dbp();await db.collection("vetos").doc(v.id).update({acts:(v.acts||[]).concat([mp])})}catch(e){toast(T("Could not save. Reload the page and try again."),true)}
+    },
+    vetoreset:async function(_,b){
+      var v=ui.veto;if(!v||!ui.myId||(ui.myId!==v.a&&ui.myId!==v.b))return;if(!arm(b,"Start over"))return;
+      try{var db=await dbp();await db.collection("vetos").doc(v.id).delete()}catch(e){toast(T("Could not complete that. Try again."),true)}
+    },
+    noshow:async function(id,b){
+      var m=(ui.matches||[]).find(function(x){return x.id===id});if(!m||!ui.myId||m.status!=="accepted")return;
+      if(!(await rulesV2())){toast(T("Not available yet. Try again later."),true);return}
+      if(!arm(b,"Opponent did not show up"))return;
+      var o=m.fromUid===ui.myId?m.to:m.from;
+      try{var db=await dbp();await db.collection("noshows").doc(id+"_"+ui.myId).set({m:id,by:ui.myId,tag:String(o.tag||""),name:String(o.teamName||"").slice(0,60),at:Date.now(),st:"open"});toast(T("Reported. The admins will check it."));softRerender()}
+      catch(e){toast(T("Could not send the report. Try again."),true)}
+    },
+    nsyes:async function(id,b){
+      if(!ui.unlocked||!arm(b,"Confirm"))return;var n=(ui.noshows||[]).find(function(x){return x.id===id});if(!n)return;
+      try{var db=await dbp();await db.collection("noshows").doc(id).update({st:"yes"});
+        var m=(ui.matches||[]).find(function(x){return x.id===n.m});if(m){var acc=m.fromUid===n.by?m.toUid:m.fromUid;note(acc,"An admin confirmed that ["+n.tag+"] did not show up for a scrim. This lowers your team's reliability.")}
+        logAct("No-show confirmed: ["+n.tag+"]");toast(T("Confirmed"))}catch(e){toast(T("Could not complete that. Try again."),true)}
+    },
+    nsno:async function(id){
+      if(!ui.unlocked)return;var n=(ui.noshows||[]).find(function(x){return x.id===id});if(!n)return;
+      try{var db=await dbp();await db.collection("noshows").doc(id).update({st:"no"});note(n.by,"Your no-show report about ["+n.tag+"] was rejected by the admins.");logAct("No-show rejected: ["+n.tag+"]");toast(T("Rejected"))}catch(e){toast(T("Could not complete that. Try again."),true)}
+    }
+  });
   app.addEventListener("click",function(e){var b=e.target.closest("[data-act]");if(!b||!acts[b.dataset.act])return;acts[b.dataset.act](b.dataset.id,b)});
   app.addEventListener("submit",async function(e){
     var f=e.target;
@@ -5112,6 +5411,7 @@ const claude={
         var f=new FormData(sf),err=document.getElementById("scrimErr"),btn=document.getElementById("scrimBtn");
         var tnm=String(f.get("tournament")||"").trim().slice(0,60);
         var rec={winTag:String(f.get("winTag")).trim().toUpperCase().slice(0,5),loseTag:String(f.get("loseTag")).trim().toUpperCase().slice(0,5),score:String(f.get("score")).trim().slice(0,9),ss:ui.shotData||"",ownerId:ui.myId||"",status:"pending",createdAt:Date.now()};
+        var mp0=String(f.get("map")||"").trim();if(mp0&&MAPS.indexOf(mp0)>-1)rec.map=mp0;
         if(validShotHi(ui.shotHi))rec.ssHi=ui.shotHi;
         if(tnm)rec.tournament=tnm;
         if(document.querySelector("#scrimForm [name=tournament]")&&!tnm){err.textContent="Enter the tournament name.";return}

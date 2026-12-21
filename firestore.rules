@@ -32,9 +32,70 @@ service cloud.firestore {
         || (exists(/databases/$(database)/documents/roles/$(teamId))
             && me() in get(/databases/$(database)/documents/roles/$(teamId)).data.get('uids', []));
     }
+    // Skin ids look like "akr.gr" (weapon or knife or gloves + skin key), StatTrak copies end in "~s".
+    // The skin key decides the rarity: 0 Common, 1 Uncommon, 2 Rare, 3 Epic, 4 Legendary.
+    function isSkinId(v) {
+      return v is string && v.size() <= 20
+        && v.matches('(akr|m4|fal|awm|m40|ump|mp7|mac|usp|g22|p350|deagle|fp6|kara|bfly|kunai|tanto|bayo|dag|sport|racer|moto|wrap|hydra)[.](gr|sd|fr|tx|cr|nd|vl|em|au|rg|ph)(~s)?');
+    }
+    function rarOf(v) {
+      let k = v.split('[.~]')[1];
+      return (k in ['gr', 'sd']) ? 0 : ((k in ['fr', 'tx']) ? 1 : ((k in ['cr', 'nd']) ? 2 : ((k in ['vl', 'em', 'au']) ? 3 : 4)));
+    }
+    function isST(v) { return v.matches('.*~s'); }
+    function kindOf(v) {
+      let b = v.split('[.~]')[0];
+      return (b in ['kara', 'bfly', 'kunai', 'tanto', 'bayo', 'dag']) ? 'k' : ((b in ['sport', 'racer', 'moto', 'wrap', 'hydra']) ? 'g' : 'w');
+    }
+    function sellPrice(v) { return isST(v) ? [48, 120, 300, 720, 1500][rarOf(v)] : [32, 80, 200, 480, 1000][rarOf(v)]; }
+    // Buying adds one skin at the end: a market skin at its rarity price, or a case drop of the case's kind.
+    function buyOk(o, n) {
+      let it = n.inv[o.inv.size()];
+      let paid = o.coins - n.coins;
+      return isSkinId(it)
+        && ((!isST(it) && paid == [80, 200, 500, 1200, 2500][rarOf(it)])
+          || (paid == 100 && kindOf(it) == 'w')
+          || (paid == 250 && kindOf(it) in ['w', 'g'])
+          || (paid == 500 && kindOf(it) == 'k'));
+    }
+    // Selling removes the skin at index si and pays its fixed price. At most 3000 coins from sales per UTC day.
+    function sellOk(o, n) {
+      let i = n.si;
+      let it = o.inv[i];
+      let before = o.get('sd', -1) == n.day ? o.get('se', 0) : 0;
+      return isSkinId(it)
+        && n.coins - o.coins == sellPrice(it)
+        && n.inv == o.inv[0:i].concat(o.inv[i + 1:o.inv.size()])
+        && n.sd == n.day && n.se == before + sellPrice(it) && n.se <= 3000;
+    }
+    // Trade-up: five skins of one rarity (sorted indexes in tu) become one skin of the next rarity, added at the end.
+    function tuIdx(o, n) {
+      let t = n.tu;
+      return t is list && t.size() == 5
+        && t[0] is int && t[1] is int && t[2] is int && t[3] is int && t[4] is int
+        && 0 <= t[0] && t[0] < t[1] && t[1] < t[2] && t[2] < t[3] && t[3] < t[4] && t[4] < o.inv.size();
+    }
+    function tuOk(o, n) {
+      let t = n.tu;
+      let a = o.inv;
+      let out = n.inv[n.inv.size() - 1];
+      let r = rarOf(a[t[0]]);
+      return n.inv.size() == a.size() - 4
+        && n.inv[0:n.inv.size() - 1] == a[0:t[0]].concat(a[t[0] + 1:t[1]]).concat(a[t[1] + 1:t[2]]).concat(a[t[2] + 1:t[3]]).concat(a[t[3] + 1:t[4]]).concat(a[t[4] + 1:a.size()])
+        && isSkinId(a[t[0]]) && isSkinId(a[t[1]]) && isSkinId(a[t[2]]) && isSkinId(a[t[3]]) && isSkinId(a[t[4]])
+        && rarOf(a[t[1]]) == r && rarOf(a[t[2]]) == r && rarOf(a[t[3]]) == r && rarOf(a[t[4]]) == r
+        && r <= 3 && isSkinId(out) && rarOf(out) == r + 1
+        && (!isST(out) || (isST(a[t[0]]) && isST(a[t[1]]) && isST(a[t[2]]) && isST(a[t[3]]) && isST(a[t[4]])));
+    }
+    // Sales totals (se on day sd) only change when selling.
+    function sameSales() {
+      return request.resource.data.get('se', 0) == resource.data.get('se', 0)
+        && request.resource.data.get('sd', 0) == resource.data.get('sd', 0);
+    }
+    function linkOk(l, k) { return !(k in l) || (l[k] is string && l[k].size() <= 200 && l[k].matches('https://.*')); }
     // Wallet (coins, skins, loadout). Valid shape for every write; the day must be today and daily earnings are capped.
     function validW(d) {
-      return d.keys().hasOnly(['coins', 'inv', 'eq', 'day', 'dayearn', 'streak', 'last', 'opened', 'rc', 'st'])
+      return d.keys().hasOnly(['coins', 'inv', 'eq', 'day', 'dayearn', 'streak', 'last', 'opened', 'rc', 'st', 'si', 'sd', 'se', 'tu'])
         && d.coins is int && d.coins >= 0 && d.coins <= 1000000
         && d.inv is list && d.inv.size() <= 400
         && d.eq is map && d.eq.keys().hasOnly(['w', 'k', 'g'])
@@ -47,7 +108,11 @@ service cloud.firestore {
         && d.last is int && d.last >= 0 && d.last <= d.day
         && d.opened is int && d.opened >= 0 && d.opened <= 100000
         && (!('rc' in d) || (d.rc is string && d.rc.size() <= 20))
-        && (!('st' in d) || (d.st is map && d.st.size() <= 400));
+        && (!('st' in d) || (d.st is map && d.st.size() <= 400))
+        && (!('si' in d) || (d.si is int && d.si >= 0 && d.si <= 400))
+        && (!('sd' in d) || (d.sd is int && d.sd >= 0))
+        && (!('se' in d) || (d.se is int && d.se >= 0 && d.se <= 3000))
+        && (!('tu' in d) || (d.tu is list && d.tu.size() <= 5));
     }
     function isPart(matchId) {
       let m = get(/databases/$(database)/documents/matches/$(matchId)).data;
@@ -89,8 +154,23 @@ service cloud.firestore {
     // Match requests: only the two teams and admins.
     match /matches/{id} {
       allow read: if signedIn() && (resource.data.fromUid == me() || resource.data.toUid == me() || isAdmin());
-      allow create: if signedIn() && request.resource.data.fromUid == me() && request.resource.data.status == 'pending';
-      allow update, delete: if signedIn() && (resource.data.fromUid == me() || resource.data.toUid == me() || isAdmin());
+      allow create: if signedIn() && request.resource.data.fromUid == me() && request.resource.data.status == 'pending'
+        && request.resource.data.keys().hasOnly(['fromUid', 'toUid', 'from', 'to', 'status', 'agreeFrom', 'agreeTo', 'createdAt'])
+        && request.resource.data.toUid is string && request.resource.data.toUid.size() <= 128
+        && request.resource.data.from is map && request.resource.data.from.size() <= 8
+        && request.resource.data.to is map && request.resource.data.to.size() <= 8
+        && request.resource.data.agreeFrom == false && request.resource.data.agreeTo == false;
+      // Only the receiver accepts or rejects; either side closes, agrees for itself or sets the time.
+      allow update: if isAdmin() || (signedIn() && (resource.data.fromUid == me() || resource.data.toUid == me())
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'agreeFrom', 'agreeTo', 'when'])
+        && request.resource.data.status in ['pending', 'accepted', 'rejected', 'closed']
+        && (request.resource.data.status == resource.data.status
+            || request.resource.data.status == 'closed'
+            || (resource.data.status == 'pending' && resource.data.toUid == me() && request.resource.data.status in ['accepted', 'rejected']))
+        && (request.resource.data.get('agreeFrom', false) == resource.data.get('agreeFrom', false) || resource.data.fromUid == me())
+        && (request.resource.data.get('agreeTo', false) == resource.data.get('agreeTo', false) || resource.data.toUid == me())
+        && (!('when' in request.resource.data) || request.resource.data.when is int));
+      allow delete: if signedIn() && (resource.data.fromUid == me() || resource.data.toUid == me() || isAdmin());
     }
     // Scrim chat: only the two teams (read) and admins (read only).
     match /msgs/{id} {
@@ -104,12 +184,19 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
 
-    // Notifications: only the receiver reads; anyone signed in can send.
+    // Notifications: only the receiver reads. The sender is stamped (from); skin-drop notices only go to yourself.
     match /notifs/{id} {
       allow read: if signedIn() && resource.data.toUid == me();
-      allow create: if signedIn() && request.resource.data.keys().size() <= 12
-        && request.resource.data.get('text', '') is string && request.resource.data.get('text', '').size() <= 600;
-      allow update: if signedIn() && resource.data.toUid == me();
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['toUid', 'text', 'createdAt', 'read', 'item', 'rar', 'from'])
+        && request.resource.data.from == me()
+        && request.resource.data.toUid is string && request.resource.data.toUid.size() <= 128
+        && request.resource.data.text is string && request.resource.data.text.size() <= 600
+        && request.resource.data.read == false
+        && request.resource.data.createdAt is int
+        && (!('item' in request.resource.data) || request.resource.data.toUid == me());
+      allow update: if signedIn() && resource.data.toUid == me()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']);
       allow delete: if signedIn() && (resource.data.toUid == me() || isAdmin());
     }
 
@@ -141,6 +228,14 @@ service cloud.firestore {
         && (!('badge' in request.resource.data) || (request.resource.data.badge == 'owner' && isOwner()))
         && request.resource.data.name is string && request.resource.data.name.size() <= 30
         && request.resource.data.bio is string && request.resource.data.bio.size() <= 300
+        && (!('photo' in request.resource.data) || (request.resource.data.photo is string && request.resource.data.photo.size() <= 50000
+            && (request.resource.data.photo == '' || request.resource.data.photo.matches('https://[^ ]*') || request.resource.data.photo.matches('data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]*'))))
+        && (!('links' in request.resource.data) || (request.resource.data.links is map
+            && request.resource.data.links.keys().hasOnly(['discord', 'tiktok', 'youtube', 'instagram', 'x', 'twitch'])
+            && linkOk(request.resource.data.links, 'discord') && linkOk(request.resource.data.links, 'tiktok')
+            && linkOk(request.resource.data.links, 'youtube') && linkOk(request.resource.data.links, 'instagram')
+            && linkOk(request.resource.data.links, 'x') && linkOk(request.resource.data.links, 'twitch')))
+        && (!('updatedAt' in request.resource.data) || request.resource.data.updatedAt is int)
         && (!('banner' in request.resource.data) || (request.resource.data.banner is string && request.resource.data.banner.size() <= 140000 && request.resource.data.banner.matches('data:image/jpeg;base64,.*')));
       allow delete: if signedIn() && (id == me() || isAdmin());
     }
@@ -174,7 +269,7 @@ service cloud.firestore {
     }
 
     // Wallet: everyone reads (loadouts show on profiles), each person writes only their own.
-    // A write is exactly one of: earn coins, buy one item, or change the equipped items.
+    // A write is exactly one of: earn coins, buy one skin, change the equipped items, sell one skin, redeem a promo code or trade up.
     match /wallet/{id} {
       allow read: if true;
       allow create: if signedIn() && id == me() && validW(request.resource.data)
@@ -186,32 +281,41 @@ service cloud.firestore {
         && request.resource.data.streak <= resource.data.streak + 1
         && request.resource.data.last >= resource.data.last
         && (
-          (request.resource.data.inv == resource.data.inv && request.resource.data.opened == resource.data.opened
+          (sameSales() && request.resource.data.inv == resource.data.inv && request.resource.data.opened == resource.data.opened
             && request.resource.data.get('rc', '') == resource.data.get('rc', '')
             && ((request.resource.data.day == resource.data.day
                   && request.resource.data.dayearn >= resource.data.dayearn
                   && request.resource.data.coins - resource.data.coins == request.resource.data.dayearn - resource.data.dayearn)
                 || (request.resource.data.day != resource.data.day
                   && request.resource.data.coins - resource.data.coins == request.resource.data.dayearn)))
-          || (request.resource.data.day == resource.data.day && request.resource.data.dayearn == resource.data.dayearn
+          // buy one skin from the market or a case
+          || (sameSales() && request.resource.data.day == resource.data.day && request.resource.data.dayearn == resource.data.dayearn
               && request.resource.data.get('rc', '') == resource.data.get('rc', '')
-              && (resource.data.coins - request.resource.data.coins) in [80, 100, 200, 250, 500, 1200, 2500]
               && request.resource.data.inv.size() == resource.data.inv.size() + 1
               && request.resource.data.inv[0:resource.data.inv.size()] == resource.data.inv
-              && request.resource.data.opened <= resource.data.opened + 1)
-          || (request.resource.data.coins == resource.data.coins && request.resource.data.inv == resource.data.inv
+              && request.resource.data.opened <= resource.data.opened + 1
+              && buyOk(resource.data, request.resource.data))
+          // change the equipped items
+          || (sameSales() && request.resource.data.coins == resource.data.coins && request.resource.data.inv == resource.data.inv
               && request.resource.data.day == resource.data.day && request.resource.data.dayearn == resource.data.dayearn
               && request.resource.data.opened == resource.data.opened
               && request.resource.data.get('rc', '') == resource.data.get('rc', ''))
-          // sell one skin back: inventory loses exactly one entry and coins rise by a sell price
+          // sell one skin back: the skin at index si leaves and coins rise by exactly its price
           || (request.resource.data.day == resource.data.day && request.resource.data.dayearn == resource.data.dayearn
               && request.resource.data.opened == resource.data.opened
               && request.resource.data.get('rc', '') == resource.data.get('rc', '')
-              && (request.resource.data.coins - resource.data.coins) in [32, 48, 80, 120, 200, 300, 480, 720, 1000, 1500]
-              && request.resource.data.inv.size() == resource.data.inv.size() - 1
-              && resource.data.inv.hasAll(request.resource.data.inv))
+              && ('si' in request.resource.data) && request.resource.data.si is int
+              && request.resource.data.si >= 0 && request.resource.data.si < resource.data.inv.size()
+              && sellOk(resource.data, request.resource.data))
+          // trade up five skins of one rarity for one of the next rarity
+          || (sameSales() && request.resource.data.coins == resource.data.coins
+              && request.resource.data.day == resource.data.day && request.resource.data.dayearn == resource.data.dayearn
+              && request.resource.data.opened == resource.data.opened
+              && request.resource.data.get('rc', '') == resource.data.get('rc', '')
+              && ('tu' in request.resource.data) && tuIdx(resource.data, request.resource.data)
+              && tuOk(resource.data, request.resource.data))
           // redeem a promo code: one batch writes the redeem record, the code's use counter and this wallet
-          || (request.resource.data.get('rc', '') != resource.data.get('rc', '')
+          || (sameSales() && request.resource.data.get('rc', '') != resource.data.get('rc', '')
               && request.resource.data.rc.matches('^[A-Z0-9-]{4,20}$')
               && request.resource.data.inv == resource.data.inv && request.resource.data.opened == resource.data.opened
               && request.resource.data.day == resource.data.day && request.resource.data.dayearn == resource.data.dayearn
@@ -327,8 +431,17 @@ service cloud.firestore {
     match /joinreqs/{id} {
       allow read: if signedIn() && (resource.data.uid == me() || resource.data.ownerUid == me() || isAdmin());
       allow create: if signedIn() && request.resource.data.uid == me() && request.resource.data.status == 'pending'
+        && request.resource.data.keys().hasOnly(['teamId', 'teamName', 'tag', 'ownerUid', 'uid', 'nick', 'gameId', 'role', 'note', 'status', 'createdAt'])
+        && request.resource.data.nick is string && request.resource.data.nick.size() <= 30
+        && request.resource.data.gameId is string && request.resource.data.gameId.size() <= 30
+        && request.resource.data.role is string && request.resource.data.role.size() <= 20
+        && request.resource.data.note is string && request.resource.data.note.size() <= 200
+        && request.resource.data.teamName is string && request.resource.data.teamName.size() <= 60
+        && request.resource.data.tag is string && request.resource.data.tag.size() <= 8
         && request.resource.data.ownerUid == get(/databases/$(database)/documents/teams/$(request.resource.data.teamId)).data.ownerId;
-      allow update: if signedIn() && (resource.data.ownerUid == me() || isAdmin());
+      allow update: if isAdmin() || (signedIn() && resource.data.ownerUid == me()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status in ['accepted', 'declined']);
       allow delete: if signedIn() && (resource.data.uid == me() || resource.data.ownerUid == me() || isAdmin());
     }
 
@@ -362,7 +475,12 @@ service cloud.firestore {
     match /tournaments/{id} { allow read: if true; allow write: if isAdmin(); }
     match /tentries/{id} {
       allow read: if true;
-      allow create: if signedIn() && request.resource.data.ownerId == me();
+      allow create: if signedIn() && request.resource.data.ownerId == me()
+        && request.resource.data.keys().hasOnly(['tid', 'teamId', 'teamName', 'tag', 'ownerId', 'at'])
+        && request.resource.data.tid is string && request.resource.data.tid.size() <= 60
+        && request.resource.data.teamName is string && request.resource.data.teamName.size() <= 60
+        && request.resource.data.tag is string && request.resource.data.tag.size() <= 8
+        && isStaff(request.resource.data.teamId);
       allow delete: if signedIn() && (resource.data.ownerId == me() || isAdmin());
     }
 
@@ -393,13 +511,18 @@ service cloud.firestore {
         && request.resource.data.name is string && request.resource.data.name.size() <= 80;
       allow delete: if isAdmin() || (signedIn() && id == me());
     }
+    // Admins may queue any text. Everyone else can only queue the fixed "you have new notifications" mail,
+    // one waiting mail per receiver (doc id = receiver), so no user-written text is ever emailed.
     match /mailq/{id} {
       allow read, delete: if isAdmin();
       allow create: if signedIn()
         && request.resource.data.keys().hasOnly(['toUid', 'subject', 'text', 't'])
         && request.resource.data.toUid is string && request.resource.data.toUid.size() <= 128
-        && request.resource.data.subject is string && request.resource.data.subject.size() <= 120
-        && request.resource.data.text is string && request.resource.data.text.size() <= 900;
+        && request.resource.data.t is int
+        && ((isAdmin()
+              && request.resource.data.subject is string && request.resource.data.subject.size() <= 120
+              && request.resource.data.text is string && request.resource.data.text.size() <= 900)
+            || (id == request.resource.data.toUid && request.resource.data.subject == 'n' && request.resource.data.text == ''));
     }
 
     // Sponsors: everyone reads, only admins write.
@@ -411,7 +534,7 @@ service cloud.firestore {
     // Live visitor counter: one small doc of heartbeat timestamps. Open to everyone, size-limited, never deleted.
     match /presence/{id} {
       allow read: if true;
-      allow create, update: if request.resource.data.size() <= 300;
+      allow create, update: if id == 'now' && request.resource.data.size() <= 300;
     }
 
     // Rare+ case drops waiting to be posted to Discord by an admin's browser.
@@ -447,7 +570,73 @@ service cloud.firestore {
     // Names for the admin "change owner" search.
     match /users/{id} {
       allow read: if signedIn();
-      allow write: if signedIn() && id == me();
+      allow create, update: if signedIn() && id == me()
+        && request.resource.data.keys().hasOnly(['name', 'skin'])
+        && request.resource.data.get('name', '') is string && request.resource.data.get('name', '').size() <= 80
+        && request.resource.data.get('skin', '') is string && request.resource.data.get('skin', '').size() <= 20;
+      allow delete: if signedIn() && id == me();
     }
+
+    // Map veto for a matched scrim (doc id = match id). Everyone reads; the two sides take turns, one map per write.
+    match /vetos/{id} {
+      allow read: if true;
+      allow create: if signedIn() && isPart(id)
+        && get(/databases/$(database)/documents/matches/$(id)).data.status == 'accepted'
+        && request.resource.data.keys().hasOnly(['a', 'b', 'ta', 'tb', 'fmt', 'pool', 'acts', 'at', 'by'])
+        && request.resource.data.a == get(/databases/$(database)/documents/matches/$(id)).data.fromUid
+        && request.resource.data.b == get(/databases/$(database)/documents/matches/$(id)).data.toUid
+        && request.resource.data.by == me()
+        && request.resource.data.ta is string && request.resource.data.ta.size() <= 8
+        && request.resource.data.tb is string && request.resource.data.tb.size() <= 8
+        && request.resource.data.fmt in [1, 3]
+        && request.resource.data.pool is list && request.resource.data.pool.size() >= 5 && request.resource.data.pool.size() <= 9
+        && request.resource.data.acts == []
+        && request.resource.data.at is int;
+      allow update: if signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['acts'])
+        && request.resource.data.acts.size() == resource.data.acts.size() + 1
+        && request.resource.data.acts.size() < resource.data.pool.size()
+        && request.resource.data.acts[0:resource.data.acts.size()] == resource.data.acts
+        && request.resource.data.acts[resource.data.acts.size()] in resource.data.pool
+        && !(request.resource.data.acts[resource.data.acts.size()] in resource.data.acts)
+        && me() == (resource.data.acts.size() % 2 == 0 ? resource.data.a : resource.data.b);
+      allow delete: if signedIn() && (resource.data.a == me() || resource.data.b == me() || isAdmin());
+    }
+
+    // No-show reports (doc id = matchId_reporterUid): one side of an accepted scrim reports the other side; admins decide.
+    match /noshows/{id} {
+      allow read: if true;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['m', 'by', 'tag', 'name', 'at', 'st'])
+        && request.resource.data.by == me()
+        && id == request.resource.data.m + '_' + me()
+        && request.resource.data.st == 'open'
+        && request.resource.data.at is int
+        && request.resource.data.name is string && request.resource.data.name.size() <= 60
+        && get(/databases/$(database)/documents/matches/$(request.resource.data.m)).data.status == 'accepted'
+        && ((get(/databases/$(database)/documents/matches/$(request.resource.data.m)).data.fromUid == me()
+              && request.resource.data.tag == get(/databases/$(database)/documents/matches/$(request.resource.data.m)).data.to.tag)
+            || (get(/databases/$(database)/documents/matches/$(request.resource.data.m)).data.toUid == me()
+              && request.resource.data.tag == get(/databases/$(database)/documents/matches/$(request.resource.data.m)).data.from.tag));
+      allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st'])
+        && request.resource.data.st in ['yes', 'no'];
+      allow delete: if isAdmin() || (signedIn() && resource.data.by == me() && resource.data.st == 'open');
+    }
+
+    // Recent Rare+ case drops on the home page. A player can only post a skin that is in their own wallet.
+    match /feed/{id} {
+      allow read: if true;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['uid', 'nick', 'item', 'at'])
+        && request.resource.data.uid == me()
+        && request.resource.data.nick is string && request.resource.data.nick.size() <= 30
+        && isSkinId(request.resource.data.item) && rarOf(request.resource.data.item) >= 2
+        && request.resource.data.item in get(/databases/$(database)/documents/wallet/$(me())).data.inv
+        && request.resource.data.at is int;
+      allow delete: if isAdmin() || (signedIn() && resource.data.uid == me());
+    }
+
+    // Lets the site see that these rules are live (reading this missing doc is only allowed by them).
+    match /rulesv/{id} { allow get: if true; }
   }
 }
