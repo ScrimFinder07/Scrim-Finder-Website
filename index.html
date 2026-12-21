@@ -696,7 +696,7 @@ body[data-route="market"] .head h2::before,body[data-route="collection"] .head h
 img.isvg,img.csvg{display:block;width:100%;height:auto;object-fit:contain;-webkit-user-drag:none;user-select:none}
 /* baseline for inputs that no component styles (zero specificity, everything else wins) */
 :where(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]):not([type=color]),select,textarea){background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:inherit;max-width:100%}
-#admOv label{display:grid;gap:6px;margin-top:12px;font-size:13px;color:var(--muted)}
+#admOv:not(.col) label{display:grid;gap:6px;margin-top:12px;font-size:13px;color:var(--muted)}
 input[type=file]{color:var(--muted);font:inherit;font-size:13px;max-width:100%}
 input[type=file]::file-selector-button{margin-right:10px;border:1px solid var(--line);background:var(--surface2);color:var(--fg);border-radius:10px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer}
 input[type=file]::-webkit-file-upload-button{margin-right:10px;border:1px solid var(--line);background:var(--surface2);color:var(--fg);border-radius:10px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer}
