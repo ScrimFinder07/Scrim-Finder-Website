@@ -2496,8 +2496,31 @@ const claude={
   }
   async function wlSave(patch,create){
     var db=await dbp(),ref=db.collection("wallet").doc(ui.myId);
-    if(create)await ref.set(patch);else await ref.update(patch);
+    try{if(create)await ref.set(patch);else await ref.update(patch)}
+    catch(e){try{ui.wlDiag=await walletDiag(ref,patch,e)}catch(x){ui.wlDiag=String(e&&e.code||e)}throw e}
     ui.wl=create?patch:Object.assign({},ui.wl,patch);
+  }
+  /* When a wallet write is refused, compare it with the saved wallet and name the first check the rules would fail,
+     so a screenshot of the message tells what went wrong. */
+  async function walletDiag(ref,patch,e){
+    var code=String(e&&e.code||e&&e.message||"error").replace(/^firestore\//,"");
+    var sn=await ref.get();if(!sn||!sn.exists)return code+" · no wallet";
+    var o=sn.data()||{},n=Object.assign({},o,patch),d=today(),bad=[];
+    var ok=["coins","inv","eq","day","dayearn","streak","last","opened","rc","st","si","sd","se","tu"];
+    Object.keys(n).forEach(function(k){if(ok.indexOf(k)<0)bad.push("key:"+k)});
+    Object.keys(n).forEach(function(k){if(n[k]===undefined)bad.push("undef:"+k)});
+    if(!Number.isInteger(n.coins))bad.push("coins:"+typeof n.coins);
+    if(n.day!==d)bad.push("day "+n.day+"/"+d);
+    if(!(n.dayearn>=0&&n.dayearn<=150))bad.push("dayearn "+n.dayearn);
+    if(!(n.last<=n.day))bad.push("last "+n.last);
+    if(!(n.streak>=0&&n.streak<=7))bad.push("streak "+n.streak);
+    if(!Number.isInteger(n.opened))bad.push("opened:"+n.opened);
+    var eq=n.eq||{};Object.keys(eq).forEach(function(k){if((n.inv||[]).indexOf(eq[k])<0)bad.push("eq "+k)});
+    if((+o.coins)!==(+ui.wl.coins))bad.push("coins here "+ui.wl.coins+" saved "+o.coins);
+    if(JSON.stringify(o.inv||[])!==JSON.stringify(ui.wl.inv||[]))bad.push("inv differs");
+    if((o.dayearn)!==(ui.wl.dayearn))bad.push("dayearn here "+ui.wl.dayearn+" saved "+o.dayearn);
+    if((o.opened||0)!==(ui.wl.opened||0))bad.push("opened differs");
+    return code+" · "+(bad.length?bad.join(", "):"shape ok, paid "+((+o.coins)-(+n.coins)));
   }
   async function wlDaily(){
     if(ui.wlBusy||!ui.myId)return;var d=today(),w=ui.wl;
@@ -2583,7 +2606,7 @@ const claude={
     var rb0=document.getElementById("roulBox");if(rb0){rb0.innerHTML='<div class="copen">'+caseArt(cs)+'</div>';rb0.scrollIntoView({block:"center",behavior:"smooth"})}
     var still0=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches,t0=Date.now();
     try{await wlSave({coins:ownerMe()?ui.wl.coins:ui.wl.coins-cs.price,inv:(ui.wl.inv||[]).concat([it.id]),opened:(+ui.wl.opened||0)+1,st:it.st?Object.assign({},ui.wl.st||{},(function(){var o={};o[it.id]=killsOf(ui.myId);return o})()):(ui.wl.st||{})})}
-    catch(e){ui.rollBusy=false;if(rb0)rb0.innerHTML="";toast(T("Could not complete that. Try again."),true);return}
+    catch(e){ui.rollBusy=false;if(rb0)rb0.innerHTML="";toast(T("Could not complete that. Try again.")+(ui.wlDiag?" ["+ui.wlDiag+"]":""),true);return}
     if(!still0&&Date.now()-t0<900)await new Promise(function(r){setTimeout(r,900-(Date.now()-t0))});
     var c=document.getElementById("coinN");if(c)c.textContent=ownerMe()?"\u221E":String(ui.wl.coins);
     var box=document.getElementById("roulBox"),pool=ITEMS.filter(function(x){return cs.odds[x.r]>0}),cells=[],WIN=36,CW=120;
