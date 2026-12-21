@@ -2609,7 +2609,7 @@ const claude={
     var patch={coins:ownerMe()?ui.wl.coins:Math.min(1000000,(+ui.wl.coins||0)+gain),inv:inv,eq:eq,st:st};
     if(v2&&!ownerMe()){patch.si=i;patch.sd=d0;patch.se=sold+gain}
     try{await wlSave(patch);toast(T("Sold")+": "+it.n+" +"+gain);paintWallet()}
-    catch(e){toast(T("Could not complete that. Try again."),true)}
+    catch(e){if(!v2)rv2P=null;toast(T("Could not complete that. Try again."),true)}
   }
   async function buyItem(id){
     var it=gi(id);if(!it||!ui.wl||ui.wlBusy||ui.rollBusy)return;
