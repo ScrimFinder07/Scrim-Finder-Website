@@ -48,15 +48,13 @@ service cloud.firestore {
       return (b in ['kara', 'bfly', 'kunai', 'tanto', 'bayo', 'dag']) ? 'k' : ((b in ['sport', 'racer', 'moto', 'wrap', 'hydra']) ? 'g' : 'w');
     }
     function sellPrice(v) { return isST(v) ? [48, 120, 300, 720, 1500][rarOf(v)] : [32, 80, 200, 480, 1000][rarOf(v)]; }
-    // Buying adds one skin at the end: a market skin at its rarity price, or a case drop of the case's kind.
+    // Buying adds one skin at the end: a market skin at its rarity price, or a case drop (every case can drop any kind).
     function buyOk(o, n) {
       let it = n.inv[o.inv.size()];
       let paid = o.coins - n.coins;
       return isSkinId(it)
         && ((!isST(it) && paid == [80, 200, 500, 1200, 2500][rarOf(it)])
-          || (paid == 100 && kindOf(it) == 'w')
-          || (paid == 250 && kindOf(it) in ['w', 'g'])
-          || (paid == 500 && kindOf(it) == 'k'));
+          || paid in [100, 250, 500]);
     }
     // Selling removes the skin at index si and pays its fixed price. At most 3000 coins from sales per UTC day.
     function sellOk(o, n) {

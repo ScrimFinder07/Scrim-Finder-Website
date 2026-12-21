@@ -783,7 +783,7 @@ span.cdone{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacin
 <button class="totop" id="toTop" type="button" aria-label="Back to top" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14l6-6 6 6"/></svg></button>
 <div id="toastBox"></div>
 <script>/* translations: only the chosen language is downloaded (i18n/en.js, tr.js or ru.js, built from i18n.js by tools/i18n-build.js) */
-(function(){var I18N_V="1a5b5003";var l=null;try{l=localStorage.getItem("sf-lang")}catch(e){}
+(function(){var I18N_V="6df54213";var l=null;try{l=localStorage.getItem("sf-lang")}catch(e){}
 if(!l){var nl=((navigator.languages&&navigator.languages[0])||navigator.language||"en").toLowerCase();l=nl.indexOf("tr")===0?"tr":nl.indexOf("ru")===0?"ru":"en"}
 if(!/^(en|tr|ru)$/.test(l))l="en";document.write('<script src="i18n/'+l+'.js?v='+I18N_V+'"><\/script>')})();</script>
 <script src="fx.js" defer></script>
@@ -2401,20 +2401,23 @@ const claude={
     return '<div class="stk"><span>StatTrak</span> <b>'+Math.max(0,killsOf(uid)-base)+'</b> <span>kills</span></div>';
   }
   var CASES=[
-    {id:"recon",n:"Recon Case",d:"Weapon skins, mostly common and uncommon.",price:100,t:"w",odds:[60,26,10,3.5,.5]},
-    {id:"arsenal",n:"Arsenal Case",d:"Weapon skins with a better chance of rare finds.",price:250,t:"w",odds:[20,35,28,14,3]},
-    {id:"glove",n:"Glove Case",d:"Gloves only, rare or better.",price:250,t:"g",odds:[0,0,60,32,8]},
-    {id:"blade",n:"Blade Case",d:"Knives only, rare or better.",price:500,t:"k",odds:[0,0,62,30,8]}
+    {id:"recon",n:"Recon Case",d:"Weapons, knives and gloves. Mostly common and uncommon weapon skins.",price:100,tw:{w:84,k:8,g:8},odds:[60,26,10,3.5,.5]},
+    {id:"arsenal",n:"Arsenal Case",d:"Weapons, knives and gloves, with a better chance of rare finds.",price:250,tw:{w:70,k:15,g:15},odds:[20,35,28,14,3]},
+    {id:"glove",n:"Glove Case",d:"Weapons, knives and gloves. Gloves drop most often.",price:250,tw:{w:25,k:15,g:60},odds:[0,12,52,29,7]},
+    {id:"blade",n:"Blade Case",d:"Weapons, knives and gloves. Knives drop most often, rare or better.",price:500,tw:{w:20,k:60,g:20},odds:[0,0,62,30,8]}
   ];
   function rnd(){var a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]/4294967296}
   function ownedSet(){var o={};((ui.wl&&ui.wl.inv)||[]).forEach(function(x){o[x]=(o[x]||0)+1});return o}
   function rollItem(cs){
     var ow=ownedSet(),sum=cs.odds.reduce(function(a,b){return a+b},0),x=rnd()*sum,ri=0;
     for(var i=0;i<cs.odds.length;i++){x-=cs.odds[i];if(x<0){ri=i;break}}
-    var pool=ITEMS.filter(function(it){return it.t===cs.t&&it.r===ri});
-    for(var d=1;!pool.length&&d<5;d++){pool=ITEMS.filter(function(it){return it.t===cs.t&&(it.r===ri-d||it.r===ri+d)})}
+    /* the case decides the mix of weapons, knives and gloves; a kind with no skin of that rarity falls back to weapons */
+    var tsum=cs.tw.w+cs.tw.k+cs.tw.g,tx=rnd()*tsum,ty=tx<cs.tw.w?"w":(tx<cs.tw.w+cs.tw.k?"k":"g");
+    var pool=ITEMS.filter(function(it){return it.t===ty&&it.r===ri});
+    if(!pool.length)pool=ITEMS.filter(function(it){return it.r===ri});
+    for(var d=1;!pool.length&&d<5;d++){pool=ITEMS.filter(function(it){return it.r===ri-d||it.r===ri+d})}
     var un=pool.filter(function(it){return !ow[it.id]});
-    if(un.length)pool=un;else{var any=ITEMS.filter(function(it){return it.t===cs.t&&!ow[it.id]});if(any.length)pool=any}
+    if(un.length)pool=un;else{var any=ITEMS.filter(function(it){return it.t===ty&&cs.odds[it.r]>0&&!ow[it.id]});if(any.length)pool=any}
     var pk=pool[Math.floor(rnd()*pool.length)];
     return pk&&rnd()<.12?gi(pk.id+"~s"):pk;
   }
@@ -2452,8 +2455,9 @@ const claude={
       '<div class="casegrid">'+CASES.map(function(c){
         var open=(ui.caseOpen||{})[c.id],sum=c.odds.reduce(function(a,b){return a+b},0);
         return '<div class="panel casecard" data-case="'+c.id+'">'+caseArt(c)+'<h3>'+c.n+'</h3><p class="meta">'+c.d+'</p><div class="odds">'+c.odds.map(function(o,i){return o?'<span class="od"><i style="background:'+RAR[i][1]+'"></i>'+RAR[i][0]+' <b>'+(Math.round(o*100/sum*10)/10)+'%</b></span>':''}).join("")+'</div>'+
+          '<div class="odds">'+[["w","Weapons"],["k","Knives"],["g","Gloves"]].map(function(k){var ts=c.tw.w+c.tw.k+c.tw.g;return '<span class="od"><span>'+k[1]+'</span> <b>'+Math.round(c.tw[k[0]]*100/ts)+'%</b></span>'}).join("")+'</div>'+
           '<div class="acts"><button class="btn" type="button" data-act="caseopen" data-id="'+c.id+'"'+(ui.rollBusy?' disabled':'')+'><span class="cn"></span>'+c.price+' &middot; <span>Open case</span></button><button class="btn ghost sm" type="button" data-act="caseinfo" data-id="'+c.id+'">'+(open?"Hide contents":"Contents")+'</button></div>'+
-          (open?'<div class="citems">'+ITEMS.filter(function(i){return i.t===c.t&&c.odds[i.r]>0}).sort(function(a,b){return b.r-a.r}).map(function(i){return '<span class="ci r'+i.r+'">'+esc(i.n)+'</span>'}).join("")+'</div>':'')+'</div>'}).join("")+'</div>';
+          (open?'<div class="citems">'+ITEMS.filter(function(i){return c.odds[i.r]>0}).sort(function(a,b){return b.r-a.r}).map(function(i){return '<span class="ci r'+i.r+'">'+esc(i.n)+'</span>'}).join("")+'</div>':'')+'</div>'}).join("")+'</div>';
   }
   function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
   function marketStock(){
@@ -2580,7 +2584,7 @@ const claude={
     catch(e){ui.rollBusy=false;if(rb0)rb0.innerHTML="";toast(T("Could not complete that. Try again."),true);return}
     if(!still0&&Date.now()-t0<900)await new Promise(function(r){setTimeout(r,900-(Date.now()-t0))});
     var c=document.getElementById("coinN");if(c)c.textContent=ownerMe()?"\u221E":String(ui.wl.coins);
-    var box=document.getElementById("roulBox"),pool=ITEMS.filter(function(x){return x.t===cs.t}),cells=[],WIN=36,CW=120;
+    var box=document.getElementById("roulBox"),pool=ITEMS.filter(function(x){return cs.odds[x.r]>0}),cells=[],WIN=36,CW=120;
     for(var i=0;i<44;i++)cells.push(i===WIN?it:pool[Math.floor(rnd()*pool.length)]);
     if(box){
       box.innerHTML='<div class="roul"><div class="rmark"></div><div class="rstrip" id="rstrip">'+cells.map(function(x){return '<div class="rcell r'+x.r+'">'+itemSvg(x,1)+'<div class="nm">'+esc(x.n)+'</div></div>'}).join("")+'</div></div>';
