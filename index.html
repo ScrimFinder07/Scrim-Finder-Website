@@ -81,7 +81,7 @@ select.theme option{background:var(--surface);color:var(--fg)}
 .rmark{position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:var(--accent);box-shadow:0 0 12px var(--accent);z-index:2}
 .dropbox{border-color:var(--rc)}
 .livestrip{display:none}
-@media(max-width:600px){header.bar .logo .lt{display:none}.livestrip{display:flex;justify-content:center;align-items:center;gap:6px;margin:8px 16px 0;font-size:12px;font-weight:600;color:var(--muted)}.livestrip .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#22e06b;box-shadow:0 0 6px rgba(34,224,107,.7)}}
+@media(max-width:600px){header.bar .logo .lt{display:flex;justify-content:center}header.bar .logo .lt small{display:none}header.bar .logo .lt b{font-size:15px;white-space:nowrap;letter-spacing:.2px}.livestrip{display:flex;justify-content:center;align-items:center;gap:6px;margin:8px 16px 0;font-size:12px;font-weight:600;color:var(--muted)}.livestrip .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#22e06b;box-shadow:0 0 6px rgba(34,224,107,.7)}}
 @media(max-width:560px){.slots{grid-template-columns:repeat(3,minmax(0,1fr))}.slot{padding:6px}.slot .nm{font-size:11px}}
 /* flag backdrop */
 @font-face{font-family:"Twemoji Country Flags";unicode-range:U+1F1E6-1F1FF,U+1F3F4,U+E0062-E0063,U+E0065,U+E0067,U+E006C,U+E006E,U+E0073-E0074,U+E0077,U+E007F;src:url("https://cdn.jsdelivr.net/npm/country-flag-emoji-polyfill@0.1/dist/TwemojiCountryFlags.woff2") format("woff2");font-display:swap}
@@ -741,10 +741,11 @@ span.cdone{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacin
 .vpool{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0;display:flex;flex-wrap:wrap;gap:8px 14px}.vpool legend{padding:0 6px;font-weight:700}
 .vpool .chk{display:inline-flex;align-items:center;gap:6px;font-weight:600}
 @media(max-width:600px){.vres{grid-template-columns:1fr}.vgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.tugrid,.cgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.tubar{top:56px}}
+@media(max-width:400px){header.bar .logo .lt b{font-size:13.5px;white-space:normal;line-height:1.05;width:min-content}}
 </style>
 </head><body>
 <header class="bar"><div class="wrap">
-  <a class="logo" href="#home"><span class="lw"><img class="logoimg gold" id="siteLogo" src="logo-blue.png" alt="SF"></span><span class="lt"><b>ScrimFinder</b><small id="hdrSub"></small></span></a>
+  <a class="logo" href="#home"><span class="lw"><img class="logoimg gold" id="siteLogo" src="logo-blue.png" alt="SF"></span><span class="lt" translate="no"><b>Scrim Finder</b><small id="hdrSub"></small></span></a>
   <div class="hdr-right">
     <button class="theme" id="authBtn" type="button">Sign in</button>
     <span class="theme live" id="liveBox" role="status" aria-live="off" title="People on the site right now" hidden><i class="dot" aria-hidden="true"></i><b id="liveN">1</b><span class="lw">online</span></span>
