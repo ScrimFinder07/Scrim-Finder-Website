@@ -1,5 +1,5 @@
-# SF Bot: posts the site's Discord messages every 5 minutes, even when no admin has the site open.
-# Needs the repository secret FIREBASE_SA (Firebase service account key, JSON). See bot/discord-bot.mjs.
+# SF Bot: the only sender of the site's Discord messages, every 5 minutes. See bot/discord-bot.mjs.
+# Needs the repository secret FIREBASE_SA (Firebase service account key, JSON).
 name: Discord bot
 on:
   schedule:
@@ -13,7 +13,7 @@ permissions:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -21,7 +21,15 @@ jobs:
           node-version: 20
       - name: Install
         working-directory: bot
-        run: npm install --no-save --no-audit --no-fund firebase-admin@12
+        run: npm install --no-save --no-audit --no-fund firebase-admin@12 playwright@1.49.1
+      - name: Browser cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: pw-chromium-1.49.1
+      - name: Browser
+        working-directory: bot
+        run: npx playwright install --with-deps chromium
       - name: Run
         run: node bot/discord-bot.mjs
         env:

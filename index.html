@@ -2549,7 +2549,7 @@ const claude={
     return await new Promise(function(ok){c.toBlob(ok,"image/png")});
   }
   async function dropPump(list){
-    if(!ui.unlocked||!ui.discord||!ui.discord.on||!discordOk(ui.discord.url))return;
+    if(BOT_POSTS||!ui.unlocked||!ui.discord||!ui.discord.on||!discordOk(ui.discord.url))return;
     var db=await dbp();
     for(var i=0;i<list.length;i++){
       var d=list[i];if(dropBusy[d.id])continue;dropBusy[d.id]=1;
@@ -2943,7 +2943,7 @@ const claude={
   function profWatch(list){
     var m=ui.seenProf;
     if(!m){ui.seenProf={};list.forEach(function(x){ui.seenProf[x.id]=+x.updatedAt||0});return}
-    list.forEach(function(x){var u=+x.updatedAt||0,fresh=!(x.id in m);if(!fresh&&m[x.id]===u)return;m[x.id]=u;if(!u||Date.now()-u>6e5)return;profileAnnounce(x,fresh)});
+    list.forEach(function(x){var u=+x.updatedAt||0,fresh=!(x.id in m);if(!fresh&&m[x.id]===u)return;m[x.id]=u;if(!u||Date.now()-u>6e5||BOT_POSTS)return;profileAnnounce(x,fresh)});
   }
   async function startProfiles(){
     if(profSub)return;profSub=true;
@@ -3770,21 +3770,26 @@ const claude={
     for(var i=0;i<n;i++)out.push((cell(gw[i])+"  "+(gl[i]?cell(gl[i]):"")).replace(/\s+$/,""));
     return "\uD83D\uDFE2 **WINNER** \u2014 "+clean(wt)+"\n\uD83D\uDD34 **LOSER** \u2014 "+clean(lt)+"\n```\n"+out.join("\n")+"\n```";
   }
+  /* Every Discord message goes through the SF bot (bot/discord-bot.mjs on GitHub Actions): the browser only queues it
+     in the admin-only "outbox" collection, with its card as a JPEG. Nothing is posted from a browser. */
+  var BOT_POSTS=true;
+  async function blobToJpeg(blob){
+    var url=URL.createObjectURL(blob);
+    try{
+      var im=await new Promise(function(ok,no){var i=new Image();i.onload=function(){ok(i)};i.onerror=no;i.src=url});
+      for(var sc=1,q=.9;sc>.3;sc*=.8,q=Math.max(.6,q-.1)){
+        var c=document.createElement("canvas");c.width=Math.round(im.naturalWidth*sc);c.height=Math.round(im.naturalHeight*sc);
+        var x=c.getContext("2d");x.fillStyle="#0b0f1a";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+        var d=c.toDataURL("image/jpeg",q);if(d.length<900000)return d;
+      }
+    }finally{URL.revokeObjectURL(url)}
+    return "";
+  }
   async function discord(text,force,blob){
-    if(!ui.unlocked||!discordOk(ui.discord.url)||(!ui.discord.on&&!force))return false;
-    var pj={username:"ScrimFinder",content:String(text).slice(0,1800),allowed_mentions:{parse:[]}};
-    for(var tries=0;tries<2;tries++){
-      try{
-        var req;
-        if(blob){var fd=new FormData();fd.append("payload_json",JSON.stringify(pj));fd.append("files[0]",blob,/jpe?g/.test(blob.type||"")?"scrim.jpg":"scrim.png");req={method:"POST",body:fd}}
-        else req={method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(pj)};
-        var r=await fetch(cleanHook(ui.discord.url)+"?wait=true",req);
-        if(r.ok){try{var rj=await r.clone().json();ui.lastMsgId=rj&&rj.id?String(rj.id):""}catch(e){ui.lastMsgId=""}ui.discordErr="";var a=document.getElementById("dcStatus");if(a)a.textContent="";return true}
-        if(r.status===429&&!tries){var j={};try{j=await r.json()}catch(e){}await new Promise(function(ok){setTimeout(ok,Math.min(5000,Math.ceil((+j.retry_after||1)*1000)))});continue}
-        dcFail(r.status===404||r.status===401?"the webhook link was deleted or is wrong (HTTP "+r.status+")":"Discord answered HTTP "+r.status);return false;
-      }catch(e){dcFail("could not reach Discord (network or browser blocker)");return false}
-    }
-    return false;
+    if(!ui.unlocked||(!ui.discord.on&&!force))return false;
+    var img="";if(blob){try{img=await blobToJpeg(blob)}catch(e){}}
+    try{var db=await dbp();await db.collection("outbox").add({text:String(text).slice(0,1800),img:img,at:Date.now(),by:String(ui.adminNick||"").slice(0,30)});ui.discordErr="";return true}
+    catch(e){dcFail("could not queue the message for the bot");return false}
   }
   // Several admins can have the site open: the first one to claim a marker sends the message.
   async function announceOnce(key,text,shot){
@@ -3836,11 +3841,11 @@ const claude={
   function watchNew(kind,list,fmt){
     var seen=ui.seen[kind];
     if(!seen){ui.seen[kind]={};list.forEach(function(x){ui.seen[kind][x.id]=1});return}
-    list.forEach(function(x){if(!seen[x.id]){seen[x.id]=1;announceOnce(kind+"_"+x.id,fmt(x),kind==="s"&&validShot(x.ss)?(validShotHi(x.ssHi)?x.ssHi:x.ss):null)}});
+    list.forEach(function(x){if(!seen[x.id]){seen[x.id]=1;if(!BOT_POSTS)announceOnce(kind+"_"+x.id,fmt(x),kind==="s"&&validShot(x.ss)?(validShotHi(x.ssHi)?x.ssHi:x.ss):null)}});
   }
   var annBusy=false;
   async function seasonAnnounce(){
-    if(annBusy||!ui.unlocked||!ui.discord.on||!state.scrims.length)return;
+    if(BOT_POSTS||annBusy||!ui.unlocked||!ui.discord.on||!state.scrims.length)return;
     var d=new Date(),pk=seasonKey(new Date(d.getFullYear(),d.getMonth()-1,1));
     if(ui.discord.lastSeason===pk)return;
     var st=seasonStandings(pk);if(!st.length||st[0].pts<=0)return;
@@ -3850,6 +3855,24 @@ const claude={
     var ok=await discord("🏆 **Season finished: "+seasonLabel(pk)+"**\n"+lines.join("\n"));
     if(ok){try{var db=await dbp();ui.discord.lastSeason=pk;await db.collection("config").doc("discord").set({url:ui.discord.url,on:!!ui.discord.on,lastSeason:pk})}catch(e){}}
     annBusy=false;
+  }
+
+  /* The SF bot opens the site with ?bot=1 in a headless browser and asks it to draw the same cards admins used to send. */
+  if(/[?&]bot=1/.test(location.search)){
+    var toData=function(b){return b?new Promise(function(ok){var r=new FileReader();r.onload=function(){ok(r.result)};r.readAsDataURL(b)}):Promise.resolve("")};
+    window.SFBot={
+      ready:async function(){startProfiles();var t0=Date.now();while(Date.now()-t0<25000&&!(ui.loaded&&state.teams.length&&(ui.profiles||[]).length))await new Promise(function(ok){setTimeout(ok,300)});try{await document.fonts.ready}catch(e){}return {teams:state.teams.length,scrims:state.scrims.length,profiles:(ui.profiles||[]).length}},
+      profileCard:async function(id,fresh){var x=(ui.profiles||[]).find(function(p){return p.id===id});if(!x)return "";return toData(await profileCardImg(x,{label:fresh?"NEW PLAYER PROFILE":"PROFILE UPDATED"}))},
+      dropCard:async function(item,nick){var it=gi(item);return it?toData(await dropCardImg(it,String(nick||"A player"))):""},
+      weekly:async function(){var now=new Date();if(now.getDay()!==0||now.getHours()<18)return null;var ws=weekStats();if(!ws.sc&&!ws.tm)return null;var card=null;try{card=await weeklyCardImg(ws)}catch(e){}return {key:"weekly_"+isoWeek(now),text:weeklyText(ws),img:await toData(card)}},
+      digest:async function(waiting){var y=new Date(Date.now()-864e5),key="digest_"+y.getFullYear()+"-"+("0"+(y.getMonth()+1)).slice(-2)+"-"+("0"+y.getDate()).slice(-2);
+        var yk=dayKey(y.getTime()),n=state.scrims.filter(function(x){return dayKey(x.date||0)===yk}).length;if(!n)return null;
+        var lead=seasonStandings(seasonKey(Date.now()))[0],lt=lead&&teamById(lead.id),w=waiting||{t:0,p:0,s:0},card=null;try{card=await digestCardImg(y,n)}catch(e){}
+        return {key:key,text:"📊 Daily digest ("+y.toLocaleDateString()+"): "+n+" scrim"+(n===1?"":"s")+" approved."+(lt?" Season leader: **"+lt.name+"** ["+lt.tag+"] with "+lead.pts+" pts.":"")+" Waiting for review: "+w.t+" team(s), "+w.p+" player(s), "+w.s+" scrim(s).",img:await toData(card)}},
+      season:function(){var d=new Date(),pk=seasonKey(new Date(d.getFullYear(),d.getMonth()-1,1)),st=seasonStandings(pk);if(!st.length||st[0].pts<=0)return null;
+        var medals=["\uD83E\uDD47","\uD83E\uDD48","\uD83E\uDD49"];
+        return {key:"season_"+pk,text:"🏆 **Season finished: "+seasonLabel(pk)+"**\n"+st.slice(0,3).map(function(r,i){var t=teamById(r.id);return medals[i]+" **"+t.name+"** ["+t.tag+"] — "+r.pts+" pts ("+r.w+"W "+r.l+"L)"}).join("\n")}}
+    };
   }
 
   /* ---------- v4: join requests, follows, ratings, sponsors, share ---------- */
@@ -4536,7 +4559,7 @@ const claude={
   }
   function isoWeek(d){var t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())),n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);var y0=new Date(Date.UTC(t.getUTCFullYear(),0,1));return t.getUTCFullYear()+"-W"+Math.ceil(((t-y0)/864e5+1)/7)}
   async function adminWeekly(){
-    if(!ui.unlocked||!ui.discord.on||!discordOk(ui.discord.url))return;
+    if(BOT_POSTS||!ui.unlocked||!ui.discord.on||!discordOk(ui.discord.url))return;
     var now=new Date();if(now.getDay()!==0||now.getHours()<18)return;
     var key="weekly_"+isoWeek(now);if(ui.digestDone[key])return;ui.digestDone[key]=1;
     var ws=weekStats();if(!ws.sc&&!ws.tm)return;
@@ -4544,7 +4567,7 @@ const claude={
     announceOnce(key,weeklyText(ws),card);
   }
   async function adminReminders(){
-    if(!ui.unlocked||!ui.discord.on||!discordOk(ui.discord.url))return;
+    if(BOT_POSTS||!ui.unlocked||!ui.discord.on||!discordOk(ui.discord.url))return;
     var now=Date.now();
     (ui.events||[]).forEach(function(e){var d=(e.at||0)-now;if(d>0&&d<=35*6e4)announceOnce("rem_ev_"+e.id,"\u23F0 Starting in about "+Math.max(1,Math.round(d/6e4))+" minutes: **"+e.title+"**"+(httpsOnly(e.link)?"\n"+httpsOnly(e.link):""))});
     (ui.tourns||[]).forEach(function(t){var d=(t.at||0)-now;if(d>0&&d<=35*6e4)announceOnce("rem_tn_"+t.id,"\u23F0 Tournament starts in about "+Math.max(1,Math.round(d/6e4))+" minutes: **"+t.name+"**")});
@@ -4557,7 +4580,7 @@ const claude={
     return '<div class="panel" style="margin-bottom:18px;border-color:var(--accent)">'+l.map(function(x){return '<div>\u23F0 <b>'+esc(x.t)+'</b> '+(x.d>0?'starts in about '+Math.max(1,Math.round(x.d/6e4))+' min':'is live now')+(x.tn?' <a href="#tournaments">Open</a>':' <a href="#events">Open</a>')+'</div>'}).join("")+'</div>';
   }
   async function adminDigest(){
-    if(!ui.unlocked||!ui.discord.on||!discordOk(ui.discord.url))return;
+    if(BOT_POSTS||!ui.unlocked||!ui.discord.on||!discordOk(ui.discord.url))return;
     var y=new Date(Date.now()-864e5),key="digest_"+y.getFullYear()+"-"+("0"+(y.getMonth()+1)).slice(-2)+"-"+("0"+y.getDate()).slice(-2);
     if(ui.digestDone[key])return;ui.digestDone[key]=1;
     var yk=dayKey(y.getTime()),n=state.scrims.filter(function(x){return dayKey(x.date||0)===yk}).length;
