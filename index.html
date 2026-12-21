@@ -5335,7 +5335,7 @@ const claude={
     vetopick:async function(mp){
       var v=ui.veto;if(!v||!ui.myId)return;var s=vetoState(v),side=ui.myId===v.a?"a":(ui.myId===v.b?"b":"");
       if(!side||side!==s.turn||s.st[mp]||(v.pool||[]).indexOf(mp)<0)return;
-      try{var db=await dbp();await db.collection("vetos").doc(v.id).update({acts:(v.acts||[]).concat([mp])})}catch(e){toast(T("Could not save. Reload the page and try again."),true)}
+      try{var db=await dbp();await db.collection("vetos").doc(v.id).update({acts:(v.acts||[]).concat([mp])})}catch(e){toast(T("Could not save. Reload the page and try again.")+" ["+String(e&&e.code||e).slice(0,40)+"]",true)}
     },
     vetoreset:async function(_,b){
       var v=ui.veto;if(!v||!ui.myId||(ui.myId!==v.a&&ui.myId!==v.b))return;if(!arm(b,"Start over"))return;

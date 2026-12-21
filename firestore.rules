@@ -596,9 +596,9 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['acts'])
         && request.resource.data.acts.size() == resource.data.acts.size() + 1
         && request.resource.data.acts.size() < resource.data.pool.size()
-        && request.resource.data.acts[0:resource.data.acts.size()] == resource.data.acts
-        && request.resource.data.acts[resource.data.acts.size()] in resource.data.pool
-        && !(request.resource.data.acts[resource.data.acts.size()] in resource.data.acts)
+        && request.resource.data.acts.hasAll(resource.data.acts)
+        && resource.data.pool.hasAll(request.resource.data.acts)
+        && request.resource.data.acts.toSet().size() == request.resource.data.acts.size()
         && me() == (resource.data.acts.size() % 2 == 0 ? resource.data.a : resource.data.b);
       allow delete: if signedIn() && (resource.data.a == me() || resource.data.b == me() || isAdmin());
     }
