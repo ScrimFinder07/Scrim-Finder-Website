@@ -18,6 +18,8 @@ D.forEach(function(r){DICT[r[0]]={tr:r[1],ru:r[2]};});
 Object.keys(DICT).forEach(function(k){if((k.length>=10&&/[ (:\]·]/.test(k))||(/:$/.test(k)&&k.length>=5))FR.push(k);});
 FR.sort(function(a,b){return b.length-a.length;});
 var RULES=[
+  [/^Your name change was approved: (.+) → (.+)$/,{tr:"İsim değişikliğin onaylandı: $1 → $2",ru:"Смена имени одобрена: $1 → $2"}],
+  [/^Your name change to (.+) was not approved\.$/,{tr:"$1 isim değişikliğin onaylanmadı.",ru:"Смена имени на $1 не одобрена."}],
   [/^Case drop: (.+)$/,{tr:"Kasadan çıktı: $1",ru:"Выпало из кейса: $1"}],
   [/^\[(.+)\] started a map veto for your scrim\. Open My Scrims to take your turn\.$/,{tr:"[$1] scrimin için harita vetosu başlattı. Sıranı oynamak için Scrimlerim'i aç.",ru:"[$1] начали вето карт для вашего скрима. Открой «Мои скримы», чтобы сделать ход."}],
   [/^An admin confirmed that \[(.+)\] did not show up for a scrim\. This lowers your team's reliability\.$/,{tr:"Bir admin [$1] takımının scrime gelmediğini onayladı. Bu, takımının güvenilirliğini düşürür.",ru:"Админ подтвердил, что [$1] не явились на скрим. Это снижает надёжность вашей команды."}],

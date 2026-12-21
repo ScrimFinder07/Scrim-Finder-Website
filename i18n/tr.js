@@ -1426,7 +1426,14 @@ var D=[
 ["Weapons, knives and gloves, with a better chance of rare finds.","Silah, bıçak ve eldiven; nadir skin çıkma şansı daha yüksek.",""],
 ["Weapons, knives and gloves. Gloves drop most often.","Silah, bıçak ve eldiven. En sık eldiven çıkar.",""],
 ["Weapons, knives and gloves. Knives drop most often, rare or better.","Silah, bıçak ve eldiven. En sık bıçak çıkar, en az Rare.",""],
-["Could not redeem. You may have used this code already.","Kod kullanılamadı. Bu kodu daha önce kullanmış olabilirsin.",""]
+["Could not redeem. You may have used this code already.","Kod kullanılamadı. Bu kodu daha önce kullanmış olabilirsin.",""],
+["Change name","İsmi değiştir",""],
+["Name change","İsim değişikliği",""],
+["Player not found","Oyuncu bulunamadı",""],
+["New name (2 to 30 characters)","Yeni isim (2 ile 30 karakter)",""],
+["Use at least 2 characters.","En az 2 karakter kullan.",""],
+["A name change for this player is already waiting for approval.","Bu oyuncu için bir isim değişikliği zaten onay bekliyor.",""],
+["Sent. An admin will approve the new name.","Gönderildi. Yeni ismi bir admin onaylayacak.",""]
 ];
 var MON=[["January","Ocak","Январь"],["February","Şubat","Февраль"],["March","Mart","Март"],["April","Nisan","Апрель"],["May","Mayıs","Май"],["June","Haziran","Июнь"],["July","Temmuz","Июль"],["August","Ağustos","Август"],["September","Eylül","Сентябрь"],["October","Ekim","Октябрь"],["November","Kasım","Ноябрь"],["December","Aralık","Декабрь"]];
 function F(f){return f;}
@@ -1436,6 +1443,8 @@ D.forEach(function(r){DICT[r[0]]={tr:r[1],ru:r[2]};});
 Object.keys(DICT).forEach(function(k){if((k.length>=10&&/[ (:\]·]/.test(k))||(/:$/.test(k)&&k.length>=5))FR.push(k);});
 FR.sort(function(a,b){return b.length-a.length;});
 var RULES=[
+  [/^Your name change was approved: (.+) → (.+)$/,{tr:"İsim değişikliğin onaylandı: $1 → $2",ru:"Смена имени одобрена: $1 → $2"}],
+  [/^Your name change to (.+) was not approved\.$/,{tr:"$1 isim değişikliğin onaylanmadı.",ru:"Смена имени на $1 не одобрена."}],
   [/^Case drop: (.+)$/,{tr:"Kasadan çıktı: $1",ru:"Выпало из кейса: $1"}],
   [/^\[(.+)\] started a map veto for your scrim\. Open My Scrims to take your turn\.$/,{tr:"[$1] scrimin için harita vetosu başlattı. Sıranı oynamak için Scrimlerim'i aç.",ru:"[$1] начали вето карт для вашего скрима. Открой «Мои скримы», чтобы сделать ход."}],
   [/^An admin confirmed that \[(.+)\] did not show up for a scrim\. This lowers your team's reliability\.$/,{tr:"Bir admin [$1] takımının scrime gelmediğini onayladı. Bu, takımının güvenilirliğini düşürür.",ru:"Админ подтвердил, что [$1] не явились на скрим. Это снижает надёжность вашей команды."}],
