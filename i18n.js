@@ -1406,6 +1406,8 @@ var D=[
   ["Allies", "Müttefikler", "Союзники"],
   ["Competitive", "Rekabetçi", "Соревновательный"],
   ["Duel", "Düello", "Дуэль"],
+["Sent to","Gönderileceği adres:","Отправляется на"],
+["You can turn it off at any time.","İstediğin zaman kapatabilirsin.","Можно отключить в любой момент."],
 ];
 var MON=[["January","Ocak","Январь"],["February","Şubat","Февраль"],["March","Mart","Март"],["April","Nisan","Апрель"],["May","Mayıs","Май"],["June","Haziran","Июнь"],["July","Temmuz","Июль"],["August","Ağustos","Август"],["September","Eylül","Сентябрь"],["October","Ekim","Октябрь"],["November","Kasım","Ноябрь"],["December","Aralık","Декабрь"]];
 function F(f){return f;}
@@ -1415,6 +1417,7 @@ D.forEach(function(r){DICT[r[0]]={tr:r[1],ru:r[2]};});
 Object.keys(DICT).forEach(function(k){if((k.length>=10&&/[ (:\]·]/.test(k))||(/:$/.test(k)&&k.length>=5))FR.push(k);});
 FR.sort(function(a,b){return b.length-a.length;});
 var RULES=[
+  [/^(\d+)h (\d+)m$/,F(function(l,m){return l==="tr"?m[1]+"sa "+m[2]+"dk":m[1]+"ч "+m[2]+"м"})],
  [/^Show more \((\d+)\)$/,{tr:"Daha fazla göster ($1)",ru:"Показать ещё ($1)"}],
  [/^Round (\d+)$/,{tr:"$1. tur",ru:"Раунд $1"}],
  [/^(\d+)\/(\d+) teams$/,{tr:"$1/$2 takım",ru:"$1/$2 команд"}],

@@ -1731,7 +1731,7 @@ const claude={
     "profile":function(){return head("Profile",'<a class="btn ghost sm" href="#profiles">&larr; All profiles</a>')+'<div id="profDetail">'+profileDetailHtml()+'</div><div id="pLoad"></div>'},
     "profiles":function(){
       var me=ui.myId,mine=(me&&ui.profiles.find(function(x){return x.id===me}))||{};
-      return head("Profiles")+(me&&ui.myEmail?'<div class="panel" id="mailBox"><h3>Email notifications</h3><label class="meta"><input type="checkbox" id="mailOpt"'+(ui.mailOn?' checked':'')+'> Email me when a scrim request is accepted or my scrim result is approved</label><p class="note">Sent to '+esc(ui.myEmail)+'. You can turn it off at any time.</p></div>':'')+'<div id="profFormBox">'+(me?profileForm(mine):'<div class="empty">Sign in with Google to create your profile.</div>')+'</div>'+
+      return head("Profiles")+(me&&ui.myEmail?'<div class="panel" id="mailBox"><h3>Email notifications</h3><label class="meta"><input type="checkbox" id="mailOpt"'+(ui.mailOn?' checked':'')+'> Email me when a scrim request is accepted or my scrim result is approved</label><p class="note"><span>Sent to</span> '+esc(ui.myEmail)+' &middot; <span>You can turn it off at any time.</span></p></div>':'')+'<div id="profFormBox">'+(me?profileForm(mine):'<div class="empty">Sign in with Google to create your profile.</div>')+'</div>'+
         '<h3 style="margin:22px 0 10px">Community</h3><div class="tools"><input id="pq" type="search" placeholder="Search profiles" value="'+esc(ui.pq)+'" aria-label="Search profiles"></div><div id="profBox">'+profilesHtml()+'</div>';
     },
     "privacy":function(){
@@ -3880,6 +3880,7 @@ const claude={
       var i=Math.round(tr.scrollLeft/Math.max(1,tr.clientWidth))+1;if(i>=n)i=0;tr.scrollTo({left:i*tr.clientWidth,behavior:"smooth"});
     },5000);
   })();
+  document.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="IMG"&&t.closest&&t.closest(".s-sp,.sponsorbox"))t.style.visibility="hidden"},true);
   function sponsorActive(x){var n=Date.now();return (x.from||0)<=n&&n<=(x.to||0)}
   function sponsorStrip(){
     var l=ui.sponsors.filter(sponsorActive);if(!l.length)return '';
