@@ -1,0 +1,28 @@
+# SF Bot: posts the site's Discord messages every 5 minutes, even when no admin has the site open.
+# Needs the repository secret FIREBASE_SA (Firebase service account key, JSON). See bot/discord-bot.mjs.
+name: Discord bot
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+concurrency:
+  group: discord-bot
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install
+        working-directory: bot
+        run: npm install --no-save --no-audit --no-fund firebase-admin@12
+      - name: Run
+        run: node bot/discord-bot.mjs
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
