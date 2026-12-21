@@ -1,8 +1,11 @@
 /* ScrimFinder i18n: English (source) -> Turkish / Russian.
-   DOM based: every visible text node and a few attributes are translated from the English original. */
+   DOM based: every visible text node and a few attributes are translated from the English original.
+   THIS FILE IS THE SOURCE. The site loads i18n/en.js, i18n/tr.js or i18n/ru.js, which hold only one language each.
+   After editing this file run:  node tools/i18n-build.js   (it rebuilds those three files and bumps their version in index.html). */
 (function(){
 "use strict";
 var LANGS=[["en","EN"],["tr","TR"],["ru","RU"]];
+var HAS={en:1,tr:1,ru:1}; /*HAS*/
 var D=[
 /* header / menu / routes */
 ["Home","Ana Sayfa","Главная"],
@@ -1667,8 +1670,10 @@ function apply(){
   try{walk(document.body);doTitle();document.documentElement.lang=lang;}finally{busy=false;}
   if(mo)attach();
 }
-function setLang(l){
+function setLang(l,user){
   if(!/^(en|tr|ru)$/.test(l))l="en";
+  /* this build holds other languages only: remember the choice and load the page again with the right file */
+  if(!HAS[l]){if(user){try{localStorage.setItem("sf-lang",l);}catch(e){}location.reload();return;}l="en";}
   var ch=(lang!==l);lang=l;try{localStorage.setItem("sf-lang",l);}catch(e){}
   var s=document.getElementById("langSel");if(s&&s.value!==l)s.value=l;
   apply();
@@ -1682,9 +1687,9 @@ function initial(){
 function boot(){
   var s=document.getElementById("langSel");
   if(s){s.innerHTML=LANGS.map(function(x){return '<option value="'+x[0]+'">'+x[1]+'</option>';}).join("");
-    s.addEventListener("change",function(){setLang(s.value);});}
+    s.addEventListener("change",function(){setLang(s.value,true);});}
   observe();setLang(initial());
 }
-window.SFi18n={names:setNames,loc:function(){return lang==="tr"?"tr-TR":lang==="ru"?"ru-RU":undefined;},set:setLang,get:function(){return lang;},tx:function(s){return tx(s,lang);},dict:DICT};
+window.SFi18n={names:setNames,loc:function(){return lang==="tr"?"tr-TR":lang==="ru"?"ru-RU":undefined;},set:function(l){setLang(l,true);},get:function(){return lang;},tx:function(s){return tx(s,lang);},dict:DICT};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
 })();
