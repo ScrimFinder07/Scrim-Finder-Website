@@ -783,7 +783,7 @@ span.cdone{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacin
 <button class="totop" id="toTop" type="button" aria-label="Back to top" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14l6-6 6 6"/></svg></button>
 <div id="toastBox"></div>
 <script>/* translations: only the chosen language is downloaded (i18n/en.js, tr.js or ru.js, built from i18n.js by tools/i18n-build.js) */
-(function(){var I18N_V="6df54213";var l=null;try{l=localStorage.getItem("sf-lang")}catch(e){}
+(function(){var I18N_V="0c665a1b";var l=null;try{l=localStorage.getItem("sf-lang")}catch(e){}
 if(!l){var nl=((navigator.languages&&navigator.languages[0])||navigator.language||"en").toLowerCase();l=nl.indexOf("tr")===0?"tr":nl.indexOf("ru")===0?"ru":"en"}
 if(!/^(en|tr|ru)$/.test(l))l="en";document.write('<script src="i18n/'+l+'.js?v='+I18N_V+'"><\/script>')})();</script>
 <script src="fx.js" defer></script>
@@ -2645,7 +2645,8 @@ const claude={
       if(p.to&&p.to!==ui.myId)return "This code is not for you";
       if(p.exp&&Date.now()>p.exp)return "This code has expired";
       if((+p.used||0)>=(+p.max||0))return "This code has no uses left";
-      var rd=await db.collection("redeems").doc(code+"_"+ui.myId).get();
+      /* the rules only let you read your own redeem record, so reading one that does not exist yet is refused: that means "not used" */
+      var rd=null;try{rd=await db.collection("redeems").doc(code+"_"+ui.myId).get()}catch(e){}
       if(rd&&rd.exists)return "You already used this code";
       var nc=(+ui.wl.coins||0)+(+p.coins||0),b=db.batch();
       b.set("redeems",code+"_"+ui.myId,{uid:ui.myId,code:code,at:Date.now()});
@@ -2654,7 +2655,7 @@ const claude={
       await b.commit();
       ui.wl=Object.assign({},ui.wl,{coins:nc,rc:code});paintWallet();
       return {ok:+p.coins||0};
-    }catch(e){return "Could not redeem. Try again."}
+    }catch(e){return "Could not redeem. You may have used this code already."}
   }
   async function giftClaim(){
     if(!ui.myId||!ui.wl)return;var total=0;

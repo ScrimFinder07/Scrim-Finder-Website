@@ -1425,7 +1425,8 @@ var D=[
 ["Weapons, knives and gloves. Mostly common and uncommon weapon skins.","","Оружие, ножи и перчатки. В основном обычные и необычные скины оружия."],
 ["Weapons, knives and gloves, with a better chance of rare finds.","","Оружие, ножи и перчатки, выше шанс на редкие скины."],
 ["Weapons, knives and gloves. Gloves drop most often.","","Оружие, ножи и перчатки. Чаще всего выпадают перчатки."],
-["Weapons, knives and gloves. Knives drop most often, rare or better.","","Оружие, ножи и перчатки. Чаще всего ножи, от Rare и выше."]
+["Weapons, knives and gloves. Knives drop most often, rare or better.","","Оружие, ножи и перчатки. Чаще всего ножи, от Rare и выше."],
+["Could not redeem. You may have used this code already.","","Не удалось активировать. Возможно, ты уже использовал этот код."]
 ];
 var MON=[["January","Ocak","Январь"],["February","Şubat","Февраль"],["March","Mart","Март"],["April","Nisan","Апрель"],["May","Mayıs","Май"],["June","Haziran","Июнь"],["July","Temmuz","Июль"],["August","Ağustos","Август"],["September","Eylül","Сентябрь"],["October","Ekim","Октябрь"],["November","Kasım","Ноябрь"],["December","Aralık","Декабрь"]];
 function F(f){return f;}

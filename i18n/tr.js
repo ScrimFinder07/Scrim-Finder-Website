@@ -1425,7 +1425,8 @@ var D=[
 ["Weapons, knives and gloves. Mostly common and uncommon weapon skins.","Silah, bıçak ve eldiven. Çoğunlukla yaygın ve nadir olmayan silah skinleri.",""],
 ["Weapons, knives and gloves, with a better chance of rare finds.","Silah, bıçak ve eldiven; nadir skin çıkma şansı daha yüksek.",""],
 ["Weapons, knives and gloves. Gloves drop most often.","Silah, bıçak ve eldiven. En sık eldiven çıkar.",""],
-["Weapons, knives and gloves. Knives drop most often, rare or better.","Silah, bıçak ve eldiven. En sık bıçak çıkar, en az Rare.",""]
+["Weapons, knives and gloves. Knives drop most often, rare or better.","Silah, bıçak ve eldiven. En sık bıçak çıkar, en az Rare.",""],
+["Could not redeem. You may have used this code already.","Kod kullanılamadı. Bu kodu daha önce kullanmış olabilirsin.",""]
 ];
 var MON=[["January","Ocak","Январь"],["February","Şubat","Февраль"],["March","Mart","Март"],["April","Nisan","Апрель"],["May","Mayıs","Май"],["June","Haziran","Июнь"],["July","Temmuz","Июль"],["August","Ağustos","Август"],["September","Eylül","Сентябрь"],["October","Ekim","Октябрь"],["November","Kasım","Ноябрь"],["December","Aralık","Декабрь"]];
 function F(f){return f;}
