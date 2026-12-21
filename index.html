@@ -2370,7 +2370,7 @@ const claude={
   var GB=[["sport","Sport Gloves","gsport"],["racer","Racer Gloves","gracer"],["moto","Moto Gloves","gmoto"],["wrap","Wrap Gloves","gwrap"],["hydra","Hydra Gloves","ghydra"]];
   /* the artwork itself lives in art.js (window.SFArt) */
   /* rendered skin images (tools/skin-render builds them); bump ART_V after re-rendering */
-  var ART_V="5";
+  var ART_V="6";
   function itemImg(it){return "skins/"+it.base+"."+it.sk+".webp?v="+ART_V}
   function itemSvg(it,eager){return '<img class="isvg" src="'+itemImg(it)+'" alt="'+esc(it.n)+'" width="600" height="270" decoding="async"'+(eager?'':' loading="lazy"')+'>'}
   function caseArt(c){return '<img class="csvg" src="cases/'+c.id+'.webp?v='+ART_V+'" alt="'+esc(c.n)+'" width="432" height="360" decoding="async">'}
