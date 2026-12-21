@@ -43,10 +43,6 @@ service cloud.firestore {
       return (k in ['gr', 'sd']) ? 0 : ((k in ['fr', 'tx']) ? 1 : ((k in ['cr', 'nd']) ? 2 : ((k in ['vl', 'em', 'au']) ? 3 : 4)));
     }
     function isST(v) { return v.matches('.*~s'); }
-    function kindOf(v) {
-      let b = v.split('[.~]')[0];
-      return (b in ['kara', 'bfly', 'kunai', 'tanto', 'bayo', 'dag']) ? 'k' : ((b in ['sport', 'racer', 'moto', 'wrap', 'hydra']) ? 'g' : 'w');
-    }
     function sellPrice(v) { return isST(v) ? [48, 120, 300, 720, 1500][rarOf(v)] : [32, 80, 200, 480, 1000][rarOf(v)]; }
     // Buying adds one skin at the end: a market skin at its rarity price, or a case drop (every case can drop any kind).
     function buyOk(o, n) {
