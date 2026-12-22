@@ -155,6 +155,24 @@ for (const d of (await db.collection("lfs").get()).docs) {
   }
 }
 
+// ---------- 5c. live matches and the player/match of the week
+for (const d of (await db.collection("live").get()).docs) {
+  const l = d.data(), at = +l.at || 0;
+  if (at > now - 30 * 6e4 && at <= now + 6e4)
+    await announce("live_" + d.id.slice(0, 40), "**Live now**: [" + clean(l.ta).slice(0, 8) + "] vs [" + clean(l.tb).slice(0, 8) + "]" + (l.map ? " on " + clean(l.map).slice(0, 20) : "") + "\n" + SITE + "#home");
+  else if (at < now - 6 * 36e5) await d.ref.delete().catch(() => {});
+}
+for (const d of (await db.collection("potw").get()).docs) {
+  const w = d.data();
+  if ((+w.at || 0) > now - 2 * 864e5) {
+    const lines = ["**Player and match of the week**"];
+    if (w.pid) lines.push("Player of the week: **" + (clean(w.pname) || "Player") + "**" + (w.pwhy ? " - " + clean(w.pwhy).slice(0, 120) : ""));
+    if (w.sid) lines.push("Match of the week: " + (w.swhy ? clean(w.swhy).slice(0, 120) : "see the site"));
+    lines.push(SITE + (w.pid ? "#player/" + encodeURIComponent(w.pid) : "#home"));
+    await announce("potw_" + d.id + "_" + Math.floor((+w.at || 0) / 6e4), lines.join("\n"), w.pid ? card("potwCard", w.pid) : null);
+  }
+}
+
 // ---------- 6. daily digest (after midnight Istanbul time), weekly recap (Sunday from 18:00), season winner (new month)
 const ist = new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/Istanbul" }));
 const y = new Date(ist.getTime() - 864e5), dkey = "digest_" + y.getFullYear() + "-" + String(y.getMonth() + 1).padStart(2, "0") + "-" + String(y.getDate()).padStart(2, "0");

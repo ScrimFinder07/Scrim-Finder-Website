@@ -646,6 +646,35 @@ service cloud.firestore {
     }
 
     // Lets the site see that these rules are live (reading this missing doc is only allowed by them).
+    // Player and match of the week: everyone reads, admins pick.
+    match /potw/{id} { allow read: if true; allow write: if isAdmin(); }
+
+    // Live matches (doc id = match id): one side of an accepted scrim marks it as being played now.
+    match /live/{id} {
+      allow read: if true;
+      allow create, update: if signedIn() && isPart(id)
+        && get(/databases/$(database)/documents/matches/$(id)).data.status == 'accepted'
+        && request.resource.data.keys().hasOnly(['ta', 'tb', 'map', 'at', 'by'])
+        && request.resource.data.by == me()
+        && request.resource.data.ta is string && request.resource.data.ta.size() <= 8
+        && request.resource.data.tb is string && request.resource.data.tb.size() <= 8
+        && request.resource.data.map is string && request.resource.data.map.size() <= 20
+        && request.resource.data.at is int;
+      allow delete: if signedIn() && (isAdmin() || (exists(/databases/$(database)/documents/matches/$(id)) && isPart(id)));
+    }
+
+    // Team board (doc id = team id): the team owner writes short messages for the roster.
+    match /teamboard/{id} {
+      allow read: if signedIn();
+      allow create, update: if signedIn()
+        && (isAdmin() || get(/databases/$(database)/documents/teams/$(id)).data.ownerId == me())
+        && request.resource.data.keys().hasOnly(['msgs', 'at', 'by'])
+        && request.resource.data.msgs is list && request.resource.data.msgs.size() <= 10
+        && request.resource.data.by == me()
+        && request.resource.data.at is int;
+      allow delete: if signedIn() && (isAdmin() || get(/databases/$(database)/documents/teams/$(id)).data.ownerId == me());
+    }
+
     match /rulesv/{id} { allow get: if true; }
   }
 }
