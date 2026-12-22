@@ -145,6 +145,16 @@ for (const d of (await db.collection("tournaments").get()).docs) {
   if (left > 0 && left <= 35 * 6e4) await announce("rem_tn_" + d.id, "\u23F0 Tournament starts in about " + Math.max(1, Math.round(left / 6e4)) + " minutes: **" + clean(t.name) + "**");
 }
 
+// ---------- 5b. teams that pressed "Ready to play now" in the Scrim Finder
+for (const d of (await db.collection("lfs").get()).docs) {
+  const l = d.data(), at = +l.now || 0;
+  if (at > now - 30 * 6e4 && at <= now + 6e4) {
+    const tag = clean(l.tag).slice(0, 5), team = clean(l.teamName).slice(0, 40);
+    await announce("ready_" + d.id.slice(0, 28) + "_" + Math.floor(at / 6e4),
+      "**Ready to scrim now**: " + (tag ? "[" + tag + "] " : "") + (team || "A team") + " is looking for an opponent right now.\nSend them a request: " + SITE + "#scrim-finder");
+  }
+}
+
 // ---------- 6. daily digest (after midnight Istanbul time), weekly recap (Sunday from 18:00), season winner (new month)
 const ist = new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/Istanbul" }));
 const y = new Date(ist.getTime() - 864e5), dkey = "digest_" + y.getFullYear() + "-" + String(y.getMonth() + 1).padStart(2, "0") + "-" + String(y.getDate()).padStart(2, "0");

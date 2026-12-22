@@ -742,6 +742,14 @@ span.cdone{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacin
 .vpool .chk{display:inline-flex;align-items:center;gap:6px;font-weight:600}
 @media(max-width:600px){.vres{grid-template-columns:1fr}.vgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.tugrid,.cgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.tubar{top:56px}}
 @media(max-width:400px){header.bar .logo .lt b{font-size:13.5px;white-space:normal;line-height:1.05;width:min-content}}
+.readybar{display:flex;align-items:center;gap:8px;margin:14px 0 0;padding:10px 14px;border-radius:12px;background:rgba(34,224,107,.1);border:1px solid rgba(34,224,107,.35);font-size:14px}
+.readybar .dot,.readyst .dot,.readychip .dot{display:inline-block;flex:none;width:8px;height:8px;border-radius:50%;background:#22e06b;box-shadow:0 0 8px rgba(34,224,107,.8);animation:rdp 1.6s ease-in-out infinite}
+@keyframes rdp{50%{opacity:.35}}
+.readyst{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 0}
+.card.readyc,.panel.readyp{border-color:rgba(34,224,107,.55);box-shadow:0 0 0 1px rgba(34,224,107,.25),0 6px 22px rgba(34,224,107,.12)}
+.readychip{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;margin-bottom:8px;padding:3px 10px;border-radius:999px;background:rgba(34,224,107,.14);color:#4ef08f;font-size:12px;font-weight:700}
+.btn.readybtn{background:#1fb85a;border-color:#1fb85a;color:#fff}
+@media(prefers-reduced-motion:reduce){.readybar .dot,.readyst .dot,.readychip .dot{animation:none}}
 </style>
 </head><body>
 <header class="bar"><div class="wrap">
@@ -784,7 +792,7 @@ span.cdone{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacin
 <button class="totop" id="toTop" type="button" aria-label="Back to top" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14l6-6 6 6"/></svg></button>
 <div id="toastBox"></div>
 <script>/* translations: only the chosen language is downloaded (i18n/en.js, tr.js or ru.js, built from i18n.js by tools/i18n-build.js) */
-(function(){var I18N_V="16ddf3f6";var l=null;try{l=localStorage.getItem("sf-lang")}catch(e){}
+(function(){var I18N_V="e8e3760f";var l=null;try{l=localStorage.getItem("sf-lang")}catch(e){}
 if(!l){var nl=((navigator.languages&&navigator.languages[0])||navigator.language||"en").toLowerCase();l=nl.indexOf("tr")===0?"tr":nl.indexOf("ru")===0?"ru":"en"}
 if(!/^(en|tr|ru)$/.test(l))l="en";document.write('<script src="i18n/'+l+'.js?v='+I18N_V+'"><\/script>')})();</script>
 <script src="fx.js" defer></script>
@@ -3022,15 +3030,23 @@ const claude={
     l.forEach(function(n){marking[n.id]=1});
     try{var db=await dbp();l.forEach(function(n){db.collection("notifs").doc(n.id).update({read:true}).catch(function(){})})}catch(e){}
   }
+  var READY_MS=90*6e4;
+  setInterval(function(){if(route()==="scrim-finder"&&(ui.lfs||[]).some(function(l){return +l.now}))livePaint()},60000);
+  function readyOn(l){return !!(l&&+l.now&&Date.now()-l.now<READY_MS)}
+  function readyLeft(l){return Math.max(1,Math.round((l.now+READY_MS-Date.now())/6e4))}
   function lfsHtml(){
     var mine=myListing();
     var allO=ui.lfs.filter(function(l){return l.uid!==ui.myId}),others=lfFilter(allO);
-    return (mine?'<div class="panel"><h3>Your listing</h3>'+teamLine(mine)+'<div class="meta">Times are Paris time</div><div class="acts"><button class="btn danger sm" data-act="rmlist" type="button">Remove listing</button></div></div>'
+    others=others.slice().sort(function(a,b){return (readyOn(b)?1:0)-(readyOn(a)?1:0)||(readyOn(b)?b.now-a.now:0)});
+    var nReady=allO.filter(readyOn).length,mr=readyOn(mine);
+    return (mine?'<div class="panel'+(mr?' readyp':'')+'"><h3>Your listing</h3>'+teamLine(mine)+'<div class="meta">Times are Paris time</div>'+
+      (mr?'<p class="readyst"><i class="dot" aria-hidden="true"></i><b>You are marked as ready to play now.</b> <span class="meta"><span>Ends in</span> '+readyLeft(mine)+' <span>min</span></span></p>':'<p class="note">Can you play right now? Press Ready to play now: your team goes to the top of the list for 90 minutes and the SF Bot announces it on Discord.</p>')+
+      '<div class="acts">'+(mr?'<button class="btn ghost sm" data-act="readyoff" type="button">Not ready anymore</button>':'<button class="btn sm readybtn" data-act="readyon" type="button">Ready to play now</button>')+'<button class="btn danger sm" data-act="rmlist" type="button">Remove listing</button></div></div>'
       :'<p class="note">You can see every team that is looking for a scrim. Press <b>Match</b> on one: you will be asked for your team details once, then the request is sent.</p>')+
-      suggestHtml(others)+'<h3 style="margin:18px 0 10px">Teams looking for a scrim ('+others.length+')</h3>'+
+      (nReady?'<p class="readybar" role="status"><i class="dot" aria-hidden="true"></i><b>'+nReady+'</b> <span>'+(nReady===1?'team is ready to play right now':'teams are ready to play right now')+'</span></p>':'')+suggestHtml(others)+'<h3 style="margin:18px 0 10px">Teams looking for a scrim ('+others.length+')</h3>'+
       (others.length?'<div class="grid">'+others.map(function(l){
         var busy=ui.matches.some(function(m){return (m.status==="pending"||m.status==="accepted")&&((m.fromUid===ui.myId&&m.toUid===l.uid)||(m.fromUid===l.uid&&m.toUid===ui.myId))});
-        var tm=teamByTag(l.tag);return '<article class="card">'+teamLine(l)+'<div class="meta">'+(tm?tierBadge(tm.tier)+' <a href="'+teamHref(tm)+'">Team page</a> · ':'')+'Paris time</div><button class="btn" data-act="match" data-id="'+esc(l.uid)+'" type="button"'+(busy?' disabled':'')+'>'+(busy?'Requested':'Match')+'</button></article>'}).join("")+'</div>':'<div class="empty">No other teams are searching right now.</div>');
+        var tm=teamByTag(l.tag),rd=readyOn(l);return '<article class="card'+(rd?' readyc':'')+'">'+(rd?'<span class="readychip"><i class="dot" aria-hidden="true"></i><span>Ready now</span></span>':'')+teamLine(l)+'<div class="meta">'+(tm?tierBadge(tm.tier)+' <a href="'+teamHref(tm)+'">Team page</a> · ':'')+'Paris time</div><button class="btn" data-act="match" data-id="'+esc(l.uid)+'" type="button"'+(busy?' disabled':'')+'>'+(busy?'Requested':'Match')+'</button></article>'}).join("")+'</div>':'<div class="empty">No other teams are searching right now.</div>');
   }
   function findForm(m){
     m=m||{};
@@ -3267,6 +3283,16 @@ const claude={
       }catch(e){toast("Import failed",true)}
     },
     find:function(){ui.findOpen=!ui.findOpen;var b=document.getElementById("findFormBox");if(b)b.innerHTML=ui.findOpen?findForm(myListing()):""},
+    readyon:async function(_,b){
+      var mine=myListing();if(!mine){toast(T("Save your listing first."),true);return}
+      if(b)b.disabled=true;
+      try{var db=await dbp(),t=Date.now();await db.collection("lfs").doc(ui.myId).update({now:t});mine.now=t;livePaint();toast(T("Your team is marked as ready. The SF Bot will announce it on Discord in a few minutes."))}
+      catch(e){if(b)b.disabled=false;toast(T("Could not save. Reload the page and try again."),true)}
+    },
+    readyoff:async function(){
+      var mine=myListing();if(!mine)return;
+      try{var db=await dbp();await db.collection("lfs").doc(ui.myId).update({now:0});mine.now=0;livePaint()}catch(e){toast(T("Could not save. Reload the page and try again."),true)}
+    },
     rmlist:async function(){try{var db=await dbp();await db.collection("lfs").doc(ui.myId).delete();toast("Listing removed")}catch(e){toast("Could not remove",true)}},
     match:async function(id,b){
       var mine=myListing(),l=ui.lfs.find(function(x){return x.uid===id});
@@ -5397,7 +5423,7 @@ const claude={
       e.preventDefault();
       var d=new FormData(f),times=d.getAll("t"),err=document.getElementById("findErr");
       if(!times.length){err.textContent="Pick at least one time.";return}
-      var rec={uid:ui.myId,nick:String(d.get("nick")).trim().slice(0,30),gameId:String(d.get("gameId")).trim().slice(0,30),tag:String(d.get("tag")).trim().toUpperCase().slice(0,5),teamName:String(d.get("teamName")).trim().slice(0,40),times:times,createdAt:Date.now()};
+      var rec={uid:ui.myId,nick:String(d.get("nick")).trim().slice(0,30),gameId:String(d.get("gameId")).trim().slice(0,30),tag:String(d.get("tag")).trim().toUpperCase().slice(0,5),teamName:String(d.get("teamName")).trim().slice(0,40),times:times,createdAt:Date.now()};var oldL=myListing();if(readyOn(oldL))rec.now=oldL.now;
       try{var db=await dbp();await db.collection("lfs").doc(ui.myId).set(rec);ui.findOpen=false;var fb=document.getElementById("findFormBox");if(fb)fb.innerHTML="";
         var pm=ui.pendingMatch;ui.pendingMatch=null;
         if(pm){ui.lfs=ui.lfs.filter(function(x){return x.uid!==ui.myId}).concat([rec]);acts.match(pm,{})}else toast("You are listed. Pick a team to match with.")}
