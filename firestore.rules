@@ -620,7 +620,6 @@ service cloud.firestore {
         && request.resource.data.img is string && request.resource.data.img.size() <= 950000;
     }
 
-    // Lets the site see that these rules are live (reading this missing doc is only allowed by them).
     // Player and match of the week: everyone reads, admins pick.
     match /potw/{id} { allow read: if true; allow write: if isAdmin(); }
 
@@ -650,6 +649,7 @@ service cloud.firestore {
       allow delete: if signedIn() && (isAdmin() || get(/databases/$(database)/documents/teams/$(id)).data.ownerId == me());
     }
 
+    // Lets the site see that these rules are live (reading this missing doc is only allowed by them).
     match /rulesv/{id} { allow get: if true; }
     // The site turns the coin shop on only when it can read this (the shop rules above are published).
     match /shopv4/{id} { allow get: if true; }

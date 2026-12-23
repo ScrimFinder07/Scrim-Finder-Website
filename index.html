@@ -858,10 +858,10 @@ const claude={
   var TEAM_TIERS=["T1","T2","T3","Tierless","Disband"];
   var WIN_POINTS=25,LOSS_POINTS=10; // winner gains WIN_POINTS, loser loses up to LOSS_POINTS (never below 0)
   var ROUTES=[["home","Home"],["recruit","Find Team / Players"],["events","Events"],["profiles","Profiles"],["teams","Teams"],["players","Players"],["team-tiers","Team Tiers"],["compare","Compare Teams"],["tournaments","Tournaments"],["player-tiers","Player Tiers"],["register","Register Team"],["add-player","Add Player"],["register-player","Register as Player"],["roster","Team Roster"],["scrim","Scrim Register"],["tournament-match","Tournament Match"],["scrim-results","Scrim Results"],["rankings","Rankings"],["maps","Maps"],["inventory","Inventory"],["collection","Collection"],["cases","Cases"],["market","Market"],["promo","Promo Codes"],["standoff2","Standoff 2"],["s2-guide","Standoff 2 Guide"],["managers","Managers Ranking"],["country-ranking","Countries Ranking"],["hall-of-fame","Hall of Fame"],["scrim-finder","Scrim Finder"],["my-scrims","My Scrims"],["support","Support"],["blacklist","Blacklist"],["bio","Bio"],["privacy","Privacy & Terms"],["admin","Admin"]];
-  /* The coin shop (inventory, collection, cases, market, promo codes) is switched off for now. Its data stays in the
-     database; set SHOP_OFF=false to bring it back. */
-  var SHOP_OFF=true,SHOP_R=["inventory","collection","cases","market","promo"];
-  if(SHOP_OFF)ROUTES=ROUTES.filter(function(r){return SHOP_R.indexOf(r[0])<0});
+  /* The coin shop (inventory, collection, cases, market, promo codes) stays hidden until the site can read
+     shopv4/probe, which only the current Firestore rules allow: the shop writes need those rules. */
+  var SHOP_OFF=true,SHOP_R=["inventory","collection","cases","market","promo"],ROUTES_ALL=ROUTES.slice();
+  ROUTES=ROUTES.filter(function(r){return SHOP_R.indexOf(r[0])<0});
   // Social links: fill in "url" later (https only). Empty url shows "Coming soon".
   var SOCIALS=[
     {name:"Discord",url:"https://discord.gg/C5hs5rzxHP"},
@@ -1508,7 +1508,7 @@ const claude={
   try{var lbT=0;new MutationObserver(function(){clearTimeout(lbT);lbT=setTimeout(function(){labelTables(document)},60)}).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
   function route(){var h=(location.hash||"").slice(1),h0=h.split("/")[0];if(h0==="profile"||h0==="team"||h0==="report"||h0==="compare"||h0==="veto"||h0==="player")return h0;return ROUTES.some(function(r){return r[0]===h})?h:"home"}
 
-  var GROUPS=[["Home",["home","teams","players","blacklist"]],["Standoff 2",SHOP_OFF?["standoff2","s2-guide","maps"]:["standoff2","inventory","collection","cases","market","promo","s2-guide","maps"]],["Tiers & Rankings",["team-tiers","compare","player-tiers","rankings","maps","managers","country-ranking","hall-of-fame"]],["Profile",["profiles","bio"]],["Community",["recruit","events","tournaments"]],["Register",["register","add-player","roster","register-player"]],["Scrim",["scrim","tournament-match","scrim-results","scrim-finder","my-scrims"]],["Support",["support"]],["Admin",["admin"]]];
+  var GROUPS=[["Home",["home","teams","players","blacklist"]],["Standoff 2",["standoff2","s2-guide","maps"]],["Tiers & Rankings",["team-tiers","compare","player-tiers","rankings","maps","managers","country-ranking","hall-of-fame"]],["Profile",["profiles","bio"]],["Community",["recruit","events","tournaments"]],["Register",["register","add-player","roster","register-player"]],["Scrim",["scrim","tournament-match","scrim-results","scrim-finder","my-scrims"]],["Support",["support"]],["Admin",["admin"]]];
   var navOpen={};
   var ICONS={collection:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><path d="M13 16.5h7M16.5 13v7"/>',promo:'<path d="M3 9a2 2 0 002-2h14a2 2 0 002 2v0a2 2 0 000 6v0a2 2 0 00-2 2H5a2 2 0 00-2-2v0a2 2 0 000-6z"/><path d="M13 7v10" stroke-dasharray="2 2"/>',inventory:'<path d="M8 8V6a4 4 0 018 0v2"/><rect x="4" y="8" width="16" height="13" rx="3"/><path d="M9 14h6"/>',cases:'<path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',market:'<path d="M4 9h16l-1.5-5h-13z"/><path d="M5 9v11h14V9"/><path d="M9 20v-6h6v6"/>',standoff2:'<circle cx="12" cy="12" r="7.5"/><path d="M12 2.5v5M12 16.5v5M2.5 12h5M16.5 12h5"/><circle cx="12" cy="12" r="1.2"/>','s2-guide':'<path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M8 4v13M11 8h5M11 11.5h5"/>',tournaments:'<path d="M4 5h5v5H4zM4 14h5v5H4zM15 9.5h5v5h-5zM9 7.5h3v9H9M12 12h3"/>',compare:'<path d="M4 8h13M13 4l4 4-4 4M20 16H7M11 12l-4 4 4 4"/>',home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',teams:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.5 0 4.5 2 4.5 5"/>',players:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/>',blacklist:'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',"team-tiers":'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',"player-tiers":'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',rankings:'<path d="M8 4h8v5a4 4 0 01-8 0z"/><path d="M8 6H4v1a4 4 0 004 4M16 6h4v1a4 4 0 01-4 4"/><path d="M12 13v4M8 21h8M10 17h4"/>',managers:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2M3 13h18"/>',"country-ranking":'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',"hall-of-fame":'<circle cx="12" cy="9" r="5"/><path d="M9 13.5L7.5 21 12 18.5 16.5 21 15 13.5"/>',profiles:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.5 18c1.2-2.4 3-3.5 5.5-3.5s4.3 1.1 5.5 3.5"/>',bio:'<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>',recruit:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',events:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',register:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 8v8M8 12h8"/>',"add-player":'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7M19 8v6M16 11h6"/>',roster:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h6"/>',"register-player":'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.5-2 5.5-2 6 0M14 10h4M14 14h4"/>',scrim:'<circle cx="12" cy="12" r="8"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/>',"scrim-results":'<path d="M9 6h12M9 12h12M9 18h12"/><path d="M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/>',"scrim-finder":'<circle cx="12" cy="12" r="3"/><path d="M12 3a9 9 0 019 9M12 7a5 5 0 015 5M12 21a9 9 0 01-9-9M12 17a5 5 0 01-5-5"/>',"my-scrims":'<path d="M4 5h16v11H9l-5 4z"/>',support:'<path d="M4 14v-2a8 8 0 0116 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>',admin:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',play:'<path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/>',chev:'<path d="M9 6l6 6-6 6"/>'};
   function ic(n){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(ICONS[n]||ICONS.home)+'</svg>'}
@@ -2529,7 +2529,7 @@ const claude={
     var code=String(e&&e.code||e&&e.message||"error").replace(/^firestore\//,"");
     var sn=await ref.get();if(!sn||!sn.exists)return code+" · no wallet";
     var o=sn.data()||{},n=Object.assign({},o,patch),d=today(),bad=[];
-    var ok=["coins","inv","eq","day","dayearn","streak","last","opened","rc","st","si","sd","se","tu"];
+    var ok=["coins","inv","eq","day","dayearn","streak","last","opened","rc","st","si","sd","se","tu","act","ni","sv","tm"];
     Object.keys(n).forEach(function(k){if(ok.indexOf(k)<0)bad.push("key:"+k)});
     Object.keys(n).forEach(function(k){if(n[k]===undefined)bad.push("undef:"+k)});
     if(!Number.isInteger(n.coins))bad.push("coins:"+typeof n.coins);
@@ -2552,8 +2552,8 @@ const claude={
     var bonus=25+5*(streak-1);
     ui.wlBusy=true;
     try{
-      if(w)await wlSave({coins:(+w.coins||0)+bonus,day:d,dayearn:bonus,streak:streak,last:d});
-      else await wlSave({coins:bonus,inv:[],eq:{},day:d,dayearn:bonus,streak:streak,last:d,opened:0},true);
+      if(w)await wlSave({act:"day",coins:(+w.coins||0)+bonus,day:d,dayearn:bonus,streak:streak,last:d});
+      else await wlSave({act:"day",coins:bonus,inv:[],eq:{},day:d,dayearn:bonus,streak:streak,last:d,opened:0},true);
       toast("Daily bonus +"+bonus+" coins");
     }catch(e){}
     ui.wlBusy=false;
@@ -2562,7 +2562,7 @@ const claude={
     var n=Math.floor(ui.pend||0);if(n<1||!ui.wl||ui.wlBusy||ui.wl.day!==today())return;
     n=Math.min(n,ACT_CAP-(+ui.wl.dayearn||0));if(n<1){ui.pend=0;return}
     ui.pend-=n;ui.wlBusy=true;
-    try{await wlSave({coins:ui.wl.coins+n,dayearn:ui.wl.dayearn+n});paintWallet()}catch(e){ui.pend+=n}
+    try{await wlSave({act:"earn",coins:ui.wl.coins+n,dayearn:ui.wl.dayearn+n});paintWallet()}catch(e){ui.pend+=n}
     ui.wlBusy=false;
   }
   ["pointerdown","keydown","scroll","touchstart"].forEach(function(ev){window.addEventListener(ev,function(){ui.lastAct=Date.now()},{passive:true})});
@@ -2628,7 +2628,7 @@ const claude={
     ui.rollBusy=true;ui.lastDrop="";
     var rb0=document.getElementById("roulBox");if(rb0){rb0.innerHTML='<div class="copen">'+caseArt(cs)+'</div>';rb0.scrollIntoView({block:"center",behavior:"smooth"})}
     var still0=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches,t0=Date.now();
-    try{await wlSave({coins:ownerMe()?ui.wl.coins:ui.wl.coins-cs.price,inv:(ui.wl.inv||[]).concat([it.id]),opened:(+ui.wl.opened||0)+1,st:it.st?Object.assign({},ui.wl.st||{},(function(){var o={};o[it.id]=killsOf(ui.myId);return o})()):(ui.wl.st||{})})}
+    try{await wlSave({act:"buy",ni:it.id,coins:ownerMe()?ui.wl.coins:ui.wl.coins-cs.price,inv:(ui.wl.inv||[]).concat([it.id]),opened:(+ui.wl.opened||0)+1,st:it.st?Object.assign({},ui.wl.st||{},(function(){var o={};o[it.id]=killsOf(ui.myId);return o})()):(ui.wl.st||{})})}
     catch(e){ui.rollBusy=false;if(rb0)rb0.innerHTML="";toast(T("Could not complete that. Try again.")+(ui.wlDiag?" ["+ui.wlDiag+"]":""),true);return}
     if(!still0&&Date.now()-t0<900)await new Promise(function(r){setTimeout(r,900-(Date.now()-t0))});
     var c=document.getElementById("coinN");if(c)c.textContent=ownerMe()?"\u221E":String(ui.wl.coins);
@@ -2647,29 +2647,28 @@ const claude={
     var it=gi(id);if(!it||!ui.wl)return;
     var eq=Object.assign({},ui.wl.eq||{}),s=it.t;
     if(on){if(!(ui.wl.inv||[]).includes(id))return;eq[s]=id}else if(eq[s]===id)delete eq[s];else return;
-    try{await wlSave({eq:eq});paintWallet()}catch(e){toast(T("Could not complete that. Try again."),true)}
+    try{await wlSave({act:"eq",eq:eq});paintWallet()}catch(e){toast(T("Could not complete that. Try again."),true)}
   }
   async function sellItem(id){
     var it=gi(id);if(!it||!ui.wl||ui.wlBusy||ui.rollBusy)return;
     var inv=(ui.wl.inv||[]).slice(),i=inv.indexOf(id);if(i<0)return;
-    var gain=sellPrice(it),v2=await rulesV2(),d0=today(),sold=(+ui.wl.sd===d0)?(+ui.wl.se||0):0;
-    if(v2&&!ownerMe()&&sold+gain>SELL_CAP){toast(T("Daily selling limit reached (3000 coins). Try again tomorrow."),true);return}
+    var gain=sellPrice(it),d0=today(),sold=(+ui.wl.sd===d0)?(+ui.wl.se||0):0;
+    if(!ownerMe()&&sold+gain>SELL_CAP){toast(T("Daily selling limit reached (3000 coins). Try again tomorrow."),true);return}
     if(!window.confirm(T("Sell")+" "+it.n+" "+T("for")+" "+gain+" "+T("coins")+"?"))return;
     inv.splice(i,1);
     var eq=Object.assign({},ui.wl.eq||{}),st=Object.assign({},ui.wl.st||{});
     if(inv.indexOf(id)<0){if(eq[it.t]===id)delete eq[it.t];delete st[id]}
-    var patch={coins:ownerMe()?ui.wl.coins:Math.min(1000000,(+ui.wl.coins||0)+gain),inv:inv,eq:eq,st:st};
-    if(v2&&!ownerMe()){patch.si=i;patch.sd=d0;patch.se=sold+gain}
+    var patch={act:"sell",sv:id,coins:ownerMe()?ui.wl.coins:(+ui.wl.coins||0)+gain,inv:inv,eq:eq,st:st,sd:d0,se:ownerMe()?Math.min(3000,sold):sold+gain};
     try{await wlSave(patch);toast(T("Sold")+": "+it.n+" +"+gain);paintWallet()}
-    catch(e){if(!v2)rv2P=null;toast(T("Could not complete that. Try again."),true)}
+    catch(e){toast(T("Could not complete that. Try again.")+(ui.wlDiag?" ["+ui.wlDiag+"]":""),true)}
   }
   async function buyItem(id){
     var it=gi(id);if(!it||!ui.wl||ui.wlBusy||ui.rollBusy)return;
     if((ui.wl.inv||[]).includes(id))return;
     var price=PR[it.r];
     if(!ownerMe()&&(+ui.wl.coins||0)<price){toast(T("Not enough coins"),true);return}
-    try{await wlSave({coins:ownerMe()?ui.wl.coins:ui.wl.coins-price,inv:(ui.wl.inv||[]).concat([id])});toast(T("Purchased")+": "+it.n);paintWallet()}
-    catch(e){toast(T("Could not complete that. Try again."),true)}
+    try{await wlSave({act:"buy",ni:id,coins:ownerMe()?ui.wl.coins:ui.wl.coins-price,inv:(ui.wl.inv||[]).concat([id])});toast(T("Purchased")+": "+it.n);paintWallet()}
+    catch(e){toast(T("Could not complete that. Try again.")+(ui.wlDiag?" ["+ui.wlDiag+"]":""),true)}
   }
   async function showLoadout(uid){
     if(SHOP_OFF)return;
@@ -2700,7 +2699,7 @@ const claude={
       var nc=(+ui.wl.coins||0)+(+p.coins||0),b=db.batch();
       b.set("redeems",code+"_"+ui.myId,{uid:ui.myId,code:code,at:Date.now()});
       b.update("promos",code,{used:(+p.used||0)+1});
-      b.update("wallet",ui.myId,{coins:nc,rc:code});
+      b.update("wallet",ui.myId,{act:"rc",coins:nc,rc:code});
       await b.commit();
       ui.wl=Object.assign({},ui.wl,{coins:nc,rc:code});paintWallet();
       return {ok:+p.coins||0};
@@ -3027,11 +3026,24 @@ const claude={
     if(r==="veto")vetoWatch(vetoId());else if(vetoSub||vetoSubId)vetoStop();
     questRoute(r);paginate(r);if(r==="profile")showLoadout(profileId());if(r==="promo"){startProfiles();promoLoad()}
     startPub();if(r==="profiles"||r==="profile"||r==="report"||(r==="team"&&ui.myId)||(r==="admin"&&ui.unlocked))startProfiles();
-    startLive();startV6();
+    startLive();startV6();startShop();
     if(r==="team"){var tv=teamById(decodeURIComponent((location.hash||"").slice(1).split("/")[1]||""));tbWatch(tv);setTimeout(joinAuto,600)}else tbWatch(null);
     if(!ui.myId)return;
     if(r==="my-scrims"){markRead()}
     if((r==="my-scrims"||r==="support"||(r==="admin"&&ui.unlocked))&&ui.chatRef&&document.getElementById("chatBox"))openChat(ui.chatRef);
+  }
+  var shopP=null;
+  function startShop(){
+    if(shopP||!SHOP_OFF)return;
+    shopP=(async function(){try{var db=await dbp();await db.collection("shopv4").doc("probe").get();return true}catch(e){return false}})();
+    shopP.then(function(ok){if(ok)shopOn();else shopP=null});
+  }
+  function shopOn(){
+    if(!SHOP_OFF)return;SHOP_OFF=false;ROUTES=ROUTES_ALL.slice();
+    GROUPS.forEach(function(g){if(g[0]==="Standoff 2")g[1]=["standoff2","inventory","collection","cases","market","promo","s2-guide","maps"]});
+    var h=(location.hash||"").slice(1).split("/")[0];
+    if(SHOP_R.indexOf(h)>=0||route()==="home")rerender();else renderNav();
+    if(ui.myId)wlLoad();
   }
   function livePaint(){
     renderNav();var r=route();
@@ -5288,7 +5300,7 @@ const claude={
     its.forEach(function(x){if(ni.indexOf(x.id)<0)delete stm[x.id]});
     if(out.st)stm[out.id]=killsOf(ui.myId);
     ui.wlBusy=true;paintTu();
-    try{await wlSave({inv:ni,eq:eq,st:stm,tu:sel})}
+    try{await wlSave({act:"tu",inv:ni,eq:eq,st:stm,tm:{a:inv[sel[0]],b:inv[sel[1]],c:inv[sel[2]],d:inv[sel[3]],e:inv[sel[4]],r:r},ni:out.id})}
     catch(e){ui.wlBusy=false;paintTu();toast(T("Could not complete that. Try again."),true);return}
     ui.wlBusy=false;ui.tuSel=[];ui.tuLast=out.id;
     paintWallet();var b=document.getElementById("tuBox");if(b)b.scrollIntoView({block:"start",behavior:"smooth"});

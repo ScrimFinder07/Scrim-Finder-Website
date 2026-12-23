@@ -210,7 +210,6 @@ if (want('probe')) await probe();
 if (want('wallet')) await wallet('WALLET (firestore.rules in the repo)', REPO);
 if (want('veto')) {
   await veto('MAP VETO (firestore.rules in the repo)', REPO);
-  if (REPO.includes(NEW_VETO)) await veto('MAP VETO (the old rule with list slicing and indexing)', REPO.replace(NEW_VETO, OLD_VETO));
 }
 if (want('v6')) await v6(REPO);
 console.log('\n===== SF RULES TEST =====\n' + lines.join('\n') + '\n===== ' + (wrong ? wrong + ' UNEXPECTED RESULT(S)' : 'ALL AS EXPECTED') + ' =====\n');
