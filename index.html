@@ -802,7 +802,7 @@ span.cdone{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacin
 <button class="totop" id="toTop" type="button" aria-label="Back to top" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14l6-6 6 6"/></svg></button>
 <div id="toastBox"></div>
 <script>/* translations: only the chosen language is downloaded (i18n/en.js, tr.js or ru.js, built from i18n.js by tools/i18n-build.js) */
-(function(){var I18N_V="2c89b600";var l=null;try{l=localStorage.getItem("sf-lang")}catch(e){}
+(function(){var I18N_V="80ae99de";var l=null;try{l=localStorage.getItem("sf-lang")}catch(e){}
 if(!l){var nl=((navigator.languages&&navigator.languages[0])||navigator.language||"en").toLowerCase();l=nl.indexOf("tr")===0?"tr":nl.indexOf("ru")===0?"ru":"en"}
 if(!/^(en|tr|ru)$/.test(l))l="en";document.write('<script src="i18n/'+l+'.js?v='+I18N_V+'"><\/script>')})();</script>
 <script src="fx.js" defer></script>
@@ -2367,7 +2367,7 @@ const claude={
         liveUnsubs.push(db.collection("drops").onSnapshot(function(s){dropPump(readSnap(s))},noop));
         liveUnsubs.push(db.collection("tickets").onSnapshot(function(s){ui.tickets=readSnap(s);livePaint()},noop));
         liveUnsubs.push(db.collection("reports").onSnapshot(function(s){ui.reports=readSnap(s);var a=document.getElementById("adminRep");if(a){a.innerHTML=reportsHtml();var h=a.parentNode.querySelector("h3");if(h)h.textContent="Reports ("+ui.reports.filter(function(r){return r.status!=="done"}).length+" open)"}},noop));
-        liveUnsubs.push(db.collection("config").onSnapshot(function(s){var cfg=readSnap(s),d=cfg.find(function(x){return x.id==="discord"}),vz=cfg.find(function(x){return x.id==="vision"});if(d)ui.discord={url:String(d.url||""),on:!!d.on,lastSeason:String(d.lastSeason||"")};if(vz){ui.vision={key:String(vz.key||""),model:String(vz.model||""),on:!!vz.on};var av=document.getElementById("adminAi");if(av&&!av.contains(document.activeElement))av.innerHTML=visionHtml();aiQueueScan()}var a=document.getElementById("adminDc");if(a&&!a.contains(document.activeElement))a.innerHTML=discordHtml();setTimeout(function(){seasonAnnounce();adminDigest();adminWeekly();adminReminders()},3000)},noop));
+        liveUnsubs.push(db.collection("config").onSnapshot(function(s){var cfg=readSnap(s),d=cfg.find(function(x){return x.id==="discord"}),vz=cfg.find(function(x){return x.id==="vision"});if(d)ui.discord={url:String(d.url||""),on:!!d.on,lastSeason:String(d.lastSeason||""),role:String(d.role||"")};if(vz){ui.vision={key:String(vz.key||""),model:String(vz.model||""),on:!!vz.on};var av=document.getElementById("adminAi");if(av&&!av.contains(document.activeElement))av.innerHTML=visionHtml();aiQueueScan()}var a=document.getElementById("adminDc");if(a&&!a.contains(document.activeElement))a.innerHTML=discordHtml();setTimeout(function(){seasonAnnounce();adminDigest();adminWeekly();adminReminders()},3000)},noop));
         liveUnsubs.push(db.collection("mailprefs").onSnapshot(function(s){ui.mailprefs=readSnap(s);if(ui.mailq)mailProcess(db,ui.mailq)},noop));
         liveUnsubs.push(db.collection("mailq").onSnapshot(function(s){ui.ml=1;ui.mailq=readSnap(s);mailProcess(db,ui.mailq)},noop));
         liveUnsubs.push(db.collection("adminlog").onSnapshot(function(s){ui.adminlog=readSnap(s);var a=document.getElementById("adminLog");if(a)a.innerHTML=adminLogHtml()},noop));
@@ -3657,7 +3657,7 @@ const claude={
   }
 
   /* ---------- Discord notifications (sent from an admin browser) ---------- */
-  ui.discord={url:"",on:false,lastSeason:""};ui.seen={};
+  ui.discord={url:"",on:false,lastSeason:"",role:""};ui.seen={};
   function cleanHook(u){
     u=String(u||"").trim();if(!u)return "";
     try{var x=new URL(u);if(x.protocol!=="https:")return "";
@@ -3921,7 +3921,9 @@ const claude={
     var d=ui.discord;
     return '<p class="note">New registrations, approved scrims, verified teams and players, new events and each season\'s champion are posted to your Discord channel. Messages are sent from an admin\'s browser, so at least one admin must be signed in with the site open (any page). Create the link in Discord: channel settings &rarr; Integrations &rarr; Webhooks.</p>'+
       '<div class="f"><label>Webhook link<input id="dcUrl" type="url" autocomplete="off" placeholder="https://discord.com/api/webhooks/..." value="'+esc(d.url)+'"></label>'+
-      '<label><input id="dcOn" type="checkbox"'+(d.on?' checked':'')+'> Send notifications</label></div>'+
+      '<label><input id="dcOn" type="checkbox"'+(d.on?' checked':'')+'> Send notifications</label>'+
+      '<label>Role to mention (role ID)<input id="dcRole" inputmode="numeric" autocomplete="off" maxlength="40" placeholder="123456789012345678" value="'+esc(d.role||"")+'"></label></div>'+
+      '<p class="note">Every message from the SF Bot starts with this role (for example @community). To find the ID, send \\@community (with the backslash) in any Discord channel. Discord shows the role as &lt;@&amp;123…&gt;: copy only the number. Leave it empty for no mention.</p>'+
       '<p class="err" id="dcStatus" role="status">'+(ui.discordErr?'Last Discord error: '+esc(ui.discordErr):'')+'</p><div class="acts"><button class="btn sm" type="button" data-act="dcsave">Save</button> <button class="btn ghost sm" type="button" data-act="dctest">Send test</button> <button class="btn ghost sm" type="button" data-act="dcrejtest">Send card test</button></div>';
   }
   function watchNew(kind,list,fmt){
@@ -3939,7 +3941,7 @@ const claude={
     var medals=["&#129351;","&#129352;","&#129353;"].map(function(x){return String.fromCodePoint(+x.replace(/\D/g,""))});
     var lines=st.slice(0,3).map(function(r,i){var t=teamById(r.id);return medals[i]+" **"+t.name+"** ["+t.tag+"] — "+r.pts+" pts ("+r.w+"W "+r.l+"L)"});
     var ok=await discord("🏆 **Season finished: "+seasonLabel(pk)+"**\n"+lines.join("\n"));
-    if(ok){try{var db=await dbp();ui.discord.lastSeason=pk;await db.collection("config").doc("discord").set({url:ui.discord.url,on:!!ui.discord.on,lastSeason:pk})}catch(e){}}
+    if(ok){try{var db=await dbp();ui.discord.lastSeason=pk;await db.collection("config").doc("discord").set({url:ui.discord.url,on:!!ui.discord.on,lastSeason:pk,role:ui.discord.role||""})}catch(e){}}
     annBusy=false;
   }
 
@@ -5010,7 +5012,9 @@ const claude={
       var u=(document.getElementById("dcUrl")||{}).value||"",on=!!(document.getElementById("dcOn")||{}).checked;u=u.trim();
       if(u&&!discordOk(u)){toast("That is not a Discord webhook link",true);return}
       u=cleanHook(u);
-      try{var db=await dbp();await db.collection("config").doc("discord").set({url:u,on:on&&!!u,lastSeason:ui.discord.lastSeason||""});ui.discord.url=u;ui.discord.on=on&&!!u;toast("Discord settings saved");logAct("Discord settings updated")}catch(e){toast("Could not save. Try again.",true)}
+      var rr=((document.getElementById("dcRole")||{}).value||"").trim(),rid=(rr.match(/\d{17,20}/)||[""])[0];
+      if(rr&&!rid){toast("That is not a Discord role ID",true);return}
+      try{var db=await dbp();await db.collection("config").doc("discord").set({url:u,on:on&&!!u,lastSeason:ui.discord.lastSeason||"",role:rid});ui.discord.url=u;ui.discord.on=on&&!!u;ui.discord.role=rid;toast("Discord settings saved");logAct("Discord settings updated")}catch(e){toast("Could not save. Try again.",true)}
     },
     dcrejtest:async function(){
       var el=document.getElementById("dcStatus"),say=function(t){if(el){el.style.color="";el.textContent=t}};

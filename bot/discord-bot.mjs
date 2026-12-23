@@ -20,6 +20,8 @@ const db = admin.firestore();
 const clean = s => String(s || "").replace(/[*_`~|>@]/g, "").replace(/\s+/g, " ").trim();
 const cfg = (await db.doc("config/discord").get()).data() || {};
 const hook = String(cfg.url || "").trim().split("?")[0];
+// Role mentioned at the start of every message (admin panel: Discord notifications, "Role to mention").
+const role = (String(cfg.role || "").match(/\d{17,20}/) || [""])[0];
 if (!cfg.on || !/^https:\/\/(canary\.|ptb\.)?(discord|discordapp)\.com\/api\/webhooks\/\d+\/[\w-]+$/.test(hook)) {
   console.log("Discord notifications are off or the webhook is missing.");
   await db.doc("config/bot").set({ at: now, note: "off" });
@@ -32,7 +34,11 @@ function dataToBlob(d) {
   return m ? new Blob([Buffer.from(m[2], "base64")], { type: m[1] }) : null;
 }
 async function post(text, img) {
-  const pj = { username: "ScrimFinder", content: String(text).slice(0, 1800), allowed_mentions: { parse: [] } };
+  const pj = {
+    username: "ScrimFinder",
+    content: (role ? "<@&" + role + "> " : "") + String(text).slice(0, 1800),
+    allowed_mentions: role ? { parse: [], roles: [role] } : { parse: [] }
+  };
   for (let tries = 0; tries < 3; tries++) {
     let req;
     const blob = dataToBlob(img);
