@@ -73,7 +73,7 @@ async function probe() {
   await E.cleanup();
 }
 
-// ---------- 2. wallet: the writes the site makes
+// ---------- 2. wallet: the writes the site makes (act = what the write does), and cheating attempts
 async function wallet(name, rules) {
   lines.push(name);
   let E;
@@ -82,48 +82,87 @@ async function wallet(name, rules) {
   const db = E.authenticatedContext('u1', U1).firestore();
   const W = doc(db, 'wallet/u1');
   const cur = () => saved(E, 'wallet/u1');
-  const openCase = async (price, id, st) => {
+  const R = { gr: 0, sd: 0, fr: 1, tx: 1, cr: 2, nd: 2, vl: 3, em: 3, au: 3, rg: 4, ph: 4 };
+  const rar = (id) => R[id.split(/[.~]/)[1]];
+  const isST = (id) => /~s$/.test(id);
+  const sellPrice = (id) => (isST(id) ? [48, 120, 300, 720, 1500] : [32, 80, 200, 480, 1000])[rar(id)];
+  const openCase = async (price, id) => {
     const w = await cur();
-    const stm = st ? Object.assign({}, w.st || {}, { [id]: 0 }) : (w.st || {});
-    return updateDoc(W, { coins: w.coins - price, inv: (w.inv || []).concat([id]), opened: (w.opened || 0) + 1, st: stm });
+    const st = isST(id) ? Object.assign({}, w.st || {}, { [id]: 0 }) : (w.st || {});
+    return updateDoc(W, { act: 'buy', coins: w.coins - price, inv: (w.inv || []).concat([id]), opened: (w.opened || 0) + 1, st, ni: id });
   };
-  await t('create the wallet with the daily bonus', true, () => setDoc(W, { coins: 25, inv: [], eq: {}, day: D, dayearn: 25, streak: 1, last: D, opened: 0 }));
-  await t('earn 5 coins for being active', true, () => updateDoc(W, { coins: 30, dayearn: 30 }));
+  const sell = async (id, extra) => {
+    const w = await cur(); const inv = w.inv.slice(); const i = inv.indexOf(id); if (i < 0) throw new Error('not in the wallet: ' + id);
+    inv.splice(i, 1); const eq = Object.assign({}, w.eq), st = Object.assign({}, w.st || {});
+    if (!inv.includes(id)) { Object.keys(eq).forEach((k) => { if (eq[k] === id) delete eq[k]; }); delete st[id]; }
+    const gain = sellPrice(id), sold = w.sd === D ? (w.se || 0) : 0;
+    return updateDoc(W, Object.assign({ act: 'sell', coins: w.coins + gain, inv, eq, st, sd: D, se: sold + gain, sv: id }, extra || {}));
+  };
+  const tradeUp = async (five, out, extra) => {
+    const w = await cur(); const taken = []; const left = w.inv.slice();
+    for (const x of five) { const i = left.indexOf(x); if (i < 0) throw new Error('not in the wallet: ' + x); left.splice(i, 1); taken.push(x); }
+    const inv = left.concat([out]); const eq = Object.assign({}, w.eq); Object.keys(eq).forEach((k) => { if (!inv.includes(eq[k])) delete eq[k]; });
+    const st = Object.assign({}, w.st || {}); if (isST(out)) st[out] = 0;
+    return updateDoc(W, Object.assign({ act: 'tu', inv, eq, st, tm: { a: taken[0], b: taken[1], c: taken[2], d: taken[3], e: taken[4] }, ni: out }, extra || {}));
+  };
+  await t('create the wallet with the daily bonus', true, () => setDoc(W, { act: 'day', coins: 25, inv: [], eq: {}, day: D, dayearn: 25, streak: 1, last: D, opened: 0 }));
+  await t('earn 5 coins for being active', true, () => updateDoc(W, { act: 'earn', coins: 30, dayearn: 30 }));
+  await t('CHEAT: earn more than the daily cap', false, () => updateDoc(W, { act: 'earn', coins: 230, dayearn: 230 }));
+  await t('CHEAT: earn coins without counting them', false, () => updateDoc(W, { act: 'earn', coins: 500, dayearn: 31 }));
   await t('redeem a promo code (+10000)', true, async () => {
     const b = writeBatch(db);
     b.set(doc(db, 'redeems/GIFT10K_u1'), { uid: 'u1', code: 'GIFT10K', at: Date.now() });
     b.update(doc(db, 'promos/GIFT10K'), { used: 1 });
-    b.update(W, { coins: 10030, rc: 'GIFT10K' });
+    b.update(W, { act: 'rc', coins: 10030, rc: 'GIFT10K' });
+    await b.commit();
+  });
+  await t('CHEAT: redeem the same code again', false, async () => {
+    const b = writeBatch(db);
+    b.update(doc(db, 'promos/GIFT10K'), { used: 2 });
+    b.update(W, { act: 'rc', coins: 20030, rc: 'GIFT10K' });
     await b.commit();
   });
   if (((await cur()) || {}).coins < 5000) await seed(E, 'wallet/u1', Object.assign(await cur(), { coins: 10030 }));
-  await t('open Recon case (100): AKR Granite', true, () => openCase(100, 'akr.gr'));
-  await t('open Blade case (500): StatTrak Karambit', true, () => openCase(500, 'kara.vl~s', true));
+  await t('open Recon case (100) with an empty inventory: AKR', true, () => openCase(100, 'akr.gr'));
+  await t('open Blade case (500): StatTrak Karambit', true, () => openCase(500, 'kara.vl~s'));
   await t('open Glove case (250): Sport gloves', true, () => openCase(250, 'sport.cr'));
-  for (const id of ['usp.gr', 'g22.sd', 'mac.gr', 'ump.sd', 'fal.gr']) await t('open Recon case (100): ' + id, true, () => openCase(100, id));
-  await t('open a case for 50 coins', false, () => openCase(50, 'awm.ph'));
-  await t('add a skin without paying', false, () => openCase(0, 'awm.ph'));
-  await t('buy M4 from the market (200)', true, async () => { const w = await cur(); return updateDoc(W, { coins: w.coins - 200, inv: w.inv.concat(['m4.fr']) }); });
-  await t('equip weapon and knife', true, async () => { const w = await cur(); const eq = {}; if (w.inv.includes('akr.gr')) eq.w = 'akr.gr'; if (w.inv.includes('kara.vl~s')) eq.k = 'kara.vl~s'; return updateDoc(W, { eq }); });
-  await t('sell AKR Granite (+32)', true, async () => {
-    const w = await cur(); const inv = w.inv.slice(); const i = inv.indexOf('akr.gr'); if (i < 0) throw new Error('no akr.gr in the wallet');
-    inv.splice(i, 1); const eq = Object.assign({}, w.eq); if (eq.w === 'akr.gr') delete eq.w;
-    const sold = w.sd === D ? (w.se || 0) : 0;
-    return updateDoc(W, { coins: w.coins + 32, inv, eq, st: w.st || {}, si: i, sd: D, se: sold + 32 });
-  });
-  await t('trade up five Common skins', true, async () => {
-    const w = await cur(); const want = ['usp.gr', 'g22.sd', 'mac.gr', 'ump.sd', 'fal.gr'];
-    const sel = want.map((x) => w.inv.indexOf(x)).sort((a, b) => a - b); if (sel.some((x) => x < 0)) throw new Error('missing commons');
-    const ni = w.inv.filter((_, i) => !sel.includes(i)).concat(['m4.tx']);
-    const eq = Object.assign({}, w.eq); Object.keys(eq).forEach((k) => { if (!ni.includes(eq[k])) delete eq[k]; });
-    return updateDoc(W, { inv: ni, eq, st: w.st || {}, tu: sel });
-  });
-  await t('next day: daily bonus', true, async () => {
+  for (const id of ['usp.gr', 'g22.sd', 'mac.gr', 'ump.sd', 'fal.gr', 'usp.gr']) await t('open Recon case (100): ' + id, true, () => openCase(100, id));
+  await t('open Recon case (100): the same skin again', true, () => openCase(100, 'akr.gr'));
+  await t('CHEAT: open a case for 50 coins', false, () => openCase(50, 'awm.ph'));
+  await t('CHEAT: add a skin without paying', false, () => openCase(0, 'awm.ph'));
+  await t('CHEAT: add two skins for one case', false, async () => { const w = await cur(); return updateDoc(W, { act: 'buy', coins: w.coins - 100, inv: w.inv.concat(['awm.ph', 'awm.ph']), opened: w.opened + 1, ni: 'awm.ph' }); });
+  await t('CHEAT: swap an old skin for a better one', false, async () => { const w = await cur(); const inv = w.inv.slice(); inv[0] = 'awm.ph'; return updateDoc(W, { act: 'buy', coins: w.coins - 100, inv: inv.concat(['usp.gr']), opened: w.opened + 1, ni: 'usp.gr' }); });
+  await t('CHEAT: a made-up skin id', false, () => openCase(100, 'awm.zz'));
+  await t('buy M4 from the market (200)', true, async () => { const w = await cur(); return updateDoc(W, { act: 'buy', coins: w.coins - 200, inv: w.inv.concat(['m4.fr']), ni: 'm4.fr' }); });
+  await t('CHEAT: buy a Legendary at the Common price', false, async () => { const w = await cur(); return updateDoc(W, { act: 'buy', coins: w.coins - 80, inv: w.inv.concat(['awm.ph']), ni: 'awm.ph' }); });
+  await t('equip weapon and knife', true, () => updateDoc(W, { act: 'eq', eq: { w: 'akr.gr', k: 'kara.vl~s' } }));
+  await t('CHEAT: equip a skin you do not own', false, () => updateDoc(W, { act: 'eq', eq: { w: 'awm.ph' } }));
+  await t('sell one of two AKR (+32), still equipped', true, () => sell('akr.gr'));
+  await t('sell the first skin in the list', true, async () => { const w = await cur(); return sell(w.inv[0]); });
+  await t('CHEAT: sell for a higher price', false, async () => { const w = await cur(); const id = 'sport.cr'; const inv = w.inv.filter((x, i) => i !== w.inv.indexOf(id)); return updateDoc(W, { act: 'sell', coins: w.coins + 900, inv, eq: w.eq, st: w.st || {}, sd: D, se: (w.se || 0) + 900, sv: id }); });
+  await t('CHEAT: sell a skin you do not own', false, async () => { const w = await cur(); return updateDoc(W, { act: 'sell', coins: w.coins + 1000, inv: w.inv, eq: w.eq, sd: D, se: (w.se || 0) + 1000, sv: 'awm.ph' }); });
+  await t('CHEAT: sell one skin but remove a different one', false, async () => { const w = await cur(); const inv = w.inv.slice(); inv.splice(inv.indexOf('usp.gr'), 1); return updateDoc(W, { act: 'sell', coins: w.coins + 200, inv, eq: w.eq, st: w.st || {}, sd: D, se: (w.se || 0) + 200, sv: 'sport.cr' }); });
+  await t('CHEAT: trade up 4 Commons and 1 Uncommon', false, () => tradeUp(['usp.gr', 'g22.sd', 'mac.gr', 'ump.sd', 'm4.fr'], 'awm.nd'));
+  await t('CHEAT: trade up Commons into a Legendary', false, () => tradeUp(['usp.gr', 'g22.sd', 'mac.gr', 'ump.sd', 'fal.gr'], 'awm.ph'));
+  await t('CHEAT: trade up but keep the five skins', false, async () => { const w = await cur(); return updateDoc(W, { act: 'tu', inv: w.inv.concat(['m4.tx']), eq: w.eq, st: w.st || {}, tm: { a: 'usp.gr', b: 'g22.sd', c: 'mac.gr', d: 'ump.sd', e: 'fal.gr' }, ni: 'm4.tx' }); });
+  await t('trade up five Common skins (two of them the same) into an Uncommon', true, () => tradeUp(['usp.gr', 'usp.gr', 'g22.sd', 'mac.gr', 'ump.sd'], 'm4.tx'));
+  await t('next day: daily bonus (streak 2, +30)', true, async () => {
     const w = await cur(); await seed(E, 'wallet/u1', Object.assign({}, w, { day: D - 1, last: D - 1 }));
-    return updateDoc(W, { coins: w.coins + 30, day: D, dayearn: 30, streak: Math.min(7, (w.streak || 0) + 1), last: D });
+    return updateDoc(W, { act: 'day', coins: w.coins + 30, day: D, dayearn: 30, streak: Math.min(7, (w.streak || 0) + 1), last: D });
   });
+  await t('CHEAT: take the daily bonus twice', false, async () => { const w = await cur(); return updateDoc(W, { act: 'day', coins: w.coins + 35, day: D, dayearn: 35, streak: w.streak + 1, last: D }); });
+  await t('CHEAT: a bigger daily bonus', false, async () => {
+    const w = await cur(); await seed(E, 'wallet/u1', Object.assign({}, w, { day: D - 1, last: D - 1 }));
+    return updateDoc(W, { act: 'day', coins: w.coins + 500, day: D, dayearn: 150, streak: 7, last: D });
+  });
+  await seed(E, 'wallet/u1', Object.assign({}, await cur(), { day: D }));
   await t('open a case after the daily bonus', true, () => openCase(100, 'p350.fr'));
+  await t('CHEAT: a write without "act"', false, async () => { const w = await cur(); return updateDoc(W, { coins: w.coins + 1000 }); });
   lines.push('  saved wallet: ' + JSON.stringify(await cur()));
+  const own = E.authenticatedContext('own', { email: 'ahmetyasingucer5@gmail.com', email_verified: true }).firestore();
+  await seed(E, 'wallet/own', { coins: 0, inv: [], eq: {}, day: D, dayearn: 0, streak: 1, last: D, opened: 0 });
+  await t('the site owner opens a case for free', true, () => updateDoc(doc(own, 'wallet/own'), { act: 'buy', coins: 0, inv: ['awm.ph'], opened: 1, st: {}, ni: 'awm.ph' }));
+  await t('the shop switch (shopv4) can be read', true, () => getDoc(doc(db, 'shopv4/probe')));
   await E.cleanup();
 }
 
@@ -167,9 +206,6 @@ const variants = (globalThis.process.env.SF_ONLY || '').split(',').filter(Boolea
 const want = (k) => !variants.length || variants.includes(k);
 if (want('probe')) await probe();
 if (want('wallet')) await wallet('WALLET (firestore.rules in the repo)', REPO);
-if (want('wallet') && fs.existsSync(new URL('./candidate.rules', import.meta.url))) {
-  await wallet('WALLET (tools/rules-test/candidate.rules)', fs.readFileSync(new URL('./candidate.rules', import.meta.url), 'utf8'));
-}
 if (want('veto')) {
   await veto('MAP VETO (firestore.rules in the repo)', REPO);
   if (REPO.includes(NEW_VETO)) await veto('MAP VETO (the old rule with list slicing and indexing)', REPO.replace(NEW_VETO, OLD_VETO));

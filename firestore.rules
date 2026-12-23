@@ -32,88 +32,43 @@ service cloud.firestore {
         || (exists(/databases/$(database)/documents/roles/$(teamId))
             && me() in get(/databases/$(database)/documents/roles/$(teamId)).data.get('uids', []));
     }
-    // Skin ids look like "akr.gr" (weapon or knife or gloves + skin key), StatTrak copies end in "~s".
-    // The skin key decides the rarity: 0 Common, 1 Uncommon, 2 Rare, 3 Epic, 4 Legendary.
+    // ----- Coin shop (wallet) -----
+    // Every wallet write names what it does in "act" and may only change the fields that action needs.
+    // No list slices or index loops here: an empty slice is an error in rules, and long checks hit the
+    // 1000-expression limit. Lists are compared with concat / removeAll and counted with removeAll.
+    // Skin ids look like "akr.gr" (weapon, knife or gloves + skin key); StatTrak copies end in "~s".
     function isSkinId(v) {
       return v is string && v.size() <= 20
         && v.matches('(akr|m4|fal|awm|m40|ump|mp7|mac|usp|g22|p350|deagle|fp6|kara|bfly|kunai|tanto|bayo|dag|sport|racer|moto|wrap|hydra)[.](gr|sd|fr|tx|cr|nd|vl|em|au|rg|ph)(~s)?');
     }
-    function rarOf(v) {
-      let k = v.split('[.~]')[1];
-      return (k in ['gr', 'sd']) ? 0 : ((k in ['fr', 'tx']) ? 1 : ((k in ['cr', 'nd']) ? 2 : ((k in ['vl', 'em', 'au']) ? 3 : 4)));
+    // Rarity from the skin key: 0 Common, 1 Uncommon, 2 Rare, 3 Epic, 4 Legendary.
+    function rar(v) {
+      return {'gr': 0, 'sd': 0, 'fr': 1, 'tx': 1, 'cr': 2, 'nd': 2, 'vl': 3, 'em': 3, 'au': 3, 'rg': 4, 'ph': 4}[v.split('[.~]')[1]];
     }
     function isST(v) { return v.matches('.*~s'); }
     function sellPrice(v) {
-      let r = rarOf(v);
-      return isST(v) ? (r == 0 ? 48 : (r == 1 ? 120 : (r == 2 ? 300 : (r == 3 ? 720 : 1500))))
-                     : (r == 0 ? 32 : (r == 1 ? 80 : (r == 2 ? 200 : (r == 3 ? 480 : 1000))));
+      return isST(v) ? [48, 120, 300, 720, 1500][rar(v)] : [32, 80, 200, 480, 1000][rar(v)];
     }
-    function marketPrice(v) {
-      let r = rarOf(v);
-      return r == 0 ? 80 : (r == 1 ? 200 : (r == 2 ? 500 : (r == 3 ? 1200 : 2500)));
+    // How many times x is in the list l.
+    function cnt(l, x) { return l.size() - l.removeAll([x]).size(); }
+    // After a trade-up, x is in the inventory as often as before, minus the copies traded, plus the new skin.
+    function tuCount(o, n, x) {
+      return cnt(n.inv, x) == cnt(o.inv, x) - (5 - [n.tm.a, n.tm.b, n.tm.c, n.tm.d, n.tm.e].removeAll([x]).size()) + (x == n.ni ? 1 : 0);
     }
-    // Buying adds one skin at the end: a market skin at its rarity price, or a case drop (every case can drop any kind).
-    function buyOk(o, n) {
-      let it = n.inv[o.inv.size()];
-      let paid = o.coins - n.coins;
-      return isSkinId(it) && (paid in [100, 250, 500] || (!isST(it) && paid == marketPrice(it)));
-    }
-    // Selling removes the skin at index si and pays its fixed price. At most 3000 coins from sales per UTC day.
-    function sellOk(o, n) {
-      let i = n.si;
-      let it = o.inv[i];
-      let before = o.get('sd', -1) == n.day ? o.get('se', 0) : 0;
-      return isSkinId(it)
-        && n.coins - o.coins == sellPrice(it)
-        && n.inv == o.inv[0:i].concat(o.inv[i + 1:o.inv.size()])
-        && n.sd == n.day && n.se == before + sellPrice(it) && n.se <= 3000;
-    }
-    // Trade-up: five skins of one rarity (sorted indexes in tu) become one skin of the next rarity, added at the end.
-    function tuIdx(o, n) {
-      let t = n.tu;
-      return t is list && t.size() == 5
-        && t[0] is int && t[1] is int && t[2] is int && t[3] is int && t[4] is int
-        && 0 <= t[0] && t[0] < t[1] && t[1] < t[2] && t[2] < t[3] && t[3] < t[4] && t[4] < o.inv.size();
-    }
-    function tuOk(o, n) {
-      let t = n.tu;
-      let a = o.inv;
-      let out = n.inv[n.inv.size() - 1];
-      let r = rarOf(a[t[0]]);
-      return n.inv.size() == a.size() - 4
-        && n.inv[0:n.inv.size() - 1] == a[0:t[0]].concat(a[t[0] + 1:t[1]]).concat(a[t[1] + 1:t[2]]).concat(a[t[2] + 1:t[3]]).concat(a[t[3] + 1:t[4]]).concat(a[t[4] + 1:a.size()])
-        && isSkinId(a[t[0]]) && isSkinId(a[t[1]]) && isSkinId(a[t[2]]) && isSkinId(a[t[3]]) && isSkinId(a[t[4]])
-        && rarOf(a[t[1]]) == r && rarOf(a[t[2]]) == r && rarOf(a[t[3]]) == r && rarOf(a[t[4]]) == r
-        && r <= 3 && isSkinId(out) && rarOf(out) == r + 1
-        && (!isST(out) || (isST(a[t[0]]) && isST(a[t[1]]) && isST(a[t[2]]) && isST(a[t[3]]) && isST(a[t[4]])));
-    }
-    // Sales totals (se on day sd) only change when selling.
-    function sameSales() {
-      return request.resource.data.get('se', 0) == resource.data.get('se', 0)
-        && request.resource.data.get('sd', 0) == resource.data.get('sd', 0);
-    }
-    function linkOk(l, k) { return !(k in l) || (l[k] is string && l[k].size() <= 200 && l[k].matches('https://.*')); }
-    // Wallet (coins, skins, loadout). Valid shape for every write; the day must be today and daily earnings are capped.
     function validW(d) {
-      return d.keys().hasOnly(['coins', 'inv', 'eq', 'day', 'dayearn', 'streak', 'last', 'opened', 'rc', 'st', 'si', 'sd', 'se', 'tu'])
+      return d.keys().hasOnly(['coins', 'inv', 'eq', 'day', 'dayearn', 'streak', 'last', 'opened', 'rc', 'st', 'si', 'sd', 'se', 'tu', 'act', 'ni', 'sv', 'tm'])
         && d.coins is int && d.coins >= 0 && d.coins <= 1000000
         && d.inv is list && d.inv.size() <= 400
-        && d.eq is map && d.eq.keys().hasOnly(['w', 'k', 'g'])
-        && (!('w' in d.eq) || (d.eq.w is string && d.eq.w in d.inv))
-        && (!('k' in d.eq) || (d.eq.k is string && d.eq.k in d.inv))
-        && (!('g' in d.eq) || (d.eq.g is string && d.eq.g in d.inv))
+        && d.eq is map && d.eq.keys().hasOnly(['w', 'k', 'g']) && d.inv.hasAll(d.eq.values())
         && d.day is int && d.day == int(request.time.toMillis() / 86400000)
         && d.dayearn is int && d.dayearn >= 0 && d.dayearn <= 150
         && d.streak is int && d.streak >= 0 && d.streak <= 7
         && d.last is int && d.last >= 0 && d.last <= d.day
         && d.opened is int && d.opened >= 0 && d.opened <= 100000
-        && (!('rc' in d) || (d.rc is string && d.rc.size() <= 20))
         && (!('st' in d) || (d.st is map && d.st.size() <= 400))
-        && (!('si' in d) || (d.si is int && d.si >= 0 && d.si <= 400))
-        && (!('sd' in d) || (d.sd is int && d.sd >= 0))
-        && (!('se' in d) || (d.se is int && d.se >= 0 && d.se <= 3000))
-        && (!('tu' in d) || (d.tu is list && d.tu.size() <= 5));
+        && (!('se' in d) || (d.se is int && d.se >= 0 && d.se <= 3000));
     }
+    function linkOk(l, k) { return !(k in l) || (l[k] is string && l[k].size() <= 200 && l[k].matches('https://.*')); }
     function isPart(matchId) {
       let m = get(/databases/$(database)/documents/matches/$(matchId)).data;
       return m.fromUid == me() || m.toUid == me();
@@ -273,59 +228,81 @@ service cloud.firestore {
     match /wallet/{id} {
       allow read: if true;
       allow create: if signedIn() && id == me() && validW(request.resource.data)
-        && request.resource.data.coins == request.resource.data.dayearn
+        && request.resource.data.coins == request.resource.data.dayearn && request.resource.data.dayearn <= 25
         && request.resource.data.inv.size() == 0 && request.resource.data.eq.keys().size() == 0
         && request.resource.data.streak <= 1 && request.resource.data.opened == 0;
-      allow update: if signedIn() && id == me() && validW(request.resource.data)
-        && request.resource.data.opened >= resource.data.opened
-        && request.resource.data.streak <= resource.data.streak + 1
-        && request.resource.data.last >= resource.data.last
-        && (
-          (sameSales() && request.resource.data.inv == resource.data.inv && request.resource.data.opened == resource.data.opened
-            && request.resource.data.get('rc', '') == resource.data.get('rc', '')
-            && ((request.resource.data.day == resource.data.day
-                  && request.resource.data.dayearn >= resource.data.dayearn
-                  && request.resource.data.coins - resource.data.coins == request.resource.data.dayearn - resource.data.dayearn)
-                || (request.resource.data.day != resource.data.day
-                  && request.resource.data.coins - resource.data.coins == request.resource.data.dayearn)))
-          // buy one skin from the market or a case
-          || (sameSales() && request.resource.data.day == resource.data.day && request.resource.data.dayearn == resource.data.dayearn
-              && request.resource.data.get('rc', '') == resource.data.get('rc', '')
-              && request.resource.data.inv.size() == resource.data.inv.size() + 1
-              && request.resource.data.inv[0:resource.data.inv.size()] == resource.data.inv
-              && request.resource.data.opened <= resource.data.opened + 1
-              && buyOk(resource.data, request.resource.data))
-          // change the equipped items
-          || (sameSales() && request.resource.data.coins == resource.data.coins && request.resource.data.inv == resource.data.inv
-              && request.resource.data.day == resource.data.day && request.resource.data.dayearn == resource.data.dayearn
-              && request.resource.data.opened == resource.data.opened
-              && request.resource.data.get('rc', '') == resource.data.get('rc', ''))
-          // sell one skin back: the skin at index si leaves and coins rise by exactly its price
-          || (request.resource.data.day == resource.data.day && request.resource.data.dayearn == resource.data.dayearn
-              && request.resource.data.opened == resource.data.opened
-              && request.resource.data.get('rc', '') == resource.data.get('rc', '')
-              && ('si' in request.resource.data) && request.resource.data.si is int
-              && request.resource.data.si >= 0 && request.resource.data.si < resource.data.inv.size()
-              && sellOk(resource.data, request.resource.data))
-          // trade up five skins of one rarity for one of the next rarity
-          || (sameSales() && request.resource.data.coins == resource.data.coins
-              && request.resource.data.day == resource.data.day && request.resource.data.dayearn == resource.data.dayearn
-              && request.resource.data.opened == resource.data.opened
-              && request.resource.data.get('rc', '') == resource.data.get('rc', '')
-              && ('tu' in request.resource.data) && tuIdx(resource.data, request.resource.data)
-              && tuOk(resource.data, request.resource.data))
-          // redeem a promo code: one batch writes the redeem record, the code's use counter and this wallet
-          || (sameSales() && request.resource.data.get('rc', '') != resource.data.get('rc', '')
-              && request.resource.data.rc.matches('^[A-Z0-9-]{4,20}$')
-              && request.resource.data.inv == resource.data.inv && request.resource.data.opened == resource.data.opened
-              && request.resource.data.day == resource.data.day && request.resource.data.dayearn == resource.data.dayearn
-              && !exists(/databases/$(database)/documents/redeems/$(request.resource.data.rc + '_' + me()))
-              && existsAfter(/databases/$(database)/documents/redeems/$(request.resource.data.rc + '_' + me()))
-              && getAfter(/databases/$(database)/documents/promos/$(request.resource.data.rc)).data.used
-                 == get(/databases/$(database)/documents/promos/$(request.resource.data.rc)).data.used + 1
-              && request.resource.data.coins - resource.data.coins
-                 == get(/databases/$(database)/documents/promos/$(request.resource.data.rc)).data.coins)
-        );
+      // Activity coins on the same day, up to the daily cap (validW).
+      allow update: if signedIn() && id == me() && request.resource.data.get('act', '') == 'earn'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['coins', 'dayearn', 'act'])
+        && validW(request.resource.data)
+        && request.resource.data.dayearn >= resource.data.dayearn
+        && request.resource.data.coins - resource.data.coins == request.resource.data.dayearn - resource.data.dayearn;
+      // First visit of a new day: the daily bonus (25, +5 per day of streak, up to 55).
+      allow update: if signedIn() && id == me() && request.resource.data.get('act', '') == 'day'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['coins', 'day', 'dayearn', 'streak', 'last', 'act'])
+        && validW(request.resource.data)
+        && resource.data.day != request.resource.data.day
+        && request.resource.data.last == request.resource.data.day
+        && request.resource.data.streak == (resource.data.last == request.resource.data.day - 1 ? (resource.data.streak >= 7 ? 7 : resource.data.streak + 1) : 1)
+        && request.resource.data.dayearn == 20 + 5 * request.resource.data.streak
+        && request.resource.data.coins - resource.data.coins == request.resource.data.dayearn;
+      // One new skin "ni" at the end of the inventory: a case (100, 250 or 500 coins) or the market (rarity price, no StatTrak).
+      allow update: if signedIn() && id == me() && request.resource.data.get('act', '') == 'buy'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['coins', 'inv', 'opened', 'st', 'ni', 'act'])
+        && validW(request.resource.data)
+        && isSkinId(request.resource.data.ni)
+        && request.resource.data.inv == resource.data.inv.concat([request.resource.data.ni])
+        && ((request.resource.data.opened == resource.data.opened + 1
+              && resource.data.coins - request.resource.data.coins in [100, 250, 500])
+            || (request.resource.data.opened == resource.data.opened && !isST(request.resource.data.ni)
+              && resource.data.coins - request.resource.data.coins == [80, 200, 500, 1200, 2500][rar(request.resource.data.ni)]));
+      // Equip or unequip (validW checks the equipped skins are owned).
+      allow update: if signedIn() && id == me() && request.resource.data.get('act', '') == 'eq'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['eq', 'act'])
+        && validW(request.resource.data);
+      // Sell one copy of skin "sv" for its fixed price; at most 3000 coins from sales per UTC day (se on day sd).
+      allow update: if signedIn() && id == me() && request.resource.data.get('act', '') == 'sell'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['coins', 'inv', 'eq', 'st', 'sd', 'se', 'sv', 'act'])
+        && validW(request.resource.data)
+        && request.resource.data.sv in resource.data.inv && isSkinId(request.resource.data.sv)
+        && request.resource.data.inv.size() == resource.data.inv.size() - 1
+        && request.resource.data.inv.removeAll([request.resource.data.sv]) == resource.data.inv.removeAll([request.resource.data.sv])
+        && request.resource.data.coins - resource.data.coins == sellPrice(request.resource.data.sv)
+        && request.resource.data.sd == request.resource.data.day
+        && request.resource.data.se == (resource.data.get('sd', -1) == request.resource.data.day ? resource.data.get('se', 0) : 0) + sellPrice(request.resource.data.sv);
+      // Trade-up: five skins of one rarity (map tm, keys a-e) become one skin "ni" of the next rarity.
+      allow update: if signedIn() && id == me() && request.resource.data.get('act', '') == 'tu'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['inv', 'eq', 'st', 'tm', 'ni', 'act'])
+        && validW(request.resource.data)
+        && request.resource.data.tm is map && request.resource.data.tm.keys().hasOnly(['a', 'b', 'c', 'd', 'e']) && request.resource.data.tm.size() == 5
+        && isSkinId(request.resource.data.tm.a) && isSkinId(request.resource.data.tm.b) && isSkinId(request.resource.data.tm.c)
+        && isSkinId(request.resource.data.tm.d) && isSkinId(request.resource.data.tm.e) && isSkinId(request.resource.data.ni)
+        && rar(request.resource.data.tm.a) <= 3
+        && rar(request.resource.data.tm.b) == rar(request.resource.data.tm.a) && rar(request.resource.data.tm.c) == rar(request.resource.data.tm.a)
+        && rar(request.resource.data.tm.d) == rar(request.resource.data.tm.a) && rar(request.resource.data.tm.e) == rar(request.resource.data.tm.a)
+        && rar(request.resource.data.ni) == rar(request.resource.data.tm.a) + 1
+        && (!isST(request.resource.data.ni) || (isST(request.resource.data.tm.a) && isST(request.resource.data.tm.b)
+              && isST(request.resource.data.tm.c) && isST(request.resource.data.tm.d) && isST(request.resource.data.tm.e)))
+        && request.resource.data.inv.size() == resource.data.inv.size() - 4
+        && request.resource.data.inv.removeAll([request.resource.data.tm.a, request.resource.data.tm.b, request.resource.data.tm.c, request.resource.data.tm.d, request.resource.data.tm.e, request.resource.data.ni])
+           == resource.data.inv.removeAll([request.resource.data.tm.a, request.resource.data.tm.b, request.resource.data.tm.c, request.resource.data.tm.d, request.resource.data.tm.e, request.resource.data.ni])
+        && tuCount(resource.data, request.resource.data, request.resource.data.tm.a)
+        && tuCount(resource.data, request.resource.data, request.resource.data.tm.b)
+        && tuCount(resource.data, request.resource.data, request.resource.data.tm.c)
+        && tuCount(resource.data, request.resource.data, request.resource.data.tm.d)
+        && tuCount(resource.data, request.resource.data, request.resource.data.tm.e)
+        && tuCount(resource.data, request.resource.data, request.resource.data.ni);
+      // Redeem a promo code: one batch writes the redeem record, the code's use counter and this wallet.
+      allow update: if signedIn() && id == me() && request.resource.data.get('act', '') == 'rc'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['coins', 'rc', 'act'])
+        && validW(request.resource.data)
+        && request.resource.data.rc is string && request.resource.data.rc.matches('^[A-Z0-9-]{4,20}$')
+        && !exists(/databases/$(database)/documents/redeems/$(request.resource.data.rc + '_' + me()))
+        && existsAfter(/databases/$(database)/documents/redeems/$(request.resource.data.rc + '_' + me()))
+        && getAfter(/databases/$(database)/documents/promos/$(request.resource.data.rc)).data.used
+           == get(/databases/$(database)/documents/promos/$(request.resource.data.rc)).data.used + 1
+        && request.resource.data.coins - resource.data.coins
+           == get(/databases/$(database)/documents/promos/$(request.resource.data.rc)).data.coins;
       // The site owner has unlimited coins: free purchases and cases, same shape checks.
       allow update: if isOwner() && id == me() && validW(request.resource.data);
       allow delete: if isAdmin();
@@ -630,7 +607,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['uid', 'nick', 'item', 'at'])
         && request.resource.data.uid == me()
         && request.resource.data.nick is string && request.resource.data.nick.size() <= 30
-        && isSkinId(request.resource.data.item) && rarOf(request.resource.data.item) >= 2
+        && isSkinId(request.resource.data.item) && rar(request.resource.data.item) >= 2
         && request.resource.data.item in get(/databases/$(database)/documents/wallet/$(me())).data.inv
         && request.resource.data.at is int;
       allow delete: if isAdmin() || (signedIn() && resource.data.uid == me());
@@ -676,5 +653,7 @@ service cloud.firestore {
     }
 
     match /rulesv/{id} { allow get: if true; }
+    // The site turns the coin shop on only when it can read this (the shop rules above are published).
+    match /shopv4/{id} { allow get: if true; }
   }
 }
