@@ -1,0 +1,11 @@
+{
+  "name": "sf-rules-test",
+  "private": true,
+  "type": "module",
+  "description": "Runs firestore.rules in the local Firestore emulator (GitHub Actions only, never touches the live project).",
+  "dependencies": {
+    "@firebase/rules-unit-testing": "^3.0.0",
+    "firebase": "10.14.1",
+    "firebase-tools": "^13.0.0"
+  }
+}

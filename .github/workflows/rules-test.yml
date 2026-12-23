@@ -1,0 +1,29 @@
+name: Rules test
+# Runs firestore.rules in a local Firestore emulator on the GitHub runner, with made-up users and data.
+# It never connects to the live Firebase project.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['firestore.rules', 'tools/rules-test/**', '.github/workflows/rules-test.yml']
+permissions:
+  contents: read
+jobs:
+  emulator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install
+        working-directory: tools/rules-test
+        run: npm install --no-audit --no-fund --loglevel=error
+      - name: Run the rules in the Firestore emulator
+        working-directory: tools/rules-test
+        run: npx firebase emulators:exec --only firestore --project demo-sf "node test.mjs"
