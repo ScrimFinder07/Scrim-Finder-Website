@@ -49,12 +49,13 @@ service cloud.firestore {
     function sellPrice(v) {
       return isST(v) ? [48, 120, 300, 720, 1500][rar(v)] : [32, 80, 200, 480, 1000][rar(v)];
     }
-    // How many times x is in the list l.
-    function cnt(l, x) { return l.size() - l.removeAll([x]).size(); }
-    // After a trade-up, x is in the inventory as often as before, minus the copies traded, plus the new skin.
-    function tuCount(o, n, x) {
-      return cnt(n.inv, x) == cnt(o.inv, x) - (5 - [n.tm.a, n.tm.b, n.tm.c, n.tm.d, n.tm.e].removeAll([x]).size()) + (x == n.ni ? 1 : 0);
+    // Regex for a skin id of rarity r (0-4), StatTrak or not.
+    function tierRe(r) {
+      return '(akr|m4|fal|awm|m40|ump|mp7|mac|usp|g22|p350|deagle|fp6|kara|bfly|kunai|tanto|bayo|dag|sport|racer|moto|wrap|hydra)[.]'
+        + ['(gr|sd)', '(fr|tx)', '(cr|nd)', '(vl|em|au)', '(rg|ph)'][r] + '(~s)?';
     }
+    // How many skins of the five traded kinds the list l holds.
+    function cnt5(l, t) { return l.size() - l.removeAll([t.a, t.b, t.c, t.d, t.e]).size(); }
     function validW(d) {
       return d.keys().hasOnly(['coins', 'inv', 'eq', 'day', 'dayearn', 'streak', 'last', 'opened', 'rc', 'st', 'si', 'sd', 'se', 'tu', 'act', 'ni', 'sv', 'tm'])
         && d.coins is int && d.coins >= 0 && d.coins <= 1000000
@@ -270,28 +271,25 @@ service cloud.firestore {
         && request.resource.data.coins - resource.data.coins == sellPrice(request.resource.data.sv)
         && request.resource.data.sd == request.resource.data.day
         && request.resource.data.se == (resource.data.get('sd', -1) == request.resource.data.day ? resource.data.get('se', 0) : 0) + sellPrice(request.resource.data.sv);
-      // Trade-up: five skins of one rarity (map tm, keys a-e) become one skin "ni" of the next rarity.
+      // Trade-up: five skins of rarity tm.r (map tm, keys a-e) become one skin "ni" of the next rarity.
+      // Every other skin stays as it was, five skins of the traded kinds leave, and so the new skin is added once.
       allow update: if signedIn() && id == me() && request.resource.data.get('act', '') == 'tu'
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['inv', 'eq', 'st', 'tm', 'ni', 'act'])
         && validW(request.resource.data)
-        && request.resource.data.tm is map && request.resource.data.tm.keys().hasOnly(['a', 'b', 'c', 'd', 'e']) && request.resource.data.tm.size() == 5
-        && isSkinId(request.resource.data.tm.a) && isSkinId(request.resource.data.tm.b) && isSkinId(request.resource.data.tm.c)
-        && isSkinId(request.resource.data.tm.d) && isSkinId(request.resource.data.tm.e) && isSkinId(request.resource.data.ni)
-        && rar(request.resource.data.tm.a) <= 3
-        && rar(request.resource.data.tm.b) == rar(request.resource.data.tm.a) && rar(request.resource.data.tm.c) == rar(request.resource.data.tm.a)
-        && rar(request.resource.data.tm.d) == rar(request.resource.data.tm.a) && rar(request.resource.data.tm.e) == rar(request.resource.data.tm.a)
-        && rar(request.resource.data.ni) == rar(request.resource.data.tm.a) + 1
+        && request.resource.data.tm is map && request.resource.data.tm.keys().hasOnly(['a', 'b', 'c', 'd', 'e', 'r'])
+        && request.resource.data.tm.r in [0, 1, 2, 3]
+        && request.resource.data.tm.a.matches(tierRe(request.resource.data.tm.r))
+        && request.resource.data.tm.b.matches(tierRe(request.resource.data.tm.r))
+        && request.resource.data.tm.c.matches(tierRe(request.resource.data.tm.r))
+        && request.resource.data.tm.d.matches(tierRe(request.resource.data.tm.r))
+        && request.resource.data.tm.e.matches(tierRe(request.resource.data.tm.r))
+        && request.resource.data.ni.matches(tierRe(request.resource.data.tm.r + 1))
         && (!isST(request.resource.data.ni) || (isST(request.resource.data.tm.a) && isST(request.resource.data.tm.b)
               && isST(request.resource.data.tm.c) && isST(request.resource.data.tm.d) && isST(request.resource.data.tm.e)))
         && request.resource.data.inv.size() == resource.data.inv.size() - 4
+        && cnt5(request.resource.data.inv, request.resource.data.tm) == cnt5(resource.data.inv, request.resource.data.tm) - 5
         && request.resource.data.inv.removeAll([request.resource.data.tm.a, request.resource.data.tm.b, request.resource.data.tm.c, request.resource.data.tm.d, request.resource.data.tm.e, request.resource.data.ni])
-           == resource.data.inv.removeAll([request.resource.data.tm.a, request.resource.data.tm.b, request.resource.data.tm.c, request.resource.data.tm.d, request.resource.data.tm.e, request.resource.data.ni])
-        && tuCount(resource.data, request.resource.data, request.resource.data.tm.a)
-        && tuCount(resource.data, request.resource.data, request.resource.data.tm.b)
-        && tuCount(resource.data, request.resource.data, request.resource.data.tm.c)
-        && tuCount(resource.data, request.resource.data, request.resource.data.tm.d)
-        && tuCount(resource.data, request.resource.data, request.resource.data.tm.e)
-        && tuCount(resource.data, request.resource.data, request.resource.data.ni);
+           == resource.data.inv.removeAll([request.resource.data.tm.a, request.resource.data.tm.b, request.resource.data.tm.c, request.resource.data.tm.d, request.resource.data.tm.e, request.resource.data.ni]);
       // Redeem a promo code: one batch writes the redeem record, the code's use counter and this wallet.
       allow update: if signedIn() && id == me() && request.resource.data.get('act', '') == 'rc'
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['coins', 'rc', 'act'])

@@ -103,7 +103,7 @@ async function wallet(name, rules) {
     for (const x of five) { const i = left.indexOf(x); if (i < 0) throw new Error('not in the wallet: ' + x); left.splice(i, 1); taken.push(x); }
     const inv = left.concat([out]); const eq = Object.assign({}, w.eq); Object.keys(eq).forEach((k) => { if (!inv.includes(eq[k])) delete eq[k]; });
     const st = Object.assign({}, w.st || {}); if (isST(out)) st[out] = 0;
-    return updateDoc(W, Object.assign({ act: 'tu', inv, eq, st, tm: { a: taken[0], b: taken[1], c: taken[2], d: taken[3], e: taken[4] }, ni: out }, extra || {}));
+    return updateDoc(W, Object.assign({ act: 'tu', inv, eq, st, tm: { a: taken[0], b: taken[1], c: taken[2], d: taken[3], e: taken[4], r: rar(taken[0]) }, ni: out }, extra || {}));
   };
   await t('create the wallet with the daily bonus', true, () => setDoc(W, { act: 'day', coins: 25, inv: [], eq: {}, day: D, dayearn: 25, streak: 1, last: D, opened: 0 }));
   await t('earn 5 coins for being active', true, () => updateDoc(W, { act: 'earn', coins: 30, dayearn: 30 }));
@@ -144,7 +144,9 @@ async function wallet(name, rules) {
   await t('CHEAT: sell one skin but remove a different one', false, async () => { const w = await cur(); const inv = w.inv.slice(); inv.splice(inv.indexOf('usp.gr'), 1); return updateDoc(W, { act: 'sell', coins: w.coins + 200, inv, eq: w.eq, st: w.st || {}, sd: D, se: (w.se || 0) + 200, sv: 'sport.cr' }); });
   await t('CHEAT: trade up 4 Commons and 1 Uncommon', false, () => tradeUp(['usp.gr', 'g22.sd', 'mac.gr', 'ump.sd', 'm4.fr'], 'awm.nd'));
   await t('CHEAT: trade up Commons into a Legendary', false, () => tradeUp(['usp.gr', 'g22.sd', 'mac.gr', 'ump.sd', 'fal.gr'], 'awm.ph'));
-  await t('CHEAT: trade up but keep the five skins', false, async () => { const w = await cur(); return updateDoc(W, { act: 'tu', inv: w.inv.concat(['m4.tx']), eq: w.eq, st: w.st || {}, tm: { a: 'usp.gr', b: 'g22.sd', c: 'mac.gr', d: 'ump.sd', e: 'fal.gr' }, ni: 'm4.tx' }); });
+  await t('CHEAT: trade up but keep the five skins', false, async () => { const w = await cur(); return updateDoc(W, { act: 'tu', inv: w.inv.concat(['m4.tx']), eq: w.eq, st: w.st || {}, tm: { a: 'usp.gr', b: 'g22.sd', c: 'mac.gr', d: 'ump.sd', e: 'fal.gr', r: 0 }, ni: 'm4.tx' }); });
+  await t('CHEAT: trade up Uncommons but say they are Commons', false, () => tradeUp(['m4.fr', 'usp.gr', 'g22.sd', 'mac.gr', 'ump.sd'], 'm4.tx', { tm: { a: 'm4.fr', b: 'usp.gr', c: 'g22.sd', d: 'mac.gr', e: 'ump.sd', r: 0 } }));
+  await t('CHEAT: trade up and also drop a skin of another kind', false, async () => { const w = await cur(); const inv = w.inv.filter((x) => !['usp.gr', 'g22.sd', 'mac.gr', 'ump.sd', 'sport.cr'].includes(x)).concat(['m4.tx']); return updateDoc(W, { act: 'tu', inv, eq: w.eq, st: w.st || {}, tm: { a: 'usp.gr', b: 'usp.gr', c: 'g22.sd', d: 'mac.gr', e: 'ump.sd', r: 0 }, ni: 'm4.tx' }); });
   await t('trade up five Common skins (two of them the same) into an Uncommon', true, () => tradeUp(['usp.gr', 'usp.gr', 'g22.sd', 'mac.gr', 'ump.sd'], 'm4.tx'));
   await t('next day: daily bonus (streak 2, +30)', true, async () => {
     const w = await cur(); await seed(E, 'wallet/u1', Object.assign({}, w, { day: D - 1, last: D - 1 }));
