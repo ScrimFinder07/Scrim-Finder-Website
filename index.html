@@ -705,7 +705,7 @@ input[type=file]::file-selector-button:hover{border-color:var(--accent)}
 @media(max-width:600px){.head .shopnav{width:100%}.shopnav .chipbtn{flex:1 1 0;text-align:center;padding:7px 6px}}
 /* trade-up, collection, recent drops, map veto */
 :is(.tuc,.citem,.fitem){--rc:#9aa4b2}:is(.tuc,.citem,.fitem).r1{--rc:#4aa3ff}:is(.tuc,.citem,.fitem).r2{--rc:#3ddc84}:is(.tuc,.citem,.fitem).r3{--rc:#b066ff}:is(.tuc,.citem,.fitem).r4{--rc:#ffc83d}
-.warnbox{border-color:color-mix(in srgb,#ffc83d 55%,var(--line))}.warnbox b{color:#ffc83d}.warnbox .acts{margin-top:12px}.byhand{margin-top:14px}.byhand summary{cursor:pointer;color:var(--muted);font-size:14px}.btn.did::after{content:" \2713"}
+.warnbox{border-color:color-mix(in srgb,#ffc83d 55%,var(--line))}.warnbox b{color:#ffc83d}.warnbox .acts{margin-top:12px}.byhand{margin-top:14px}.dcch{border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:14px}.dcch h4{margin:0 0 4px;font-size:16px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}.dcch h4 small{color:var(--muted);font-weight:500;font-size:13px}.dcch .note,.dcch .err{margin:0 0 10px}.dcch .acts{margin-top:12px}.dcch .f+.f{margin-top:12px}.dchooks{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.dchook{display:inline-flex;align-items:center;gap:8px;font-size:14px;border:1px solid var(--line);border-radius:999px;padding:5px 6px 5px 12px}.dchook code{color:var(--muted)}.dchook .dot{width:8px;height:8px;border-radius:50%;background:#22e06b;flex:none}.f .wide{grid-column:1/-1}.byhand summary{cursor:pointer;color:var(--muted);font-size:14px}.btn.did::after{content:" \2713"}
 .feedrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
 .fitem{display:flex;flex-direction:column;gap:4px;text-decoration:none;color:var(--fg);background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 16%,var(--surface)),var(--surface));border:1px solid color-mix(in srgb,var(--rc) 60%,var(--line));border-radius:12px;padding:10px;min-width:0}
 .fitem:hover{border-color:var(--rc)}.fitem .isvg{width:100%;height:auto}.fitem b{font-size:13px;line-height:1.25}.fitem .rl{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--rc)}.fitem.r4{box-shadow:0 0 18px -4px var(--rc)}
@@ -841,7 +841,7 @@ header.bar .wrap:has(#coinChip:not([hidden])) :is(.dcbtn,#gsBtn,#menuBtn){width:
 <button class="totop" id="toTop" type="button" aria-label="Back to top" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14l6-6 6 6"/></svg></button>
 <div id="toastBox"></div>
 <script>/* translations: only the chosen language is downloaded (i18n/en.js, tr.js or ru.js, built from i18n.js by tools/i18n-build.js) */
-(function(){var I18N_V="20b5cd82";var l=null;try{l=localStorage.getItem("sf-lang")}catch(e){}
+(function(){var I18N_V="fcd05729";var l=null;try{l=localStorage.getItem("sf-lang")}catch(e){}
 if(!l){var nl=((navigator.languages&&navigator.languages[0])||navigator.language||"en").toLowerCase();l=nl.indexOf("tr")===0?"tr":nl.indexOf("ru")===0?"ru":"en"}
 if(!/^(en|tr|ru)$/.test(l))l="en";document.write('<script src="i18n/'+l+'.js?v='+I18N_V+'"><\/script>')})();</script>
 <script src="fx.js" defer></script>
@@ -2047,13 +2047,13 @@ const claude={
     rest.forEach(function(x){gw.push(x)});
     var card=null;try{card=await scrimCard(rec,w,l,gw,gl)}catch(e){}
     discord("\uD83C\uDFC6 **Tournament match** \u2014 "+rec.tournament+"\n\u2705 **"+rec.winTag+"** beat **"+(rec.loseTag||"—")+"** "+rec.score+(rec.map?"\n\uD83D\uDDFA\uFE0F Map: **"+rec.map+"**":"")+
-      ((gw.length||gl.length)?"\n"+scrimTable(rec.winTag,rec.loseTag||"—",gw,gl):""),false,card);
+      ((gw.length||gl.length)?"\n"+scrimTable(rec.winTag,rec.loseTag||"—",gw,gl):""),false,card,"scrim");
     try{
       var pause=function(){return new Promise(function(z){setTimeout(z,900)})};
       for(var si=0;si<stats.length;si++){var sp=state.players.find(function(y){return y.id===stats[si].pid});if(!sp)continue;
         var st=state.teams.find(function(y){return y.id===(sp.team||sp.teamId)});
         var pcb=await playerCardImg(sp,st,{title:"K/D UPDATED",prevKd:kd0[sp.id]});
-        await pause();await discord("\uD83C\uDFAF K/D updated: **"+sp.name+"** "+(kd0[sp.id]||0).toFixed(2)+" → "+(+sp.kd||0).toFixed(2),false,pcb)}
+        await pause();await discord("\uD83C\uDFAF K/D updated: **"+sp.name+"** "+(kd0[sp.id]||0).toFixed(2)+" → "+(+sp.kd||0).toFixed(2),false,pcb,"com")}
     }catch(e){}
     try{await autoBracket(rec)}catch(e){}
     try{await removeSub("scrimSubmissions",id)}catch(e){toast("Tournament match approved, but the request could not be removed from the inbox.",true)}
@@ -2071,7 +2071,7 @@ const claude={
     var patch={rounds:R};if(last){var wn=m.w==="a"?m.a:m.b;patch.champion=wn?wn.name:"";patch.status="done"}
     await tSave(t,patch);logAct("Bracket advanced automatically: "+t.name+" ("+wt+" beat "+lt+")");
     var wn2=m.w==="a"?m.a:m.b;
-    discord(last?"\uD83C\uDFC6 **"+(wn2?wn2.name:wt)+"** won **"+t.name+"**!":"\u27A1\uFE0F **"+(wn2?wn2.name:wt)+"** advances in **"+t.name+"**");
+    discord(last?"\uD83C\uDFC6 **"+(wn2?wn2.name:wt)+"** won **"+t.name+"**!":"\u27A1\uFE0F **"+(wn2?wn2.name:wt)+"** advances in **"+t.name+"**",false,null,last?"ann":"scrim");
     toast(last?"Tournament finished":"Bracket updated");
   }
   function approvedScrimsPanel(){
@@ -2193,7 +2193,7 @@ const claude={
       if(validPng(r.logo)){try{nt.logoId=await uploadDataPng(r.logo);rerender()}catch(e){toast("Team verified, but the logo could not be saved.",true)}}
       await save("Team verified");
       var tcd=null;try{tcd=await teamCardImg(nt)}catch(e){}
-      discord("\uD83C\uDD95 Team verified: **"+nt.name+"** ["+nt.tag+"] · "+nt.tier,false,tcd);
+      discord("\uD83C\uDD95 Team verified: **"+nt.name+"** ["+nt.tag+"] · "+nt.tier,false,tcd,"com");
       try{await removeSub("submissions",id)}catch(e){toast("Team verified, but the registration could not be removed from the inbox.",true)}
     })});
     box.querySelectorAll("[data-reject]").forEach(function(b){b.addEventListener("click",async function(){
@@ -2214,7 +2214,7 @@ const claude={
       rerender();
       await save("Player verified");
       var np=state.players[state.players.length-1],pc=null;try{pc=await playerCardImg(np,t)}catch(e){}
-      discord("\uD83C\uDD95 Player verified: **"+String(r.name||"").slice(0,30)+"** · "+tier+(t?" · ["+t.tag+"]":""),false,pc);
+      discord("\uD83C\uDD95 Player verified: **"+String(r.name||"").slice(0,30)+"** · "+tier+(t?" · ["+t.tag+"]":""),false,pc,"com");
       try{await removeSub("playerSubmissions",id)}catch(e){toast("Player verified, but the request could not be removed from the inbox.",true)}
     })});
     box.querySelectorAll("[data-rplayer]").forEach(function(b){b.addEventListener("click",async function(){
@@ -2292,18 +2292,18 @@ const claude={
       extras.forEach(function(e,xi){var o={pid:"x"+xi,name:e.name,k:+e.k,d:+e.d};(e.side==="l"?gl:gw).push(o)});
       var card=null;try{card=await scrimCard(rec,w,l,gw,gl)}catch(e){}
       discord("\u2705 Scrim approved: **"+w.tag+"** beat **"+(l?l.tag:(rec.loseTag||"—"))+"** "+rec.score+" (+"+wd+(l?" / −"+ld:"")+")"+(rec.map?"\n\uD83D\uDDFA\uFE0F Map: **"+rec.map+"**":"")+
-        ((gw.length||gl.length)?"\n"+scrimTable(w.tag,l?l.tag:(rec.loseTag||"—"),gw,gl):"")+(rest.length?"\nK/D: "+rest.map(kdLine).join(", "):""),false,card);
+        ((gw.length||gl.length)?"\n"+scrimTable(w.tag,l?l.tag:(rec.loseTag||"—"),gw,gl):"")+(rest.length?"\nK/D: "+rest.map(kdLine).join(", "):""),false,card,"scrim");
       [w,l].forEach(function(t,i){if(t&&t.ownerId)mailTo(t.ownerId,"SF Network: scrim result approved","Your scrim result was approved: ["+w.tag+"] beat ["+(l?l.tag:(rec.loseTag||"-"))+"] "+rec.score+(i===0?". +"+wd+" points.":(l?". -"+ld+" points.":"")))});
       /* follow-up cards: updated team stats and changed player K/D */
       try{
         var rk1=rankMap(),pause=function(){return new Promise(function(z){setTimeout(z,900)})};
         for(var ti=0,tl=[w,l];ti<tl.length;ti++){var tt=tl[ti];if(!tt)continue;
           var tcb=await teamCardImg(tt,{title:"TEAM STATS UPDATED",prev:pv[tt.id],rank:rk1});
-          await pause();await discord("\uD83D\uDCCA Stats updated: **"+tt.name+"** ["+tt.tag+"]",false,tcb)}
+          await pause();await discord("\uD83D\uDCCA Stats updated: **"+tt.name+"** ["+tt.tag+"]",false,tcb,"com")}
         for(var si=0;si<stats.length;si++){var sp=state.players.find(function(y){return y.id===stats[si].pid});if(!sp)continue;
           var st=state.teams.find(function(y){return y.id===(sp.team||sp.teamId)});
           var pcb=await playerCardImg(sp,st,{title:"K/D UPDATED",prevKd:kd0[sp.id]});
-          await pause();await discord("\uD83C\uDFAF K/D updated: **"+sp.name+"** "+(kd0[sp.id]||0).toFixed(2)+" → "+(+sp.kd||0).toFixed(2),false,pcb)}
+          await pause();await discord("\uD83C\uDFAF K/D updated: **"+sp.name+"** "+(kd0[sp.id]||0).toFixed(2)+" → "+(+sp.kd||0).toFixed(2),false,pcb,"com")}
       }catch(e){}
       if(l)closeMatchesFor(String(w.tag||"").toUpperCase(),String(l.tag||"").toUpperCase());
       try{await removeSub("scrimSubmissions",id)}catch(e){toast("Scrim approved, but the request could not be removed from the inbox.",true)}
@@ -2409,7 +2409,7 @@ const claude={
         liveUnsubs.push(db.collection("drops").onSnapshot(function(s){dropPump(readSnap(s))},noop));
         liveUnsubs.push(db.collection("tickets").onSnapshot(function(s){ui.tickets=readSnap(s);livePaint()},noop));
         liveUnsubs.push(db.collection("reports").onSnapshot(function(s){ui.reports=readSnap(s);var a=document.getElementById("adminRep");if(a){a.innerHTML=reportsHtml();var h=a.parentNode.querySelector("h3");if(h)h.textContent="Reports ("+ui.reports.filter(function(r){return r.status!=="done"}).length+" open)"}},noop));
-        liveUnsubs.push(db.collection("config").onSnapshot(function(s){var cfg=readSnap(s),d=cfg.find(function(x){return x.id==="discord"}),vz=cfg.find(function(x){return x.id==="vision"});if(d)ui.discord={url:String(d.url||""),on:!!d.on,lastSeason:String(d.lastSeason||""),role:String(d.role||"")};if(vz){ui.vision={key:String(vz.key||""),model:String(vz.model||""),on:!!vz.on};var av=document.getElementById("adminAi");if(av&&!av.contains(document.activeElement))av.innerHTML=visionHtml();aiQueueScan()}var a=document.getElementById("adminDc");if(a&&!a.contains(document.activeElement))a.innerHTML=discordHtml();setTimeout(function(){seasonAnnounce();adminDigest();adminWeekly();adminReminders()},3000)},noop));
+        liveUnsubs.push(db.collection("config").onSnapshot(function(s){var cfg=readSnap(s),d=cfg.find(function(x){return x.id==="discord"}),vz=cfg.find(function(x){return x.id==="vision"});if(d)ui.discord={url:String(d.url||""),on:!!d.on,lastSeason:String(d.lastSeason||""),role:String(d.role||""),chan:d.chan&&typeof d.chan==="object"?d.chan:{}};ui.botSt=cfg.find(function(x){return x.id==="bot"})||null;if(vz){ui.vision={key:String(vz.key||""),model:String(vz.model||""),on:!!vz.on};var av=document.getElementById("adminAi");if(av&&!av.contains(document.activeElement))av.innerHTML=visionHtml();aiQueueScan()}var a=document.getElementById("adminDc");if(a&&!a.contains(document.activeElement))a.innerHTML=discordHtml();setTimeout(function(){seasonAnnounce();adminDigest();adminWeekly();adminReminders()},3000)},noop));
         liveUnsubs.push(db.collection("mailprefs").onSnapshot(function(s){ui.mailprefs=readSnap(s);if(ui.mailq)mailProcess(db,ui.mailq)},noop));
         liveUnsubs.push(db.collection("mailq").onSnapshot(function(s){ui.ml=1;ui.mailq=readSnap(s);mailProcess(db,ui.mailq)},noop));
         liveUnsubs.push(db.collection("adminlog").onSnapshot(function(s){ui.adminlog=readSnap(s);var a=document.getElementById("adminLog");if(a)a.innerHTML=adminLogHtml()},noop));
@@ -3650,10 +3650,11 @@ const claude={
     ui.admOpen=ui.admOpen||{};
     app.querySelectorAll(":scope > .panel").forEach(function(pn){
       var h=pn.querySelector(":scope > h3");if(!h)return;
-      var k=admKey(h);if(!(k in ui.admOpen))ui.admOpen[k]=ADM_OPEN.test(k);
+      var k=h.dataset.k||(h.dataset.k=admKey(h)); /* the English title: read before it is translated, so a panel stays open after a repaint in every language */
+      if(!(k in ui.admOpen))ui.admOpen[k]=ADM_OPEN.test(k);
       h.classList.add("ph");h.setAttribute("role","button");h.tabIndex=0;
-      function sync(){var o=!!ui.admOpen[admKey(h)];pn.classList.toggle("col",!o);h.setAttribute("aria-expanded",o?"true":"false")}
-      function tog(){ui.admOpen[admKey(h)]=!ui.admOpen[admKey(h)];sync()}
+      function sync(){var o=!!ui.admOpen[k];pn.classList.toggle("col",!o);h.setAttribute("aria-expanded",o?"true":"false")}
+      function tog(){ui.admOpen[k]=!ui.admOpen[k];sync()}
       h.addEventListener("click",tog);
       h.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();tog()}});
       sync();
@@ -3718,8 +3719,19 @@ const claude={
     return c.length?'<div class="rec">'+c.map(function(x){return '<span>'+achSvg("w50")+' Season champion <b>'+esc(seasonLabel(x.key))+'</b></span>'}).join("")+'</div>':'';
   }
 
-  /* ---------- Discord notifications (sent from an admin browser) ---------- */
-  ui.discord={url:"",on:false,lastSeason:"",role:""};ui.seen={};
+  /* ---------- Discord notifications: queued here, sent by the SF Bot ---------- */
+  ui.discord={url:"",on:false,lastSeason:"",role:"",chan:{}};ui.seen={};ui.botSt=null;
+  /* Every kind of message can have its own Discord channel: config/discord.chan = {key:{u:[webhook links],t:mention the role?}}.
+     Without a link a message goes to the main channel; site news waits for a link of its own. The bot has the same keys (bot/discord-bot.mjs). */
+  var DCH=[["ann","Announcements","Website Announcement","Announcements, events and tournaments, weekly recap, player of the week, season champion."],
+    ["news","Site news","Website News","What is new on the site. The bot writes and posts it by itself after every update."],
+    ["scrim","Scrims","","Scrim requests, teams that are ready to play, live matches, approved results, daily digest."],
+    ["com","Community","","Verified teams and players, new profiles, K/D changes, rare case drops."],
+    ["adm","Management","","Teams, players and results that wait for review. Use a private channel."]];
+  function dcc(k){var c=(ui.discord.chan||{})[k]||{};return {u:(Array.isArray(c.u)?c.u:[]).filter(discordOk),t:c.t===undefined?k==="ann":!!c.t}}
+  function dcAny(){return discordOk(ui.discord.url)||DCH.some(function(c){return dcc(c[0]).u.length>0})}
+  function dcReach(k){return dcc(k).u.length>0||(k!=="news"&&discordOk(ui.discord.url))}
+  function dcMainUrl(){return ((document.getElementById("dcUrl")||{}).value||"").trim()||ui.discord.url}
   function cleanHook(u){
     u=String(u||"").trim();if(!u)return "";
     try{var x=new URL(u);if(x.protocol!=="https:")return "";
@@ -3933,15 +3945,16 @@ const claude={
     }finally{URL.revokeObjectURL(url)}
     return "";
   }
-  async function discord(text,force,blob){
+  /* ch: channel key (see DCH). A "-" after it means without the role mention. It travels at the end of "by". */
+  async function discord(text,force,blob,ch){
     if(!ui.unlocked||(!ui.discord.on&&!force))return false;
     var img="";if(blob){try{img=await blobToJpeg(blob)}catch(e){}}
-    try{var db=await dbp();await db.collection("outbox").add({text:String(text).slice(0,1800),img:img,at:Date.now(),by:String(ui.adminNick||"").slice(0,30)});ui.discordErr="";return true}
+    try{var db=await dbp();await db.collection("outbox").add({text:String(text).slice(0,1800),img:img,at:Date.now(),by:String(ui.adminNick||"").replace(/\|/g,"").slice(0,30)+"|"+(ch||"")});ui.discordErr="";return true}
     catch(e){dcFail("could not queue the message for the bot");return false}
   }
   // Several admins can have the site open: the first one to claim a marker sends the message.
-  async function announceOnce(key,text,shot){
-    if(!ui.unlocked||!ui.discord.on||!discordOk(ui.discord.url))return;
+  async function announceOnce(key,text,shot,ch){
+    if(!ui.unlocked||!ui.discord.on||!dcAny())return;
     await new Promise(function(ok){setTimeout(ok,600+Math.random()*2400)});
     try{
       var db=await dbp(),ref=db.collection("config").doc("n_"+String(key).replace(/[^\w-]/g,"").slice(0,60)),got=await ref.get();
@@ -3951,7 +3964,7 @@ const claude={
     var bl=null;
     if(shot&&typeof shot!=="string"&&shot.size)bl=shot;
     else if(shot&&typeof shot==="string"&&/^data:image\//.test(shot)){try{bl=await (await fetch(shot)).blob()}catch(e){}}
-    discord(text,false,bl);
+    discord(text,false,bl,ch);
   }
   function discordPanel(){return '<div class="panel"><h3>Discord notifications</h3><div id="adminDc">'+discordHtml()+'</div></div>'}
   /* ---- admin: try the scoreboard reader on a sample (or any image) without creating a scrim ---- */
@@ -3980,13 +3993,33 @@ const claude={
     }catch(e){out.textContent="Could not read the image: "+String(e.message||e).slice(0,120)}
   }
   function discordHtml(){
-    var d=ui.discord;
-    return '<p class="note">New registrations, approved scrims, verified teams and players, new events and each season\'s champion are posted to your Discord channel. Messages are sent from an admin\'s browser, so at least one admin must be signed in with the site open (any page). Create the link in Discord: channel settings &rarr; Integrations &rarr; Webhooks.</p>'+
-      '<div class="f"><label>Webhook link<input id="dcUrl" type="url" autocomplete="off" placeholder="https://discord.com/api/webhooks/..." value="'+esc(d.url)+'"></label>'+
-      '<label><input id="dcOn" type="checkbox"'+(d.on?' checked':'')+'> Send notifications</label>'+
+    var d=ui.discord,b=ui.botSt||{},er=b.err&&typeof b.err==="object"?b.err:{};
+    /* a saved link is never shown again (it works like a password, and admins share screenshots) */
+    var chips=function(k,l){return l.length?'<div class="dchooks">'+l.map(function(u,i){return '<span class="dchook"><i class="dot" aria-hidden="true"></i><span>Connected</span> <code translate="no">'+esc(u.slice(-5))+'</code> <button class="btn ghost sm" type="button" data-act="dcdel" data-id="'+k+'|'+i+'">Remove</button></span>'}).join("")+'</div>':''};
+    var box=function(k,name,own,what,l,tg){return '<div class="dcch"><h4><span>'+name+'</span>'+(own?' <small translate="no">'+own+'</small>':'')+'</h4><p class="note">'+what+'</p>'+chips(k,l)+
+      (er[k]?'<p class="err"><span>Discord refused the last message for this channel.</span> ('+esc(String(er[k]).slice(0,40))+')</p>':'')+
+      '<div class="f"><label>'+(!l.length?'Webhook link':k==="main"?'Replace the link':'Add another link')+'<input id="'+(k==="main"?"dcUrl":"dcU_"+k)+'" type="url" autocomplete="off" placeholder="https://discord.com/api/webhooks/..."></label>'+
+      (tg===null?'':'<label><input id="dcT_'+k+'" type="checkbox"'+(tg?' checked':'')+'> Mention the role</label>')+'</div>'+
+      (k!=="main"&&l.length?'<div class="acts"><button class="btn ghost sm" type="button" data-act="dcchtest" data-id="'+k+'">Send test</button></div>':'')+'</div>'};
+    return '<p class="note">The SF Bot sends every message within about 5 minutes, even when no admin has the site open. Each kind of message can have its own channel. In Discord open the channel settings, Integrations, Webhooks, create a webhook and copy its link. The link works like a password: it is not shown again after you save it.</p>'+
+      (b.at?'<p class="note"><span>The bot last ran:</span> '+agoText(+b.at)+'</p>':'')+
+      '<div class="f"><label><input id="dcOn" type="checkbox"'+(d.on?' checked':'')+'> Send notifications</label>'+
       '<label>Role to mention (role ID)<input id="dcRole" inputmode="numeric" autocomplete="off" maxlength="40" placeholder="123456789012345678" value="'+esc(d.role||"")+'"></label></div>'+
-      '<p class="note">Every message from the SF Bot starts with this role (for example @community). To find the ID, send \\@community (with the backslash) in any Discord channel. Discord shows the role as &lt;@&amp;123…&gt;: copy only the number. Leave it empty for no mention.</p>'+
-      '<p class="err" id="dcStatus" role="status">'+(ui.discordErr?'Last Discord error: '+esc(ui.discordErr):'')+'</p><div class="acts"><button class="btn sm" type="button" data-act="dcsave">Save</button> <button class="btn ghost sm" type="button" data-act="dctest">Send test</button> <button class="btn ghost sm" type="button" data-act="dcrejtest">Send card test</button></div>';
+      '<p class="note">The role (for example @community) is mentioned only in the channels where you turn it on. To find the ID, send \\@community (with the backslash) in any Discord channel. Discord shows the role as &lt;@&amp;123…&gt;: copy only the number.</p>'+
+      DCH.map(function(c){var o=dcc(c[0]);return box(c[0],c[1],c[2],c[3],o.u,o.t)}).join("")+
+      box("main","Main channel","","Used by every channel above that has no link of its own, except site news.",discordOk(d.url)?[d.url]:[],null)+
+      '<p class="err" id="dcStatus" role="status">'+(ui.discordErr?'Last Discord error: '+esc(ui.discordErr):'')+'</p><div class="acts"><button class="btn sm" type="button" data-act="dcsave">Save</button></div>'+
+      '<div class="dcch"><h4>Write a message</h4><p class="note">The SF Bot posts it in the channel you pick.</p><div class="f"><label>Channel<select id="dcMsgCh">'+DCH.map(function(c){return '<option value="'+c[0]+'">'+c[1]+'</option>'}).join("")+'</select></label></div>'+
+      '<div class="f"><label class="wide">Message<textarea id="dcMsg" rows="5" maxlength="1800"></textarea></label></div><div class="f"><label>Picture (optional)<input id="dcMsgImg" type="file" accept="image/png,image/jpeg,image/webp"></label></div>'+
+      '<div class="acts"><button class="btn sm" type="button" data-act="dcmsg">Send with the bot</button></div></div>'+
+      '<details class="byhand"><summary>Tests</summary><div class="acts"><button class="btn ghost sm" type="button" data-act="dctest">Send test</button> <button class="btn ghost sm" type="button" data-act="dcrejtest">Send card test</button></div></details>';
+  }
+  function dcPaint(){var a=document.getElementById("adminDc");if(a)a.innerHTML=discordHtml()}
+  async function dcWrite(p,msg){
+    var o={url:ui.discord.url,on:ui.discord.on,lastSeason:ui.discord.lastSeason||"",role:ui.discord.role||"",chan:{}};
+    DCH.forEach(function(c){o.chan[c[0]]=dcc(c[0])});Object.assign(o,p);
+    o.on=!!o.on&&(discordOk(o.url)||DCH.some(function(c){return o.chan[c[0]].u.length>0}));
+    try{var db=await dbp();await db.collection("config").doc("discord").set(o);ui.discord=o;dcPaint();toast(msg||"Discord settings saved");logAct("Discord settings updated")}catch(e){toast("Could not save. Try again.",true)}
   }
   function watchNew(kind,list,fmt){
     var seen=ui.seen[kind];
@@ -4003,7 +4036,7 @@ const claude={
     var medals=["&#129351;","&#129352;","&#129353;"].map(function(x){return String.fromCodePoint(+x.replace(/\D/g,""))});
     var lines=st.slice(0,3).map(function(r,i){var t=teamById(r.id);return medals[i]+" **"+t.name+"** ["+t.tag+"] — "+r.pts+" pts ("+r.w+"W "+r.l+"L)"});
     var ok=await discord("🏆 **Season finished: "+seasonLabel(pk)+"**\n"+lines.join("\n"));
-    if(ok){try{var db=await dbp();ui.discord.lastSeason=pk;await db.collection("config").doc("discord").set({url:ui.discord.url,on:!!ui.discord.on,lastSeason:pk,role:ui.discord.role||""})}catch(e){}}
+    if(ok){try{var db=await dbp();ui.discord.lastSeason=pk;await db.collection("config").doc("discord").update({lastSeason:pk})}catch(e){}}
     annBusy=false;
   }
 
@@ -4401,7 +4434,7 @@ const claude={
   }
   async function rejectAnnounce(k,r,reason){
     var o=rejectInfo(k,r,reason),card=null;try{card=await rejectCardImg(o)}catch(e){}
-    announceOnce("rej_"+String(r.id||Date.now()),o.text+(reason?"\nReason: "+String(reason).slice(0,220):""),card);
+    announceOnce("rej_"+String(r.id||Date.now()),o.text+(reason?"\nReason: "+String(reason).slice(0,220):""),card,k==="s"?"scrim":"com");
   }
   async function rejectSub(k,id,reason){
     var m=SUBK[k],r=m.list().find(function(x){return x.id===id});
@@ -4714,7 +4747,7 @@ const claude={
     var key="weekly_"+isoWeek(now);if(ui.digestDone[key])return;ui.digestDone[key]=1;
     var ws=weekStats();if(!ws.sc&&!ws.tm)return;
     var card=null;try{card=await weeklyCardImg(ws)}catch(e){}
-    announceOnce(key,weeklyText(ws),card);
+    announceOnce(key,weeklyText(ws),card,"ann");
   }
   async function adminReminders(){
     if(BOT_POSTS||!ui.unlocked||!ui.discord.on||!discordOk(ui.discord.url))return;
@@ -4958,7 +4991,7 @@ const claude={
         var at=new Date(d.get("when")).getTime();if(!isFinite(at)){toast("Pick a date",true);return}
         var lk=String(d.get("link")||"").trim(),u=httpsOnly(lk);if(lk&&!u){toast("The link must start with https://",true);return}
         await db.collection("events").add({title:String(d.get("title")).trim().slice(0,60),at:at,link:u,desc:String(d.get("desc")||"").trim().slice(0,200),by:ui.adminNick||"Admin",createdAt:Date.now()});
-        f.reset();toast("Event added");discord("\uD83D\uDCC5 New event: **"+String(d.get("title")).slice(0,60)+"** · "+fmtWhen(at));logAct("Event added: "+String(d.get("title")).slice(0,40));
+        f.reset();toast("Event added");discord("\uD83D\uDCC5 New event: **"+String(d.get("title")).slice(0,60)+"** · "+fmtWhen(at),false,null,"ann");logAct("Event added: "+String(d.get("title")).slice(0,40));
       }else if(id==="recForm"){
         var kind=d.get("kind")==="team"?"team":"player",er=document.getElementById("recErr");
         var rec={uid:ui.myId,kind:kind,nick:String(d.get("nick")).trim().slice(0,30),team:String(d.get("team")||"").trim().slice(0,40),role:String(d.get("role")||"").trim().slice(0,30),tier:String(d.get("tier")||""),contact:String(d.get("contact")).trim().slice(0,40),note:String(d.get("note")||"").trim().slice(0,200),createdAt:Date.now()};
@@ -4985,7 +5018,7 @@ const claude={
       rerender();
       await save("Penalty");
       if(t.ownerId)note(t.ownerId,"["+t.tag+"] lost "+pts+" points as a penalty. Reason: "+why);
-      discord("\u26A0\uFE0F Penalty: **"+t.name+"** ["+t.tag+"] lost "+pts+" points as a penalty. Reason: "+why);
+      discord("\u26A0\uFE0F Penalty: **"+t.name+"** ["+t.tag+"] lost "+pts+" points as a penalty. Reason: "+why,false,null,"scrim");
       logAct("Penalty "+pts+" pts to ["+t.tag+"]: "+why.slice(0,100));
     },
     dupscan:function(){return dupScan()},
@@ -5069,29 +5102,53 @@ const claude={
       try{var db=await dbp();await db.collection("sponsors").doc(id).delete();if(x&&x.img){try{var as=await claude.use("assets");if(as)await as.delete(x.img)}catch(e){}}logAct("Sponsor deleted: "+(x?x.name:id));toast("Sponsor deleted")}catch(e){toast("Could not delete.",true)}
     },
     dcsave:async function(){
-      var u=(document.getElementById("dcUrl")||{}).value||"",on=!!(document.getElementById("dcOn")||{}).checked;u=u.trim();
-      if(u&&!discordOk(u)){toast("That is not a Discord webhook link",true);return}
-      u=cleanHook(u);
-      var rr=((document.getElementById("dcRole")||{}).value||"").trim(),rid=(rr.match(/\d{17,20}/)||[""])[0];
+      var g=function(id){return ((document.getElementById(id)||{}).value||"").trim()},u=g("dcUrl"),rr=g("dcRole"),rid=(rr.match(/\d{17,20}/)||[""])[0],bad=!!u&&!discordOk(u),ch={};
+      DCH.forEach(function(c){
+        var o=dcc(c[0]),n=g("dcU_"+c[0]),t=document.getElementById("dcT_"+c[0]);
+        if(n){if(discordOk(n)){n=cleanHook(n);if(o.u.indexOf(n)<0)o.u=o.u.concat([n]).slice(-5)}else bad=true}
+        if(t)o.t=t.checked;ch[c[0]]=o;
+      });
+      if(bad){toast("That is not a Discord webhook link",true);return}
       if(rr&&!rid){toast("That is not a Discord role ID",true);return}
-      try{var db=await dbp();await db.collection("config").doc("discord").set({url:u,on:on&&!!u,lastSeason:ui.discord.lastSeason||"",role:rid});ui.discord.url=u;ui.discord.on=on&&!!u;ui.discord.role=rid;toast("Discord settings saved");logAct("Discord settings updated")}catch(e){toast("Could not save. Try again.",true)}
+      await dcWrite({url:u?cleanHook(u):ui.discord.url,on:!!(document.getElementById("dcOn")||{}).checked,role:rid,chan:ch});
+    },
+    dcdel:async function(id,b){
+      if(b&&!arm(b,b.textContent))return;
+      var k=String(id).split("|")[0],i=+String(id).split("|")[1];
+      if(k==="main"){await dcWrite({url:""},"Link removed");return}
+      var ch={};DCH.forEach(function(c){ch[c[0]]=dcc(c[0])});if(!ch[k])return;
+      ch[k].u=ch[k].u.filter(function(_,n){return n!==i});await dcWrite({chan:ch},"Link removed");
+    },
+    dcchtest:async function(k){
+      var c=DCH.find(function(x){return x[0]===k});if(!c)return;
+      var ok=await discord("Test: this channel is connected to Scrim Finder. It gets: **"+c[1]+"**. "+c[3],true,null,k+"-");
+      if(ok)toast("Queued. The SF Bot posts it within about 5 minutes.");
+    },
+    dcmsg:async function(_,b){
+      var k=(document.getElementById("dcMsgCh")||{}).value,m=document.getElementById("dcMsg"),tx=((m||{}).value||"").trim(),f=document.getElementById("dcMsgImg"),c=DCH.find(function(x){return x[0]===k});
+      if(!c||!tx){toast("Write the message first.",true);return}
+      if(!ui.discord.on){toast("Turn on notifications and save first.",true);return}
+      if(!dcReach(k)){toast("Add a webhook link for this channel first.",true);return}
+      if(b&&!arm(b,b.textContent))return;
+      var ok=await discord(tx,true,f&&f.files&&f.files[0]||null,k);
+      if(ok){m.value="";if(f)f.value="";toast("Queued. The SF Bot posts it within about 5 minutes.");logAct("Discord message queued: "+c[1])}
     },
     dcrejtest:async function(){
       var el=document.getElementById("dcStatus"),say=function(t){if(el){el.style.color="";el.textContent=t}};
-      var u=((document.getElementById("dcUrl")||{}).value||"").trim();if(!discordOk(u)){toast("That is not a Discord webhook link",true);return}
+      var u=dcMainUrl();if(!discordOk(u)){toast("That is not a Discord webhook link",true);return}
       var old=ui.discord.url;ui.discord.url=cleanHook(u);
       var S=[["s",{winTag:"NVA",loseTag:"OLD",score:"13-7",map:"Sandstone",ownerNick:"Sample"},"Screenshot is unclear"],["p",{name:"SamplePlayer",role:"Sniper",teamName:"Nova",gameId:"123456"},"Incorrect information"],["t",{name:"Sample Squad",tag:"SMP",country:"Turkey",ownerNick:"Sample"},"Duplicate request"]];
       try{
         for(var i=0;i<S.length;i++){
           say("Sending sample "+(i+1)+" of "+S.length+"...");
-          var o=rejectInfo(S[i][0],S[i][1],S[i][2]),card=await rejectCardImg(o),ok=await discord("TEST: "+o.text+"\nReason: "+S[i][2],true,card);
+          var o=rejectInfo(S[i][0],S[i][1],S[i][2]),card=await rejectCardImg(o),ok=await discord("TEST: "+o.text+"\nReason: "+S[i][2],true,card,"adm-");
           if(!ok){say("Could not send. "+(ui.discordErr||""));ui.discord.url=old;return}
           trackTest();await new Promise(function(z){setTimeout(z,1200)});
         }
         say("Sending the profile card...");
         var sp={id:"sample",name:"SamplePlayer",bio:"Standoff 2 player, looking for a team.",links:{discord:"https://discord.gg/sample",youtube:"https://youtube.com/@sample",tiktok:"https://tiktok.com/@sample",instagram:"https://instagram.com/sample"}},
             pc=await profileCardImg(sp,{label:"NEW PLAYER PROFILE"});
-        if(!(await discord("TEST: **New player profile**: SamplePlayer",true,pc))){say("Could not send. "+(ui.discordErr||""));ui.discord.url=old;return}
+        if(!(await discord("TEST: **New player profile**: SamplePlayer",true,pc,"adm-"))){say("Could not send. "+(ui.discordErr||""));ui.discord.url=old;return}
         trackTest();
         say("Card test sent. The next test removes these messages.");toast("Card test sent");
       }catch(e){say("Could not send the rejection test")}
@@ -5099,7 +5156,7 @@ const claude={
     },
     dctest:async function(){
       var el=document.getElementById("dcStatus"),say=function(t){if(el){el.style.color="";el.textContent=t}};
-      var u=((document.getElementById("dcUrl")||{}).value||"").trim();if(!discordOk(u)){toast("That is not a Discord webhook link",true);return}
+      var u=dcMainUrl();if(!discordOk(u)){toast("That is not a Discord webhook link",true);return}
       u=cleanHook(u);var old=ui.discord.url;ui.discord.url=u;
       /* each new test first removes the messages of the previous one */
       try{
@@ -5121,13 +5178,13 @@ const claude={
         if(!rows.length){say("No player rows were recognised in the sample. Raw text: "+txt.slice(0,300));ui.discord.url=old;return}
         var rec={score:"13-10",date:Date.now(),winDelta:0,loseDelta:0,winTag:"R9",loseTag:"FORZE",map:"Rust"};
         var card=await scrimCard(rec,{tag:"R9",name:"R9"},{tag:"FORZE",name:"FORZE"},gw,gl);
-        var ok=await discord("\uD83E\uDDEA TEST \u2705 Scoreboard reading: **R9** beat **FORZE** 13-10 ("+rows.length+" rows read by the "+(meta.engine==="ai"?"AI reader":"built-in reader")+(meta.aiErr?"; AI reader failed: "+meta.aiErr:"")+")\n"+scrimTable("R9","FORZE",gw,gl),true,card);
+        var ok=await discord("\uD83E\uDDEA TEST \u2705 Scoreboard reading: **R9** beat **FORZE** 13-10 ("+rows.length+" rows read by the "+(meta.engine==="ai"?"AI reader":"built-in reader")+(meta.aiErr?"; AI reader failed: "+meta.aiErr:"")+")\n"+scrimTable("R9","FORZE",gw,gl),true,card,"adm-");
         if(ok)trackTest();
         /* the daily digest card is part of the same test */
         try{
           say("Building the daily digest card…");
           var dn=state.scrims.length||1,dimg=await digestCardImg(new Date(),dn);
-          var ok2=await discord("\uD83E\uDDEA TEST \uD83D\uDCCA Daily digest card preview (sample of today's data)",true,dimg);
+          var ok2=await discord("\uD83E\uDDEA TEST \uD83D\uDCCA Daily digest card preview (sample of today's data)",true,dimg,"adm-");
           if(ok2)trackTest();
         }catch(e2){}
         say("");toast(ok?"Test sent to Discord":"Could not reach Discord",!ok);
@@ -5177,31 +5234,31 @@ const claude={
       catch(e){toast("Could not send the email: "+String(e.message||e).slice(0,100),true)}
     },
     dcweekly:async function(){
-      var u=((document.getElementById("dcUrl")||{}).value||"").trim();if(!discordOk(u)){toast("That is not a Discord webhook link",true);return}
+      var u=dcMainUrl();if(!discordOk(u)){toast("That is not a Discord webhook link",true);return}
       u=cleanHook(u);var old=ui.discord.url;ui.discord.url=u;
       try{
         var ws=weekStats();if(!ws.sc&&!ws.tm){toast("No approved matches in the last 7 days.",true);ui.discord.url=old;return}
-        var card=await weeklyCardImg(ws),ok=await discord(weeklyText(ws),true,card);
+        var card=await weeklyCardImg(ws),ok=await discord(weeklyText(ws),true,card,"ann");
         toast(ok?"Weekly recap sent":"Could not reach Discord",!ok);
       }catch(e){toast("Could not send the weekly recap",true)}
       ui.discord.url=old;
     },
     dctour:async function(){
-      var u=((document.getElementById("dcUrl")||{}).value||"").trim();if(!discordOk(u)){toast("That is not a Discord webhook link",true);return}
+      var u=dcMainUrl();if(!discordOk(u)){toast("That is not a Discord webhook link",true);return}
       u=cleanHook(u);var old=ui.discord.url;ui.discord.url=u;
       try{
         var gw=[],gl=[],nm=["Toska","oa","geny666","Umbuuuu","Ex1s"];
         for(var i=0;i<5;i++){gw.push({pid:"tw"+i,name:nm[i],k:[21,17,15,12,9][i],d:[8,9,11,12,14][i]});gl.push({pid:"tl"+i,name:nm[(i+2)%5]+"2",k:[14,11,9,7,5][i],d:[16,15,17,19,21][i]})}
         var rec={tournament:"SF Winter Cup",score:"13-7",date:Date.now(),winDelta:0,loseDelta:0,winTag:"SF",loseTag:"LAP",map:"Rust"};
         var card=await scrimCard(rec,{tag:"SF",name:"ScrimFinder"},{tag:"LAP",name:"Laptus"},gw,gl);
-        var ok=await discord("\uD83E\uDDEA TEST \uD83C\uDFC6 **Tournament match** \u2014 SF Winter Cup\n\u2705 **SF** beat **LAP** 13-7\n\uD83D\uDDFA\uFE0F Map: **Rust**\n"+scrimTable("SF","LAP",gw,gl),true,card);
+        var ok=await discord("\uD83E\uDDEA TEST \uD83C\uDFC6 **Tournament match** \u2014 SF Winter Cup\n\u2705 **SF** beat **LAP** 13-7\n\uD83D\uDDFA\uFE0F Map: **Rust**\n"+scrimTable("SF","LAP",gw,gl),true,card,"adm-");
         if(ok)trackTest();
         toast(ok?"Test tournament card sent":"Could not reach Discord",!ok);
       }catch(e){toast("Could not send the test tournament card",true)}
       ui.discord.url=old;
     },
     dcscrim:async function(){
-      var u=((document.getElementById("dcUrl")||{}).value||"").trim();if(!discordOk(u)){toast("That is not a Discord webhook link",true);return}
+      var u=dcMainUrl();if(!discordOk(u)){toast("That is not a Discord webhook link",true);return}
       u=cleanHook(u);var old=ui.discord.url;ui.discord.url=u;
       try{
         var w={id:"tw",tag:"SF",name:"SF"},l={id:"tl",tag:"SF",name:"SF"},gw=[],gl=[];
@@ -5210,13 +5267,13 @@ const claude={
         var card=await scrimCard(rec,w,l,gw,gl);
         var line=function(g){return g.map(function(q){return q.name+" "+q.k+"/"+q.d}).join(", ")};
         var msg="\uD83E\uDDEA TEST \u2705 Scrim approved: **SF** beat **SF** 13-0 (+25)\n\uD83D\uDDFA\uFE0F Map: **Rust**\n"+scrimTable("SF","SF",gw,gl);
-        var ok=await discord(msg,true,card);if(ok)trackTest();
+        var ok=await discord(msg,true,card,"adm-");if(ok)trackTest();
         toast(ok?"Test scrim sent":"Could not reach Discord",!ok);
       }catch(e){toast("Could not send the test scrim",true)}
       ui.discord.url=old;
     },
     dccards:async function(){
-      var u=((document.getElementById("dcUrl")||{}).value||"").trim();if(!discordOk(u)){toast("That is not a Discord webhook link",true);return}
+      var u=dcMainUrl();if(!discordOk(u)){toast("That is not a Discord webhook link",true);return}
       u=cleanHook(u);var old=ui.discord.url;ui.discord.url=u;
       try{
         var t1=state.teams[0]||{id:"t1",name:"Team One",tag:"ONE",region:"EU",tier:"T1",wins:5,losses:2,points:1100},t2=state.teams[1]||{id:"t2",name:"Team Two",tag:"TWO",region:"EU",tier:"T2",wins:2,losses:5,points:900};
@@ -5227,7 +5284,7 @@ const claude={
         var steps=[["scrim",function(){return scrimCard(rec,t1,t2,gw,gl)}],["team",function(){return teamCardImg(t1)}],["team stats",function(){return teamCardImg(t1,{title:"TEAM STATS UPDATED",prev:{points:(+t1.points||0)-25,rank:2,wins:(+t1.wins||0)-1,losses:+t1.losses||0}})}],
           ["player",function(){return playerCardImg(pl,state.teams.find(function(x){return x.id===pl.team}))}],["player K/D",function(){return playerCardImg(pl,state.teams.find(function(x){return x.id===pl.team}),{title:"K/D UPDATED",prevKd:(+pl.kd||1)-0.1})}]],bad=[];
         for(var si=0;si<steps.length;si++){
-          try{var img=await steps[si][1]();var sent=await discord("\uD83E\uDDEA TEST: "+steps[si][0]+" card",true,img);if(sent)trackTest();if(!sent)bad.push(steps[si][0]+" (Discord refused)")}
+          try{var img=await steps[si][1]();var sent=await discord("\uD83E\uDDEA TEST: "+steps[si][0]+" card",true,img,"adm-");if(sent)trackTest();if(!sent)bad.push(steps[si][0]+" (Discord refused)")}
           catch(er){bad.push(steps[si][0]+": "+(er&&er.message?er.message:er))}
           await pause();
         }
@@ -6304,7 +6361,7 @@ const claude={
       state.players.push({id:uid("p"),name:f.get("name").trim(),role:f.get("role").trim()||"Flex",gameId:f.get("gameId").trim(),verified:true,team:f.get("team"),tier:f.get("tier"),kd:+f.get("kd")||0,photoId:pid||""});
       var np2=state.players[state.players.length-1],tt=state.teams.find(function(x){return x.id===np2.team});
       rerender();save("Player added");
-      playerCardImg(np2,tt).then(function(pc){discord("\uD83C\uDD95 Player added: **"+np2.name+"** · "+np2.tier+(tt?" · ["+tt.tag+"]":""),false,pc)}).catch(function(){})});
+      playerCardImg(np2,tt).then(function(pc){discord("\uD83C\uDD95 Player added: **"+np2.name+"** · "+np2.tier+(tt?" · ["+tt.tag+"]":""),false,pc,"com")}).catch(function(){})});
     app.querySelectorAll("[data-ttier]").forEach(function(s){s.addEventListener("change",function(){var t=state.teams.find(function(x){return x.id===s.dataset.ttier});t.tier=s.value;rerender();save("Tier updated")})});
     app.querySelectorAll("[data-pteam]").forEach(function(s){s.addEventListener("change",function(){var p=state.players.find(function(x){return x.id===s.dataset.pteam});if(!p)return;p.team=s.value;rerender();save("Player assigned")})});
     app.querySelectorAll("[data-ptier]").forEach(function(s){s.addEventListener("change",function(){var p=state.players.find(function(x){return x.id===s.dataset.ptier});p.tier=s.value;rerender();save("Tier updated")})});
