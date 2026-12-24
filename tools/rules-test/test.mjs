@@ -2,7 +2,7 @@
 // Started by .github/workflows/rules-test.yml; it never connects to the live Firebase project.
 import fs from 'node:fs';
 import { initializeTestEnvironment } from '@firebase/rules-unit-testing';
-import { doc, setDoc, updateDoc, getDoc, writeBatch } from 'firebase/firestore';
+import { doc, setDoc, updateDoc, getDoc, getDocs, deleteDoc, writeBatch, collection, query, where, increment, serverTimestamp, Timestamp } from 'firebase/firestore';
 
 const REPO = fs.readFileSync(new URL('../../firestore.rules', import.meta.url), 'utf8');
 const D = Math.floor(Date.now() / 864e5);
@@ -168,28 +168,130 @@ async function wallet(name, rules) {
   await E.cleanup();
 }
 
-// ---------- 3. map veto
-const NEW_VETO = `        && request.resource.data.acts.hasAll(resource.data.acts)
-        && resource.data.pool.hasAll(request.resource.data.acts)
-        && request.resource.data.acts.toSet().size() == request.resource.data.acts.size()`;
-const OLD_VETO = `        && request.resource.data.acts[0:resource.data.acts.size()] == resource.data.acts
-        && request.resource.data.acts[resource.data.acts.size()] in resource.data.pool
-        && !(request.resource.data.acts[resource.data.acts.size()] in resource.data.acts)`;
-async function veto(name, rules) {
-  lines.push(name);
+// ---------- 3. matches, chat and managers: the writes the match room makes, and cheating attempts
+async function room(rules) {
+  lines.push('MATCH ROOM: REQUESTS, CHAT, MANAGERS, DISCORD ID');
   const E = await env(rules);
-  await seed(E, 'matches/m1', { fromUid: 'u1', toUid: 'u2', status: 'accepted', from: { tag: 'AAA' }, to: { tag: 'BBB' } });
-  const a = E.authenticatedContext('u1', U1).firestore(), b = E.authenticatedContext('u2', U2).firestore();
-  const pool = ['Sandstone', 'Province', 'Rust', 'Prison', 'Breeze', 'Dune', 'Hanami'];
-  await t('start the veto', true, () => setDoc(doc(a, 'vetos/m1'), { a: 'u1', b: 'u2', ta: 'AAA', tb: 'BBB', fmt: 1, pool, acts: [], at: Date.now(), by: 'u1' }));
-  await t('team A bans Sandstone', true, () => updateDoc(doc(a, 'vetos/m1'), { acts: ['Sandstone'] }));
-  await t('team B bans Province', true, () => updateDoc(doc(b, 'vetos/m1'), { acts: ['Sandstone', 'Province'] }));
-  await t('team B bans twice in a row', false, () => updateDoc(doc(b, 'vetos/m1'), { acts: ['Sandstone', 'Province', 'Rust'] }));
-  await t('team A bans a banned map again', false, () => updateDoc(doc(a, 'vetos/m1'), { acts: ['Sandstone', 'Province', 'Sandstone'] }));
+  const U = (id) => E.authenticatedContext(id, { email: id + '@example.com', email_verified: true }).firestore();
+  const a = U('u1'), b = U('u2'), am = U('m1'), bm = U('m2'), x = U('u3');
+  const M = (db) => doc(db, 'matches/m1'), now = Date.now();
+  const base = { fromUid: 'u1', toUid: 'u2', from: { tag: 'AAA' }, to: { tag: 'BBB' }, status: 'pending', agreeFrom: false, agreeTo: false, createdAt: now };
+  await t('send a request with the team managers', true, () => setDoc(M(a), { ...base, mF: ['m1'] }));
+  await t('send a request the old way (no managers)', true, () => setDoc(doc(a, 'matches/m0'), base));
+  await t('CHEAT: send a request in the name of somebody else', false, () => setDoc(doc(x, 'matches/m9'), base));
+  await t('CHEAT: the sender accepts its own request', false, () => updateDoc(M(a), { status: 'accepted', acAt: now }));
+  await t('CHEAT: a manager accepts for the receiver', false, () => updateDoc(M(am), { status: 'accepted', acAt: now }));
+  await t('the receiver accepts and adds its managers', true, () => updateDoc(M(b), { status: 'accepted', acAt: now, mT: ['m2'] }));
+  await t('CHEAT: change the time of acceptance later', false, () => updateDoc(M(b), { acAt: now + 1 }));
+  await t('CHEAT: the receiver changes the managers of the sender', false, () => updateDoc(M(b), { mF: ['u3'] }));
+  await t('CHEAT: a manager adds somebody', false, () => updateDoc(M(am), { mF: ['m1', 'u3'] }));
+  await t('the sender lists its matches', true, () => getDocs(query(collection(a, 'matches'), where('fromUid', '==', 'u1'))));
+  await t('the receiver lists its matches', true, () => getDocs(query(collection(b, 'matches'), where('toUid', '==', 'u2'))));
+  await t('a manager of the sender lists the matches', true, async () => { const s = await getDocs(query(collection(am, 'matches'), where('mF', 'array-contains', 'm1'))); if (s.size !== 1) throw new Error('found ' + s.size); });
+  await t('a manager of the receiver lists the matches', true, async () => { const s = await getDocs(query(collection(bm, 'matches'), where('mT', 'array-contains', 'm2'))); if (s.size !== 1) throw new Error('found ' + s.size); });
+  await t('an outsider with no matches lists its own (none)', true, () => getDocs(query(collection(x, 'matches'), where('mF', 'array-contains', 'u3'))));
+  await t('CHEAT: an outsider lists the matches of a manager', false, () => getDocs(query(collection(x, 'matches'), where('mF', 'array-contains', 'm1'))));
+  await t('CHEAT: an outsider reads the match', false, () => getDoc(M(x)));
+  await t('the sender reads an old match without managers', true, () => getDoc(doc(a, 'matches/m0')));
+  await t('CHEAT: a manager reads a match without managers', false, () => getDoc(doc(am, 'matches/m0')));
+  const send = (db, uid, id) => {
+    const w = writeBatch(db);
+    w.set(doc(db, 'msgs/' + id), { matchId: 'm1', uid, nick: 'N', text: 'Room code: AB12', q: 'room', a: 'AB12', createdAt: Date.now(), admin: false, adminNick: '' });
+    w.update(M(db), { mc: increment(1), la: Date.now(), lb: uid });
+    return w.commit();
+  };
+  await t('chat: the sender writes (message and counter)', true, () => send(a, 'u1', 'c1'));
+  await t('chat: the receiver writes', true, () => send(b, 'u2', 'c2'));
+  await t('chat: a manager of each side writes', true, async () => { await send(am, 'm1', 'c3'); await send(bm, 'm2', 'c4'); });
+  await t('chat: the counter is right (4)', true, async () => { const d = await saved(E, 'matches/m1'); if (d.mc !== 4 || d.lb !== 'm2') throw new Error(JSON.stringify(d)); });
+  await t('chat: a manager reads the messages', true, async () => { const s = await getDocs(query(collection(am, 'msgs'), where('matchId', '==', 'm1'))); if (s.size !== 4) throw new Error('found ' + s.size); });
+  await t('CHEAT: an outsider writes in the chat', false, () => setDoc(doc(x, 'msgs/c9'), { matchId: 'm1', uid: 'u3', nick: 'N', text: 'hi', createdAt: 1, admin: false }));
+  await t('CHEAT: an outsider reads the chat', false, () => getDocs(query(collection(x, 'msgs'), where('matchId', '==', 'm1'))));
+  await t('CHEAT: raise the counter by 5', false, () => updateDoc(M(a), { mc: increment(5), la: 1, lb: 'u1' }));
+  await t('CHEAT: count a message as somebody else', false, () => updateDoc(M(a), { mc: increment(1), la: 1, lb: 'u2' }));
+  await t('a manager sets the scrim time', true, () => updateDoc(M(am), { when: now + 36e5 }));
+  await t('a manager marks the match as live', true, () => setDoc(doc(am, 'live/m1'), { ta: 'AAA', tb: 'BBB', map: '', at: Date.now(), by: 'm1' }));
+  await t('the sender cancels a pending request', true, () => deleteDoc(doc(a, 'matches/m0')));
+  await t('CHEAT: a manager deletes the match', false, () => deleteDoc(M(am)));
+  await t('save my Discord ID', true, () => setDoc(doc(a, 'dcids/u1'), { id: '123456789012345678', t: 1 }));
+  await t('CHEAT: a Discord ID that is not a number', false, () => setDoc(doc(a, 'dcids/u1'), { id: '@everyone', t: 1 }));
+  await t('CHEAT: read the Discord ID of somebody else', false, () => getDoc(doc(b, 'dcids/u1')));
+  await t('CHEAT: change the Discord ID of somebody else', false, () => setDoc(doc(b, 'dcids/u1'), { id: '123456789012345678', t: 1 }));
+  await t('renew a listing', true, async () => { await setDoc(doc(a, 'lfs/u1'), { uid: 'u1', nick: 'N', gameId: '1', tag: 'AAA', teamName: 'A', times: [], createdAt: 1 }); await updateDoc(doc(a, 'lfs/u1'), { createdAt: Date.now() }); });
+  await t('the room switch (roomv1) can be read', true, () => getDoc(doc(x, 'roomv1/probe')));
   await E.cleanup();
 }
 
-// ---------- 4. live matches, team board, player of the week
+// ---------- 4. map veto
+// The site computes the automatic map the same way (vetoAuto in index.html).
+const autoMap = (v) => { const left = v.pool.filter((m) => !v.acts.includes(m)), k = v.acts.length, sd = Math.floor(v.t0.toMillis() / 1000); return left[((sd % 9973) * (k + 3) + k * 7919) % 10007 % left.length]; };
+async function veto(rules) {
+  lines.push('MAP VETO');
+  const E = await env(rules);
+  const U = (id) => E.authenticatedContext(id, { email: id + '@example.com', email_verified: true }).firestore();
+  const a = U('u1'), b = U('u2'), am = U('m1'), bm = U('m2'), x = U('u3');
+  await seed(E, 'matches/m1', { fromUid: 'u1', toUid: 'u2', status: 'accepted', from: { tag: 'AAA' }, to: { tag: 'BBB' }, mF: ['m1'], mT: ['m2'] });
+  await seed(E, 'matches/m2', { fromUid: 'u1', toUid: 'u2', status: 'accepted', from: { tag: 'AAA' }, to: { tag: 'BBB' } });
+  await seed(E, 'matches/m3', { fromUid: 'u1', toUid: 'u2', status: 'pending', from: { tag: 'AAA' }, to: { tag: 'BBB' } });
+  const pool = ['Sandstone', 'Province', 'Rust', 'Prison', 'Breeze', 'Dune', 'Hanami'];
+  const V = (db, id) => doc(db, 'vetos/' + (id || 'm1'));
+  const TS = serverTimestamp;
+  const neu = (by, bs, extra) => Object.assign({ a: 'u1', b: 'u2', ta: 'AAA', tb: 'BBB', fmt: 1, pool, acts: [], at: Date.now(), by, ok: false, bs, au: [], rs: '' }, extra || {});
+  await t('CHEAT: an outsider proposes a veto', false, () => setDoc(V(x), neu('u3', 'a')));
+  await t('CHEAT: a veto for a request that is not accepted', false, () => setDoc(V(a, 'm3'), neu('u1', 'a')));
+  await t('CHEAT: propose a veto as the other side', false, () => setDoc(V(a), neu('u1', 'b')));
+  await t('CHEAT: propose a veto that is already running', false, () => setDoc(V(a), neu('u1', 'a', { ok: true })));
+  await t('team A proposes the veto', true, () => setDoc(V(a), neu('u1', 'a')));
+  await t('CHEAT: ban before the other side agreed', false, () => updateDoc(V(a), { acts: ['Sandstone'], la: TS() }));
+  await t('CHEAT: team A agrees with its own proposal', false, () => updateDoc(V(a), { ok: true, t0: TS(), la: TS() }));
+  await t('team A withdraws its proposal', true, () => deleteDoc(V(a)));
+  await t('a manager of team B proposes the veto', true, () => setDoc(V(bm), neu('m2', 'b')));
+  await t('CHEAT: start with a made-up time', false, () => updateDoc(V(a), { ok: true, t0: Timestamp.fromMillis(1e12), la: Timestamp.fromMillis(1e12) }));
+  await t('a manager of team A starts it', true, () => updateDoc(V(am), { ok: true, t0: TS(), la: TS() }));
+  await t('CHEAT: team B moves first', false, () => updateDoc(V(b), { acts: ['Sandstone'], la: TS() }));
+  await t('CHEAT: a move that does not restart the clock', false, () => updateDoc(V(a), { acts: ['Sandstone'] }));
+  await t('team A bans Sandstone', true, () => updateDoc(V(a), { acts: ['Sandstone'], la: TS() }));
+  await t('CHEAT: team A bans twice in a row', false, () => updateDoc(V(a), { acts: ['Sandstone', 'Rust'], la: TS() }));
+  await t('CHEAT: team B rewrites the first ban', false, () => updateDoc(V(b), { acts: ['Province', 'Sandstone'], la: TS() }));
+  await t('CHEAT: team B bans the banned map', false, () => updateDoc(V(b), { acts: ['Sandstone', 'Sandstone'], la: TS() }));
+  await t('CHEAT: team B bans a map outside the pool', false, () => updateDoc(V(b), { acts: ['Sandstone', 'Zone 9'], la: TS() }));
+  await t('CHEAT: automatic ban before 60 seconds', false, async () => { const v = await saved(E, 'vetos/m1'), m = autoMap(v); return updateDoc(V(a), { acts: v.acts.concat([m]), au: [m], la: TS() }); });
+  await t('a manager of team B bans Province', true, () => updateDoc(V(bm), { acts: ['Sandstone', 'Province'], la: TS() }));
+  const late = async (id) => { const v = await saved(E, 'vetos/' + (id || 'm1')); v.la = Timestamp.fromMillis(Date.now() - 61500); await seed(E, 'vetos/' + (id || 'm1'), v); return v; };
+  await t('CHEAT: after 60 seconds team B picks the map to ban', false, async () => { const v = await late(), m = autoMap(v), o = v.pool.find((q) => !v.acts.includes(q) && q !== m); return updateDoc(V(b), { acts: v.acts.concat([o]), au: [o], la: TS() }); });
+  await t('CHEAT: after 60 seconds an outsider writes the automatic ban', false, async () => { const v = await late(), m = autoMap(v); return updateDoc(V(x), { acts: v.acts.concat([m]), au: [m], la: TS() }); });
+  await t('after 60 seconds team B writes the automatic ban of team A', true, async () => { const v = await late(), m = autoMap(v); return updateDoc(V(b), { acts: v.acts.concat([m]), au: [m], la: TS() }); });
+  await t('team A deletes the running veto alone', false, () => deleteDoc(V(a)));
+  await t('team A asks to start over', true, () => updateDoc(V(a), { rs: 'a' }));
+  await t('CHEAT: team A agrees with itself', false, () => deleteDoc(V(a)));
+  await t('CHEAT: team A asks in the name of team B', false, async () => { await updateDoc(V(b), { rs: '' }); return updateDoc(V(a), { rs: 'b' }); });
+  await t('the veto goes on after the request was declined', true, async () => { const v = await saved(E, 'vetos/m1'); const side = v.acts.length % 2 ? b : a; const m = v.pool.find((q) => !v.acts.includes(q)); return updateDoc(V(side), { acts: v.acts.concat([m]), la: TS() }); });
+  await t('team B agrees to start over', true, async () => { await updateDoc(V(a), { rs: 'a' }); return deleteDoc(V(b)); });
+  // the automatic map is the same in the rules and on the site, for every turn and many start times
+  await t('automatic bans to the end, 12 start times', true, async () => {
+    for (let i = 0; i < 12; i++) {
+      const p = pool.concat(['Sakura', 'Zone 9']).slice(0, 5 + (i % 5));
+      let v = Object.assign(neu('u1', 'a', { pool: p, fmt: i % 2 ? 3 : 1 }), { ok: true, t0: Timestamp.fromMillis(Date.now() - 7e5 - i * 98765432), la: Timestamp.fromMillis(Date.now() - 70000) });
+      await seed(E, 'vetos/m2', v);
+      while (v.acts.length < p.length - 1) {
+        const m = autoMap(v);
+        await updateDoc(V(i % 2 ? a : b, 'm2'), { acts: v.acts.concat([m]), au: v.au.concat([m]), la: TS() });
+        v = await late('m2');
+      }
+      if (v.acts.length !== p.length - 1) throw new Error('stopped early');
+    }
+  });
+  await t('CHEAT: an automatic ban after the veto is finished', false, async () => { const v = await late('m2'), m = autoMap(v); return updateDoc(V(a, 'm2'), { acts: v.acts.concat([m]), au: v.au.concat([m]), la: TS() }); });
+  // vetos started before this version have no clock and no agreement
+  const old = { a: 'u1', b: 'u2', ta: 'AAA', tb: 'BBB', fmt: 1, pool, acts: ['Sandstone'], at: Date.now(), by: 'u1' };
+  await seed(E, 'vetos/m2', old);
+  await t('old veto: team B bans', true, () => updateDoc(V(b, 'm2'), { acts: ['Sandstone', 'Rust'] }));
+  await t('old veto: team A deletes it alone', false, () => deleteDoc(V(a, 'm2')));
+  await t('old veto: both agree to start over', true, async () => { await updateDoc(V(a, 'm2'), { rs: 'a' }); return deleteDoc(V(b, 'm2')); });
+  await E.cleanup();
+}
+
+// ---------- 5. live matches, team board, player of the week
 async function v6(rules) {
   lines.push('LIVE MATCHES, TEAM BOARD, PLAYER OF THE WEEK');
   const E = await env(rules);
@@ -208,8 +310,7 @@ const variants = (globalThis.process.env.SF_ONLY || '').split(',').filter(Boolea
 const want = (k) => !variants.length || variants.includes(k);
 if (want('probe')) await probe();
 if (want('wallet')) await wallet('WALLET (firestore.rules in the repo)', REPO);
-if (want('veto')) {
-  await veto('MAP VETO (firestore.rules in the repo)', REPO);
-}
+if (want('room')) await room(REPO);
+if (want('veto')) await veto(REPO);
 if (want('v6')) await v6(REPO);
 console.log('\n===== SF RULES TEST =====\n' + lines.join('\n') + '\n===== ' + (wrong ? wrong + ' UNEXPECTED RESULT(S)' : 'ALL AS EXPECTED') + ' =====\n');

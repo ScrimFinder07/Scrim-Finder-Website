@@ -70,9 +70,20 @@ service cloud.firestore {
         && (!('se' in d) || (d.se is int && d.se >= 0 && d.se <= 3000));
     }
     function linkOk(l, k) { return !(k in l) || (l[k] is string && l[k].size() <= 200 && l[k].matches('https://.*')); }
+    // The two sides of a match: whoever sent (A) or received (B) the request, plus that team's managers (lists mF and mT).
+    function sideA(m) { return m.fromUid == me() || me() in m.get('mF', []); }
+    function sideB(m) { return m.toUid == me() || me() in m.get('mT', []); }
+    function matchOf(matchId) { return get(/databases/$(database)/documents/matches/$(matchId)).data; }
     function isPart(matchId) {
-      let m = get(/databases/$(database)/documents/matches/$(matchId)).data;
-      return m.fromUid == me() || m.toUid == me();
+      let m = matchOf(matchId);
+      return sideA(m) || sideB(m);
+    }
+    // Map veto: which map is taken when a side lets its 60 seconds run out. It follows from the server's start time
+    // (t0) and the turn number, so nobody can choose it. The site computes the same map.
+    function autoMap(v) {
+      let left = v.pool.removeAll(v.acts);
+      let k = v.acts.size();
+      return left[((int(v.t0.toMillis() / 1000) % 9973) * (k + 3) + k * 7919) % 10007 % left.size()];
     }
 
     // Public data: everyone reads, only admins write.
@@ -107,25 +118,39 @@ service cloud.firestore {
       allow delete: if signedIn() && (id == me() || isAdmin());
     }
 
-    // Match requests: only the two teams and admins.
+    // Match requests: only the two teams (with their managers) and admins.
     match /matches/{id} {
-      allow read: if signedIn() && (resource.data.fromUid == me() || resource.data.toUid == me() || isAdmin());
+      allow read: if signedIn() && (resource.data.fromUid == me() || resource.data.toUid == me() || isAdmin()
+        || me() in resource.data.mF || me() in resource.data.mT);
       allow create: if signedIn() && request.resource.data.fromUid == me() && request.resource.data.status == 'pending'
-        && request.resource.data.keys().hasOnly(['fromUid', 'toUid', 'from', 'to', 'status', 'agreeFrom', 'agreeTo', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['fromUid', 'toUid', 'from', 'to', 'status', 'agreeFrom', 'agreeTo', 'createdAt', 'mF'])
         && request.resource.data.toUid is string && request.resource.data.toUid.size() <= 128
         && request.resource.data.from is map && request.resource.data.from.size() <= 8
         && request.resource.data.to is map && request.resource.data.to.size() <= 8
+        && request.resource.data.get('mF', []) is list && request.resource.data.get('mF', []).size() <= 5
         && request.resource.data.agreeFrom == false && request.resource.data.agreeTo == false;
-      // Only the receiver accepts or rejects; either side closes, agrees for itself or sets the time.
-      allow update: if isAdmin() || (signedIn() && (resource.data.fromUid == me() || resource.data.toUid == me())
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'agreeFrom', 'agreeTo', 'when'])
+      // Only the receiver accepts or rejects; either side closes, agrees for itself, sets the time or counts a chat message (mc, +1).
+      // Each owner lists only their own side's managers.
+      allow update: if isAdmin() || (signedIn() && (sideA(resource.data) || sideB(resource.data))
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'agreeFrom', 'agreeTo', 'when', 'mF', 'mT', 'acAt', 'mc', 'la', 'lb'])
         && request.resource.data.status in ['pending', 'accepted', 'rejected', 'closed']
         && (request.resource.data.status == resource.data.status
             || request.resource.data.status == 'closed'
             || (resource.data.status == 'pending' && resource.data.toUid == me() && request.resource.data.status in ['accepted', 'rejected']))
         && (request.resource.data.get('agreeFrom', false) == resource.data.get('agreeFrom', false) || resource.data.fromUid == me())
         && (request.resource.data.get('agreeTo', false) == resource.data.get('agreeTo', false) || resource.data.toUid == me())
-        && (!('when' in request.resource.data) || request.resource.data.when is int));
+        && (!('when' in request.resource.data) || request.resource.data.when is int)
+        && (request.resource.data.get('mF', []) == resource.data.get('mF', [])
+            || (resource.data.fromUid == me() && request.resource.data.mF is list && request.resource.data.mF.size() <= 5))
+        && (request.resource.data.get('mT', []) == resource.data.get('mT', [])
+            || (resource.data.toUid == me() && request.resource.data.mT is list && request.resource.data.mT.size() <= 5))
+        && (request.resource.data.get('acAt', 0) == resource.data.get('acAt', 0)
+            || (request.resource.data.acAt is int && resource.data.status == 'pending' && request.resource.data.status == 'accepted'))
+        && ((request.resource.data.get('mc', 0) == resource.data.get('mc', 0)
+              && request.resource.data.get('la', 0) == resource.data.get('la', 0)
+              && request.resource.data.get('lb', '') == resource.data.get('lb', ''))
+            || (request.resource.data.mc == resource.data.get('mc', 0) + 1
+              && request.resource.data.la is int && request.resource.data.lb == me())));
       allow delete: if signedIn() && (resource.data.fromUid == me() || resource.data.toUid == me() || isAdmin());
     }
     // Scrim chat: only the two teams (read) and admins (read only).
@@ -552,30 +577,73 @@ service cloud.firestore {
       allow delete: if signedIn() && id == me();
     }
 
-    // Map veto for a matched scrim (doc id = match id). Everyone reads; the two sides take turns, one map per write.
+    // Map veto for a matched scrim (doc id = match id). Everyone reads. One side proposes the format and the maps (ok: false),
+    // the other side starts it. Then both take turns, one map per write, 60 seconds each (la = server time of the last move).
     match /vetos/{id} {
       allow read: if true;
       allow create: if signedIn() && isPart(id)
-        && get(/databases/$(database)/documents/matches/$(id)).data.status == 'accepted'
-        && request.resource.data.keys().hasOnly(['a', 'b', 'ta', 'tb', 'fmt', 'pool', 'acts', 'at', 'by'])
-        && request.resource.data.a == get(/databases/$(database)/documents/matches/$(id)).data.fromUid
-        && request.resource.data.b == get(/databases/$(database)/documents/matches/$(id)).data.toUid
+        && matchOf(id).status == 'accepted'
+        && request.resource.data.keys().hasOnly(['a', 'b', 'ta', 'tb', 'fmt', 'pool', 'acts', 'at', 'by', 'ok', 'bs', 'au', 'rs'])
+        && request.resource.data.a == matchOf(id).fromUid
+        && request.resource.data.b == matchOf(id).toUid
         && request.resource.data.by == me()
         && request.resource.data.ta is string && request.resource.data.ta.size() <= 8
         && request.resource.data.tb is string && request.resource.data.tb.size() <= 8
         && request.resource.data.fmt in [1, 3]
         && request.resource.data.pool is list && request.resource.data.pool.size() >= 5 && request.resource.data.pool.size() <= 9
         && request.resource.data.acts == []
-        && request.resource.data.at is int;
+        && request.resource.data.at is int
+        && (!('ok' in request.resource.data)
+            || (request.resource.data.ok == false && request.resource.data.au == [] && request.resource.data.rs == ''
+              && ((request.resource.data.bs == 'a' && sideA(matchOf(id))) || (request.resource.data.bs == 'b' && sideB(matchOf(id))))));
+      // The other side agrees with the settings: the veto and the first 60 seconds start.
       allow update: if signedIn()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['acts'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ok', 't0', 'la'])
+        && resource.data.get('ok', true) == false && request.resource.data.ok == true
+        && request.resource.data.t0 == request.time && request.resource.data.la == request.time
+        && ((resource.data.bs == 'a' && sideB(matchOf(id))) || (resource.data.bs == 'b' && sideA(matchOf(id))));
+      // A move: the side whose turn it is takes one map that is still open.
+      allow update: if signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['acts', 'la'])
+        && resource.data.get('ok', true) == true
         && request.resource.data.acts.size() == resource.data.acts.size() + 1
         && request.resource.data.acts.size() < resource.data.pool.size()
-        && request.resource.data.acts.hasAll(resource.data.acts)
-        && resource.data.pool.hasAll(request.resource.data.acts)
-        && request.resource.data.acts.toSet().size() == request.resource.data.acts.size()
-        && me() == (resource.data.acts.size() % 2 == 0 ? resource.data.a : resource.data.b);
-      allow delete: if signedIn() && (resource.data.a == me() || resource.data.b == me() || isAdmin());
+        && resource.data.pool.removeAll(resource.data.acts).hasAll(request.resource.data.acts.removeAll(resource.data.acts))
+        && request.resource.data.acts == resource.data.acts.concat(request.resource.data.acts.removeAll(resource.data.acts))
+        && ('la' in resource.data ? request.resource.data.la == request.time : !('la' in request.resource.data))
+        && (resource.data.acts.size() % 2 == 0
+            ? (resource.data.a == me() || sideA(matchOf(id)))
+            : (resource.data.b == me() || sideB(matchOf(id))));
+      // 60 seconds are over: anyone on either side may write the automatic map (autoMap) for the side that did not move.
+      allow update: if signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['acts', 'la', 'au'])
+        && resource.data.ok == true
+        && request.time > resource.data.la + duration.value(60, 's')
+        && request.resource.data.la == request.time
+        && resource.data.acts.size() + 1 < resource.data.pool.size()
+        && request.resource.data.acts == resource.data.acts.concat([autoMap(resource.data)])
+        && request.resource.data.au == resource.data.au.concat([autoMap(resource.data)])
+        && isPart(id);
+      // Starting over needs both sides: one asks (rs = its side), the other one deletes the veto or declines (rs = '').
+      allow update: if signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rs'])
+        && ((request.resource.data.rs == '' && isPart(id))
+            || (resource.data.get('rs', '') == ''
+              && ((request.resource.data.rs == 'a' && sideA(matchOf(id))) || (request.resource.data.rs == 'b' && sideB(matchOf(id))))));
+      allow delete: if signedIn() && (isAdmin()
+        || (resource.data.get('ok', true) == false && isPart(id))
+        || (resource.data.get('rs', '') == 'a' && sideB(matchOf(id)))
+        || (resource.data.get('rs', '') == 'b' && sideA(matchOf(id))));
+    }
+
+    // Discord user ID for pings from the SF Bot (doc id = user id). Private: only the person and the admins read it.
+    match /dcids/{id} {
+      allow read: if signedIn() && (id == me() || isAdmin());
+      allow create, update: if signedIn() && id == me()
+        && request.resource.data.keys().hasOnly(['id', 't'])
+        && request.resource.data.id is string && request.resource.data.id.matches('^[0-9]{17,20}$')
+        && request.resource.data.t is int;
+      allow delete: if signedIn() && (id == me() || isAdmin());
     }
 
     // No-show reports (doc id = matchId_reporterUid): one side of an accepted scrim reports the other side; admins decide.
@@ -653,5 +721,7 @@ service cloud.firestore {
     match /rulesv/{id} { allow get: if true; }
     // The site turns the coin shop on only when it can read this (the shop rules above are published).
     match /shopv4/{id} { allow get: if true; }
+    // The match room uses its new fields only when it can read this.
+    match /roomv1/{id} { allow get: if true; }
   }
 }

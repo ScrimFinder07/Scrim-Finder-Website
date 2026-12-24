@@ -4,7 +4,7 @@ name: Rules test
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, tmp-address-check]
     paths: ['firestore.rules', 'tools/rules-test/**', '.github/workflows/rules-test.yml']
 permissions:
   contents: read
