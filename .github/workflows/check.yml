@@ -1,36 +1,9 @@
 name: Check
-# Temporary branch: the real Firebase library with a made-up key. It cannot reach the live project.
-on:
-  push:
-    branches: [tmp-address-check]
+on: workflow_dispatch
 permissions:
   contents: read
 jobs:
-  fakekey:
+  none:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-      - name: Install
-        working-directory: bot
-        run: npm install --no-save --no-audit --no-fund firebase-admin@12
-      - name: Library and error message
-        run: |
-          cat > bot/fake.mjs <<'JS'
-          import crypto from "node:crypto";
-          import { spawnSync } from "node:child_process";
-          import admin from "firebase-admin";
-          const { privateKey } = crypto.generateKeyPairSync("rsa", { modulusLength: 2048, privateKeyEncoding: { type: "pkcs8", format: "pem" }, publicKeyEncoding: { type: "spki", format: "pem" } });
-          const key = { type: "service_account", project_id: "scrim-finder-414d3", client_email: "nobody@made-up-project-000.iam.gserviceaccount.com", private_key: privateKey };
-          admin.initializeApp({ credential: admin.credential.cert(key) });
-          const r = admin.securityRules();
-          console.log("FAKE methods", typeof r.getFirestoreRuleset, typeof r.releaseFirestoreRulesetFromSource);
-          const o = spawnSync("node", ["bot/publish-rules.mjs"], { env: { ...process.env, FIREBASE_SA: JSON.stringify(key), GITHUB_STEP_SUMMARY: "" }, encoding: "utf8" });
-          console.log("FAKE exit", o.status);
-          console.log((o.stdout + o.stderr).split("\n").map(x => "FAKE | " + x).join("\n"));
-          console.log("FAKE key leaked:", (o.stdout + o.stderr).includes(privateKey.slice(60, 100)));
-          JS
-          node bot/fake.mjs
+      - run: echo "temporary branch"

@@ -1,0 +1,28 @@
+[
+  {
+    "id": "match-room",
+    "at": "2026-12-24T21:41:00+03:00",
+    "en": {
+      "title": "Match Room",
+      "items": [
+        "When a scrim request is accepted, the Match Room opens for both teams: chat, map veto, match time and result on one page.",
+        "Map veto: 60 seconds for every ban. When time runs out, a random map is banned. Starting over needs both teams to agree.",
+        "Quick messages show up in each player's own language, and the room code can be copied with one press.",
+        "Requests can be cancelled and expire after 30 minutes. Listings are shown for 24 hours and can be renewed with one press.",
+        "Add your Discord ID on the Profiles page and the SF Bot mentions you when a team sends or accepts a request.",
+        "The case shop is open again."
+      ]
+    },
+    "tr": {
+      "title": "Maç Odası",
+      "items": [
+        "Scrim isteği kabul edilince iki takım için Maç Odası açılır: sohbet, harita vetosu, maç saati ve sonuç tek sayfada.",
+        "Harita vetosu: Her yasaklama için 60 saniye var. Süre dolarsa rastgele bir harita yasaklanır. Baştan başlamak için iki takımın da onayı gerekir.",
+        "Hazır mesajlar herkese kendi dilinde görünür, oda kodu tek tuşla kopyalanır.",
+        "İstekler iptal edilebilir ve 30 dakika sonra düşer. İlanlar 24 saat görünür ve tek tuşla yenilenir.",
+        "Profiller sayfasına Discord ID'ni ekle, bir takım istek gönderince veya isteğini kabul edince SF Bot seni etiketlesin.",
+        "Kasa sistemi yeniden açık."
+      ]
+    }
+  }
+]

@@ -1,0 +1,27 @@
+# ScrimFinder website: notes for Claude
+
+Static site: `index.html` (page, styles and script), translations in `i18n.js`, Firestore rules in `firestore.rules`, Discord bot in `bot/`. Talk to the owner in Turkish.
+
+## Every update of the site gets a Discord post
+
+The owner wants the SF Bot to post what is new in the **Website News** channel by itself. So when a change is something players can notice (new feature, changed behaviour, a fix people were waiting for), add an entry to the end of `bot/news.json` **in the same commit**. The bot writes the post, draws its card and sends it within about 5 minutes, once per `id`.
+
+```json
+{ "id": "short-unique-name", "at": "2026-12-24T21:41:00+03:00",
+  "en": { "title": "Match Room", "items": ["What a player can do now, one sentence each."] },
+  "tr": { "title": "Maç Odası", "items": ["Aynı cümleler Türkçe."] } }
+```
+
+- `at` is the time of the update (Istanbul time). Entries older than 14 days are not sent.
+- Titles: at most about 28 characters. Each language: title and items together under 1000 characters.
+- Plain words for players, no emojis, no technical details, nothing that is not live yet.
+- No entry for invisible work (tests, bot, admin panel, small text or layout fixes).
+
+Announcements the owner asks for (New Year, tournaments, ...) go to **Website Announcement**: one file per message in `bot/announcements/`, see the comment at section 0 of `bot/discord-bot.mjs`. Show the owner the text before it is sent, because it mentions the community role.
+
+## Before publishing
+
+- After editing `i18n.js` run `node tools/i18n-build.js`. Every visible text needs English, Turkish and Russian.
+- Raise `V` in `sw.js`.
+- `firestore.rules`: test with `tools/rules-test` (GitHub Actions, emulator only). Publishing to the live project: the workflow "Publish rules", only when the owner says so.
+- Webhook links, keys and e-mail addresses never go into this repository: it is public. Webhook links live in the admin-only `config/discord` document.

@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main, tmp-address-check]
-    paths: ['firestore.rules', 'tools/rules-test/**', '.github/workflows/rules-test.yml']
+    paths: ['firestore.rules', 'bot/**', 'tools/rules-test/**', '.github/workflows/rules-test.yml']
 permissions:
   contents: read
 jobs:
@@ -33,3 +33,9 @@ jobs:
       - name: Play a scrim in the match room (four browsers, local emulators)
         working-directory: tools/rules-test
         run: npx firebase emulators:exec --only firestore,auth --project demo-sf "node room-e2e.mjs"
+      - name: Install the SF Bot
+        working-directory: bot
+        run: npm install --no-save --no-audit --no-fund firebase-admin@12 playwright@1.49.1
+      - name: Run the SF Bot (local emulator, stand-in Discord)
+        working-directory: tools/rules-test
+        run: npx firebase emulators:exec --only firestore --project demo-sf "node bot-e2e.mjs"
