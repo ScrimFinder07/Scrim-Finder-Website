@@ -802,7 +802,7 @@ header.bar .wrap:has(#coinChip:not([hidden])) :is(.dcbtn,#gsBtn,#menuBtn){width:
 </style>
 </head><body>
 <header class="bar"><div class="wrap">
-  <a class="logo" href="#home"><span class="lw"><img class="logoimg gold" id="siteLogo" src="logo-blue.png" alt="SF"></span><span class="lt" translate="no"><b>Scrim Finder</b><small id="hdrSub"></small></span></a>
+  <a class="logo" href="#home"><span class="lw"><img class="logoimg gold" id="siteLogo" src="logo-blue.png" alt="SF"></span><span class="lt"><b translate="no">Scrim Finder</b><small id="hdrSub"></small></span></a>
   <div class="hdr-right">
     <button class="theme" id="authBtn" type="button">Sign in</button>
     <span class="theme live" id="liveBox" role="status" aria-live="off" title="People on the site right now" hidden><i class="dot" aria-hidden="true"></i><b id="liveN">1</b><span class="lw">online</span></span>
@@ -3285,7 +3285,7 @@ const claude={
     var rows=ui.chatMsgs.map(function(x){
       var me=x.admin?admTicket:(x.uid===ui.myId&&!admTicket);
       var bb=bubOf(x.uid),own=bb==="owner",tg=cm&&!x.admin?((x.uid===cm.fromUid||(cm.mF||[]).indexOf(x.uid)>-1)?cm.from.tag:(x.uid===cm.toUid||(cm.mT||[]).indexOf(x.uid)>-1)?cm.to.tag:""):"";
-      return {at:+x.createdAt||0,h:'<div class="msg'+(me?' me':'')+(bb?' bub-'+bb:'')+(x.q?' quick':'')+'"><div class="who"><span>'+(tg?'<span translate="no">['+esc(tg)+']</span> ':'')+(own?ownerTagHtml()+' '+esc(x.admin?(x.adminNick||x.nick||""):(x.nick||"")):(x.admin?'<span class="adminTag">Admin</span> '+esc(x.adminNick||""):'<span translate="no">'+esc(x.nick)+'</span>'))+'</span><time>'+new Date(x.createdAt||0).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})+'</time></div>'+(cm?msgBody(x):esc(x.text))+'</div>'}}).concat(sys.map(function(y){return {at:y.at,h:'<div class="msg sys">'+y.h+'</div>'}})).sort(function(p,q){return p.at-q.at});
+      return {at:+x.createdAt||0,h:'<div class="msg'+(me?' me':'')+(bb?' bub-'+bb:'')+(x.q?' quick':'')+'"><div class="who"><span>'+(tg?'<span translate="no">['+esc(tg)+']</span> ':'')+(own?ownerTagHtml()+' '+esc(x.admin?(x.adminNick||x.nick||""):(x.nick||"")):(x.admin?'<span class="adminTag">Admin</span> '+esc(x.adminNick||""):'<span translate="no">'+esc(x.nick)+'</span>'))+'</span><time>'+new Date(x.createdAt||0).toLocaleTimeString(uloc()||[],{hour:"2-digit",minute:"2-digit"})+'</time></div>'+(cm?msgBody(x):esc(x.text))+'</div>'}}).concat(sys.map(function(y){return {at:y.at,h:'<div class="msg sys">'+y.h+'</div>'}})).sort(function(p,q){return p.at-q.at});
     var html=rows.length?rows.map(function(y){return y.h}).join(""):'<div class="meta">No messages yet.</div>';
     if(el._h===html)return;el._h=html;var add=ui.chatMsgs.length>(el._n||0)&&ui.chatMsgs.length&&ui.chatMsgs[ui.chatMsgs.length-1].uid===ui.myId;
     el.innerHTML=html;el._n=ui.chatMsgs.length||el._n;
