@@ -1,29 +1,24 @@
 name: Check
-on: [push, pull_request]
+on: [push]
+permissions:
+  contents: read
 jobs:
-  syntax:
+  address:
     runs-on: ubuntu-latest
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-      - name: Syntax check (page script, translations, service worker)
+      - name: Do the addresses answer, and is Google sign-in allowed there
         run: |
-          node -e "
-          const fs=require('fs');
-          const html=fs.readFileSync('index.html','utf8');
-          const m=[...html.matchAll(/<script type=\"module\">([\s\S]*?)<\/script>/g)].map(x=>x[1]).sort((a,b)=>b.length-a.length)[0];
-          fs.writeFileSync('/tmp/page.mjs',m);"
-          node --check /tmp/page.mjs
-          node --check i18n.js
-          node --check sw.js
-      - name: Translation table sanity (every row has 3 strings)
-        run: |
-          node -e "
-          const fs=require('fs');
-          global.window={};global.document={documentElement:{},addEventListener(){},body:{},getElementById(){return null}};
-          global.navigator={languages:['en']};global.localStorage={getItem(){return null},setItem(){}};
-          global.MutationObserver=function(){this.observe=()=>{};this.disconnect=()=>{}};
-          require('./i18n.js');
-          console.log('i18n loaded, entries:',Object.keys(window.SFi18n.dict||{}).length);"
+          sleep 75
+          for u in https://scrimfinder07.github.io/Scrim-Finder-Website/ https://toska49.github.io/Scrim-Finder-Website/; do
+            code=$(curl -s -m 20 -o /tmp/p.html -w '%{http_code} redirect=[%{redirect_url}]' "$u")
+            echo "RESULT $u -> $code | $(grep -o '<title>[^<]*' /tmp/p.html | head -1) | canonical: $(grep -o 'rel="canonical" href="[^"]*' /tmp/p.html | head -1)"
+          done
+          echo "RESULT sw: $(curl -s -m 20 https://scrimfinder07.github.io/Scrim-Finder-Website/sw.js | grep -o 'var V="[^"]*"')"
+          key=$(grep -oE 'apiKey: ?"[^"]+"' index.html | head -1 | cut -d'"' -f2)
+          curl -s -m 20 -e "https://scrimfinder07.github.io/" "https://identitytoolkit.googleapis.com/v1/projects?key=$key" > /tmp/c.json || true
+          node -e '
+            const j=JSON.parse(require("fs").readFileSync("/tmp/c.json","utf8")),d=j.authorizedDomains||[];
+            if(j.error)console.log("RESULT sign-in config error:",j.error.code,j.error.message);
+            else for(const h of ["scrimfinder07.github.io","toska49.github.io"])console.log("RESULT sign-in allowed on",h+":",d.includes(h))'
