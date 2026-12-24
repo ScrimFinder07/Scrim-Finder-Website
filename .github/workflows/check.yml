@@ -1,14 +1,36 @@
 name: Check
-on: [push]
+# Temporary branch: the real Firebase library with a made-up key. It cannot reach the live project.
+on:
+  push:
+    branches: [tmp-address-check]
 permissions:
   contents: read
 jobs:
-  live:
+  fakekey:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 6
     steps:
-      - name: Public checks (clock header of the site, which rules are published)
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install
+        working-directory: bot
+        run: npm install --no-save --no-audit --no-fund firebase-admin@12
+      - name: Library and error message
         run: |
-          for i in 1 2 3; do echo "NOW $(date -u '+%H:%M:%S')"; curl -sI "https://scrimfinder07.github.io/Scrim-Finder-Website/robots.txt?t=$i$RANDOM" | grep -iE '^(HTTP|date|age|x-cache|cache-control)' | tr -d '\r' | tr '\n' ' '; echo; sleep 12; done
-          B="https://firestore.googleapis.com/v1/projects/scrim-finder-414d3/databases/(default)/documents"
-          for p in rulesv live potw shopv4 roomv1; do echo "RULES $p/probe -> $(curl -s -o /dev/null -w '%{http_code}' "$B/$p/probe") (404 = published, 403 = not published)"; done
+          cat > bot/fake.mjs <<'JS'
+          import crypto from "node:crypto";
+          import { spawnSync } from "node:child_process";
+          import admin from "firebase-admin";
+          const { privateKey } = crypto.generateKeyPairSync("rsa", { modulusLength: 2048, privateKeyEncoding: { type: "pkcs8", format: "pem" }, publicKeyEncoding: { type: "spki", format: "pem" } });
+          const key = { type: "service_account", project_id: "scrim-finder-414d3", client_email: "nobody@made-up-project-000.iam.gserviceaccount.com", private_key: privateKey };
+          admin.initializeApp({ credential: admin.credential.cert(key) });
+          const r = admin.securityRules();
+          console.log("FAKE methods", typeof r.getFirestoreRuleset, typeof r.releaseFirestoreRulesetFromSource);
+          const o = spawnSync("node", ["bot/publish-rules.mjs"], { env: { ...process.env, FIREBASE_SA: JSON.stringify(key), GITHUB_STEP_SUMMARY: "" }, encoding: "utf8" });
+          console.log("FAKE exit", o.status);
+          console.log((o.stdout + o.stderr).split("\n").map(x => "FAKE | " + x).join("\n"));
+          console.log("FAKE key leaked:", (o.stdout + o.stderr).includes(privateKey.slice(60, 100)));
+          JS
+          node bot/fake.mjs
