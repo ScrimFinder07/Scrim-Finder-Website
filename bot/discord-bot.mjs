@@ -9,7 +9,7 @@
 import admin from "firebase-admin";
 import fs from "node:fs";
 
-const SITE = "https://toska49.github.io/Scrim-Finder-Website/";
+const SITE = "https://scrimfinder07.github.io/Scrim-Finder-Website/";
 const LOOK = 60 * 60 * 1000;
 const now = Date.now();
 

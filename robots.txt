@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://toska49.github.io/Scrim-Finder-Website/sitemap.xml
+Sitemap: https://scrimfinder07.github.io/Scrim-Finder-Website/sitemap.xml
