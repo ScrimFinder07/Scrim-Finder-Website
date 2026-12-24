@@ -760,6 +760,45 @@ span.cdone{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacin
 .potwl .aic{width:16px;height:16px}.potww{margin:8px 0 0;color:var(--muted);font-size:13.5px}
 .livep{border-color:rgba(255,70,70,.5)}.livep h3{display:flex;align-items:center;gap:8px}.livep h3 .dot{width:10px;height:10px;border-radius:50%;background:#ff4646;box-shadow:0 0 10px rgba(255,70,70,.9);animation:rdp 1.4s ease-in-out infinite}
 .btn.liveb{background:#e23c3c;border-color:#e23c3c;color:#fff}
+/* match room */
+.inroom .hero{display:none}
+.room{display:block}.roomtop{padding-bottom:14px}
+.rvs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px}
+.rt{display:flex;flex-direction:column;gap:2px;min-width:0}.rt b{font-size:22px}.rt a{color:inherit;text-decoration:none}.rt>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:14px}
+.rt small{display:flex;flex-wrap:wrap;gap:6px;align-items:center;color:var(--muted);font-size:12px}.rvs .rt:last-child{text-align:right;align-items:flex-end}.rx{color:var(--muted);font-weight:700}
+.rsteps{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:16px 0 10px;padding:0}
+.rcol .note{margin-bottom:14px}.rsteps li{text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--muted);position:relative}
+.rsteps li+li::before{content:"";position:absolute;top:12px;right:calc(50% + 18px);width:calc(100% - 30px);height:2px;background:var(--line)}
+.rsteps i{font-style:normal;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line);background:var(--surface2);font-size:12px;font-weight:700}
+.rsteps .dn i{background:var(--good);border-color:var(--good);color:#06240f}.rsteps .now i{border-color:var(--accent);color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}.rsteps .now{color:var(--fg);font-weight:700}
+.rnext{margin:0;text-align:center;font-weight:600}
+.rtime{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;justify-content:center;margin-top:12px;font-size:14px}.rtime small{color:var(--muted)}
+.rwhen{margin-top:12px;display:grid;gap:10px;justify-items:center}.rwhen .chips{justify-content:center}button.chip{cursor:pointer;color:inherit;font:inherit;font-size:13px;min-height:36px;padding:6px 12px}button.chip:hover{border-color:var(--accent)}
+.rwf{display:flex;gap:8px;flex-wrap:wrap;align-items:center;max-width:100%}.rwf input{flex:1 1 190px;min-width:0}
+.rtabs{display:none;gap:6px;margin:0 0 12px;padding:5px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.rtabs button{flex:1 1 auto;white-space:nowrap;padding:0 6px;min-height:42px;border:0;border-radius:10px;background:none;color:var(--muted);font:inherit;font-weight:700;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px}
+.rtabs button[aria-selected="true"]{background:color-mix(in srgb,var(--accent) 20%,transparent);color:var(--fg)}.rtabs .badge{margin-left:4px}
+.rcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}.room .chatlog{height:min(48vh,440px)}
+.rrow{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px;min-height:44px}.rrow:last-of-type{border-bottom:0}.rrow>span:first-child{color:var(--muted)}.rwon{margin-bottom:10px}
+.msg.sys{align-self:center;max-width:94%;text-align:center;background:none;border:0;color:var(--muted);font-size:13px;padding:2px 8px}.msg.sys b{color:var(--fg)}
+.rcode b{font-size:18px;letter-spacing:.06em;margin:0 6px}
+.qm{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.qm::-webkit-scrollbar{display:none}.qm .chip{flex:none;white-space:nowrap}.qm .chip.rc{border-color:var(--accent);color:var(--accent)}
+.rcf{display:flex;gap:8px;margin-top:8px}.rcf[hidden]{display:none}.rcf input{flex:1;min-width:0;text-transform:none}
+.vclock{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-weight:700}.vclock .vbar{flex:1;height:8px;border-radius:99px;background:var(--surface2);overflow:hidden}.vclock .vbar i{display:block;height:100%;width:100%;background:var(--muted);border-radius:99px;transition:width 1s linear}
+.vclock.you .vbar i{background:var(--accent)}.vclock.low .vbar i{background:var(--bad)}.vclock.low b{color:var(--bad)}.vclock b{min-width:22px;text-align:right;font-variant-numeric:tabular-nums}
+.vreset{margin-bottom:12px;border-color:var(--gold)}.vgrid.vprop .vmap{min-height:64px}.vgrid.vprop .vmap:disabled{opacity:1}
+.bar-note.slim{justify-content:space-between;padding:8px 12px}.chatform input{min-width:0}a.btn{text-decoration:none}.rgo{display:none;margin:10px 0 0;text-align:center}
+.pitem.hot{border-color:var(--accent)}.rcall{color:var(--accent);font-weight:700}.rleft b{color:var(--fg)}.lold{margin:10px 0 0}.lage{margin-top:6px}
+.roombar{position:fixed;left:50%;transform:translateX(-50%);top:76px;z-index:19;display:flex;align-items:center;gap:10px;width:min(440px,calc(100vw - 32px));min-height:44px;padding:6px 8px 6px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--accent);color:var(--fg);text-decoration:none;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.roombar .dot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--accent)}.roombar.hot .dot{background:var(--bad);animation:rdp 1.2s ease-in-out infinite}.roombar.hot{border-color:var(--bad)}
+.rbt{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}.rbt b{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rbt small{color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.roombar em{font-style:normal;font-weight:700;font-size:13px;padding:6px 12px;border-radius:10px;background:var(--accent);color:var(--on-accent)}
+@media(max-width:900px){.rtabs{display:flex}.rcols{display:block}.room .rcol{display:none}.room[data-tab="chat"] .rcol[data-p="chat"],.room[data-tab="veto"] .rcol[data-p="veto"],.room[data-tab="info"] .rcol[data-p="info"]{display:block}.room .chatlog{height:min(38vh,340px);margin-top:0}.room .chathead{display:none}.rt b{font-size:19px}.room:not([data-tab="veto"]) .rgo{display:block}}
+/* phone header with the coin counter: everything a little tighter so the name still fits */
+@media(max-width:430px){header.bar .wrap:has(#coinChip:not([hidden])){gap:6px;padding-inline:6px}header.bar .wrap:has(#coinChip:not([hidden])) .hdr-right{gap:5px}header.bar .wrap:has(#coinChip:not([hidden])) .logo{gap:6px;flex:none}header.bar .wrap:has(#coinChip:not([hidden])) .logo .lt b{font-size:13px;white-space:normal;line-height:1.05;width:min-content}
+header.bar .wrap:has(#coinChip:not([hidden])) :is(.dcbtn,#gsBtn,#menuBtn){width:34px;height:34px;min-width:0;padding:0;display:inline-grid;place-items:center}header.bar .coinchip{padding:5px 8px;gap:4px;font-size:13px}}
+@media(max-width:375px){header.bar .coinchip i{display:none}header.bar .wrap:has(#coinChip:not([hidden])){gap:4px;padding-inline:4px}header.bar .wrap:has(#coinChip:not([hidden])) .logo{gap:4px}header.bar .wrap:has(#coinChip:not([hidden])) :is(.dcbtn,#gsBtn,#menuBtn){width:32px;height:32px}}
+@media(prefers-reduced-motion:reduce){.roombar.hot .dot{animation:none}.vclock .vbar i{transition:none}}
 </style>
 </head><body>
 <header class="bar"><div class="wrap">
@@ -802,7 +841,7 @@ span.cdone{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacin
 <button class="totop" id="toTop" type="button" aria-label="Back to top" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14l6-6 6 6"/></svg></button>
 <div id="toastBox"></div>
 <script>/* translations: only the chosen language is downloaded (i18n/en.js, tr.js or ru.js, built from i18n.js by tools/i18n-build.js) */
-(function(){var I18N_V="80ae99de";var l=null;try{l=localStorage.getItem("sf-lang")}catch(e){}
+(function(){var I18N_V="a9483449";var l=null;try{l=localStorage.getItem("sf-lang")}catch(e){}
 if(!l){var nl=((navigator.languages&&navigator.languages[0])||navigator.language||"en").toLowerCase();l=nl.indexOf("tr")===0?"tr":nl.indexOf("ru")===0?"ru":"en"}
 if(!/^(en|tr|ru)$/.test(l))l="en";document.write('<script src="i18n/'+l+'.js?v='+I18N_V+'"><\/script>')})();</script>
 <script src="fx.js" defer></script>
@@ -810,7 +849,7 @@ if(!/^(en|tr|ru)$/.test(l))l="en";document.write('<script src="i18n/'+l+'.js?v='
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {getAuth,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,signInWithRedirect,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {getFirestore,collection as fsCol,doc as fsDoc,setDoc,updateDoc,deleteDoc,addDoc,onSnapshot,query,where,getDocs,getDoc,writeBatch} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {getFirestore,collection as fsCol,doc as fsDoc,setDoc,updateDoc,deleteDoc,addDoc,onSnapshot,query,where,getDocs,getDoc,writeBatch,increment,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig={
   apiKey:"AIzaSyCoF-TbXwQUW_HLhQ7J8H9Mklyphh9fYS0",
@@ -848,6 +887,7 @@ const claude={
     if(name==="assets")return {upload:async function(blob){return {id:await blobToDataUrl(blob)}},delete:async function(){}};
     return null;
   },
+  inc:function(n){return increment(n)},ts:function(){return serverTimestamp()},
   onAuth:function(f){return onAuthStateChanged(auth,function(u){curUser=u;f(u)})},
   signIn:async function(){const p=new GoogleAuthProvider();try{return await signInWithPopup(auth,p)}catch(e){if(e&&e.code==="auth/popup-blocked")return signInWithRedirect(auth,p);throw e}},
   signOut:function(){return signOut(auth)}
@@ -1506,7 +1546,7 @@ const claude={
     });
   }
   try{var lbT=0;new MutationObserver(function(){clearTimeout(lbT);lbT=setTimeout(function(){labelTables(document)},60)}).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
-  function route(){var h=(location.hash||"").slice(1),h0=h.split("/")[0];if(h0==="profile"||h0==="team"||h0==="report"||h0==="compare"||h0==="veto"||h0==="player")return h0;return ROUTES.some(function(r){return r[0]===h})?h:"home"}
+  function route(){var h=(location.hash||"").slice(1),h0=h.split("/")[0];if(h0==="profile"||h0==="team"||h0==="report"||h0==="compare"||h0==="veto"||h0==="player"||h0==="match")return h0;return ROUTES.some(function(r){return r[0]===h})?h:"home"}
 
   var GROUPS=[["Home",["home","teams","players","blacklist"]],["Standoff 2",["standoff2","s2-guide","maps"]],["Tiers & Rankings",["team-tiers","compare","player-tiers","rankings","maps","managers","country-ranking","hall-of-fame"]],["Profile",["profiles","bio"]],["Community",["recruit","events","tournaments"]],["Register",["register","add-player","roster","register-player"]],["Scrim",["scrim","tournament-match","scrim-results","scrim-finder","my-scrims"]],["Support",["support"]],["Admin",["admin"]]];
   var navOpen={};
@@ -1525,14 +1565,14 @@ const claude={
     return T.map(function(t){if(t[0]==="more")return '<a href="#" data-more="1" role="button" aria-label="Open menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>More</span></a>';return '<a href="#'+t[0]+'"'+(t[0]===cur?' aria-current="page"':'')+(t[0]==="scrim-finder"?' class="mid"':'')+'>'+(t[0]==="scrim-finder"?'<span class="pb">'+ic("play")+'</span>':ic(t[0]))+'<span>'+t[1]+'</span></a>'}).join("");
   }
   function renderNav(){
-    var cur=route();if(cur==="profile")cur="profiles";else if(cur==="team")cur="teams";else if(cur==="report")cur="home";
-    var nm={};ROUTES.forEach(function(r){nm[r[0]]=r[1]});
+    var cur=route();if(cur==="profile")cur="profiles";else if(cur==="team")cur="teams";else if(cur==="report")cur="home";else if(cur==="match"||cur==="veto")cur="my-scrims";
+    var nm={},bn7=badgeN();;ROUTES.forEach(function(r){nm[r[0]]=r[1]});
     document.getElementById("nav").innerHTML=GROUPS.filter(function(g){return g[0]!=="Admin"||ui.unlocked}).map(function(g){
       var has=g[1].indexOf(cur)>=0,open=navOpen[g[0]]===undefined?has:navOpen[g[0]];
-      var bd=g[1].indexOf("my-scrims")>=0&&unreadN()?' <span class="badge">'+unreadN()+'</span>':'';
-      return '<div class="ngrp'+(open?' open':'')+(g[0]==="Admin"?' adm':'')+'"><button type="button" data-ngrp="'+g[0]+'" aria-expanded="'+(open?'true':'false')+'"><span>'+g[0]+bd+'</span></button><div class="sub">'+g[1].map(function(k){return '<a href="#'+k+'"'+(k===cur?' aria-current="page"':'')+(k==="register"?' class="cta-nav"':'')+'><span class="ic">'+ic(k)+'</span><span class="tx">'+nm[k]+(k==="my-scrims"&&unreadN()?' <span class="badge">'+unreadN()+'</span>':'')+'</span><i class="chev">'+ic("chev")+'</i></a>'}).join("")+'</div></div>'}).join("");
+      var bd=g[1].indexOf("my-scrims")>=0&&bn7?' <span class="badge">'+bn7+'</span>':'';
+      return '<div class="ngrp'+(open?' open':'')+(g[0]==="Admin"?' adm':'')+'"><button type="button" data-ngrp="'+g[0]+'" aria-expanded="'+(open?'true':'false')+'"><span>'+g[0]+bd+'</span></button><div class="sub">'+g[1].map(function(k){return '<a href="#'+k+'"'+(k===cur?' aria-current="page"':'')+(k==="register"?' class="cta-nav"':'')+'><span class="ic">'+ic(k)+'</span><span class="tx">'+nm[k]+(k==="my-scrims"&&bn7?' <span class="badge">'+bn7+'</span>':'')+'</span><i class="chev">'+ic("chev")+'</i></a>'}).join("")+'</div></div>'}).join("");
     document.querySelectorAll("#nav [data-ngrp]").forEach(function(b){b.addEventListener("click",function(){var g=b.parentNode,o=!g.classList.contains("open");navOpen[b.dataset.ngrp]=o;g.classList.toggle("open",o);b.setAttribute("aria-expanded",o?"true":"false")})});
-    var mb=document.getElementById("menuBtn");if(mb)mb.classList.toggle("hasnew",unreadN()>0);
+    var mb=document.getElementById("menuBtn");if(mb)mb.classList.toggle("hasnew",bn7>0);
     var tb=document.getElementById("tabbar");if(tb)tb.innerHTML=tabbarHtml(cur);
     document.body.setAttribute("data-route",cur);hdrSub();
     document.getElementById("stats").innerHTML=
@@ -1544,7 +1584,7 @@ const claude={
       '<h3 class="dsh">Dashboard shortcuts</h3><div class="dgrid">'+S.map(function(x){return '<a class="dcard" href="#'+x[0]+'"><span class="dic">'+ic(x[0])+'</span><span class="dt"><b>'+x[1]+'</b><small>'+x[2]+'</small></span></a>'}).join("")+'</div><div style="height:26px"></div>';
   }
   /* "?" buttons next to page titles: a small box that explains what the page is for (texts are translated by i18n.js) */
-  var HELP={"Standoff 2": ["Everything about Standoff 2 in one place.", "Read the latest update, the ranked modes and the maps, see live numbers from ScrimFinder and learn how a scrim works here."],"Standoff 2 Guide": ["A short guide for players and teams.", "Weapon picks from community guides, team play basics, a settings checklist and a glossary of common terms."],"Maps": ["Shows how often each map was played in approved scrims.", "For every map you can see which teams win the most there. A team needs at least 2 games on a map to be listed."], "Scrim Register": ["Use this page to report the result of a scrim (practice match) you played against another team.", "Enter the winning team's tag, the losing team's tag, the score and a screenshot of the final scoreboard. An admin checks the screenshot and approves the result.", "Once approved, both teams' wins, losses and points are updated and the players' K/D from the screenshot is saved.", "Tip: upload the original, sharp screenshot of the whole scoreboard so the names and numbers are read correctly."], "Tournament Result": ["Use this page to report a match played in a tournament.", "It works like Scrim Register, with the tournament name added. Tournament matches do not change scrim points, wins or losses.", "After an admin approves the result, it is posted to Discord with a tournament card."], "Register Team": ["Register your team to join the SF Network.", "Enter your nick, the team tag (up to 5 characters), the team name and the other details. An admin verifies the team before it gets the verified tick.", "Only verified teams can add players and send a roster."], "Add Player": ["Add players to your team's roster.", "You need a verified team first: register a team and wait for an admin to verify it."], "Register as Player": ["Register yourself as a player and choose the team you play for.", "Registered players get a player card with their K/D, which is updated when scrim results are approved."], "Team Roster": ["Send your team's full roster to the admins: the name, in-game ID and role of each player.", "You need a verified team to use this page."], "Scrim Finder": ["Looking for a team to practice against? Press Find and save your listing: your nick, ID, team tag, team name and the hours you are free (Paris time).", "Then browse the listings of other teams, filter them by tier or time, and send a scrim request.", "When a team accepts, you can chat with them in My Scrims."], "My Scrims": ["Your scrim inbox: notifications, requests sent to you, requests you sent and matched scrims.", "Accept or reject incoming requests. Once a match is found, open the chat to agree on the details.", "After you have played, report the result in Scrim Register."], "Find Team / Players": ["Post a listing if you are a player looking for a team, or a team looking for players.", "Use the tabs to browse players looking for a team and teams looking for players."], "Events": ["Upcoming community events. Times are shown in your local time."], "Tournaments": ["Tournaments run on the SF Network, with their brackets and results.", "To report a finished tournament match, use the Tournament Match page."], "Rankings": ["Teams are ranked by points, then by wins. Disbanded teams are not ranked.", "An approved scrim gives the winner points and takes some from the loser. Past season champions are listed under the table."], "Team Tiers": ["Teams are grouped by level: T1 is the highest, then T2 and T3.", "Teams without a tier are Tierless and teams that stopped playing are listed as Disband. Tiers are set by the admins."], "Player Tiers": ["Players are grouped by level: T1 is the highest, then T2 (High, Mid, Low) and T3.", "Players without a tier are Tierless. Tiers are set by the admins."], "Compare Teams": ["Pick two teams to compare their stats and their scrims against each other side by side."], "Teams": ["All teams registered on the network. Open a team to see its roster, results and stats.", "A tick means an admin has verified the team."], "Players": ["Registered players with their team, role and K/D.", "K/D (kills per death) is updated from the screenshots of approved scrim results."], "Profiles": ["Community profiles. Create yours to introduce yourself to other players.", "You can also turn email notifications on or off here."], "Scrim Results": ["The latest approved scrim results with their screenshots."], "Managers Ranking": ["A ranking of team managers.", "Only admins can add or change entries."], "Countries Ranking": ["A ranking of countries.", "Only admins can add or change entries."], "Hall of Fame": ["Honours for outstanding teams and players of the network.", "Only admins can add or change entries."], "Blacklist": ["People and teams banned from the network, with the reason and whether the ban is permanent or temporary.", "Only admins can add or remove entries."], "Support": ["Open a ticket to contact the admins about a problem or a question.", "Only you and the admins can see your ticket."], "Bio": ["About ScrimFinder, with links to our Discord server and social media."]};
+  var HELP={"Match room": ["Everything for one scrim is on this page: the chat, the map veto, the time and the result.", "Agree on a time, ban the maps, share the room code in the chat and play. When the match is over, press the winner and send the screenshot."],"Standoff 2": ["Everything about Standoff 2 in one place.", "Read the latest update, the ranked modes and the maps, see live numbers from ScrimFinder and learn how a scrim works here."],"Standoff 2 Guide": ["A short guide for players and teams.", "Weapon picks from community guides, team play basics, a settings checklist and a glossary of common terms."],"Maps": ["Shows how often each map was played in approved scrims.", "For every map you can see which teams win the most there. A team needs at least 2 games on a map to be listed."], "Scrim Register": ["Use this page to report the result of a scrim (practice match) you played against another team.", "Enter the winning team's tag, the losing team's tag, the score and a screenshot of the final scoreboard. An admin checks the screenshot and approves the result.", "Once approved, both teams' wins, losses and points are updated and the players' K/D from the screenshot is saved.", "Tip: upload the original, sharp screenshot of the whole scoreboard so the names and numbers are read correctly."], "Tournament Result": ["Use this page to report a match played in a tournament.", "It works like Scrim Register, with the tournament name added. Tournament matches do not change scrim points, wins or losses.", "After an admin approves the result, it is posted to Discord with a tournament card."], "Register Team": ["Register your team to join the SF Network.", "Enter your nick, the team tag (up to 5 characters), the team name and the other details. An admin verifies the team before it gets the verified tick.", "Only verified teams can add players and send a roster."], "Add Player": ["Add players to your team's roster.", "You need a verified team first: register a team and wait for an admin to verify it."], "Register as Player": ["Register yourself as a player and choose the team you play for.", "Registered players get a player card with their K/D, which is updated when scrim results are approved."], "Team Roster": ["Send your team's full roster to the admins: the name, in-game ID and role of each player.", "You need a verified team to use this page."], "Scrim Finder": ["Looking for a team to practice against? Press Find and save your listing: your nick, ID, team tag, team name and the hours you are free (Paris time).", "Then browse the listings of other teams, filter them by tier or time, and send a scrim request.", "A listing is shown for 24 hours, then you can renew it with one press. When a team accepts your request, the match room opens."], "My Scrims": ["Your scrim inbox: notifications, requests sent to you, requests you sent and matched scrims.", "Accept or reject incoming requests within 30 minutes. When a request is accepted, the match room opens: chat, map veto, time and result on one page.", "After you have played, report the result in Scrim Register."], "Find Team / Players": ["Post a listing if you are a player looking for a team, or a team looking for players.", "Use the tabs to browse players looking for a team and teams looking for players."], "Events": ["Upcoming community events. Times are shown in your local time."], "Tournaments": ["Tournaments run on the SF Network, with their brackets and results.", "To report a finished tournament match, use the Tournament Match page."], "Rankings": ["Teams are ranked by points, then by wins. Disbanded teams are not ranked.", "An approved scrim gives the winner points and takes some from the loser. Past season champions are listed under the table."], "Team Tiers": ["Teams are grouped by level: T1 is the highest, then T2 and T3.", "Teams without a tier are Tierless and teams that stopped playing are listed as Disband. Tiers are set by the admins."], "Player Tiers": ["Players are grouped by level: T1 is the highest, then T2 (High, Mid, Low) and T3.", "Players without a tier are Tierless. Tiers are set by the admins."], "Compare Teams": ["Pick two teams to compare their stats and their scrims against each other side by side."], "Teams": ["All teams registered on the network. Open a team to see its roster, results and stats.", "A tick means an admin has verified the team."], "Players": ["Registered players with their team, role and K/D.", "K/D (kills per death) is updated from the screenshots of approved scrim results."], "Profiles": ["Community profiles. Create yours to introduce yourself to other players.", "You can also turn email notifications on or off here."], "Scrim Results": ["The latest approved scrim results with their screenshots."], "Managers Ranking": ["A ranking of team managers.", "Only admins can add or change entries."], "Countries Ranking": ["A ranking of countries.", "Only admins can add or change entries."], "Hall of Fame": ["Honours for outstanding teams and players of the network.", "Only admins can add or change entries."], "Blacklist": ["People and teams banned from the network, with the reason and whether the ban is permanent or temporary.", "Only admins can add or remove entries."], "Support": ["Open a ticket to contact the admins about a problem or a question.", "Only you and the admins can see your ticket."], "Bio": ["About ScrimFinder, with links to our Discord server and social media."]};
   function helpBtn(title){return HELP[title]?'<button class="hlp" type="button" data-help="'+esc(title)+'" aria-label="What is this?" title="What is this?">?</button>':''}
   function head(title,tools){return '<div class="head"><h2>'+title+helpBtn(title)+'</h2>'+(tools||"")+'</div>'}
   function toolsHtml(ph,tiers){
@@ -1716,7 +1756,7 @@ const claude={
     },
     "my-scrims":function(){
       if(!ui.myId)return head("My Scrims")+'<div class="empty">Sign in with Google to see your scrim requests.</div>';
-      return head("My Scrims")+'<div id="mineBox">'+mineHtml()+'</div><div id="chatBox"></div>';
+      return head("My Scrims")+'<div id="mineBox">'+mineHtml()+'</div>';
     },
     "support":function(){
       if(!ui.myId)return head("Support")+'<div class="empty">Sign in with Google to contact the admins.</div>';
@@ -1800,12 +1840,12 @@ const claude={
     "profile":function(){return head("Profile",'<a class="btn ghost sm" href="#profiles">&larr; All profiles</a>')+'<div id="profDetail">'+profileDetailHtml()+'</div><div id="pLoad"></div>'},
     "profiles":function(){
       var me=ui.myId,mine=(me&&ui.profiles.find(function(x){return x.id===me}))||{};
-      return head("Profiles")+(me&&ui.myEmail?'<div class="panel" id="mailBox"><h3>Email notifications</h3><label class="meta"><input type="checkbox" id="mailOpt"'+(ui.mailOn?' checked':'')+'> Email me when a scrim request is accepted or my scrim result is approved</label><p class="note"><span>Sent to</span> '+esc(ui.myEmail)+' &middot; <span>You can turn it off at any time.</span></p></div>':'')+'<div id="profFormBox">'+(me?profileForm(mine):'<div class="empty">Sign in with Google to create your profile.</div>')+'</div>'+
+      return head("Profiles")+(me&&ui.myEmail?'<div class="panel" id="mailBox"><h3>Email notifications</h3><label class="meta"><input type="checkbox" id="mailOpt"'+(ui.mailOn?' checked':'')+'> Email me when a scrim request is accepted or my scrim result is approved</label><p class="note"><span>Sent to</span> '+esc(ui.myEmail)+' &middot; <span>You can turn it off at any time.</span></p></div>':'')+'<div id="dcidBox">'+dcidHtml()+'</div><div id="profFormBox">'+(me?profileForm(mine):'<div class="empty">Sign in with Google to create your profile.</div>')+'</div>'+
         '<h3 style="margin:22px 0 10px">Community</h3><div class="tools"><input id="pq" type="search" placeholder="Search profiles" value="'+esc(ui.pq)+'" aria-label="Search profiles"></div><div id="profBox">'+profilesHtml()+'</div>';
     },
     "privacy":function(){
       return head("Privacy & Terms")+'<div class="panel bio"><p>This page explains what ScrimFinder stores, who can see it, and how you can have it removed.</p>'+
-        '<h3>What we store</h3><p>When you sign in with Google we keep your Google account ID, display name, photo and e-mail address. We also keep what you add yourself: your profile, team and player registrations, listings, scrim requests, messages, tickets and the screenshots you upload with scrim results.</p><h3>Who can see it</h3><p>Team, player, ranking and scrim result pages are public. Your e-mail address is never shown publicly and is only visible to you and to the site admins. Messages and tickets are visible only to the people involved and to the admins.</p><h3>Cookies and local storage</h3><p>We do not use advertising or tracking cookies. Your browser stores your sign-in, your language and your theme so the site works as you left it. If a screenshot is read with the built-in reader it happens in your browser. If the admins turn on the optional AI reader, the screenshot is sent to Google\'s Gemini service to be read.</p><h3>Your rights</h3><p>You can edit or delete your profile at any time from the Profiles page. To have your account data, registrations or screenshots removed, open a ticket on the Support page and an admin will delete them. Approved scrim results may be kept in anonymised form so the rankings stay correct.</p><h3>Rules of use</h3><p>Do not post false results, edited screenshots, spam, hate speech or other people\'s personal data. Admins may reject results, remove content and ban accounts that break these rules. ScrimFinder is a community project and is not affiliated with Axlebolt or Standoff 2.</p><p>Questions? Open a ticket on the Support page.</p></div>';
+        '<h3>What we store</h3><p>When you sign in with Google we keep your Google account ID, display name, photo and e-mail address. We also keep what you add yourself: your profile, team and player registrations, listings, scrim requests, messages, tickets and the screenshots you upload with scrim results.</p><h3>Who can see it</h3><p>Team, player, ranking and scrim result pages are public. Your e-mail address is never shown publicly and is only visible to you and to the site admins. Messages and tickets are visible only to the people involved and to the admins.</p><p>If you add your Discord ID, only you and the admins can see it. The SF Bot uses it to mention you on Discord when a team sends you a scrim request or accepts yours.</p><h3>Cookies and local storage</h3><p>We do not use advertising or tracking cookies. Your browser stores your sign-in, your language and your theme so the site works as you left it. If a screenshot is read with the built-in reader it happens in your browser. If the admins turn on the optional AI reader, the screenshot is sent to Google\'s Gemini service to be read.</p><h3>Your rights</h3><p>You can edit or delete your profile at any time from the Profiles page. To have your account data, registrations or screenshots removed, open a ticket on the Support page and an admin will delete them. Approved scrim results may be kept in anonymised form so the rankings stay correct.</p><h3>Rules of use</h3><p>Do not post false results, edited screenshots, spam, hate speech or other people\'s personal data. Admins may reject results, remove content and ban accounts that break these rules. ScrimFinder is a community project and is not affiliated with Axlebolt or Standoff 2.</p><p>Questions? Open a ticket on the Support page.</p></div>';
     },
     "bio":function(){
       return head("Bio")+'<div class="panel bio"><h3>SF Network · ScrimFinder</h3>'+
@@ -1821,7 +1861,7 @@ const claude={
       var tabs='<div class="tabs" role="tablist"><button type="button" class="tab'+(tab==="all"?' on':'')+'" data-rctab="all">All</button><button type="button" class="tab'+(tab==="player"?' on':'')+'" data-rctab="player">Players looking for a team</button><button type="button" class="tab'+(tab==="team"?' on':'')+'" data-rctab="team">Teams looking for players</button></div>';
       return head("Find Team / Players")+(ui.myId?recruitForm():'<div class="empty">Sign in with Google to post a listing.</div>')+'<div style="height:18px"></div>'+tabs+'<div id="recBox">'+recruitHtml()+'</div>';
     },
-    "admin":function(){return ui.unlocked?adminView():loginView()}
+    "admin":function(){return ui.unlocked?(ui.myEmail===OWNER_EMAIL?'<div id="rulesBox">'+rulesBoxHtml()+'</div>':'')+adminView():loginView()}
   };
 
   function loginView(){
@@ -2349,15 +2389,17 @@ const claude={
   function stopLive(){
     liveUnsubs.forEach(function(u){try{u()}catch(e){}});liveUnsubs=[];liveStarted=false;notifSeen=null;
     ui.lfs=[];ui.matches=[];ui.notifs=[];ui.tickets=[];ui.reports=[];ui.adminlog=[];
-    ui.confIn=[];ui.confAll={};ui.joinIn=[];ui.joinOut=[];ui.follows=[];ui.followsReady=false;
+    ui.confIn=[];ui.confAll={};ui.joinIn=[];ui.joinOut=[];ui.follows=[];ui.followsReady=false;ui.dcid=null;
     if(logUnsub){logUnsub();logUnsub=null}
+    roomStop();
   }
   async function startLive(){
     if(liveStarted||!ui.myId)return;liveStarted=true;
     try{
       var db=await dbp();if(!db){liveStarted=false;return}
-      var noop=function(){},me=ui.myId,mA=[],mB=[];
-      function mergeM(){var m={};mA.concat(mB).forEach(function(x){m[x.id]=x});ui.matches=Object.keys(m).map(function(k){return m[k]}).sort(function(a,b){return (a.createdAt||0)-(b.createdAt||0)});livePaint()}
+      var noop=function(){},me=ui.myId,mA=[],mB=[],mC=[],mD=[];
+      function mergeM(){var m={};mC.concat(mD,mA,mB).forEach(function(x){m[x.id]=x});ui.matches=Object.keys(m).map(function(k){return m[k]}).sort(function(a,b){return (a.createdAt||0)-(b.createdAt||0)});roomSync();livePaint()}
+      setTimeout(function(){r7.parts.late=1;paintRoom()},6000);
       liveUnsubs.push(db.collection("lfs").onSnapshot(function(s){ui.lfs=readSnap(s);livePaint()},noop));
       liveUnsubs.push(db.collection("follows").where("uid","==",me).onSnapshot(function(s){ui.follows=readSnap(s);ui.followsReady=true;var r=route();if(r==="team"||r==="home")softRerender()},noop));
       liveUnsubs.push(db.collection("joinreqs").where("ownerUid","==",me).onSnapshot(function(s){ui.joinIn=readSnap(s);var r=route();if(r==="roster")softRerender()},noop));
@@ -2374,6 +2416,9 @@ const claude={
       }else{
         liveUnsubs.push(db.collection("matches").where("fromUid","==",me).onSnapshot(function(s){mA=readSnap(s);mergeM()},noop));
         liveUnsubs.push(db.collection("matches").where("toUid","==",me).onSnapshot(function(s){mB=readSnap(s);mergeM()},noop));
+        rulesRoom().then(function(ok){if(!ok||me!==ui.myId||!liveStarted)return;
+          liveUnsubs.push(db.collection("matches").where("mF","array-contains",me).onSnapshot(function(s){mC=readSnap(s);mergeM()},noop));
+          liveUnsubs.push(db.collection("matches").where("mT","array-contains",me).onSnapshot(function(s){mD=readSnap(s);mergeM()},noop))});
         liveUnsubs.push(db.collection("tickets").where("uid","==",me).onSnapshot(function(s){ui.tickets=readSnap(s);livePaint()},noop));
       }
       liveUnsubs.push(db.collection("confirmations").where("toUid","==",me).onSnapshot(function(s){ui.confIn=readSnap(s);if(route()==="my-scrims")softRerender()},noop));
@@ -2431,6 +2476,8 @@ const claude={
     {id:"glove",n:"Glove Case",d:"Weapons, knives and gloves. Gloves drop most often.",price:250,tw:{w:25,k:15,g:60},odds:[0,12,52,29,7]},
     {id:"blade",n:"Blade Case",d:"Weapons, knives and gloves. Knives drop most often, rare or better.",price:500,tw:{w:20,k:60,g:20},odds:[0,0,62,30,8]}
   ];
+  /* phones show 10026 coins as 10K in the header; the exact number is on the shop pages */
+  function coinShort(n){n=+n||0;return n>=1e4&&window.innerWidth<=430?(n>=1e6?"1M":Math.floor(n/1e3)+"K"):String(n)}
   function rnd(){var a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]/4294967296}
   function ownedSet(){var o={};((ui.wl&&ui.wl.inv)||[]).forEach(function(x){o[x]=(o[x]||0)+1});return o}
   function rollItem(cs){
@@ -2504,7 +2551,7 @@ const claude={
   function shopTools(){var r=route();return '<nav class="shopnav" aria-label="Shop">'+[["inventory","Inventory"],["collection","Collection"],["cases","Cases"],["market","Market"],["promo","Promo"]].map(function(x){return '<a class="chipbtn'+(r===x[0]?' on':'')+'" href="#'+x[0]+'"'+(r===x[0]?' aria-current="page"':'')+'>'+x[1]+'</a>'}).join("")+'</nav>'}
   function paintWallet(){
     var c=document.getElementById("coinChip");
-    if(c){c.hidden=!ui.myId||SHOP_OFF;var n=document.getElementById("coinN");if(n)n.textContent=ownerMe()?"\u221E":ui.wl?String(ui.wl.coins):"0"}
+    if(c){c.hidden=!ui.myId||SHOP_OFF;var n=document.getElementById("coinN");if(n)n.textContent=ownerMe()?"\u221E":ui.wl?coinShort(ui.wl.coins):"0";if(ui.wl&&!ownerMe())c.title=ui.wl.coins+" "+T("coins")}
     var r=route(),box=document.getElementById("shopBox");
     if(box&&!ui.rollBusy&&(r==="inventory"||r==="cases"||r==="market"))box.innerHTML=shopBody(r);
     else if(box&&r==="collection")box.innerHTML=collectionHtml();
@@ -2631,7 +2678,7 @@ const claude={
     try{await wlSave({act:"buy",ni:it.id,coins:ownerMe()?ui.wl.coins:ui.wl.coins-cs.price,inv:(ui.wl.inv||[]).concat([it.id]),opened:(+ui.wl.opened||0)+1,st:it.st?Object.assign({},ui.wl.st||{},(function(){var o={};o[it.id]=killsOf(ui.myId);return o})()):(ui.wl.st||{})})}
     catch(e){ui.rollBusy=false;if(rb0)rb0.innerHTML="";toast(T("Could not complete that. Try again.")+(ui.wlDiag?" ["+ui.wlDiag+"]":""),true);return}
     if(!still0&&Date.now()-t0<900)await new Promise(function(r){setTimeout(r,900-(Date.now()-t0))});
-    var c=document.getElementById("coinN");if(c)c.textContent=ownerMe()?"\u221E":String(ui.wl.coins);
+    var c=document.getElementById("coinN");if(c)c.textContent=ownerMe()?"\u221E":coinShort(ui.wl.coins);
     var box=document.getElementById("roulBox"),pool=ITEMS.filter(function(x){return cs.odds[x.r]>0}),cells=[],WIN=36,CW=120;
     for(var i=0;i<44;i++)cells.push(i===WIN?it:pool[Math.floor(rnd()*pool.length)]);
     if(box){
@@ -3023,14 +3070,16 @@ const claude={
     });
   }
   function liveAfterRender(r){
-    if(r==="veto")vetoWatch(vetoId());else if(vetoSub||vetoSubId)vetoStop();
+    document.body.classList.toggle("inroom",r==="match");vetoSync();roomBar();if(r!=="scrim")ui.regPre=null;
     questRoute(r);paginate(r);if(r==="profile")showLoadout(profileId());if(r==="promo"){startProfiles();promoLoad()}
     startPub();if(r==="profiles"||r==="profile"||r==="report"||(r==="team"&&ui.myId)||(r==="admin"&&ui.unlocked))startProfiles();
     startLive();startV6();startShop();
     if(r==="team"){var tv=teamById(decodeURIComponent((location.hash||"").slice(1).split("/")[1]||""));tbWatch(tv);setTimeout(joinAuto,600)}else tbWatch(null);
     if(!ui.myId)return;
-    if(r==="my-scrims"){markRead()}
-    if((r==="my-scrims"||r==="support"||(r==="admin"&&ui.unlocked))&&ui.chatRef&&document.getElementById("chatBox"))openChat(ui.chatRef);
+    if(r==="my-scrims"||r==="match"){markRead()}
+    if(r==="profiles"||r==="scrim-finder"||r==="my-scrims")dcidLoad();if(r==="admin"&&ui.unlocked)rulesBoxLoad();
+    if(r==="match"){var rm=matchBy(roomId());startProfiles();if(rm&&document.getElementById("chatBox")){openChat({kind:"match",id:rm.id,admin:!mySide(rm)});roomOpened(rm)}}
+    else if(((r==="support"&&ui.chatRef&&ui.chatRef.kind==="ticket")||(r==="admin"&&ui.unlocked&&ui.chatRef))&&document.getElementById("chatBox"))openChat(ui.chatRef);
   }
   var shopP=null;
   function startShop(){
@@ -3049,6 +3098,7 @@ const claude={
     renderNav();var r=route();
     if(r==="scrim-finder"){var b=document.getElementById("lfsBox");if(b)b.innerHTML=lfsHtml()}
     else if(r==="my-scrims"){var m=document.getElementById("mineBox");if(m)m.innerHTML=mineHtml();markRead()}
+    else if(r==="match")markRead();
     else if(r==="support"){var t=document.getElementById("ticketBox");if(t)t.innerHTML=ticketsHtml(false)}
     else if(r==="admin"&&ui.unlocked){var a=document.getElementById("adminTk");if(a)a.innerHTML=ticketsHtml(true);var c=document.getElementById("adminCh");if(c)c.innerHTML=adminChatsHtml()}
     paintChatFooter();
@@ -3059,22 +3109,23 @@ const claude={
     try{var db=await dbp();l.forEach(function(n){db.collection("notifs").doc(n.id).update({read:true}).catch(function(){})})}catch(e){}
   }
   var READY_MS=90*6e4;
-  setInterval(function(){if(route()==="scrim-finder"&&(ui.lfs||[]).some(function(l){return +l.now}))livePaint()},60000);
+  setInterval(function(){if(route()==="scrim-finder"&&(ui.lfs||[]).length)livePaint();else if(route()==="my-scrims"&&ui.matches.some(function(m){return m.status==="pending"}))livePaint()},60000);
   function readyOn(l){return !!(l&&+l.now&&Date.now()-l.now<READY_MS)}
   function readyLeft(l){return Math.max(1,Math.round((l.now+READY_MS-Date.now())/6e4))}
   function lfsHtml(){
     var mine=myListing();
-    var allO=ui.lfs.filter(function(l){return l.uid!==ui.myId}),others=lfFilter(allO);
-    others=others.slice().sort(function(a,b){return (readyOn(b)?1:0)-(readyOn(a)?1:0)||(readyOn(b)?b.now-a.now:0)});
-    var nReady=allO.filter(readyOn).length,mr=readyOn(mine);
-    return (mine?'<div class="panel'+(mr?' readyp':'')+'"><h3>Your listing</h3>'+teamLine(mine)+'<div class="meta">Times are Paris time</div>'+
+    var allO=ui.lfs.filter(function(l){return l.uid!==ui.myId&&listOn(l)}),others=lfFilter(allO);
+    others=others.slice().sort(function(a,b){return (readyOn(b)?1:0)-(readyOn(a)?1:0)||(readyOn(b)?b.now-a.now:listAt(b)-listAt(a))});
+    var nReady=allO.filter(readyOn).length,mr=readyOn(mine),mon=listOn(mine);
+    return (mine?'<div class="panel'+(mr?' readyp':'')+(mon?'':' warnbox')+'"><h3>Your listing</h3>'+teamLine(mine)+'<div class="meta">Times are Paris time</div>'+
+      (mon?'<p class="meta lage"><span>Listed</span> '+agoText(listAt(mine))+' &middot; <span>Listings are shown for 24 hours.</span></p>':'<p class="lold"><b>Your listing is hidden.</b> <span>It is older than 24 hours, so other teams do not see it. Renew it if you are still looking for a scrim.</span></p>')+
       (mr?'<p class="readyst"><i class="dot" aria-hidden="true"></i><b>You are marked as ready to play now.</b> <span class="meta"><span>Ends in</span> '+readyLeft(mine)+' <span>min</span></span></p>':'<p class="note">Can you play right now? Press Ready to play now: your team goes to the top of the list for 90 minutes and the SF Bot announces it on Discord.</p>')+
-      '<div class="acts">'+(mr?'<button class="btn ghost sm" data-act="readyoff" type="button">Not ready anymore</button>':'<button class="btn sm readybtn" data-act="readyon" type="button">Ready to play now</button>')+'<button class="btn danger sm" data-act="rmlist" type="button">Remove listing</button></div></div>'
+      '<div class="acts">'+(mr?'<button class="btn ghost sm" data-act="readyoff" type="button">Not ready anymore</button>':'<button class="btn sm readybtn" data-act="readyon" type="button">Ready to play now</button>')+'<button class="btn '+(mon?'ghost ':'')+'sm" data-act="renew" type="button">Renew listing</button>'+'<button class="btn danger sm" data-act="rmlist" type="button">Remove listing</button></div>'+(ui.rv7&&ui.dcid===""?'<p class="note"><span>Want a ping on Discord when a team sends you a request?</span> <a href="#profiles">Add your Discord ID</a></p>':'')+'</div>'
       :'<p class="note">You can see every team that is looking for a scrim. Press <b>Match</b> on one: you will be asked for your team details once, then the request is sent.</p>')+
       (nReady?'<p class="readybar" role="status"><i class="dot" aria-hidden="true"></i><b>'+nReady+'</b> <span>'+(nReady===1?'team is ready to play right now':'teams are ready to play right now')+'</span></p>':'')+suggestHtml(others)+'<h3 style="margin:18px 0 10px">Teams looking for a scrim ('+others.length+')</h3>'+
       (others.length?'<div class="grid">'+others.map(function(l){
-        var busy=ui.matches.some(function(m){return (m.status==="pending"||m.status==="accepted")&&((m.fromUid===ui.myId&&m.toUid===l.uid)||(m.fromUid===l.uid&&m.toUid===ui.myId))});
-        var tm=teamByTag(l.tag),rd=readyOn(l);return '<article class="card'+(rd?' readyc':'')+'">'+(rd?'<span class="readychip"><i class="dot" aria-hidden="true"></i><span>Ready now</span></span>':'')+teamLine(l)+'<div class="meta">'+(tm?tierBadge(tm.tier)+' <a href="'+teamHref(tm)+'">Team page</a> · ':'')+'Paris time</div><button class="btn" data-act="match" data-id="'+esc(l.uid)+'" type="button"'+(busy?' disabled':'')+'>'+(busy?'Requested':'Match')+'</button></article>'}).join("")+'</div>':'<div class="empty">No other teams are searching right now.</div>');
+        var busy=busyWith(l.uid);
+        var tm=teamByTag(l.tag),rd=readyOn(l);return '<article class="card'+(rd?' readyc':'')+'">'+(rd?'<span class="readychip"><i class="dot" aria-hidden="true"></i><span>Ready now</span></span>':'')+teamLine(l)+'<div class="meta">'+(tm?tierBadge(tm.tier)+' <a href="'+teamHref(tm)+'">Team page</a> · ':'')+'<span>Paris time</span> · <span>Listed</span> '+agoText(listAt(l))+'</div><button class="btn" data-act="match" data-id="'+esc(l.uid)+'" type="button"'+(busy?' disabled':'')+'>'+(busy?'Requested':'Match')+'</button></article>'}).join("")+'</div>':'<div class="empty">No other teams are searching right now.</div>');
   }
   function findForm(m){
     m=m||{};
@@ -3084,16 +3135,22 @@ const claude={
   }
   function mineHtml(){
     var me=ui.myId,M=ui.matches;
-    var inc=M.filter(function(m){return m.toUid===me&&m.status==="pending"}).sort(byNew);
+    var inc=M.filter(function(m){return m.toUid===me&&reqOn(m)}).sort(byNew);
     var out=M.filter(function(m){return m.fromUid===me&&(m.status==="pending"||m.status==="rejected")}).sort(byNew);
-    var act=M.filter(function(m){return (m.fromUid===me||m.toUid===me)&&(m.status==="accepted"||m.status==="closed")}).sort(byNew);
+    var act=M.filter(function(m){return mySide(m)&&(m.status==="accepted"||m.status==="closed")}).sort(function(a,b){return (a.status==="closed"?1:0)-(b.status==="closed"?1:0)||accAt(b)-accAt(a)});
     var nt=ui.notifs.slice().sort(byNew).slice(0,6);
     var cw=(ui.confIn||[]).filter(function(c){return !c.vote}).sort(byNew);
     var h=alertPanel()+upcomingHtml()+(cw.length?'<div class="panel"><h3>Results waiting for your confirmation ('+cw.length+')</h3><div class="pend">'+cw.map(function(c){return '<div class="pitem"><div><b>'+esc(c.winTag)+'</b> beat <b>'+esc(c.loseTag)+'</b> '+esc(c.score)+'<div class="meta">'+fmtDate(c.at)+'</div></div><div class="acts"><button class="btn sm" type="button" data-act="confok" data-id="'+esc(c.id)+'">Confirm</button><button class="btn danger sm" type="button" data-act="confno" data-id="'+esc(c.id)+'">Dispute</button></div></div>'}).join("")+'</div><p class="note">A confirmed result is approved faster. A disputed one is checked closely by the admins.</p></div>':'');
     h+='<div class="panel"><h3>Notifications</h3>'+notifRows()+'</div>';
-    h+='<div class="panel"><h3>Scrim requests for you ('+inc.length+')</h3>'+(inc.length?'<div class="pend">'+inc.map(function(m){return '<div class="pitem"><div>'+teamLine(m.from)+'<div class="meta">wants to scrim with you · Paris time</div></div><div class="acts"><button class="btn sm" data-act="accept" data-id="'+esc(m.id)+'" type="button">Accept</button><button class="btn danger sm" data-act="reject" data-id="'+esc(m.id)+'" type="button">Reject</button></div></div>'}).join("")+'</div>':'<div class="empty">No pending requests.</div>')+'</div>';
-    h+='<div class="panel"><h3>Requests you sent</h3>'+(out.length?'<div class="pend">'+out.map(function(m){return '<div class="pitem"><div>'+teamLine(m.to)+'<div class="meta">'+(m.status==="rejected"?'Rejected':'Waiting for an answer')+'</div></div>'+(m.status==="rejected"?'<div class="acts"><button class="btn ghost sm" data-act="mdismiss" data-id="'+esc(m.id)+'" type="button">Dismiss</button></div>':'')+'</div>'}).join("")+'</div>':'<div class="empty">Nothing sent.</div>')+'</div>';
-    h+='<div class="panel"><h3>Matched scrims</h3>'+(act.length?'<div class="pend">'+act.map(function(m){var o=m.fromUid===me?m.to:m.from;return '<div class="pitem"><div>'+teamLine(o)+'<div class="meta">'+(m.status==="closed"?'Closed - scrim registered':'Match found')+(m.status==="accepted"&&noshowMine(m.id)?' &middot; <span>No-show reported</span>':'')+'</div></div><div class="acts"><button class="btn sm" data-act="chatopen" data-id="'+esc(m.id)+'" type="button">Open chat</button><a class="btn ghost sm" href="#veto/'+encodeURIComponent(m.id)+'">Map veto</a>'+liveBtn(m)+(m.status==="accepted"&&!noshowMine(m.id)&&(!m.when||Date.now()>m.when+18e5)?'<button class="btn danger sm" data-act="noshow" data-id="'+esc(m.id)+'" type="button">Opponent did not show up</button>':'')+'</div></div>'}).join("")+'</div>':'<div class="empty">No matched scrims yet.</div>')+'</div>';
+    h+='<div class="panel"><h3>Scrim requests for you ('+inc.length+')</h3>'+(inc.length?'<div class="pend">'+inc.map(function(m){return '<div class="pitem"><div>'+teamLine(m.from)+'<div class="meta"><span>wants to scrim with you · Paris time</span></div><div class="meta rleft"><span>Answer within</span> <b>'+minLeft(reqLeft(m))+'</b> <span>min</span></div></div><div class="acts"><button class="btn sm" data-act="accept" data-id="'+esc(m.id)+'" type="button">Accept</button><button class="btn danger sm" data-act="reject" data-id="'+esc(m.id)+'" type="button">Reject</button></div></div>'}).join("")+'</div>':'<div class="empty">No pending requests.</div>')+'</div>';
+    h+='<div class="panel"><h3>Requests you sent</h3>'+(out.length?'<div class="pend">'+out.map(function(m){
+      var on=reqOn(m),rej=m.status==="rejected";
+      return '<div class="pitem"><div>'+teamLine(m.to)+'<div class="meta">'+(rej?'<span>Rejected</span>':on?'<span>Waiting for an answer</span> &middot; '+minLeft(reqLeft(m))+' <span>min left</span>':'<span>No answer within 30 minutes</span>')+'</div></div><div class="acts">'+
+        (on?'<button class="btn ghost sm" data-act="mcancel" data-id="'+esc(m.id)+'" type="button">Cancel request</button>':(rej?'':'<button class="btn sm" data-act="mresend" data-id="'+esc(m.id)+'" type="button">Send again</button>')+'<button class="btn ghost sm" data-act="mdismiss" data-id="'+esc(m.id)+'" type="button">Dismiss</button>')+'</div></div>'}).join("")+'</div>':'<div class="empty">Nothing sent.</div>')+'</div>';
+    h+='<div class="panel"><h3>Matched scrims</h3>'+(act.length?'<div class="pend">'+act.map(function(m){
+      var o=foe(m),u=unreadOf(m),cl=m.status==="closed",vc=vetoCall(m);
+      return '<div class="pitem'+(u||vc?' hot':'')+'"><div>'+teamLine(o)+'<div class="meta">'+(cl?'Closed - scrim registered':(+m.when>Date.now()-36e5?'<span>Scrim time</span>: '+esc(whenText(m.when)):'Match found'))+(!cl&&noshowMine(m.id)?' &middot; <span>No-show reported</span>':'')+'</div>'+
+        (vc?'<div class="meta rcall">'+(vc==="turn"?'It is your turn in the map veto.':vc==="prop"?'Map veto is waiting for you':'Your opponent asks to start the veto over')+'</div>':'')+'</div><div class="acts"><a class="btn'+(cl?' ghost':'')+' sm" href="#match/'+encodeURIComponent(m.id)+'"><span>'+(cl?'Open chat':'Open match room')+'</span>'+(u?' <span class="badge">'+u+'</span>':'')+'</a>'+(cl?'':liveBtn(m))+'</div></div>'}).join("")+'</div>':'<div class="empty">No matched scrims yet.</div>')+'</div>';
     return h;
   }
   function ticketsHtml(adm){
@@ -3123,7 +3180,7 @@ const claude={
       var opts=(ui.profiles||[]).filter(function(p){return p.id!==ui.myId&&!l.some(function(u){return u.uid===p.id})}).sort(function(a,b){return String(a.name||"").localeCompare(String(b.name||""))}).map(function(p){return '<option value="'+esc(p.id)+'">'+esc(p.name||"Player")+'</option>'}).join("");
       h+='<div class="acts" style="margin-top:10px"><select id="staffSel" aria-label="Choose a profile"><option value="">Choose a profile</option>'+opts+'</select><button class="btn sm" data-act="staffadd" data-id="'+esc(t.id)+'" type="button">Add manager</button></div>';
     }
-    return h+'<p class="note">Managers can edit availability and send roster players. Only the owner can add or remove them. The person needs a profile on the site.</p></div>';
+    return h+'<p class="note">Managers can edit availability and send roster players. Only the owner can add or remove them. The person needs a profile on the site.</p><p class="note">They can also write in the match room and ban maps for the team.</p></div>';
   }
   async function saveStaff(id,l){
     try{var db=await dbp();await db.collection("roles").doc(id).set({staff:l,uids:l.map(function(u){return u.uid}),by:ui.myId,at:Date.now()});toast("Managers saved");return true}
@@ -3132,18 +3189,14 @@ const claude={
 
   /* ---------- Scrim time, calendar file, reminders ---------- */
   function whenText(ts){try{return new Date(ts).toLocaleString(uloc(),{dateStyle:"medium",timeStyle:"short"})}catch(e){return new Date(ts).toLocaleString()}}
-  function whenBox(m){
-    var w=+m.when||0;
-    return '<div class="bar-note"><span>'+(w?'Scrim time: <b>'+esc(whenText(w))+'</b>':'No scrim time set yet.')+'</span><input type="datetime-local" id="whenIn" aria-label="Scrim time (your local time)"><button class="btn sm" data-act="setwhen" data-id="'+esc(m.id)+'" type="button">Set time</button>'+(w?'<button class="btn ghost sm" data-act="ics" data-id="'+esc(m.id)+'" type="button">Add to calendar</button>':'')+'</div>';
-  }
-  function upcomingList(){var me=ui.myId,n=Date.now()-36e5;return ui.matches.filter(function(m){return me&&(m.fromUid===me||m.toUid===me)&&m.status==="accepted"&&+m.when>n}).sort(function(a,b){return a.when-b.when})}
+  function upcomingList(){var me=ui.myId,n=Date.now()-36e5;return ui.matches.filter(function(m){return me&&mySide(m)&&m.status==="accepted"&&+m.when>n}).sort(function(a,b){return a.when-b.when})}
   function upcomingHtml(){
     var l=upcomingList();if(!l.length)return "";
-    return '<div class="panel"><h3>Upcoming scrims</h3><div class="pend">'+l.map(function(m){var o=m.fromUid===ui.myId?m.to:m.from;
+    return '<div class="panel"><h3>Upcoming scrims</h3><div class="pend">'+l.map(function(m){var o=foe(m);
       return '<div class="pitem"><div>'+teamLine(o)+'<div class="meta">'+esc(whenText(m.when))+'</div></div><div class="acts"><button class="btn ghost sm" data-act="ics" data-id="'+esc(m.id)+'" type="button">Add to calendar</button></div></div>'}).join("")+'</div></div>';
   }
   function icsFor(m){
-    var mine=m.fromUid===ui.myId?m.from:m.to,o=m.fromUid===ui.myId?m.to:m.from,st=+m.when,en=st+36e5;
+    var mine=mine7(m),o=foe(m),st=+m.when,en=st+36e5;
     function f(t){return new Date(t).toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"")}
     function c(x){return String(x||"").replace(/[^A-Za-z0-9 ]/g,"").slice(0,10)}
     return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//ScrimFinder//EN","BEGIN:VEVENT","UID:"+String(m.id).replace(/[^A-Za-z0-9]/g,"")+"@scrimfinder","DTSTAMP:"+f(Date.now()),"DTSTART:"+f(st),"DTEND:"+f(en),
@@ -3153,7 +3206,7 @@ const claude={
     if(!ui.myId)return;var now=Date.now();
     upcomingList().forEach(function(m){var d=m.when-now;if(d<=0||d>18e5)return;
       var k="sf-rem-"+m.id+"-"+m.when,seen=false;try{seen=localStorage.getItem(k)}catch(e){}if(seen)return;try{localStorage.setItem(k,"1")}catch(e){}
-      var o=m.fromUid===ui.myId?m.to:m.from,msg="Scrim vs ["+o.tag+"] starts in "+Math.max(1,Math.round(d/6e4))+" minutes.";
+      var o=foe(m),msg="Scrim vs ["+o.tag+"] starts in "+Math.max(1,Math.round(d/6e4))+" minutes.";
       toast(msg);bn(msg)});
   }
   setInterval(remindTick,60000);setTimeout(remindTick,8000);
@@ -3167,7 +3220,7 @@ const claude={
       sc.push({l:l,tm:tm,ov:ov,df:df,sco:sco})});
     sc=sc.sort(function(a,b){return b.sco-a.sco}).slice(0,3);if(!sc.length)return "";
     return '<h3 style="margin:18px 0 10px">Suggested opponents</h3><div class="grid">'+sc.map(function(x){var l=x.l,tm=x.tm,
-      busy=ui.matches.some(function(m){return (m.status==="pending"||m.status==="accepted")&&((m.fromUid===ui.myId&&m.toUid===l.uid)||(m.fromUid===l.uid&&m.toUid===ui.myId))});
+      busy=busyWith(l.uid);
       return '<article class="card">'+teamLine(l)+'<div class="meta">'+tierBadge(tm.tier)+' <a href="'+teamHref(tm)+'">Team page</a></div><div class="meta">'+(x.ov?x.ov+' shared free slots · ':'')+(+tm.points||0)+' pts</div><button class="btn" data-act="match" data-id="'+esc(l.uid)+'" type="button"'+(busy?' disabled':'')+'>'+(busy?'Requested':'Match')+'</button></article>'}).join("")+'</div>';
   }
   /* Standoff 2 update notes shown on the Standoff 2 page (newest first). Facts come from the official help center, store release notes and news coverage. */
@@ -3202,8 +3255,7 @@ const claude={
   function chatCfg(ref){
     if(ref.kind==="match"){
       var m=ui.matches.find(function(x){return x.id===ref.id});if(!m)return null;
-      var side=m.fromUid===ui.myId?m.from:m.to;
-      return {coll:"msgs",key:"matchId",id:m.id,title:"Chat: "+m.from.tag+" vs "+m.to.tag,readOnly:!!ref.admin,closed:m.status==="closed",nick:(side||{}).nick||"Player",m:m};
+      return {coll:"msgs",key:"matchId",id:m.id,title:"Chat: "+m.from.tag+" vs "+m.to.tag,readOnly:!!ref.admin||!mySide(m),closed:m.status==="closed",nick:mine7(m).nick||"Player",m:m,room:route()==="match"};
     }
     var t=ui.tickets.find(function(x){return x.id===ref.id});if(!t)return null;
     if(!ref.admin&&t.uid!==ui.myId)return null;
@@ -3214,9 +3266,10 @@ const claude={
     var c=chatCfg(ref);if(!c){box.innerHTML="";return}
     if(logUnsub){logUnsub();logUnsub=null}
     ui.chatRef=ref;ui.chatMsgs=[];try{startProfiles()}catch(e){}
-    box.innerHTML='<div class="panel chat"><div class="chathead"><h3>'+esc(c.title)+'</h3><button class="btn ghost sm" data-act="closechat" type="button">Hide</button></div><div id="chatLog" class="chatlog" aria-live="polite"></div><div id="chatFoot"></div><form id="chatForm" class="chatform"><input name="text" maxlength="500" autocomplete="off" placeholder="Type a message" aria-label="Message" required><button class="btn" type="submit">Send</button></form></div>';
+    box.innerHTML='<div class="panel chat"><div class="chathead"><h3>'+esc(c.title)+'</h3>'+(c.room?'':'<button class="btn ghost sm" data-act="closechat" type="button">Hide</button>')+'</div><div id="chatLog" class="chatlog" aria-live="polite"></div><div id="chatFoot"></div>'+(c.m&&!c.readOnly&&!c.closed?qmHtml():'')+'<form id="chatForm" class="chatform"><input name="text" maxlength="500" autocomplete="off" placeholder="Type a message" aria-label="Message" required><button class="btn" type="submit">Send</button></form></div>';
+    var ci=box.querySelector("#chatForm input");if(ci){ci.value=ui.draft[c.id]||"";ci.addEventListener("input",function(){ui.draft[c.id]=ci.value})}
     paintChatFooter();paintChatLog();
-    try{var db=await dbp();if(!db)return;
+    try{var db=await dbp();if(!db||ui.chatRef!==ref)return;
       logUnsub=db.collection(c.coll).where(c.key,"==",c.id).onSnapshot(function(s){ui.chatMsgs=readSnap(s);paintChatLog()},function(){});
     }catch(e){}
   }
@@ -3228,10 +3281,15 @@ const claude={
   function paintChatLog(){
     var el=document.getElementById("chatLog");if(!el)return;
     var admTicket=!!(ui.chatRef&&ui.chatRef.kind==="ticket"&&ui.chatRef.admin);
-    el.innerHTML=ui.chatMsgs.length?ui.chatMsgs.map(function(x){
+    var cm=ui.chatRef&&ui.chatRef.kind==="match"?matchBy(ui.chatRef.id):null,sys=cm?sysLines(cm):[],near=el.scrollHeight-el.scrollTop-el.clientHeight<90||!el._n;
+    var rows=ui.chatMsgs.map(function(x){
       var me=x.admin?admTicket:(x.uid===ui.myId&&!admTicket);
-      var bb=bubOf(x.uid),own=bb==="owner";
-      return '<div class="msg'+(me?' me':'')+(bb?' bub-'+bb:'')+'"><div class="who"><span>'+(own?ownerTagHtml()+' '+esc(x.admin?(x.adminNick||x.nick||""):(x.nick||"")):(x.admin?'<span class="adminTag">Admin</span> '+esc(x.adminNick||""):esc(x.nick)))+'</span><time>'+new Date(x.createdAt||0).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})+'</time></div>'+esc(x.text)+'</div>'}).join(""):'<div class="meta">No messages yet.</div>';
+      var bb=bubOf(x.uid),own=bb==="owner",tg=cm&&!x.admin?((x.uid===cm.fromUid||(cm.mF||[]).indexOf(x.uid)>-1)?cm.from.tag:(x.uid===cm.toUid||(cm.mT||[]).indexOf(x.uid)>-1)?cm.to.tag:""):"";
+      return {at:+x.createdAt||0,h:'<div class="msg'+(me?' me':'')+(bb?' bub-'+bb:'')+(x.q?' quick':'')+'"><div class="who"><span>'+(tg?'<span translate="no">['+esc(tg)+']</span> ':'')+(own?ownerTagHtml()+' '+esc(x.admin?(x.adminNick||x.nick||""):(x.nick||"")):(x.admin?'<span class="adminTag">Admin</span> '+esc(x.adminNick||""):'<span translate="no">'+esc(x.nick)+'</span>'))+'</span><time>'+new Date(x.createdAt||0).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})+'</time></div>'+(cm?msgBody(x):esc(x.text))+'</div>'}}).concat(sys.map(function(y){return {at:y.at,h:'<div class="msg sys">'+y.h+'</div>'}})).sort(function(p,q){return p.at-q.at});
+    var html=rows.length?rows.map(function(y){return y.h}).join(""):'<div class="meta">No messages yet.</div>';
+    if(el._h===html)return;el._h=html;var add=ui.chatMsgs.length>(el._n||0)&&ui.chatMsgs.length&&ui.chatMsgs[ui.chatMsgs.length-1].uid===ui.myId;
+    el.innerHTML=html;el._n=ui.chatMsgs.length||el._n;
+    if(!near&&!add)return;
     el.scrollTop=el.scrollHeight;
   }
   function paintChatFooter(){
@@ -3241,18 +3299,20 @@ const claude={
     if(c.m){
       var m=c.m,both=m.agreeFrom&&m.agreeTo,mineAgreed=m.fromUid===ui.myId?m.agreeFrom:m.agreeTo;
       if(c.closed)h='<div class="bar-note closed">This chat is closed: the scrim was registered.</div>';
+      else if(c.room&&!isOwnerOf(m))h='';
       else if(both)h='<div class="bar-note done">&#10003; Scrim match completed. The chat stays open until the scrim is registered.</div>';
+      else if(c.room)h='<div class="bar-note slim"><span>Did you agree on everything?</span><button class="btn '+(mineAgreed?'ghost ':'')+'sm" data-act="agree" data-id="'+esc(m.id)+'" type="button"'+(mineAgreed?' disabled':'')+'>'+(mineAgreed?'Waiting for the other team':'We agreed')+'</button></div>';
       else h='<div class="bar-note"><span>Agree on a time and details here. The chat stays open until the scrim is registered.</span>'+(ui.chatRef.admin?'':'<button class="btn sm" data-act="agree" data-id="'+esc(m.id)+'" type="button"'+(mineAgreed?' disabled':'')+'>'+(mineAgreed?'Waiting for the other team':'We agreed')+'</button>')+'</div>';
     }else{
       h='<div class="bar-note'+(c.closed?' closed':'')+'">'+(c.closed?'This ticket is closed.':'Only you and the admins see this conversation on the site.')+'</div>';
     }
-    if(c.m&&!c.closed&&!ui.chatRef.admin)h+=whenBox(c.m);
-    f.innerHTML=h;
+    if(f._h!==h){f.innerHTML=h;f._h=h}
     if(form)form.hidden=!!(c.readOnly||c.closed);
   }
   async function sendChat(form){
     var c=ui.chatRef&&chatCfg(ui.chatRef);if(!c||c.readOnly||c.closed)return;
     var inp=form.elements.text,text=inp.value.trim().slice(0,500);if(!text)return;
+    if(c.m){inp.value="";ui.draft[c.id]="";try{await chatWrite(c.m,{text:text})}catch(e){toast("Message not sent",true);inp.value=text;ui.draft[c.id]=text}return}
     var isAdm=!!(ui.chatRef.admin&&c.t);
     var rec={uid:ui.myId,nick:c.nick||"",text:text,createdAt:Date.now(),admin:isAdm,adminNick:isAdm?ui.adminNick:""};rec[c.key]=c.id;
     inp.value="";
@@ -3261,10 +3321,6 @@ const claude={
       if(c.t){
         await db.collection("tickets").doc(c.t.id).update({lastBy:isAdm?"admin":"user",lastAt:Date.now()});
         if(isAdm)await db.collection("notifs").add({from:ui.myId,toUid:c.t.uid,text:"An admin replied to your support ticket: "+c.t.subject,createdAt:Date.now(),read:false});
-      }
-      if(c.m){
-        var other=c.m.fromUid===ui.myId?c.m.toUid:c.m.fromUid,tag=c.m.fromUid===ui.myId?c.m.from.tag:c.m.to.tag;
-        await db.collection("notifs").add({from:ui.myId,toUid:other,text:"New message from "+tag,createdAt:Date.now(),read:false});
       }
     }catch(e){toast("Message not sent",true);inp.value=text}
   }
@@ -3314,7 +3370,7 @@ const claude={
     readyon:async function(_,b){
       var mine=myListing();if(!mine){toast(T("Save your listing first."),true);return}
       if(b)b.disabled=true;
-      try{var db=await dbp(),t=Date.now();await db.collection("lfs").doc(ui.myId).update({now:t});mine.now=t;livePaint();toast(T("Your team is marked as ready. The SF Bot will announce it on Discord in a few minutes."))}
+      try{var db=await dbp(),t=Date.now();await db.collection("lfs").doc(ui.myId).update({now:t,createdAt:t});mine.now=t;mine.createdAt=t;livePaint();toast(T("Your team is marked as ready. The SF Bot will announce it on Discord in a few minutes."))}
       catch(e){if(b)b.disabled=false;toast(T("Could not save. Reload the page and try again."),true)}
     },
     readyoff:async function(){
@@ -3326,19 +3382,25 @@ const claude={
       var mine=myListing(),l=ui.lfs.find(function(x){return x.uid===id});
       if(!l||l.uid===ui.myId)return;
       if(!mine){ui.pendingMatch=id;ui.findOpen=true;var fb=document.getElementById("findFormBox");if(fb){fb.innerHTML=findForm(null);fb.scrollIntoView({behavior:"smooth",block:"start"})}toast("Fill in your team details, the request is sent when you save.");return}
+      if(busyWith(l.uid)){toast(T("You already have a request or a match with this team."),true);return}
       b.disabled=true;
       try{
-        var db=await dbp();
-        await db.collection("matches").add({fromUid:ui.myId,toUid:l.uid,from:info(mine),to:info(l),status:"pending",agreeFrom:false,agreeTo:false,createdAt:Date.now()});questDone("req");
+        var db=await dbp(),rq={fromUid:ui.myId,toUid:l.uid,from:info(mine),to:info(l),status:"pending",agreeFrom:false,agreeTo:false,createdAt:Date.now()};
+        if(await rulesRoom())rq.mF=await sideUids(mine.tag);
+        await Promise.all(ui.matches.filter(function(m){return m.fromUid===ui.myId&&m.toUid===l.uid&&m.status==="pending"}).map(function(m){return db.collection("matches").doc(m.id).delete().catch(function(){})}));
+        await db.collection("matches").add(rq);questDone("req");
         await note(l.uid,"["+mine.tag+"] "+mine.teamName+" sent you a scrim request");
         toast("Request sent");
       }catch(e){toast("Could not send the request",true);b.disabled=false}
     },
     accept:async function(id){
       var m=ui.matches.find(function(x){return x.id===id});if(!m||m.toUid!==ui.myId)return;
-      if(await upd("matches",id,{status:"accepted"})){
-        await note(m.fromUid,"Match found! ["+m.to.tag+"] accepted your scrim request. Open My Scrims to chat.");
-        await note(m.toUid,"Match found with ["+m.from.tag+"]. Open the chat to arrange the scrim.");
+      if(!reqOn(m)){toast(T("This request is older than 30 minutes. Ask the team to send it again."),true);livePaint();return}
+      var ac={status:"accepted"};if(await rulesRoom()){ac.acAt=Date.now();ac.mT=await sideUids(m.to.tag)}
+      if(await upd("matches",id,ac)){
+        roomGo(id);
+        var t1="Match found! ["+m.to.tag+"] accepted your scrim request. Open My Scrims to chat.",t2="Match found with ["+m.from.tag+"]. Open the chat to arrange the scrim.";
+        [m.fromUid].concat(m.mF||[]).forEach(function(u){note(u,t1)});(ac.mT||[]).forEach(function(u){note(u,t2)});
       }
     },
     reject:async function(id){
@@ -3357,8 +3419,8 @@ const claude={
       }catch(e){toast("Could not delete the chat",true);b.disabled=false}
     },
     mdismiss:async function(id){try{var db=await dbp();await db.collection("matches").doc(id).delete()}catch(e){toast("Could not dismiss",true)}},
-    agree:async function(id){var m=ui.matches.find(function(x){return x.id===id});if(!m)return;await upd("matches",id,m.fromUid===ui.myId?{agreeFrom:true}:{agreeTo:true})},
-    chatopen:function(id){openChat({kind:"match",id:id,admin:false})},
+    agree:async function(id){var m=ui.matches.find(function(x){return x.id===id});if(!m||!isOwnerOf(m))return;await upd("matches",id,m.fromUid===ui.myId?{agreeFrom:true}:{agreeTo:true})},
+    chatopen:function(id){roomGo(id)},
     achat:function(id){openChat({kind:"match",id:id,admin:true})},
     aclose:function(id){upd("matches",id,{status:"closed"},"Could not close")},
     tkopen:function(id){openChat({kind:"ticket",id:id,admin:route()==="admin"})},
@@ -4534,9 +4596,7 @@ const claude={
       await saveStaff(id,(r.staff||[]).filter(function(u){return u.uid!==uid}));
     },
     setwhen:async function(id){
-      var m=ui.matches.find(function(x){return x.id===id});if(!m)return;var inp=document.getElementById("whenIn"),ts=inp&&inp.value?new Date(inp.value).getTime():0;
-      if(!ts||ts<Date.now()||ts>Date.now()+60*864e5){toast("Pick a time in the next 60 days",true);return}
-      if(await upd("matches",id,{when:ts},"Could not set the time")){var other=m.fromUid===ui.myId?m.toUid:m.fromUid,tag=m.fromUid===ui.myId?m.from.tag:m.to.tag;note(other,"["+tag+"] set the scrim time: "+whenText(ts)+".");toast("Scrim time saved")}
+      var inp=document.getElementById("whenIn");await setWhen(id,inp&&inp.value?new Date(inp.value).getTime():0);
     },
     ics:function(id){
       var m=ui.matches.find(function(x){return x.id===id});if(!m||!(+m.when>0))return;
@@ -5311,20 +5371,287 @@ const claude={
     dropNote(out,"tu");try{if(out.r>=3&&window.SFfx)window.SFfx.level()}catch(e){}
   }
 
-  /* ===== Map veto for a matched scrim (vetos/{matchId}). Side A is the team that sent the request and starts.
-     Bo1: bans in turns until one map is left. Bo3: ban, ban, pick, pick, then bans; the last map left is the decider. */
-  var VMAPS=["Sandstone","Province","Rust","Prison","Breeze","Dune","Hanami"],VIMG={sandstone:1,province:1,rust:1,prison:1,breeze:1,dune:1,hanami:1};
-  var vetoSub=null,vetoSubId="";
-  function vetoId(){return decodeURIComponent(String(location.hash||"").split("/")[1]||"")}
-  function vetoStop(){if(vetoSub){try{vetoSub()}catch(e){}}vetoSub=null;vetoSubId="";ui.veto=null;ui.vetoReady=false}
-  function vetoWatch(id){
-    if(vetoSub&&vetoSubId===id)return;
-    vetoStop();if(!id)return;vetoSubId=id;
-    rulesV2().then(function(ok){if(!ok||vetoSubId!==id){ui.vetoReady=true;paintVeto();return}
-      return dbp().then(function(db){if(vetoSubId!==id)return;vetoSub=db.collection("vetos").doc(id).onSnapshot(function(s){ui.veto=s.exists?Object.assign({id:id},s.data()):null;ui.vetoReady=true;paintVeto()},function(){ui.veto=null;ui.vetoReady=true;paintVeto()})});
-    }).catch(function(){ui.vetoReady=true;paintVeto()});
+  /* ===== Match room (#match/<id>): chat, map veto, time and result of one scrim on one page =====
+     Side "a" sent the request, side "b" received it. mF / mT on the match are the managers of each side: they can chat and ban too.
+     The new fields need the roomv1 rules; until those are published the room falls back to the old behaviour. */
+  var DAY=864e5,REQ_MS=30*6e4,VETO_S=60;
+  ui.rv7=null;ui.vt={};ui.draft={};
+  var rv7P=null,rv7At=0;
+  function rulesRoom(){
+    if(ui.rv7)return Promise.resolve(true);
+    if(!rv7P||(ui.rv7===false&&Date.now()-rv7At>6e4)){rv7At=Date.now();rv7P=(async function(){try{var db=await dbp();await db.collection("roomv1").doc("probe").get();ui.rv7=true}catch(e){ui.rv7=false}return ui.rv7})()}
+    return rv7P;
   }
-  function paintVeto(){var b=document.getElementById("vetoBox"),a=document.activeElement;if(b&&!(a&&a.form&&b.contains(a)))b.innerHTML=vetoHtml(vetoId())}
+  function matchBy(id){return (ui.matches||[]).find(function(x){return x.id===id})}
+  function mySide(m){var me=ui.myId;if(!me||!m)return "";return m.fromUid===me?"a":m.toUid===me?"b":(m.mF||[]).indexOf(me)>-1?"a":(m.mT||[]).indexOf(me)>-1?"b":""}
+  function isOwnerOf(m){return !!m&&!!ui.myId&&(m.fromUid===ui.myId||m.toUid===ui.myId)}
+  function foe(m){return (mySide(m)==="b"?m.from:m.to)||{}}
+  function mine7(m){return (mySide(m)==="b"?m.to:m.from)||{}}
+  function accAt(m){return +m.acAt||+m.createdAt||0}
+  function reqLeft(m){return (+m.createdAt||0)+REQ_MS-Date.now()}
+  function reqOn(m){return m.status==="pending"&&reqLeft(m)>0}
+  function minLeft(ms){return Math.max(1,Math.ceil(ms/6e4))}
+  /* a waiting request or a fresh match with this person: an old match that nobody reported stops blocking after 3 days */
+  function busyWith(uid){return ui.matches.some(function(m){return ((m.fromUid===ui.myId&&m.toUid===uid)||(m.fromUid===uid&&m.toUid===ui.myId))&&(reqOn(m)||(m.status==="accepted"&&Math.max(accAt(m),+m.when||0)>Date.now()-3*DAY))})}
+  /* listings are shown for 24 hours after they were saved, renewed or marked as ready */
+  function listAt(l){return Math.max(+l.createdAt||0,+l.now||0)}
+  function listOn(l){return !!l&&Date.now()-listAt(l)<DAY}
+  function agoText(t){var mn=Math.max(0,Math.round((Date.now()-t)/6e4));var h=Math.round(mn/60);return mn<60?Math.max(1,mn)+' <span>'+(mn<2?'minute ago':'minutes ago')+'</span>':h+' <span>'+(h<2?'hour ago':'hours ago')+'</span>'}
+  function newId(){var c="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789",a=new Uint8Array(20);crypto.getRandomValues(a);return [].map.call(a,function(x){return c[x%62]}).join("")}
+  /* the other people of my own team who may use the room: the managers, plus the owner when a manager sent the request */
+  async function sideUids(tag){
+    var t=teamByTag(tag),me=ui.myId;if(!t||!me)return [];
+    try{var db=await dbp(),r=await db.collection("roles").doc(t.id).get(),u=(r.exists&&r.data().uids)||[];
+      if(t.ownerId!==me&&u.indexOf(me)<0)return [];
+      return u.concat([t.ownerId]).filter(function(x,i,a){return x&&x!==me&&a.indexOf(x)===i}).slice(0,5)}catch(e){return []}
+  }
+  function noteSide(m,side,text){(side==="a"?[m.fromUid].concat(m.mF||[]):[m.toUid].concat(m.mT||[])).forEach(function(u){if(u&&u!==ui.myId)note(u,text)})}
+
+  /* what this browser has already seen: message count per chat and the rooms that were opened */
+  var rs7={seen:{},open:{}};try{var rs0=JSON.parse(localStorage.getItem("sf-room")||"{}");rs7={seen:rs0.seen||{},open:rs0.open||{}}}catch(e){}
+  function rkey(m){return ui.myId+":"+m.id}
+  function rsSave(){["seen","open"].forEach(function(k){var ks=Object.keys(rs7[k]);if(ks.length>80)ks.slice(0,ks.length-80).forEach(function(x){delete rs7[k][x]})});try{localStorage.setItem("sf-room",JSON.stringify(rs7))}catch(e){}}
+  function unreadOf(m){if(!mySide(m)||m.status!=="accepted"||m.lb===ui.myId)return 0;return Math.max(0,(+m.mc||0)-(+rs7.seen[rkey(m)]||0))}
+  function chatUnread(){return (ui.matches||[]).reduce(function(n,m){return n+unreadOf(m)},0)}
+  function badgeN(){return unreadN()+chatUnread()+(ui.matches||[]).filter(function(m){return vetoCall(m)}).length}
+  function chatSeen(m){var k=rkey(m),c=+m.mc||0;if((+rs7.seen[k]||0)===c&&rs7.open[k])return;rs7.seen[k]=c;rs7.open[k]=1;rsSave();renderNav()}
+
+  var r7={st:null,mc:{},parts:{},jump:""};
+  function roomStop(){r7={st:null,mc:{},parts:{},jump:""};Object.keys(ui.vt).forEach(vetoDrop);roomBar()}
+  function roomId(){return route()==="match"?decodeURIComponent((location.hash||"").slice(1).split("/")[1]||""):""}
+  function roomTab(){var r=document.querySelector("#roomBox .room");return r?r.dataset.tab:""}
+  function chatShown(id){if(document.hidden||roomId()!==id)return false;var c=document.getElementById("chatLog");return !!(c&&c.offsetParent)}
+  function roomGo(id){location.hash="match/"+encodeURIComponent(id)}
+  /* true when moving to another page would throw away something the person is typing */
+  function formBusy(){
+    var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.type!=="search"&&app.contains(a))return true;
+    return [].some.call(app.querySelectorAll("form input,form textarea,form select"),function(x){
+      if(x.type==="search")return false;if(x.type==="file")return x.files&&x.files.length>0;
+      if(x.type==="checkbox"||x.type==="radio")return x.checked!==x.defaultChecked;
+      if(x.tagName==="SELECT")return [].some.call(x.options,function(o,i){return o.selected!==o.defaultSelected&&(o.defaultSelected||i>0)});
+      return x.value!==x.defaultValue});
+  }
+  function ping7(){try{if(window.SFfx&&SFfx.ping)SFfx.ping()}catch(e){}try{if(navigator.vibrate&&!document.hidden)navigator.vibrate(120)}catch(e){}}
+  /* runs after every change of my matches: opens the room of a new match, counts messages, follows the map vetos */
+  function roomSync(){
+    if(!ui.myId)return;var first=!r7.st,old=r7.st||{},st={},mc={};
+    (ui.matches||[]).forEach(function(m){
+      if(!mySide(m))return;st[m.id]=m.status;mc[m.id]=+m.mc||0;if(first)return;
+      if(m.status==="accepted"&&old[m.id]!=="accepted"&&!rs7.open[rkey(m)]&&(old[m.id]==="pending"||accAt(m)>Date.now()-12e4)){
+        ping7();if(old[m.id]==="pending"&&isOwnerOf(m)&&roomId()!==m.id){if(document.hidden)r7.jump=m.id;else if(!formBusy())roomGo(m.id)}
+      }
+      if(m.id in r7.mc&&mc[m.id]>r7.mc[m.id]&&m.lb!==ui.myId&&m.status==="accepted"&&!chatShown(m.id)){
+        var tx="New message from "+((mySide(m)==="a"?((m.mF||[]).indexOf(m.lb)>-1||m.lb===m.fromUid):((m.mT||[]).indexOf(m.lb)>-1||m.lb===m.toUid))?mine7(m):foe(m)).tag;
+        toast(T(tx));bn(T(tx));ping7();
+      }
+    });
+    r7.st=st;r7.mc=mc;vetoSync();paintRoom();roomBar();
+  }
+  document.addEventListener("visibilitychange",function(){if(document.hidden)return;var j=r7.jump;r7.jump="";if(j&&!formBusy()&&roomId()!==j&&matchBy(j))roomGo(j);else{var m=matchBy(roomId());if(m&&chatShown(m.id))chatSeen(m)}roomBar()});
+
+  /* the small bar at the bottom of every page while a match needs you */
+  function roomBar(){
+    var el=document.getElementById("roomBar"),rid=roomId(),best=null;
+    if(ui.myId)(ui.matches||[]).forEach(function(m){
+      if(m.id===rid||m.status!=="accepted"||!mySide(m))return;
+      var tag="["+foe(m).tag+"]",c=vetoCall(m),v=(ui.vt[m.id]||{}).v,u=unreadOf(m),x=null;
+      if(c==="turn")x={p:4,t:(vetoState(v).next==="pick"?"Your turn: pick a map":"Your turn: ban a map"),n:tsMs(v.la)!=null||v.la===null?vetoLeft(v)+" s":tag};
+      else if(c==="prop")x={p:3,t:"Map veto is waiting for you",n:tag};
+      else if(c==="reset")x={p:3,t:"Your opponent asks to start the veto over",n:tag};
+      else if(!rs7.open[rkey(m)]&&accAt(m)>Date.now()-36e5)x={p:2,t:"Match found",n:tag};
+      else if(u)x={p:1,t:"New messages",n:tag+" · "+u};
+      if(x&&(!best||x.p>best.p||(x.p===best.p&&accAt(m)>best.at)))best=Object.assign(x,{id:m.id,at:accAt(m)});
+    });
+    if(!best){if(el)el.remove();return}
+    if(!el){el=document.createElement("a");el.id="roomBar";el.className="roombar";el.innerHTML='<i class="dot" aria-hidden="true"></i><span class="rbt"><b></b><small translate="no"></small></span><em>Open</em>';document.body.appendChild(el)}
+    el.href="#match/"+encodeURIComponent(best.id);el.classList.toggle("hot",best.p>2);el.onclick=function(){ui.roomTab={id:best.id,t:best.p>2?"veto":"chat"}};
+    var hd=document.querySelector("header.bar");el.style.top=(hd?Math.round(Math.max(0,hd.getBoundingClientRect().bottom))+8:12)+"px";
+    var b=el.querySelector("b"),s=el.querySelector("small"),t=T(best.t);if(b.textContent!==t)b.textContent=t;if(s.textContent!==best.n)s.textContent=best.n;
+  }
+
+  /* ---------- the page ---------- */
+  views.match=function(){return head("Match room",'<a class="btn ghost sm" href="#my-scrims">&larr; <span>My Scrims</span></a>')+'<div id="roomBox">'+roomHtml(roomId())+'</div>'};
+  function roomHtml(id){
+    if(!ui.myId)return '<div class="empty">Sign in with Google to open this match room.</div>';
+    var m=matchBy(id);
+    if(!m)return '<div class="empty">'+(r7.st&&r7.parts.late?'This match was not found. It may have been cancelled, or it belongs to other teams.':'Loading…')+'</div>';
+    if(m.status!=="accepted"&&m.status!=="closed")return '<div class="panel"><p class="note">'+(m.status==="rejected"?'This request was not accepted.':'This request has not been accepted yet. The room opens when the other team accepts.')+'</p><div class="acts"><a class="btn sm" href="#my-scrims">My Scrims</a></div></div>';
+    var tab=ui.roomTab&&ui.roomTab.id===id?ui.roomTab.t:"chat";
+    return '<div class="room" data-id="'+esc(id)+'" data-tab="'+tab+'"><div class="panel roomtop" id="roomTop">'+roomTopHtml(m)+'</div>'+
+      '<div class="rtabs" id="roomTabs" role="tablist">'+roomTabsHtml(m,tab)+'</div>'+
+      '<div class="rcols"><section class="rcol" data-p="chat"><div id="chatBox"></div></section><div class="rside"><section class="rcol" data-p="veto"><div id="vetoBox">'+vetoHtml(id)+'</div></section><section class="rcol" data-p="info"><div id="roomInfo">'+roomInfoHtml(m)+'</div></section></div></div></div>';
+  }
+  function roomTabsHtml(m,tab){
+    var u=unreadOf(m),c=vetoCall(m);
+    return [["chat","Chat",u?String(u):""],["veto","Map veto",c?"!":""],["info","Details",""]].map(function(x){return '<button type="button" role="tab" data-act="rtab" data-id="'+x[0]+'" aria-selected="'+(x[0]===tab)+'"><span>'+x[1]+'</span>'+(x[2]?'<b class="badge">'+x[2]+'</b>':'')+'</button>'}).join("");
+  }
+  function roomTeam(x){
+    var t=teamByTag(x.tag),e=t?eloOf(t.id):null;
+    return '<div class="rt">'+(t?'<a href="'+teamHref(t)+'" translate="no"><b>['+esc(x.tag)+']</b></a>':'<b translate="no">['+esc(x.tag)+']</b>')+'<span translate="no">'+esc(x.teamName||"")+'</span><small>'+(t?tierBadge(t.tier):'<span>Unregistered</span>')+(e!=null?' Elo '+Math.round(e):'')+'</small></div>';
+  }
+  function roomTopHtml(m){
+    var v=(ui.vt[m.id]||{}).v,s=v&&v.ok!==false?vetoState(v):null,side=mySide(m),live=liveMine(m.id),closed=m.status==="closed",
+      ok=[!!+m.when,!!(s&&s.done),!!live||closed,closed],cur=closed?-1:(live?3:(s&&!s.done?1:(ok[1]?2:(ok[0]?1:0)))),
+      nx=closed?"This scrim is finished and registered.":live?"You are playing now. Register the result when the match is over.":
+        !side?"You are viewing this room as an admin.":v&&v.ok===false?(v.bs===side?"Waiting for the other team to accept the map veto.":"The other team wants to start the map veto. Check the maps and accept."):
+        s&&!s.done?(s.turn===side?"It is your turn in the map veto.":"The other team is choosing a map."):
+        s&&s.done?"The map is ready. Share the room code in the chat and play.":
+        +m.when?"Now start the map veto.":"Agree on a time in the chat, then start the map veto.";
+    return '<div class="rvs">'+roomTeam(m.from)+'<span class="rx">vs</span>'+roomTeam(m.to)+'</div>'+
+      '<ol class="rsteps">'+["Scrim time","Map","Playing","Result"].map(function(x,i){return '<li class="'+(ok[i]?'dn':'')+(i===cur?' now':'')+'"><i>'+(ok[i]?'&#10003;':(i+1))+'</i><span>'+x+'</span></li>'}).join("")+'</ol>'+
+      '<p class="rnext" role="status">'+nx+'</p>'+(side&&!closed&&!live&&!(s&&s.done)&&(+m.when||v)?'<p class="rgo"><button class="btn sm" type="button" data-act="rtab" data-id="veto">Open the map veto</button></p>':'')+(closed?'':roomTimeHtml(m,side));
+  }
+  function roomTimeHtml(m,side){
+    var w=+m.when||0;
+    return '<div class="rtime"><span>'+(w?'<span>Scrim time</span>: <b>'+esc(whenText(w))+'</b> <small>(<span>your time</span>)</small>':'<span>No scrim time set yet.</span>')+'</span>'+
+      (side?'<button class="btn '+(w?'ghost ':'')+'sm" data-act="rwhen" type="button">'+(w?'Change':'Set the time')+'</button>'+(w?'<button class="btn ghost sm" data-act="ics" data-id="'+esc(m.id)+'" type="button">Add to calendar</button>':''):'')+'</div>'+
+      (side&&ui.whenOpen===m.id?'<div class="rwhen"><div class="chips">'+[[10,"In 10 min"],[30,"In 30 min"],[60,"In 1 hour"],[120,"In 2 hours"]].map(function(q){return '<button class="chip" type="button" data-act="whenq" data-id="'+esc(m.id)+'" data-m="'+q[0]+'">'+q[1]+'</button>'}).join("")+'</div><div class="rwf"><input type="datetime-local" id="whenIn" aria-label="Scrim time (your local time)"><button class="btn sm" data-act="setwhen" data-id="'+esc(m.id)+'" type="button">Set time</button></div></div>':'');
+  }
+  function roomInfoHtml(m){
+    var side=mySide(m),o=foe(m),ouid=side==="b"?m.fromUid:m.toUid,ot=teamByTag(o.tag),v=(ui.vt[m.id]||{}).v,rel=ot?relChip(ot):"",open=m.status==="accepted",
+      row=function(l,x){return '<div class="rrow"><span>'+l+'</span><b>'+x+'</b></div>'};
+    var h='<div class="panel"><h3>'+(side?'Your opponent':'Details')+'</h3>'+(side?row("Nick",'<a href="#profile/'+encodeURIComponent(ouid)+'" translate="no">'+esc(o.nick)+'</a>')+
+      row("Standoff 2 ID",'<span translate="no">'+esc(o.gameId)+'</span> <button class="btn ghost sm" type="button" data-act="copytx" data-tx="'+esc(o.gameId)+'">Copy</button>')+(rel?'<div class="rrow">'+rel+'</div>':''):'')+
+      (v?row("Map veto link",'<button class="btn ghost sm" type="button" data-act="vlink" data-id="'+esc(m.id)+'">Copy link</button>'):'')+
+      '<p class="note">'+((m.mF||[]).length+(m.mT||[]).length?'The managers of both teams can read this chat, write and ban maps too.':'Only the two teams and the site admins can read this chat.')+'</p></div>';
+    if(!side)return h;
+    if(open)h+='<div class="panel"><h3>After the match</h3><p class="note">Who won? The result page opens with the teams and the map filled in.</p><div class="acts rwon"><button class="btn sm" type="button" data-act="regres" data-id="'+esc(m.id)+'" data-w="a"><span>Winner</span> ['+esc(m.from.tag)+']</button><button class="btn sm" type="button" data-act="regres" data-id="'+esc(m.id)+'" data-w="b"><span>Winner</span> ['+esc(m.to.tag)+']</button></div>'+
+      '<div class="acts">'+liveBtn(m)+(isOwnerOf(m)&&!noshowMine(m.id)&&(!m.when||Date.now()>m.when+18e5)?'<button class="btn danger sm" data-act="noshow" data-id="'+esc(m.id)+'" type="button">Opponent did not show up</button>':'')+(noshowMine(m.id)?'<span class="meta">No-show reported</span>':'')+'</div></div>';
+    return h;
+  }
+  function paintRoom(){
+    var id=roomId();if(!id)return;var box=document.getElementById("roomBox"),m=matchBy(id);if(!box)return;
+    var r=box.querySelector(".room"),want=m&&(m.status==="accepted"||m.status==="closed");
+    if(!r||!want){if(!r&&!want){box.innerHTML=roomHtml(id);return}box.innerHTML=roomHtml(id);if(want)openChat({kind:"match",id:id,admin:!mySide(m)});roomOpened(m);return}
+    var put=function(i,h){var e=document.getElementById(i),a=document.activeElement;if(e&&e._h!==h&&!(a&&/INPUT|SELECT/.test(a.tagName)&&e.contains(a))){e.innerHTML=h;e._h=h}};
+    if(chatShown(id))chatSeen(m);
+    put("roomTop",roomTopHtml(m));put("roomTabs",roomTabsHtml(m,r.dataset.tab));put("roomInfo",roomInfoHtml(m));paintVeto(id);
+  }
+  /* first look at a room: remember it, and keep the list of my own managers on the match up to date */
+  function roomOpened(m){
+    if(!m||!mySide(m))return;var k=rkey(m);if(!rs7.open[k]){rs7.open[k]=1;rsSave()}
+    if(chatShown(m.id))chatSeen(m);roomBar();
+    if(!isOwnerOf(m)||m.status!=="accepted"||r7.parts["mg"+m.id])return;r7.parts["mg"+m.id]=1;
+    rulesRoom().then(function(ok){if(ok)return sideUids(mine7(m).tag).then(async function(u){
+      var f=mySide(m)==="a"?"mF":"mT",cur=m[f]||[];if(u.slice().sort().join()===cur.slice().sort().join())return;
+      var p={};p[f]=u;try{var db=await dbp();await db.collection("matches").doc(m.id).update(p)}catch(e){}})});
+  }
+
+  /* ---------- quick messages: stored as a key, so everyone reads them in their own language ---------- */
+  var QM={ready:"We are ready.",wait:"We need 5 more minutes.",late:"We will be 10 minutes late.",host:"Can you create the room?",make:"We are creating the room.",inroom:"We are in the room.",time:"Can we change the time?",gg:"Good game, thanks for the scrim!"};
+  function msgBody(x){
+    if(x.q==="room"&&x.a)return '<span class="rcode"><span>Room code</span>: <b translate="no">'+esc(x.a)+'</b> <button class="btn ghost sm" type="button" data-act="copytx" data-tx="'+esc(x.a)+'">Copy</button></span>';
+    if(x.q==="when"&&+x.a)return '<span>Scrim time</span>: <b>'+esc(whenText(+x.a))+'</b>';
+    if(Object.prototype.hasOwnProperty.call(QM,x.q||""))return '<span>'+QM[x.q]+'</span>';
+    return '<span translate="no">'+esc(x.text)+'</span>';
+  }
+  function qmHtml(){
+    return '<div class="qm" role="group" aria-label="Quick messages"><button class="chip rc" type="button" data-act="qmroom">Send room code</button>'+Object.keys(QM).map(function(k){return '<button class="chip" type="button" data-act="qm" data-id="'+k+'">'+QM[k]+'</button>'}).join("")+'</div>'+
+      '<div class="rcf" id="rcForm" hidden><input id="rcIn" maxlength="24" autocomplete="off" autocapitalize="characters" placeholder="Room code" aria-label="Room code"><button class="btn sm" type="button" data-act="qmcode">Send</button></div>';
+  }
+  /* writes one chat message; with the new rules the unread counter on the match goes up in the same write */
+  async function chatWrite(m,rec){
+    var db=await dbp(),side=mySide(m),pf=(ui.profiles||[]).find(function(p){return p.id===ui.myId});
+    var r=Object.assign({matchId:m.id,uid:ui.myId,nick:String((isOwnerOf(m)&&mine7(m).nick)||(pf&&pf.name)||ui.dname||"Player").slice(0,30),text:"",createdAt:Date.now(),admin:false,adminNick:""},rec);
+    if(await rulesRoom()){
+      await db.batch().set("msgs",newId(),r).update("matches",m.id,{mc:claude.inc(1),la:Date.now(),lb:ui.myId}).commit();
+      rs7.seen[rkey(m)]=Math.max(+rs7.seen[rkey(m)]||0,(+m.mc||0)+1);rsSave();
+    }else{
+      await db.collection("msgs").add(r);
+      await db.collection("notifs").add({from:ui.myId,toUid:side==="a"?m.toUid:m.fromUid,text:"New message from "+mine7(m).tag,createdAt:Date.now(),read:false});
+    }
+  }
+  async function quickSend(rec){
+    var m=matchBy(ui.chatRef&&ui.chatRef.id||roomId());if(!m||m.status!=="accepted"||!mySide(m))return false;
+    if(r7.qAt&&Date.now()-r7.qAt<1200)return false;r7.qAt=Date.now();
+    try{await chatWrite(m,rec);return true}catch(e){toast("Message not sent",true);return false}
+  }
+  /* lines the page adds to the chat by itself, from the match and the veto (nobody can fake them) */
+  function sysLines(m){
+    var l=[],v=(ui.vt[m.id]||{}).v,s=v&&v.ok!==false?vetoState(v):null;
+    if(+m.acAt)l.push({at:+m.acAt,h:'<span>Match found. Agree on the details here.</span>'});
+    if(v&&tsMs(v.t0))l.push({at:tsMs(v.t0),h:'<span>The map veto has started.</span>'});
+    if(s&&s.done&&tsMs(v.la)){var p=v.acts||[];
+      l.push({at:tsMs(v.la),h:+v.fmt===3?'<span>Map veto finished.</span> <span>Maps</span>: <b translate="no">'+[p[2],p[3],s.left[0]].map(esc).join(", ")+'</b>':'<span>Map veto finished.</span> <span>Map</span>: <b translate="no">'+esc(s.left[0]||"")+'</b>'})}
+    return l;
+  }
+
+  /* ===== Map veto (vetos/{matchId}). Side A sent the request and moves first. One side proposes the format and the maps, the other one
+     accepts; then each move has 60 seconds. When the time is over, the site takes the map that vetoAuto() names: it follows from the
+     server's start time, and the Firestore rules compute the same one, so nobody can choose it.
+     Bo1: both ban in turns until one map is left. Bo3: ban, ban, pick, pick, then bans until the decider is left. ===== */
+  var VMAPS=["Sandstone","Province","Rust","Prison","Breeze","Dune","Hanami"],VIMG={sandstone:1,province:1,rust:1,prison:1,breeze:1,dune:1,hanami:1};
+  /* how far this device's clock is from real time (from the Date header of our own server), so the countdown is right on every phone */
+  var srvOff=0,clkP=null;
+  function clkSync(){
+    if(!clkP)clkP=(async function(){try{var t0=Date.now(),r=await fetch("robots.txt?t="+t0,{method:"HEAD",cache:"no-store"}),t1=Date.now(),d=Date.parse(r.headers.get("date")||"");
+      if(r.ok&&isFinite(d)&&t1-t0<6000){var o=d+500-(t0+t1)/2;srvOff=Math.abs(o)>2500?Math.round(o):0}}catch(e){}})();
+    return clkP;
+  }
+  function vetoId(){return (route()==="veto"||route()==="match")?decodeURIComponent(String(location.hash||"").split("/")[1]||""):""}
+  function tsMs(x){return x==null?null:typeof x==="number"?x:Math.floor((+x.seconds||0)*1000+(+x.nanoseconds||0)/1e6)}
+  function vetoLeft(v){var t=tsMs(v.la);return Math.max(0,Math.min(VETO_S,Math.ceil(((t==null?Date.now()+srvOff:t)+VETO_S*1000-Date.now()-srvOff)/1000)))}
+  function vetoTimed(v){return !!v&&v.ok===true&&"la" in v}
+  function vetoAuto(v){var left=(v.pool||[]).filter(function(m){return (v.acts||[]).indexOf(m)<0}),k=(v.acts||[]).length,sd=Math.floor((tsMs(v.t0)||0)/1000);return left[((sd%9973)*(k+3)+k*7919)%10007%left.length]}
+  function vetoSideOf(v,m){return m&&mySide(m)||(ui.myId&&v?(ui.myId===v.a?"a":ui.myId===v.b?"b":""):"")}
+  /* what the veto needs from me: "turn", "prop" (accept the settings), "reset" (answer the request to start over) or "" */
+  function vetoCall(m){
+    var v=(ui.vt[m.id]||{}).v,side=mySide(m);if(!v||!side||m.status!=="accepted")return "";
+    if(v.ok===false)return v.bs!==side?"prop":"";
+    if(v.rs&&v.rs!==side)return "reset";
+    return vetoState(v).turn===side?"turn":"";
+  }
+  function vetoDrop(id){var t=ui.vt[id];if(t&&t.off){try{t.off()}catch(e){}}delete ui.vt[id]}
+  /* follow the vetos of my newest open matches and the one on this page */
+  function vetoSync(){
+    var want={},id=vetoId();if(id)want[id]=1;
+    (ui.matches||[]).filter(function(m){return mySide(m)&&m.status==="accepted"&&Math.max(accAt(m),+m.when||0)>Date.now()-2*DAY}).sort(function(a,b){return accAt(b)-accAt(a)}).slice(0,6).forEach(function(m){want[m.id]=1});
+    Object.keys(ui.vt).forEach(function(k){if(!want[k])vetoDrop(k)});
+    Object.keys(want).forEach(function(k){
+      if(ui.vt[k])return;var t=ui.vt[k]={ready:false,v:null,off:null};
+      var fail=function(){if(ui.vt[k]===t){t.ready=true;paintVeto(k)}};
+      rulesV2().then(function(ok){if(!ok)return fail();return dbp().then(function(db){if(ui.vt[k]!==t)return;
+        t.off=db.collection("vetos").doc(k).onSnapshot(function(s){if(ui.vt[k]!==t)return;var was=t.v,first=!t.ready;t.ready=true;t.v=s.exists?Object.assign({id:k},s.data()):null;vetoNews(k,was,t.v,first)},fail)})}).catch(fail);
+    });
+  }
+  function vetoNews(id,was,v,first){
+    var t=ui.vt[id],m=matchBy(id);if(v&&v.ok!=null)clkSync();
+    var c=m?vetoCall(m):"",sig=c+":"+(v?(v.acts||[]).length:0);
+    if(!first&&c&&sig!==t.sig){
+      var here=!document.hidden&&roomId()===id,tag="["+(m?foe(m).tag:"")+"]",tx=vetoState(v).next==="pick"?"Your turn: pick a map":"Your turn: ban a map";
+      /* a proposal or a request to start over also sends a notification, so only a turn needs its own message */
+      if(!here&&c==="turn"){toast(T(tx)+" "+tag);bn(T(tx)+" "+tag)}ping7();
+    }
+    t.sig=sig;paintVeto(id);
+    if(roomId()===id){paintRoom();if(ui.chatRef&&ui.chatRef.id===id)paintChatLog()}else if(route()==="my-scrims")livePaint();
+    renderNav();roomBar();
+  }
+  function paintVeto(id){
+    var b=document.getElementById("vetoBox"),a=document.activeElement;if(!b||vetoId()!==id)return;
+    if(a&&a.form&&b.contains(a)&&!(ui.vt[id]&&ui.vt[id].v))return;
+    var h=vetoHtml(id);if(b._h===h)return;
+    if(document.getElementById("vetoForm")&&/id="vetoForm"/.test(h))return;
+    b.innerHTML=h;b._h=h;vetoTick(true);
+  }
+  function vetoTick(only){
+    var bar=false;
+    Object.keys(ui.vt).forEach(function(id){
+      var t=ui.vt[id],v=t.v;if(!vetoTimed(v)||vetoState(v).done)return;
+      var n=vetoLeft(v);document.querySelectorAll('[data-vc="'+CSS.escape(id)+'"]').forEach(function(e){var b=e.querySelector("b"),i=e.querySelector("i");if(b)b.textContent=n;if(i)i.style.width=(n/VETO_S*100)+"%";e.classList.toggle("low",n<=15)});
+      var m=matchBy(id);if(only===true||!m)return;if(vetoCall(m)==="turn")bar=true;
+      var side=mySide(m),la=tsMs(v.la);if(!side||!ui.rv7||la==null)return;
+      /* time is over: the waiting side writes the automatic map first, the late side a little later */
+      var over=Date.now()+srvOff-la-VETO_S*1000;
+      if(over>(vetoState(v).turn===side?3500:1500)+(isOwnerOf(m)?0:1500)&&!t.busy&&Date.now()>(t.next||0))vetoAutoRun(id);
+    });
+    if(bar)roomBar();
+  }
+  setInterval(vetoTick,1000);
+  async function vetoAutoRun(id){
+    var t=ui.vt[id],v=t.v,mp=vetoAuto(v);if(!mp)return;t.busy=true;
+    try{var db=await dbp();await db.collection("vetos").doc(id).update({acts:(v.acts||[]).concat([mp]),au:(v.au||[]).concat([mp]),la:claude.ts()})}catch(e){}
+    t.busy=false;t.next=Date.now()+5000;
+  }
   function vetoKind(v,i){return +v.fmt===3&&(i===2||i===3)?"pick":"ban"}
   function vetoState(v){
     var acts=v.acts||[],pool=v.pool||[],st={};
@@ -5338,70 +5665,166 @@ const claude={
     var top=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a]});
     return top.length>=7?top.slice(0,7):VMAPS.slice();
   }
-  function vetoTile(mp,x,can,tagOf){
+  function vetoTile(id,mp,x,can,tagOf,au){
     var sl=mapSlug(mp),lab=x?(x.k==="dec"?"Decider":(x.k==="pick"?"Picked by":"Banned by")):"";
-    return '<button type="button" class="vmap'+(x?' '+x.k+(x.s?' s'+x.s:''):'')+'"'+(can?' data-act="vetopick" data-id="'+esc(mp)+'"':' disabled')+(VIMG[sl]?' style="background-image:url(maps/'+sl+'.jpg)"':'')+'><b>'+esc(mp)+'</b>'+(x?'<small><span>'+lab+'</span>'+(x.s?' ['+esc(tagOf(x.s))+']':'')+'</small>':'')+'</button>';
+    return '<button type="button" class="vmap'+(x?' '+x.k+(x.s?' s'+x.s:''):'')+'"'+(can?' data-act="vetopick" data-v="'+esc(id)+'" data-id="'+esc(mp)+'"':' disabled')+(VIMG[sl]?' style="background-image:url(maps/'+sl+'.jpg)"':'')+'><b translate="no">'+esc(mp)+'</b>'+(x?'<small><span>'+lab+'</span>'+(x.s?' ['+esc(tagOf(x.s))+']':'')+(au?' &middot; <span>time ran out</span>':'')+'</small>':'')+'</button>';
   }
   function vetoHtml(id){
     if(!id)return '<div class="empty">Veto not found.</div>';
     if(ui.rv2===false)return rulesNeededHtml();
-    if(!ui.vetoReady)return '<div class="empty">Loading…</div>';
-    var v=ui.veto,me=ui.myId,m=(ui.matches||[]).find(function(x){return x.id===id});
+    var t=ui.vt[id];if(!t||!t.ready)return '<div class="empty">Loading…</div>';
+    var v=t.v,m=matchBy(id),side=vetoSideOf(v,m);
     if(!v){
-      if(m&&me&&(m.fromUid===me||m.toUid===me)&&m.status==="accepted")return vetoSetupHtml(m);
+      if(m&&mySide(m)&&m.status==="accepted")return vetoSetupHtml(m);
       return '<div class="empty">No map veto has been started for this scrim yet.</div>';
     }
-    var s=vetoState(v),side=me&&me===v.a?"a":(me&&me===v.b?"b":""),tagOf=function(x){return x==="a"?v.ta:v.tb};
-    var status=s.done?'<p class="vstat ok" role="status"><span>Veto finished.</span></p>':
-      (side&&side===s.turn?'<p class="vstat you" role="status"><span>'+(s.next==="pick"?"Your turn: pick a map":"Your turn: ban a map")+'</span></p>':
-        '<p class="vstat" role="status"><span>Waiting for</span> <b>['+esc(tagOf(s.turn))+']</b> <span>'+(s.next==="pick"?"to pick a map":"to ban a map")+'</span></p>');
-    var res="";
-    if(s.done){
-      var dec=s.left[0]||"";
-      if(+v.fmt===3){var pa=(v.acts||[])[2],pb=(v.acts||[])[3];
-        res='<div class="vres"><div><span class="meta"><span>Map</span> 1</span><b>'+esc(pa||"-")+'</b><span class="meta"><span>Picked by</span> ['+esc(v.ta)+']</span></div><div><span class="meta"><span>Map</span> 2</span><b>'+esc(pb||"-")+'</b><span class="meta"><span>Picked by</span> ['+esc(v.tb)+']</span></div><div><span class="meta"><span>Map</span> 3</span><b>'+esc(dec)+'</b><span class="meta"><span>Decider</span></span></div></div>';
-      }else res='<div class="vres one"><div><span class="meta"><span>Map</span></span><b>'+esc(dec)+'</b></div></div>';
+    var s=vetoState(v),tagOf=function(x){return x==="a"?v.ta:v.tb},prop=v.ok===false,open=!m||m.status==="accepted",res="",status,ac='',vid=' data-v="'+esc(id)+'"';
+    if(prop){
+      status=side&&v.bs!==side?'<p class="vstat you" role="status"><b>['+esc(tagOf(v.bs))+']</b> <span>wants to play the map veto with these settings.</span></p>':'<p class="vstat" role="status"><span>Waiting for</span> <b>['+esc(tagOf(v.bs==="a"?"b":"a"))+']</b> <span>to accept these settings.</span></p>';
+      if(side&&open)ac=v.bs===side?'<button type="button" class="btn ghost sm" data-act="vetocancel"'+vid+'>Change the settings</button>':'<button type="button" class="btn" data-act="vetostart"'+vid+'>Accept and start</button><button type="button" class="btn ghost sm" data-act="vetocancel"'+vid+'>Suggest other settings</button>';
+    }else{
+      status=s.done?'<p class="vstat ok" role="status"><span>Veto finished.</span></p>':
+        (side&&side===s.turn?'<p class="vstat you" role="status"><span>'+(s.next==="pick"?"Your turn: pick a map":"Your turn: ban a map")+'</span></p>':
+          '<p class="vstat" role="status"><span>Waiting for</span> <b>['+esc(tagOf(s.turn))+']</b> <span>'+(s.next==="pick"?"to pick a map":"to ban a map")+'</span></p>');
+      if(vetoTimed(v)&&!s.done)status+='<div class="vclock'+(side===s.turn?' you':'')+'" data-vc="'+esc(id)+'"><span class="vbar"><i></i></span><b>'+VETO_S+'</b> <span>s</span></div>';
+      if(side&&open&&v.rs)status+='<div class="bar-note vreset"><span>'+(v.rs===side?'You asked to start the veto over. Waiting for the other team.':'The other team asks to start the veto over. It only happens if you agree.')+'</span>'+(v.rs===side?'<button type="button" class="btn ghost sm" data-act="vetors" data-r=""'+vid+'>Cancel</button>':'<button type="button" class="btn sm" data-act="vetorsok"'+vid+'>Agree</button><button type="button" class="btn ghost sm" data-act="vetors" data-r=""'+vid+'>Keep this veto</button>')+'</div>';
+      ac='<button type="button" class="btn ghost sm" data-act="vlink" data-id="'+esc(id)+'">Copy link</button>'+(side&&open&&!v.rs?(ui.rv7!==false?'<button type="button" class="btn ghost sm" data-act="vetors" data-r="'+side+'"'+vid+'>Ask to start over</button>':'<button type="button" class="btn ghost sm" data-act="vetoreset"'+vid+'>Start over</button>'):'');
+    }
+    if(!prop&&s.done){
+      var dec=s.left[0]||"",cell=function(n,mp,by){return '<div><span class="meta"><span>Map</span>'+(n?' '+n:'')+'</span><b translate="no">'+esc(mp||"-")+'</b>'+(by?'<span class="meta">'+by+'</span>':'')+'</div>'};
+      res=+v.fmt===3?'<div class="vres">'+cell(1,(v.acts||[])[2],'<span>Picked by</span> ['+esc(v.ta)+']')+cell(2,(v.acts||[])[3],'<span>Picked by</span> ['+esc(v.tb)+']')+cell(3,dec,'<span>Decider</span>')+'</div>':'<div class="vres one">'+cell("",dec,"")+'</div>';
     }
     return '<div class="panel"><div class="vhead"><b>['+esc(v.ta)+']</b><span class="meta">vs</span><b>['+esc(v.tb)+']</b><span class="chip">'+(+v.fmt===3?"Bo3":"Bo1")+'</span></div>'+status+res+
-      '<div class="vgrid">'+(v.pool||[]).map(function(mp){var x=s.st[mp];return vetoTile(mp,x,!s.done&&side&&side===s.turn&&!x,tagOf)}).join("")+'</div>'+
-      '<div class="acts"><button type="button" class="btn ghost sm" data-act="share">Copy link</button>'+(side?'<button type="button" class="btn ghost sm" data-act="vetoreset">Start over</button>':'')+'</div></div>'+
-      '<p class="note">['+esc(v.ta)+'] <span>sent the scrim request, so they go first.</span> '+(+v.fmt===3?'<span>Order: ban, ban, pick, pick, then bans until one map is left for the decider.</span>':'<span>Both teams ban in turns until one map is left.</span>')+' <span>Anyone with the link can watch.</span></p>';
+      '<div class="vgrid'+(prop?' vprop':'')+'">'+(v.pool||[]).map(function(mp){var x=prop?null:s.st[mp];return vetoTile(id,mp,x,!prop&&!s.done&&open&&side&&side===s.turn&&!x,tagOf,(v.au||[]).indexOf(mp)>-1)}).join("")+'</div>'+
+      '<div class="acts">'+ac+'</div></div>'+
+      '<p class="note">['+esc(v.ta)+'] <span>sent the scrim request, so they go first.</span> '+(+v.fmt===3?'<span>Order: ban, ban, pick, pick, then bans until one map is left for the decider.</span>':'<span>Both teams ban in turns until one map is left.</span>')+((vetoTimed(v)||prop)?' <span>Each move has 60 seconds. After that a random map is taken.</span>':'')+' <span>Anyone with the link can watch.</span></p>';
   }
   function vetoSetupHtml(m){
     var pool=vetoDefaultPool();
-    return '<form class="panel" id="vetoForm" data-id="'+esc(m.id)+'"><h3>Start a map veto</h3><p class="note"><span>Against</span> <b>['+esc((m.fromUid===ui.myId?m.to:m.from).tag)+']</b>. <span>The team that sent the request goes first.</span></p>'+
+    return '<form class="panel" id="vetoForm" data-id="'+esc(m.id)+'"><h3>Start a map veto</h3><p class="note"><span>Against</span> <b>['+esc(foe(m).tag)+']</b>. <span>'+(ui.rv7===false?'The team that sent the request goes first.':'The other team sees your settings and accepts them. Then the first 60 seconds start.')+'</span></p>'+
       '<div class="f one"><label>Format<select name="fmt"><option value="1">Bo1 (one map)</option><option value="3">Bo3 (three maps)</option></select></label></div>'+
-      '<fieldset class="vpool"><legend>Map pool (5 to 9 maps)</legend>'+MAPS.map(function(mp){return '<label class="chk"><input type="checkbox" name="pool" value="'+esc(mp)+'"'+(pool.indexOf(mp)>-1?' checked':'')+'><span>'+esc(mp)+'</span></label>'}).join("")+'</fieldset>'+
-      '<p class="err" id="vetoErr" role="alert"></p><button class="btn" type="submit">Start veto</button></form>';
+      '<fieldset class="vpool"><legend>Map pool (5 to 9 maps)</legend>'+MAPS.map(function(mp){return '<label class="chk"><input type="checkbox" name="pool" value="'+esc(mp)+'"'+(pool.indexOf(mp)>-1?' checked':'')+'><span translate="no">'+esc(mp)+'</span></label>'}).join("")+'</fieldset>'+
+      '<p class="err" id="vetoErr" role="alert"></p><button class="btn" type="submit">'+(ui.rv7===false?'Start veto':'Send to the other team')+'</button></form>';
   }
   async function vetoCreate(f){
-    var id=f.dataset.id,m=(ui.matches||[]).find(function(x){return x.id===id}),err=document.getElementById("vetoErr");
-    if(!m||!ui.myId||(m.fromUid!==ui.myId&&m.toUid!==ui.myId))return;
+    var id=f.dataset.id,m=matchBy(id),err=document.getElementById("vetoErr"),side=mySide(m),bt=f.querySelector("button[type=submit]");
+    if(!m||!side)return;
     var d=new FormData(f),pool=d.getAll("pool").map(String).filter(function(x){return MAPS.indexOf(x)>-1}),fmt=String(d.get("fmt"))==="3"?3:1;
     if(pool.length<5||pool.length>9){if(err)err.textContent=T("Pick 5 to 9 maps.");return}
-    if(!(await rulesV2())){paintVeto();return}
-    try{var db=await dbp();
-      await db.collection("vetos").doc(id).set({a:m.fromUid,b:m.toUid,ta:String(m.from.tag||"").slice(0,8),tb:String(m.to.tag||"").slice(0,8),fmt:fmt,pool:pool,acts:[],at:Date.now(),by:ui.myId});
-      var other=m.fromUid===ui.myId?m.toUid:m.fromUid,mine=m.fromUid===ui.myId?m.from:m.to;
-      note(other,"["+mine.tag+"] started a map veto for your scrim. Open My Scrims to take your turn.");
-    }catch(e){if(err)err.textContent=T("Could not start the veto. Try again.")}
+    if(!(await rulesV2())){paintVeto(id);return}
+    if(bt)bt.disabled=true;
+    try{var db=await dbp(),r={a:m.fromUid,b:m.toUid,ta:String(m.from.tag||"").slice(0,8),tb:String(m.to.tag||"").slice(0,8),fmt:fmt,pool:pool,acts:[],at:Date.now(),by:ui.myId},nw=await rulesRoom();
+      if(nw)Object.assign(r,{ok:false,bs:side,au:[],rs:""});
+      await db.collection("vetos").doc(id).set(r);
+      noteSide(m,side==="a"?"b":"a","["+mine7(m).tag+"] started a map veto for your scrim. Open My Scrims to take your turn.");
+    }catch(e){if(bt)bt.disabled=false;if(err)err.textContent=T("Could not start the veto. Try again.")}
   }
   app.addEventListener("submit",function(e){if(e.target&&e.target.id==="vetoForm"){e.preventDefault();vetoCreate(e.target)}});
+  function vetoFail(e){toast(T("Could not save. Reload the page and try again.")+" ["+String(e&&e.code||e).slice(0,40)+"]",true)}
+  async function vetoWrite(id,data){try{var db=await dbp();if(data)await db.collection("vetos").doc(id).update(data);else await db.collection("vetos").doc(id).delete();return true}catch(e){vetoFail(e);return false}}
+
+  Object.assign(acts,{
+    rtab:function(id){
+      var r=document.querySelector("#roomBox .room"),m=r&&matchBy(r.dataset.id);if(!m)return;
+      r.dataset.tab=id;ui.roomTab={id:m.id,t:id};paintRoom();if(id==="chat"){var l=document.getElementById("chatLog");if(l)l.scrollTop=l.scrollHeight}
+    },
+    rwhen:function(){var m=matchBy(roomId());if(!m)return;ui.whenOpen=ui.whenOpen===m.id?"":m.id;paintRoom()},
+    whenq:function(id,b){setWhen(id,Math.ceil((Date.now()+(+b.dataset.m)*6e4)/3e5)*3e5)},
+    qm:function(id){if(QM[id])quickSend({q:id,text:QM[id]})},
+    qmroom:function(){var f=document.getElementById("rcForm"),i=document.getElementById("rcIn");if(!f)return;f.hidden=!f.hidden;if(!f.hidden&&i)i.focus()},
+    qmcode:async function(){var i=document.getElementById("rcIn"),c=i?i.value.trim().slice(0,24):"";if(!c)return;if(await quickSend({q:"room",a:c,text:"Room code: "+c})){i.value="";var f=document.getElementById("rcForm");if(f)f.hidden=true}},
+    copytx:function(_,b){var x=b.dataset.tx||"";if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(x).then(function(){toast(T("Copied"))},function(){toast(x)});else toast(x)},
+    vlink:function(id){var u=location.origin+location.pathname.replace(/index\.html$/,"")+"#veto/"+encodeURIComponent(id);if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(function(){toast(T("Link copied"))},function(){toast(u)});else toast(u)},
+    regres:function(id,b){
+      var m=matchBy(id);if(!m)return;var w=b.dataset.w==="b"?m.to:m.from,l=b.dataset.w==="b"?m.from:m.to,v=(ui.vt[id]||{}).v,s=v&&v.ok!==false?vetoState(v):null;
+      ui.regPre={win:String(w.tag||"").toUpperCase(),lose:String(l.tag||"").toUpperCase(),map:s&&s.done&&+v.fmt!==3?s.left[0]:""};location.hash="scrim";
+    },
+    mcancel:async function(id,b){
+      var m=matchBy(id);if(!m||m.fromUid!==ui.myId||m.status!=="pending")return;if(b)b.disabled=true;
+      try{var db=await dbp();await db.collection("matches").doc(id).delete();toast(T("Request cancelled"))}catch(e){if(b)b.disabled=false;toast(T("Could not complete that. Try again."),true)}
+    },
+    mresend:async function(id,b){
+      var m=matchBy(id);if(!m||m.fromUid!==ui.myId)return;if(b)b.disabled=true;
+      if(!ui.lfs.some(function(l){return l.uid===m.toUid})){toast(T("This team is no longer in the list."),true);if(b)b.disabled=false;return}
+      try{var db=await dbp();await db.collection("matches").doc(id).delete()}catch(e){}
+      acts.match(m.toUid,b||{});
+    },
+    renew:async function(_,b){
+      var l=myListing();if(!l)return;if(b)b.disabled=true;
+      try{var db=await dbp(),t=Date.now();await db.collection("lfs").doc(ui.myId).update({createdAt:t});l.createdAt=t;livePaint();toast(T("Your listing is on top of the list again for 24 hours."))}
+      catch(e){if(b)b.disabled=false;toast(T("Could not save. Reload the page and try again."),true)}
+    },
+    vetopick:async function(mp,b){
+      var id=b&&b.dataset.v||vetoId(),t=ui.vt[id],v=t&&t.v;if(!v||!ui.myId||t.busy)return;var s=vetoState(v),side=vetoSideOf(v,matchBy(id));
+      if(!side||side!==s.turn||s.st[mp]||(v.pool||[]).indexOf(mp)<0)return;
+      var d={acts:(v.acts||[]).concat([mp])};if("la" in v)d.la=claude.ts();
+      t.busy=true;await vetoWrite(id,d);t.busy=false;
+    },
+    vetostart:async function(_,b){var id=b.dataset.v;b.disabled=true;if(!(await vetoWrite(id,{ok:true,t0:claude.ts(),la:claude.ts()})))b.disabled=false},
+    vetocancel:async function(_,b){
+      var id=b.dataset.v,v=(ui.vt[id]||{}).v,m=matchBy(id);if(!v||!m)return;b.disabled=true;var side=mySide(m);
+      if(await vetoWrite(id,null)){if(v.bs!==side)noteSide(m,v.bs,"["+mine7(m).tag+"] wants other settings for the map veto. Open My Scrims.")}else b.disabled=false;
+    },
+    vetors:async function(_,b){
+      var id=b.dataset.v,v=(ui.vt[id]||{}).v,m=matchBy(id),r=b.dataset.r||"";if(!v||!m)return;
+      if(r&&!arm(b,T("Ask to start over")))return;b.disabled=true;
+      if(await vetoWrite(id,{rs:r})){if(r)noteSide(m,r==="a"?"b":"a","["+mine7(m).tag+"] asks to start the map veto over. Open My Scrims to answer.")}else b.disabled=false;
+    },
+    vetorsok:async function(_,b){b.disabled=true;if(!(await vetoWrite(b.dataset.v,null)))b.disabled=false},
+    /* only while the new rules are not published yet */
+    vetoreset:async function(_,b){if(!arm(b,"Start over"))return;await vetoWrite(b.dataset.v,null)}
+  });
+  async function setWhen(id,ts){
+    var m=matchBy(id);if(!m)return;
+    if(!ts||ts<Date.now()||ts>Date.now()+60*DAY){toast("Pick a time in the next 60 days",true);return}
+    if(!(await upd("matches",id,{when:ts},"Could not set the time")))return;
+    ui.whenOpen="";toast("Scrim time saved");var a=document.activeElement;if(a&&a.id==="whenIn")a.blur();paintRoom();
+    if(await rulesRoom()){try{await chatWrite(matchBy(id)||m,{q:"when",a:ts,text:"Scrim time: "+new Date(ts).toISOString().slice(0,16).replace("T"," ")+" UTC"})}catch(e){}}
+    else noteSide(m,mySide(m)==="a"?"b":"a","["+mine7(m).tag+"] set the scrim time: "+whenText(ts)+".");
+  }
+
+  /* ---------- owner only: copy the current firestore.rules with one press when the published ones are older ---------- */
+  var rulesTx="";
+  function rulesBoxHtml(){
+    if(ui.rv7!==false)return '';
+    return '<div class="panel warnbox"><b>New Firestore rules are waiting</b><p class="note">Some parts of the site stay off until you publish them. 1. Press Copy the rules. 2. Press Open Firebase. 3. Delete everything in the editor and paste. 4. Press Publish, then reload this page.</p>'+
+      '<div class="acts"><button class="btn sm" type="button" data-act="rulescopy"'+(rulesTx?'':' disabled')+'>Copy the rules</button><a class="btn ghost sm" href="https://console.firebase.google.com/project/'+firebaseConfig.projectId+'/firestore/rules" target="_blank" rel="noopener noreferrer">Open Firebase</a></div></div>';
+  }
+  function rulesBoxPaint(){var b=document.getElementById("rulesBox");if(b)b.innerHTML=rulesBoxHtml()}
+  async function rulesBoxLoad(){
+    if(ui.myEmail!==OWNER_EMAIL)return;var ok=await rulesRoom();rulesBoxPaint();if(ok||rulesTx)return;
+    try{var r=await fetch("firestore.rules",{cache:"no-store"}),t=await r.text();if(r.ok&&/^rules_version/.test(t)){rulesTx=t;rulesBoxPaint()}}catch(e){}
+  }
+  acts.rulescopy=function(_,b){
+    if(!rulesTx)return;var done=function(){toast(T("Copied")+" ("+rulesTx.split("\n").length+")")};
+    var old=function(){var a=document.createElement("textarea");a.value=rulesTx;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();var k=false;try{k=document.execCommand("copy")}catch(e){}a.remove();if(k)done();else toast(T("Could not complete that. Try again."),true)};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(rulesTx).then(done,old);else old();
+  };
+
+  /* ---------- Discord ID: the SF Bot mentions you on Discord when a team sends or accepts a request (dcids/{uid}, private) ---------- */
+  ui.dcid=null;
+  async function dcidLoad(){if(ui.dcid!==null||!ui.myId||!(await rulesRoom()))return;try{var db=await dbp(),s=await db.collection("dcids").doc(ui.myId).get();ui.dcid=s.exists?String(s.data().id||""):""}catch(e){ui.dcid=null;return}
+    var b=document.getElementById("dcidBox");if(b&&!b.contains(document.activeElement))b.innerHTML=dcidHtml();if(route()==="scrim-finder")livePaint()}
+  function dcidHtml(){
+    if(!ui.myId||!ui.rv7||ui.dcid===null)return '';
+    return '<div class="panel"><h3>Discord pings</h3><p class="note">Add your Discord ID and the SF Bot mentions you in our Discord server when a team sends you a scrim request or accepts yours, even when this site is closed. It can take up to 5 minutes.</p>'+
+      '<div class="rwf"><input id="dcidIn" inputmode="numeric" maxlength="20" autocomplete="off" placeholder="123456789012345678" aria-label="Discord ID" value="'+esc(ui.dcid)+'"><button class="btn sm" type="button" data-act="dcidsave">Save</button></div>'+
+      '<p class="note">How to find it: in Discord open Settings, Advanced and turn on Developer Mode. Then open your own profile and choose Copy User ID. Only you and the site admins can see it. Leave it empty to turn the pings off.</p></div>';
+  }
+  acts.dcidsave=async function(_,b){
+    var i=document.getElementById("dcidIn"),x=i?i.value.trim():"";
+    if(x&&!/^\d{17,20}$/.test(x)){toast(T("A Discord ID has 17 to 20 digits. It is not your username."),true);return}
+    b.disabled=true;
+    try{var db=await dbp(),r=db.collection("dcids").doc(ui.myId);if(x)await r.set({id:x,t:Date.now()});else if(ui.dcid)await r.delete();ui.dcid=x;toast(T(x?"Discord pings are on":"Discord pings are off"))}
+    catch(e){toast("Could not save. Try again later.",true)}
+    b.disabled=false;
+  };
 
   Object.assign(acts,{
     tuopen:function(){ui.tuOpen=true;ui.tuSel=[];rulesV2().then(paintTu);paintTu()},
     tuclr:function(){if((ui.tuSel||[]).length)ui.tuSel=[];else ui.tuOpen=false;paintTu()},
     tusel:function(id){var i=+id,s=(ui.tuSel||[]).slice(),k=s.indexOf(i);if(k>-1)s.splice(k,1);else if(s.length<5)s.push(i);ui.tuSel=s;paintTu()},
     tugo:function(){tradeUp()},
-    vetopick:async function(mp){
-      var v=ui.veto;if(!v||!ui.myId)return;var s=vetoState(v),side=ui.myId===v.a?"a":(ui.myId===v.b?"b":"");
-      if(!side||side!==s.turn||s.st[mp]||(v.pool||[]).indexOf(mp)<0)return;
-      try{var db=await dbp();await db.collection("vetos").doc(v.id).update({acts:(v.acts||[]).concat([mp])})}catch(e){toast(T("Could not save. Reload the page and try again.")+" ["+String(e&&e.code||e).slice(0,40)+"]",true)}
-    },
-    vetoreset:async function(_,b){
-      var v=ui.veto;if(!v||!ui.myId||(ui.myId!==v.a&&ui.myId!==v.b))return;if(!arm(b,"Start over"))return;
-      try{var db=await dbp();await db.collection("vetos").doc(v.id).delete()}catch(e){toast(T("Could not complete that. Try again."),true)}
-    },
     noshow:async function(id,b){
       var m=(ui.matches||[]).find(function(x){return x.id===id});if(!m||!ui.myId||m.status!=="accepted")return;
       if(!(await rulesV2())){toast(T("Not available yet. Try again later."),true);return}
@@ -5632,9 +6055,9 @@ const claude={
       try{var db=await dbp();await db.collection("potw").doc(String(wk).replace(/[^\w-]/g,"")).set(rec);toast(T("Published. The SF Bot will post it on Discord in a few minutes."));logAct&&logAct("Picked the player/match of the week")}
       catch(e){toast(T("Could not save. Reload the page and try again."),true)}finally{if(b)b.disabled=false}},
     liveon:async function(id,b){var m=(ui.matches||[]).find(function(x){return x.id===id});if(!m||m.status!=="accepted")return;
-      var v=ui.veto&&ui.veto.id===id?ui.veto:null,mp="";
+      var v=(ui.vt[id]||{}).v||null,mp="";
       try{var db=await dbp();if(!v){var vs=await db.collection("vetos").doc(id).get();if(vs.exists)v=Object.assign({id:id},vs.data())}}catch(e){}
-      if(v){var st=vetoState(v);if(st.done&&st.left.length===1&&+v.fmt!==3)mp=st.left[0]}
+      if(v&&v.ok!==false){var st=vetoState(v);if(st.done&&st.left.length===1&&+v.fmt!==3)mp=st.left[0]}
       if(b)b.disabled=true;
       try{var db2=await dbp(),rec={ta:String(m.from.tag||"").slice(0,8),tb:String(m.to.tag||"").slice(0,8),map:String(mp).slice(0,20),at:Date.now(),by:ui.myId};
         await db2.collection("live").doc(id).set(rec);toast(T("Your match is shown as live on the home page. The SF Bot will announce it on Discord."))}
@@ -5737,7 +6160,8 @@ const claude={
 
     var sf=document.getElementById("scrimForm");
     if(sf){
-      var sfi=document.getElementById("shotFile");
+      var sfi=document.getElementById("shotFile"),pre=ui.regPre;
+      if(pre)[["winTag",pre.win],["loseTag",pre.lose],["map",pre.map]].forEach(function(z){var e=sf.elements[z[0]];if(e&&!e.value&&z[1])e.value=z[1]});
       paintOcr();
       sfi.addEventListener("change",async function(){
         var err=document.getElementById("scrimErr"),prev=document.getElementById("shotPrev");
@@ -5780,7 +6204,7 @@ const claude={
           try{var lt=rec.loseTag&&findTeamByTag(rec.loseTag);if(sref&&lt&&lt.ownerId&&lt.ownerId!==ui.myId&&!rec.tournament){
             await db.collection("confirmations").doc(sref.id).set({subId:sref.id,fromUid:ui.myId,toUid:lt.ownerId,winTag:rec.winTag,loseTag:rec.loseTag,score:rec.score,at:Date.now(),vote:""});
             note(lt.ownerId,"Please confirm the result: "+rec.winTag+" beat "+rec.loseTag+" "+rec.score+". Open My Scrims.")}}catch(e){}
-          ui.sentS=true;ui.shotData="";ui.shotHi="";ui.ocr={status:"",text:"",found:0,pct:0};ui.ocrP=null;sf.reset();rerender();
+          ui.sentS=true;ui.regPre=null;ui.shotData="";ui.shotHi="";ui.ocr={status:"",text:"",found:0,pct:0};ui.ocrP=null;sf.reset();rerender();
         }catch(x){
           err.textContent=(x&&x.code==="permission-denied")?"Could not send the result. Make sure you are signed in.":"Could not send the result. Try again in a moment.";
           btn.disabled=false;

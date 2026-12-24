@@ -18,6 +18,8 @@ D.forEach(function(r){DICT[r[0]]={tr:r[1],ru:r[2]};});
 Object.keys(DICT).forEach(function(k){if((k.length>=10&&/[ (:\]·]/.test(k))||(/:$/.test(k)&&k.length>=5))FR.push(k);});
 FR.sort(function(a,b){return b.length-a.length;});
 var RULES=[
+  [/^\[(.+)\] wants other settings for the map veto\. Open My Scrims\.$/,{tr:"[$1] harita vetosu için başka ayarlar istiyor. Scrimlerim'i aç.",ru:"[$1] хочет другие настройки вето карт. Откройте «Мои скримы»."}],
+  [/^\[(.+)\] asks to start the map veto over\. Open My Scrims to answer\.$/,{tr:"[$1] harita vetosunu baştan başlatmak istiyor. Cevaplamak için Scrimlerim'i aç.",ru:"[$1] просит начать вето карт заново. Откройте «Мои скримы», чтобы ответить."}],
   [/^Your name change was approved: (.+) → (.+)$/,{tr:"İsim değişikliğin onaylandı: $1 → $2",ru:"Смена имени одобрена: $1 → $2"}],
   [/^Your name change to (.+) was not approved\.$/,{tr:"$1 isim değişikliğin onaylanmadı.",ru:"Смена имени на $1 не одобрена."}],
   [/^Case drop: (.+)$/,{tr:"Kasadan çıktı: $1",ru:"Выпало из кейса: $1"}],
