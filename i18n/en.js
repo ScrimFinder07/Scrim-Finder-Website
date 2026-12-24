@@ -37,6 +37,7 @@ var RULES=[
  [/^Champion: (.+)$/,{tr:"Şampiyon: $1",ru:"Чемпион: $1"}],
  [/^Suspicious: these two teams already have (\d+) approved scrims in the last 7 days\.$/,{tr:"Şüpheli: bu iki takımın son 7 günde zaten $1 onaylı scrimi var.",ru:"Подозрительно: у этих команд уже $1 одобренных скримов за последние 7 дней."}],
  [/^SF Network © 2026 · Find scrims\. Climb the ranks\.$/,{tr:"SF Network © 2026 · Scrim bul. Sıralamada yüksel.",ru:"SF Network © 2026 · Находи скримы. Поднимайся в рейтинге."}],
+ [/^Part (\d+)$/,{tr:"Bölüm $1",ru:"Часть $1"}],
  [/^(\d+) online · (\d+) signed in$/,{tr:"$1 çevrimiçi · $2 kişi giriş yaptı",ru:"$1 онлайн · $2 вошли"}],
  [/^Rename (.+)$/,{tr:"$1 takımını yeniden adlandır",ru:"Переименовать $1"}],
  [/^An admin changed your team to (.+)\.$/,{tr:"Bir admin takımını $1 olarak değiştirdi.",ru:"Админ изменил название твоей команды на $1."}],

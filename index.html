@@ -705,7 +705,7 @@ input[type=file]::file-selector-button:hover{border-color:var(--accent)}
 @media(max-width:600px){.head .shopnav{width:100%}.shopnav .chipbtn{flex:1 1 0;text-align:center;padding:7px 6px}}
 /* trade-up, collection, recent drops, map veto */
 :is(.tuc,.citem,.fitem){--rc:#9aa4b2}:is(.tuc,.citem,.fitem).r1{--rc:#4aa3ff}:is(.tuc,.citem,.fitem).r2{--rc:#3ddc84}:is(.tuc,.citem,.fitem).r3{--rc:#b066ff}:is(.tuc,.citem,.fitem).r4{--rc:#ffc83d}
-.warnbox{border-color:color-mix(in srgb,#ffc83d 55%,var(--line))}.warnbox b{color:#ffc83d}
+.warnbox{border-color:color-mix(in srgb,#ffc83d 55%,var(--line))}.warnbox b{color:#ffc83d}.warnbox .acts{margin-top:12px}.byhand{margin-top:14px}.byhand summary{cursor:pointer;color:var(--muted);font-size:14px}.btn.did::after{content:" \2713"}
 .feedrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
 .fitem{display:flex;flex-direction:column;gap:4px;text-decoration:none;color:var(--fg);background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 16%,var(--surface)),var(--surface));border:1px solid color-mix(in srgb,var(--rc) 60%,var(--line));border-radius:12px;padding:10px;min-width:0}
 .fitem:hover{border-color:var(--rc)}.fitem .isvg{width:100%;height:auto}.fitem b{font-size:13px;line-height:1.25}.fitem .rl{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--rc)}.fitem.r4{box-shadow:0 0 18px -4px var(--rc)}
@@ -841,7 +841,7 @@ header.bar .wrap:has(#coinChip:not([hidden])) :is(.dcbtn,#gsBtn,#menuBtn){width:
 <button class="totop" id="toTop" type="button" aria-label="Back to top" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14l6-6 6 6"/></svg></button>
 <div id="toastBox"></div>
 <script>/* translations: only the chosen language is downloaded (i18n/en.js, tr.js or ru.js, built from i18n.js by tools/i18n-build.js) */
-(function(){var I18N_V="a9483449";var l=null;try{l=localStorage.getItem("sf-lang")}catch(e){}
+(function(){var I18N_V="20b5cd82";var l=null;try{l=localStorage.getItem("sf-lang")}catch(e){}
 if(!l){var nl=((navigator.languages&&navigator.languages[0])||navigator.language||"en").toLowerCase();l=nl.indexOf("tr")===0?"tr":nl.indexOf("ru")===0?"ru":"en"}
 if(!/^(en|tr|ru)$/.test(l))l="en";document.write('<script src="i18n/'+l+'.js?v='+I18N_V+'"><\/script>')})();</script>
 <script src="fx.js" defer></script>
@@ -5783,22 +5783,35 @@ const claude={
     else noteSide(m,mySide(m)==="a"?"b":"a","["+mine7(m).tag+"] set the scrim time: "+whenText(ts)+".");
   }
 
-  /* ---------- owner only: copy the current firestore.rules with one press when the published ones are older ---------- */
-  var rulesTx="";
+  /* ---------- owner only: the published firestore.rules are older than the site. One press on GitHub publishes them; by hand they are copied in parts, because phones cut long text ---------- */
+  var rulesParts=[];
+  function rulesSplit(t){
+    var out=[],cur="",L=t.split("\n");
+    L.forEach(function(x,i){
+      var ln=x+(i<L.length-1?"\n":"");
+      if(cur&&(cur.length+ln.length>9500||(cur.length>7500&&/^    \/\/ /.test(x)))){out.push(cur);cur=""}
+      cur+=ln;
+    });
+    if(cur)out.push(cur);return out;
+  }
   function rulesBoxHtml(){
     if(ui.rv7!==false)return '';
-    return '<div class="panel warnbox"><b>New Firestore rules are waiting</b><p class="note">Some parts of the site stay off until you publish them. 1. Press Copy the rules. 2. Press Open Firebase. 3. Delete everything in the editor and paste. 4. Press Publish, then reload this page.</p>'+
-      '<div class="acts"><button class="btn sm" type="button" data-act="rulescopy"'+(rulesTx?'':' disabled')+'>Copy the rules</button><a class="btn ghost sm" href="https://console.firebase.google.com/project/'+firebaseConfig.projectId+'/firestore/rules" target="_blank" rel="noopener noreferrer">Open Firebase</a></div></div>';
+    return '<div class="panel warnbox"><b>New Firestore rules are waiting</b><p class="note">Some parts of the site stay off until they are published. 1. Press Publish on GitHub. 2. Press Run workflow, then the green Run workflow button. 3. Wait about a minute for the green check, then reload this page.</p>'+
+      '<div class="acts"><a class="btn sm" href="https://github.com/ScrimFinder07/Scrim-Finder-Website/actions/workflows/publish-rules.yml" target="_blank" rel="noopener noreferrer">Publish on GitHub</a></div>'+
+      (rulesParts.length?'<details class="byhand"><summary>Publish by hand</summary><p class="note">Phones cut long text, so the rules are copied in parts. Delete everything in the Firebase editor, paste the parts one after another, always at the end, then press Publish.</p><div class="acts">'+
+        rulesParts.map(function(_,i){return '<button class="btn ghost sm" type="button" data-act="rulescopy" data-id="'+i+'">Part '+(i+1)+'</button>'}).join("")+
+        '<a class="btn ghost sm" href="https://console.firebase.google.com/project/'+firebaseConfig.projectId+'/firestore/rules" target="_blank" rel="noopener noreferrer">Open Firebase</a></div></details>':'')+'</div>';
   }
   function rulesBoxPaint(){var b=document.getElementById("rulesBox");if(b)b.innerHTML=rulesBoxHtml()}
   async function rulesBoxLoad(){
-    if(ui.myEmail!==OWNER_EMAIL)return;var ok=await rulesRoom();rulesBoxPaint();if(ok||rulesTx)return;
-    try{var r=await fetch("firestore.rules",{cache:"no-store"}),t=await r.text();if(r.ok&&/^rules_version/.test(t)){rulesTx=t;rulesBoxPaint()}}catch(e){}
+    if(ui.myEmail!==OWNER_EMAIL)return;var ok=await rulesRoom();rulesBoxPaint();if(ok||rulesParts.length)return;
+    try{var r=await fetch("firestore.rules",{cache:"no-store"}),t=await r.text();if(r.ok&&/^rules_version/.test(t)){rulesParts=rulesSplit(t);rulesBoxPaint()}}catch(e){}
   }
-  acts.rulescopy=function(_,b){
-    if(!rulesTx)return;var done=function(){toast(T("Copied")+" ("+rulesTx.split("\n").length+")")};
-    var old=function(){var a=document.createElement("textarea");a.value=rulesTx;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();var k=false;try{k=document.execCommand("copy")}catch(e){}a.remove();if(k)done();else toast(T("Could not complete that. Try again."),true)};
-    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(rulesTx).then(done,old);else old();
+  acts.rulescopy=function(k,b){
+    var tx=rulesParts[+k];if(!tx)return;
+    var done=function(){if(b)b.classList.add("did");toast(T("Copied")+" ("+(+k+1)+"/"+rulesParts.length+")")};
+    var old=function(){var a=document.createElement("textarea");a.value=tx;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();var ok=false;try{ok=document.execCommand("copy")}catch(e){}a.remove();if(ok)done();else toast(T("Could not complete that. Try again."),true)};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(tx).then(done,old);else old();
   };
 
   /* ---------- Discord ID: the SF Bot mentions you on Discord when a team sends or accepts a request (dcids/{uid}, private) ---------- */

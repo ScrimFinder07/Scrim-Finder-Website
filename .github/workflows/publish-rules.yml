@@ -1,0 +1,27 @@
+# Publishes firestore.rules to the live Firebase project. It never starts by itself: only with the "Run workflow" button.
+# Needs the repository secret FIREBASE_SA (Firebase service account key, JSON), the same one the SF Bot uses.
+name: Publish rules
+on:
+  workflow_dispatch:
+concurrency:
+  group: publish-rules
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install
+        working-directory: bot
+        run: npm install --no-save --no-audit --no-fund firebase-admin@12
+      - name: Publish
+        run: node bot/publish-rules.mjs
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
