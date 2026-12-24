@@ -27,3 +27,9 @@ jobs:
       - name: Run the rules in the Firestore emulator
         working-directory: tools/rules-test
         run: npx firebase emulators:exec --only firestore --project demo-sf "node test.mjs"
+      - name: Browser
+        working-directory: tools/rules-test
+        run: npx playwright install --with-deps chromium
+      - name: Play a scrim in the match room (four browsers, local emulators)
+        working-directory: tools/rules-test
+        run: npx firebase emulators:exec --only firestore,auth --project demo-sf "node room-e2e.mjs"
