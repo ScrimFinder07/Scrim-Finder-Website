@@ -1,0 +1,24 @@
+{
+  "id": "newyear2027",
+  "at": "2026-12-24T22:22:00+03:00",
+  "text": "**Happy New Year from Scrim Finder! / Scrim Finder'dan mutlu yıllar!**",
+  "image": "newyear-2027.jpg",
+  "embed": {
+    "color": 8009215,
+    "author": {
+      "name": "Scrim Finder Network",
+      "url": "https://scrimfinder07.github.io/Scrim-Finder-Website/",
+      "icon_url": "https://scrimfinder07.github.io/Scrim-Finder-Website/icon-192.png"
+    },
+    "fields": [
+      {
+        "name": "English",
+        "value": "Scrim Finder started in 2026, and we are closing our first year together.\n\nThank you to every team and player who posted a listing, looked for an opponent, showed up for the match and sent in the result. This community exists because of you.\n\nWe wish you a 2027 full of health, happiness and good matches. May your aim be sharp and your wins be many. See you in the next scrim!"
+      },
+      {
+        "name": "Türkçe",
+        "value": "Scrim Finder 2026'da kuruldu ve ilk yılımızı sizinle birlikte tamamlıyoruz.\n\nİlan açan, rakip arayan, maça çıkan ve sonucunu gönderen her takıma ve oyuncuya teşekkür ederiz. Bu topluluk sizin sayenizde var.\n\n2027'nin size sağlık, mutluluk ve güzel maçlar getirmesini dileriz. Nişanınız keskin, galibiyetiniz bol olsun. Bir sonraki scrimde görüşmek üzere!"
+      }
+    ]
+  }
+}
