@@ -55,7 +55,8 @@ async function person(n, lang, vp, skew) {
   return pg;
 }
 const go = async (pg, h) => { await pg.evaluate((x) => { location.hash = x; }, h); await pg.waitForTimeout(900); };
-const see = async (pg, sel, text, ms) => { try { await pg.waitForFunction(([s, t]) => [...document.querySelectorAll(s)].some((e) => e.offsetParent && (!t || e.textContent.includes(t))), [sel, text || ''], { timeout: ms || 12000 }); return true; } catch { return false; } };
+const see = async (pg, sel, text, ms) => { try { await pg.waitForFunction(([s, t]) => [...document.querySelectorAll(s)].some((e) => e.getClientRects().length && (!t || e.textContent.includes(t))), [sel, text || ''], { timeout: ms || 12000 }); return true; } catch { return false; } };
+const gone = async (pg, sel) => { try { await pg.waitForFunction((s) => ![...document.querySelectorAll(s)].some((e) => e.getClientRects().length), sel, { timeout: 8000 }); return true; } catch { return false; } };
 const tap = async (pg, sel) => { await pg.locator(sel).first().click({ timeout: 12000 }); };
 const hash = (pg) => pg.evaluate(() => location.hash);
 
@@ -78,7 +79,7 @@ try {
   const mid = Object.keys(await all('matches'))[0];
   ok('the request carries the manager of A', JSON.stringify((await all('matches'))[mid].mF) === JSON.stringify([uM]));
   await go(A, 'my-scrims'); await tap(A, '[data-act=mcancel]');
-  ok('A cancels, B no longer sees it', !(await see(B, '[data-act=accept]', '', 1500)) && Object.keys(await all('matches')).length === 0);
+  ok('A cancels, B no longer sees it', await gone(B, '[data-act=accept]') && Object.keys(await all('matches')).length === 0);
   await go(A, 'scrim-finder'); await tap(A, '#lfsBox .grid:last-of-type [data-act=match][data-id="' + uB + '"]');
   ok('B gets the new request', await see(B, '[data-act=accept]')); await go(A, 'teams');
   await tap(B, '[data-act=accept]');

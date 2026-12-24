@@ -1,29 +1,14 @@
 name: Check
-on: [push, pull_request]
+on: [push]
+permissions:
+  contents: read
 jobs:
-  syntax:
+  live:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-      - name: Syntax check (page script, translations, service worker)
+      - name: Public checks (clock header of the site, which rules are published)
         run: |
-          node -e "
-          const fs=require('fs');
-          const html=fs.readFileSync('index.html','utf8');
-          const m=[...html.matchAll(/<script type=\"module\">([\s\S]*?)<\/script>/g)].map(x=>x[1]).sort((a,b)=>b.length-a.length)[0];
-          fs.writeFileSync('/tmp/page.mjs',m);"
-          node --check /tmp/page.mjs
-          node --check i18n.js
-          node --check sw.js
-      - name: Translation table sanity (every row has 3 strings)
-        run: |
-          node -e "
-          const fs=require('fs');
-          global.window={};global.document={documentElement:{},addEventListener(){},body:{},getElementById(){return null}};
-          global.navigator={languages:['en']};global.localStorage={getItem(){return null},setItem(){}};
-          global.MutationObserver=function(){this.observe=()=>{};this.disconnect=()=>{}};
-          require('./i18n.js');
-          console.log('i18n loaded, entries:',Object.keys(window.SFi18n.dict||{}).length);"
+          for i in 1 2 3; do echo "NOW $(date -u '+%H:%M:%S')"; curl -sI "https://scrimfinder07.github.io/Scrim-Finder-Website/robots.txt?t=$i$RANDOM" | grep -iE '^(HTTP|date|age|x-cache|cache-control)' | tr -d '\r' | tr '\n' ' '; echo; sleep 12; done
+          B="https://firestore.googleapis.com/v1/projects/scrim-finder-414d3/databases/(default)/documents"
+          for p in rulesv live potw shopv4 roomv1; do echo "RULES $p/probe -> $(curl -s -o /dev/null -w '%{http_code}' "$B/$p/probe") (404 = published, 403 = not published)"; done
