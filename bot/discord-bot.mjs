@@ -22,6 +22,7 @@ const cfg = (await db.doc("config/discord").get()).data() || {};
 const hook = String(cfg.url || "").trim().split("?")[0];
 // Role mentioned at the start of every message (admin panel: Discord notifications, "Role to mention").
 const role = (String(cfg.role || "").match(/\d{17,20}/) || [""])[0];
+console.log("role to mention:", role ? "set" : "not set");
 if (!cfg.on || !/^https:\/\/(canary\.|ptb\.)?(discord|discordapp)\.com\/api\/webhooks\/\d+\/[\w-]+$/.test(hook)) {
   console.log("Discord notifications are off or the webhook is missing.");
   await db.doc("config/bot").set({ at: now, note: "off" });
@@ -34,19 +35,21 @@ function dataToBlob(d) {
   return m ? new Blob([Buffer.from(m[2], "base64")], { type: m[1] }) : null;
 }
 // user: a Discord user ID. Such a message mentions only that person, not the role.
-async function post(text, img, user) {
+// embed: a Discord embed (title, description, color, ...); the picture goes inside it.
+async function post(text, img, user, embed) {
+  const blob = dataToBlob(img), name = blob && /jpe?g/.test(blob.type) ? "card.jpg" : "card.png";
   const pj = {
     username: "ScrimFinder",
     content: (user ? "<@" + user + "> " : role ? "<@&" + role + "> " : "") + String(text).slice(0, 1800),
     allowed_mentions: user ? { parse: [], users: [user] } : role ? { parse: [], roles: [role] } : { parse: [] }
   };
+  if (embed) pj.embeds = [blob ? { ...embed, image: { url: "attachment://" + name } } : embed];
   for (let tries = 0; tries < 3; tries++) {
     let req;
-    const blob = dataToBlob(img);
     if (blob) {
       const fd = new FormData();
       fd.append("payload_json", JSON.stringify(pj));
-      fd.append("files[0]", blob, /jpe?g/.test(blob.type) ? "card.jpg" : "card.png");
+      fd.append("files[0]", blob, name);
       req = { method: "POST", body: fd };
     } else req = { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(pj) };
     const r = await fetch(hook + "?wait=true", req);
@@ -60,11 +63,11 @@ async function post(text, img, user) {
 let sent = 0;
 const markerRef = key => db.doc("config/n_" + String(key).replace(/[^\w-]/g, "").slice(0, 60));
 async function claim(key) { try { await markerRef(key).create({ at: Date.now(), by: "SF Bot" }); return true; } catch { return false; } }
-async function announce(key, text, imgFn, user) {
+async function announce(key, text, imgFn, user, embed) {
   if (!(await claim(key))) return;
   let img = "";
   if (imgFn) { try { img = await imgFn(); } catch (e) { console.log("card failed:", key, String(e).slice(0, 120)); } }
-  if (await post(text, img, user)) sent++;
+  if (await post(text, img, user, embed)) sent++;
   else await markerRef(key).delete().catch(() => {});
 }
 
@@ -83,6 +86,21 @@ async function site() {
   return page;
 }
 const card = (fn, ...args) => async () => (await site()).evaluate(([f, a]) => window.SFBot[f](...a), [fn, args]);
+
+// ---------- 0. announcements written in the repository: bot/announcements/<name>.json = { id, at, text, embed, image }
+// Each is sent once, by the first run after "at" (never more than a day late). They must carry the role mention, so they wait while no role is set.
+const annDir = new URL("./announcements/", import.meta.url);
+for (const f of fs.existsSync(annDir) ? fs.readdirSync(annDir).filter(f => f.endsWith(".json")) : []) {
+  try {
+    const a = JSON.parse(fs.readFileSync(new URL(f, annDir), "utf8")), at = Date.parse(a.at);
+    if (!(at <= now && at > now - 864e5)) continue;
+    if (!role) { console.log("announcement waits, no role to mention:", a.id); continue; }
+    const img = a.image ? "data:image/" + (/\.png$/.test(a.image) ? "png" : "jpeg") + ";base64," + fs.readFileSync(new URL(a.image, annDir)).toString("base64") : "";
+    const n = sent;
+    await announce("ann_" + a.id, a.text, async () => img, "", a.embed);
+    if (sent > n) console.log("announcement sent:", a.id);
+  } catch (e) { console.log("announcement failed:", f, String(e).slice(0, 160)); }
+}
 
 // ---------- 1. messages queued by admins on the site
 const out = await db.collection("outbox").orderBy("at").limit(40).get();
