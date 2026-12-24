@@ -33,11 +33,12 @@ function dataToBlob(d) {
   const m = /^data:(image\/(?:png|jpe?g|webp));base64,(.+)$/.exec(String(d || ""));
   return m ? new Blob([Buffer.from(m[2], "base64")], { type: m[1] }) : null;
 }
-async function post(text, img) {
+// user: a Discord user ID. Such a message mentions only that person, not the role.
+async function post(text, img, user) {
   const pj = {
     username: "ScrimFinder",
-    content: (role ? "<@&" + role + "> " : "") + String(text).slice(0, 1800),
-    allowed_mentions: role ? { parse: [], roles: [role] } : { parse: [] }
+    content: (user ? "<@" + user + "> " : role ? "<@&" + role + "> " : "") + String(text).slice(0, 1800),
+    allowed_mentions: user ? { parse: [], users: [user] } : role ? { parse: [], roles: [role] } : { parse: [] }
   };
   for (let tries = 0; tries < 3; tries++) {
     let req;
@@ -59,11 +60,11 @@ async function post(text, img) {
 let sent = 0;
 const markerRef = key => db.doc("config/n_" + String(key).replace(/[^\w-]/g, "").slice(0, 60));
 async function claim(key) { try { await markerRef(key).create({ at: Date.now(), by: "SF Bot" }); return true; } catch { return false; } }
-async function announce(key, text, imgFn) {
+async function announce(key, text, imgFn, user) {
   if (!(await claim(key))) return;
   let img = "";
   if (imgFn) { try { img = await imgFn(); } catch (e) { console.log("card failed:", key, String(e).slice(0, 120)); } }
-  if (await post(text, img)) sent++;
+  if (await post(text, img, user)) sent++;
   else await markerRef(key).delete().catch(() => {});
 }
 
@@ -149,6 +150,26 @@ for (const d of (await db.collection("events").get()).docs) {
 for (const d of (await db.collection("tournaments").get()).docs) {
   const t = d.data(), left = (+t.at || 0) - now;
   if (left > 0 && left <= 35 * 6e4) await announce("rem_tn_" + d.id, "\u23F0 Tournament starts in about " + Math.max(1, Math.round(left / 6e4)) + " minutes: **" + clean(t.name) + "**");
+}
+
+// ---------- 5a. scrim requests: mention the player who added a Discord ID on the site (dcids, private)
+const dcids = {};
+async function discordId(uid) {
+  if (!(uid in dcids)) { const d = (await db.collection("dcids").doc(String(uid || "-")).get()).data(); dcids[uid] = d && /^\d{17,20}$/.test(String(d.id || "")) ? String(d.id) : ""; }
+  return dcids[uid];
+}
+const team = t => "[" + clean(t && t.tag).slice(0, 5) + "] " + clean(t && t.teamName).slice(0, 40);
+for (const d of (await db.collection("matches").where("createdAt", ">", now - 30 * 6e4).get()).docs) {
+  const m = d.data(), left = Math.floor(((+m.createdAt || 0) + 30 * 6e4 - now) / 6e4);
+  if (m.status !== "pending" || left < 2) continue;
+  const id = await discordId(m.toUid);
+  if (id) await announce("req_" + d.id, "**" + team(m.from) + "** sent you a scrim request. You have about " + left + " minutes to answer: " + SITE + "#my-scrims", null, id);
+}
+for (const d of (await db.collection("matches").where("acAt", ">", now - 30 * 6e4).get()).docs) {
+  const m = d.data();
+  if (m.status !== "accepted") continue;
+  const id = await discordId(m.fromUid);
+  if (id) await announce("acc_" + d.id, "**" + team(m.to) + "** accepted your scrim request. Open the match room: " + SITE + "#match/" + encodeURIComponent(d.id), null, id);
 }
 
 // ---------- 5b. teams that pressed "Ready to play now" in the Scrim Finder

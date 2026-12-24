@@ -101,7 +101,7 @@ try {
   // veto
   await tap(B, '#roomTabs [data-id=veto]'); await tap(B, '#vetoForm button[type=submit]');
   ok('A sees the proposal', await see(A, '[data-act=vetostart]')); await see(M, '[data-act=vetostart]'); await tap(M, '[data-act=vetostart]');
-  ok('the veto starts for A', await see(A, '.vstat.you')); ok('the clock of B is right (phone 4 minutes ahead)', Math.abs((await B.evaluate(() => +document.querySelector('.vclock b').textContent)) - (await A.evaluate(() => +document.querySelector('.vclock b').textContent))) <= 2);
+  ok('the veto starts for A', await see(A, '.vstat.you')); await see(A, '.vclock'); await see(B, '.vclock'); await B.waitForTimeout(1500); ok('the clock of B is right (phone 4 minutes ahead)', Math.abs((await B.evaluate(() => +document.querySelector('.vclock b').textContent)) - (await A.evaluate(() => +document.querySelector('.vclock b').textContent))) <= 2);
   await tap(A, '[data-act=vetopick]'); ok('it is the turn of B', await see(B, '.vstat.you')); await tap(B, '[data-act=vetopick]'); ok('it is the turn of A again', await see(A, '.vstat.you'));
   await go(A, 'teams'); ok('A sees "your turn" on another page', await see(A, '#roomBar.hot'), (await A.locator('#roomBar').innerText().catch(() => '')).replace(/\n/g, ' | '));
   await A.context().setOffline(true); await M.context().setOffline(true);
