@@ -42,3 +42,6 @@ jobs:
       - name: Results, scrim night, tournament and phone notifications (real page, local emulator)
         working-directory: tools/rules-test
         run: npx firebase emulators:exec --only firestore --project demo-sf "node arena-e2e.mjs"
+      - name: Deleting an account (local emulators)
+        working-directory: tools/rules-test
+        run: npx firebase emulators:exec --only firestore,auth --project demo-sf "node accounts-test.mjs"

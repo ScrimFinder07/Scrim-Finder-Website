@@ -710,7 +710,7 @@ input[type=file]::file-selector-button:hover{border-color:var(--accent)}
 @media(max-width:600px){.head .shopnav{width:100%}.shopnav .chipbtn{flex:1 1 0;text-align:center;padding:7px 6px}}
 /* trade-up, collection, recent drops, map veto */
 :is(.tuc,.citem,.fitem){--rc:#9aa4b2}:is(.tuc,.citem,.fitem).r1{--rc:#4aa3ff}:is(.tuc,.citem,.fitem).r2{--rc:#3ddc84}:is(.tuc,.citem,.fitem).r3{--rc:#b066ff}:is(.tuc,.citem,.fitem).r4{--rc:#ffc83d}
-.warnbox{border-color:color-mix(in srgb,#ffc83d 55%,var(--line))}.warnbox b{color:#ffc83d}.warnbox .acts{margin-top:12px}.byhand{margin-top:14px}.dcch{border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:14px}.dcch h4{margin:0 0 4px;font-size:16px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}.dcch h4 small{color:var(--muted);font-weight:500;font-size:13px}.dcch .note,.dcch .err{margin:0 0 10px}.dcch .acts{margin-top:12px}.dcch .f+.f{margin-top:12px}.dchooks{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.dchook{display:inline-flex;align-items:center;gap:8px;font-size:14px;border:1px solid var(--line);border-radius:999px;padding:5px 6px 5px 12px}.dchook code{color:var(--muted)}.dchook .dot{width:8px;height:8px;border-radius:50%;background:#22e06b;flex:none}.f .wide{grid-column:1/-1}.byhand summary{cursor:pointer;color:var(--muted);font-size:14px}.btn.did::after{content:" \2713"}
+.warnbox{border-color:color-mix(in srgb,#ffc83d 55%,var(--line))}.warnbox b{color:#ffc83d}.warnbox .acts{margin-top:12px}.byhand{margin-top:14px}.byhand>.acts{margin-top:14px}.dcch{border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:14px}.dcch h4{margin:0 0 4px;font-size:16px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}.dcch h4 small{color:var(--muted);font-weight:500;font-size:13px}.dcch .note,.dcch .err{margin:0 0 10px}.dcch .acts{margin-top:12px}.dcch .f+.f{margin-top:12px}.dchooks{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.dchook{display:inline-flex;align-items:center;gap:8px;font-size:14px;border:1px solid var(--line);border-radius:999px;padding:5px 6px 5px 12px}.dchook code{color:var(--muted)}.dchook .dot{width:8px;height:8px;border-radius:50%;background:#22e06b;flex:none}.f .wide{grid-column:1/-1}.byhand summary{cursor:pointer;color:var(--muted);font-size:14px}.btn.did::after{content:" \2713"}
 .feedrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
 .fitem{display:flex;flex-direction:column;gap:4px;text-decoration:none;color:var(--fg);background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 16%,var(--surface)),var(--surface));border:1px solid color-mix(in srgb,var(--rc) 60%,var(--line));border-radius:12px;padding:10px;min-width:0}
 .fitem:hover{border-color:var(--rc)}.fitem .isvg{width:100%;height:auto}.fitem b{font-size:13px;line-height:1.25}.fitem .rl{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--rc)}.fitem.r4{box-shadow:0 0 18px -4px var(--rc)}
@@ -847,7 +847,7 @@ header.bar .wrap:has(#coinChip:not([hidden])) :is(.dcbtn,#gsBtn,#menuBtn){width:
 <button class="totop" id="toTop" type="button" aria-label="Back to top" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14l6-6 6 6"/></svg></button>
 <div id="toastBox"></div>
 <script>/* translations: only the chosen language is downloaded (i18n/en.js, tr.js or ru.js, built from i18n.js by tools/i18n-build.js) */
-(function(){var I18N_V="7c32ab43";var l=null;try{l=localStorage.getItem("sf-lang")}catch(e){}
+(function(){var I18N_V="6c068154";var l=null;try{l=localStorage.getItem("sf-lang")}catch(e){}
 if(!l){var nl=((navigator.languages&&navigator.languages[0])||navigator.language||"en").toLowerCase();l=nl.indexOf("tr")===0?"tr":nl.indexOf("ru")===0?"ru":"en"}
 if(!/^(en|tr|ru)$/.test(l))l="en";document.write('<script src="i18n/'+l+'.js?v='+I18N_V+'"><\/script>')})();</script>
 <script src="fx.js" defer></script>
@@ -1863,12 +1863,12 @@ const claude={
     "profile":function(){return head("Profile",'<a class="btn ghost sm" href="#profiles">&larr; All profiles</a>')+'<div id="profDetail">'+profileDetailHtml()+'</div><div id="pLoad"></div>'},
     "profiles":function(){
       var me=ui.myId,mine=(me&&ui.profiles.find(function(x){return x.id===me}))||{};
-      return head("Profiles")+(me&&ui.myEmail?'<div class="panel" id="mailBox"><h3>Email notifications</h3><label class="meta"><input type="checkbox" id="mailOpt"'+(ui.mailOn?' checked':'')+'> Email me when a scrim request is accepted or my scrim result is approved</label><p class="note"><span>Sent to</span> '+esc(ui.myEmail)+' &middot; <span>You can turn it off at any time.</span></p></div>':'')+'<div id="pushBox">'+(me?pushHtml():'')+'</div><div id="dcidBox">'+dcidHtml()+'</div><div id="profFormBox">'+(me?profileForm(mine):'<div class="empty">Sign in with Google to create your profile.</div>')+'</div>'+
+      return head("Profiles")+(me&&ui.myEmail?'<div class="panel" id="mailBox"><h3>Email notifications</h3><label class="meta"><input type="checkbox" id="mailOpt"'+(ui.mailOn?' checked':'')+'> Email me when a scrim request is accepted or my scrim result is approved</label><p class="note"><span>Sent to</span> '+esc(ui.myEmail)+' &middot; <span>You can turn it off at any time.</span></p></div>':'')+'<div id="pushBox">'+(me?pushHtml():'')+'</div><div id="dcidBox">'+dcidHtml()+'</div><div id="profFormBox">'+(me?profileForm(mine):'<div class="empty">Sign in with Google to create your profile.</div>')+'</div><div id="delBox">'+delHtml()+'</div>'+
         '<h3 style="margin:22px 0 10px">Community</h3><div class="tools"><input id="pq" type="search" placeholder="Search profiles" value="'+esc(ui.pq)+'" aria-label="Search profiles"></div><div id="profBox">'+profilesHtml()+'</div>';
     },
     "privacy":function(){
       return head("Privacy & Terms")+'<div class="panel bio"><p>This page explains what ScrimFinder stores, who can see it, and how you can have it removed.</p>'+
-        '<h3>What we store</h3><p>When you sign in with Google we keep your Google account ID, display name, photo and e-mail address. We also keep what you add yourself: your profile, team and player registrations, listings, scrim requests, messages, tickets and the screenshots you upload with scrim results.</p><h3>Who can see it</h3><p>Team, player, ranking and scrim result pages are public. Your e-mail address is never shown publicly and is only visible to you and to the site admins. Messages and tickets are visible only to the people involved and to the admins.</p><p>If you add your Discord ID, only you and the admins can see it. The SF Bot uses it to mention you on Discord when a team sends you a scrim request or accepts yours.</p><p>If you turn on phone notifications, we also keep the address your browser gives for this device so the SF Bot can send them. Only you can see it. It is deleted when you turn the notifications off or sign out.</p><h3>Cookies and local storage</h3><p>We do not use advertising or tracking cookies. Your browser stores your sign-in, your language and your theme so the site works as you left it. If a screenshot is read with the built-in reader it happens in your browser. If the admins turn on the optional AI reader, the screenshot is sent to Google\'s Gemini service to be read.</p><h3>Your rights</h3><p>You can edit or delete your profile at any time from the Profiles page. To have your account data, registrations or screenshots removed, open a ticket on the Support page and an admin will delete them. Approved scrim results may be kept in anonymised form so the rankings stay correct.</p><h3>Rules of use</h3><p>Do not post false results, edited screenshots, spam, hate speech or other people\'s personal data. Admins may reject results, remove content and ban accounts that break these rules. ScrimFinder is a community project and is not affiliated with Axlebolt or Standoff 2.</p><p>Questions? Open a ticket on the Support page.</p></div>';
+        '<h3>What we store</h3><p>When you sign in with Google we keep your Google account ID, display name, photo and e-mail address. We also keep what you add yourself: your profile, team and player registrations, listings, scrim requests, messages, tickets and the screenshots you upload with scrim results.</p><h3>Who can see it</h3><p>Team, player, ranking and scrim result pages are public. Your e-mail address is never shown publicly and is only visible to you and to the site admins. Messages and tickets are visible only to the people involved and to the admins.</p><p>If you add your Discord ID, only you and the admins can see it. The SF Bot uses it to mention you on Discord when a team sends you a scrim request or accepts yours.</p><p>If you turn on phone notifications, we also keep the address your browser gives for this device so the SF Bot can send them. Only you can see it. It is deleted when you turn the notifications off or sign out.</p><h3>Cookies and local storage</h3><p>We do not use advertising or tracking cookies. Your browser stores your sign-in, your language and your theme so the site works as you left it. If a screenshot is read with the built-in reader it happens in your browser. If the admins turn on the optional AI reader, the screenshot is sent to Google\'s Gemini service to be read.</p><h3>Your rights</h3>'+(PACK_ON?'<p>You can edit or delete your profile at any time on the Profiles page. At the bottom of that page you can also delete your whole account: everything is removed about 2 days later. To have a single registration or screenshot removed, open a ticket on the Support page. Approved results are kept without your name so the rankings stay correct.</p>':'<p>You can edit or delete your profile at any time from the Profiles page. To have your account data, registrations or screenshots removed, open a ticket on the Support page and an admin will delete them. Approved scrim results may be kept in anonymised form so the rankings stay correct.</p>')+'<h3>Rules of use</h3><p>Do not post false results, edited screenshots, spam, hate speech or other people\'s personal data. Admins may reject results, remove content and ban accounts that break these rules. ScrimFinder is a community project and is not affiliated with Axlebolt or Standoff 2.</p><p>Questions? Open a ticket on the Support page.</p><p><a href="privacy.html#'+(window.SFi18n?SFi18n.get():"en")+'">Privacy policy on its own page</a></p></div>';
     },
     "bio":function(){
       return head("Bio")+'<div class="panel bio"><h3>SF Network · ScrimFinder</h3>'+
@@ -3119,7 +3119,7 @@ const claude={
     if(r==="team"){var tv=teamById(decodeURIComponent((location.hash||"").slice(1).split("/")[1]||""));tbWatch(tv);setTimeout(joinAuto,600)}else tbWatch(null);
     if(!ui.myId)return;
     if(r==="my-scrims"||r==="match"){markRead()}
-    if(r==="profiles"||r==="scrim-finder"||r==="my-scrims")dcidLoad();if(r==="admin"&&ui.unlocked)rulesBoxLoad();
+    if(r==="profiles"||r==="scrim-finder"||r==="my-scrims")dcidLoad();if(r==="profiles")delLoad();if(r==="admin"&&ui.unlocked)rulesBoxLoad();
     if(r==="match"){var rm=matchBy(roomId());startProfiles();if(rm&&document.getElementById("chatBox")){openChat({kind:"match",id:rm.id,admin:!mySide(rm)});roomOpened(rm)}}
     else if(((r==="support"&&ui.chatRef&&ui.chatRef.kind==="ticket")||(r==="admin"&&ui.unlocked&&ui.chatRef))&&document.getElementById("chatBox"))openChat(ui.chatRef);
   }
@@ -3128,7 +3128,7 @@ const claude={
   function startPack(){
     if(PACK_ON||(packP&&Date.now()-packAt<6e4))return packP;packAt=Date.now();
     return packP=(async function(){try{var db=await dbp();await db.collection("packv1").doc("probe").get()}catch(e){return false}
-      if(!PACK_ON){PACK_ON=true;Object.assign(HELP,HELP_PACK);setRoutes();packStart();picksLoad();var nb=document.getElementById("nextEvBox");if(nb)nb.innerHTML=nextEvHtml();v6Paint();if((location.hash||"")==="#night"||/^(my-scrims|scrim-finder|profiles|tournaments|home)$/.test(route()))softRerender();else renderNav()}
+      if(!PACK_ON){PACK_ON=true;Object.assign(HELP,HELP_PACK);setRoutes();packStart();picksLoad();if(route()==="profiles")delLoad();var nb=document.getElementById("nextEvBox");if(nb)nb.innerHTML=nextEvHtml();v6Paint();if((location.hash||"")==="#night"||/^(my-scrims|scrim-finder|profiles|tournaments|home)$/.test(route()))softRerender();else renderNav()}
       return true})();
   }
   function startShop(){
@@ -6162,7 +6162,7 @@ const claude={
     if(cur)out.push(cur);return out;
   }
   function rulesBoxHtml(){
-    if(ui.rv7!==false)return '';
+    if(!ui.rold)return '';
     return '<div class="panel warnbox"><b>New Firestore rules are waiting</b><p class="note">Some parts of the site stay off until they are published. 1. Press Publish on GitHub. 2. Press Run workflow, then the green Run workflow button. 3. Wait about a minute for the green check, then reload this page.</p>'+
       '<div class="acts"><a class="btn sm" href="https://github.com/ScrimFinder07/Scrim-Finder-Website/actions/workflows/publish-rules.yml" target="_blank" rel="noopener noreferrer">Publish on GitHub</a></div>'+
       (rulesParts.length?'<details class="byhand"><summary>Publish by hand</summary><p class="note">Phones cut long text, so the rules are copied in parts. Delete everything in the Firebase editor, paste the parts one after another, always at the end, then press Publish.</p><div class="acts">'+
@@ -6171,7 +6171,7 @@ const claude={
   }
   function rulesBoxPaint(){var b=document.getElementById("rulesBox");if(b)b.innerHTML=rulesBoxHtml()}
   async function rulesBoxLoad(){
-    if(ui.myEmail!==OWNER_EMAIL)return;var ok=await rulesRoom();rulesBoxPaint();if(ok||rulesParts.length)return;
+    if(ui.myEmail!==OWNER_EMAIL)return;var ok=(await rulesRoom())&&(PACK_ON||!!(await startPack()));ui.rold=!ok;rulesBoxPaint();if(ok||rulesParts.length)return;
     try{var r=await fetch("firestore.rules",{cache:"no-store"}),t=await r.text();if(r.ok&&/^rules_version/.test(t)){rulesParts=rulesSplit(t);rulesBoxPaint()}}catch(e){}
   }
   acts.rulescopy=function(k,b){
@@ -6179,6 +6179,30 @@ const claude={
     var done=function(){if(b)b.classList.add("did");toast(T("Copied")+" ("+(+k+1)+"/"+rulesParts.length+")")};
     var old=function(){var a=document.createElement("textarea");a.value=tx;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();var ok=false;try{ok=document.execCommand("copy")}catch(e){}a.remove();if(ok)done();else toast(T("Could not complete that. Try again."),true)};
     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(tx).then(done,old);else old();
+  };
+
+  /* ---------- deleting the own account: delreq/{uid}, done by the SF Bot two days later (bot/accounts.mjs) ---------- */
+  ui.del=null;
+  async function delLoad(){
+    if(!ui.myId||!PACK_ON||ui.delOf===ui.myId)return;ui.delOf=ui.myId;ui.del=null;
+    try{var db=await dbp(),s=await db.collection("delreq").doc(ui.myId).get();ui.del=s.exists?(tsMs(s.data().at)||Date.now()):0}catch(e){ui.delOf="";return}delPaint()}
+  function delPaint(){var b=document.getElementById("delBox");if(b)b.innerHTML=delHtml()}
+  function delHtml(){
+    if(!ui.myId||!PACK_ON||ui.del===null)return '';
+    if(ui.del)return '<div class="panel warnbox"><h3>Your account will be deleted</h3><p class="note"><span>Date:</span> <b translate="no">'+esc(whenText(ui.del+2*864e5))+'</b><br><span>Until then you can change your mind here.</span></p><div class="acts"><button class="btn sm" type="button" data-act="delkeep">Keep my account</button></div></div>';
+    return '<details class="panel byhand"><summary>Delete my account</summary><p class="note">This removes your sign-in, profile, photos, player card, listings, requests, messages, coins, skins, predictions and notification addresses. Approved results stay in the rankings without your name.</p>'+
+      '<p class="note">If you own a team, ask an admin to give it to somebody else first. Otherwise it stays on the site without an owner.</p><p class="note">It happens about 2 days after you press the button. Until then you can change your mind here.</p>'+
+      '<div class="acts"><button class="btn danger sm" type="button" data-act="delask">Delete my account</button></div></details>';
+  }
+  acts.delask=async function(_,b){
+    if(!arm(b,b.textContent))return;b.disabled=true;
+    try{var db=await dbp();await db.collection("delreq").doc(ui.myId).set({at:claude.ts()});ui.del=Date.now();delPaint();toast(T("Your account will be deleted in about 2 days."))}
+    catch(e){b.disabled=false;toast(T("Could not complete that. Try again."),true)}
+  };
+  acts.delkeep=async function(_,b){
+    b.disabled=true;
+    try{var db=await dbp();await db.collection("delreq").doc(ui.myId).delete();ui.del=0;delPaint();toast(T("Your account stays."))}
+    catch(e){b.disabled=false;toast(T("Could not complete that. Try again."),true)}
   };
 
   /* ---------- Discord ID: the SF Bot mentions you on Discord when a team sends or accepts a request (dcids/{uid}, private) ---------- */

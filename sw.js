@@ -1,6 +1,6 @@
 // Service worker: pages and scripts always prefer the network (updates show right away);
 // images and icons are served from cache first and refreshed in the background.
-var V="sf58";
+var V="sf59";
 self.addEventListener("install",function(){self.skipWaiting()});
 self.addEventListener("activate",function(e){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k!==V&&k!=="sf-read"}).map(function(k){return caches.delete(k)}))}).then(function(){return self.clients.claim()}))});
 self.addEventListener("fetch",function(e){
@@ -14,7 +14,7 @@ self.addEventListener("fetch",function(e){
     return;
   }
   e.respondWith(fetch(rq).then(function(r){
-    if(r.ok&&(rq.mode==="navigate"||/\.(js|json|webmanifest)$/.test(u.pathname))){var c=r.clone();caches.open(V).then(function(ch){ch.put(rq.mode==="navigate"?"./":rq,c)})}
+    if(r.ok&&(rq.mode==="navigate"||/\.(js|json|webmanifest)$/.test(u.pathname))){var c=r.clone(),home=rq.mode==="navigate"&&/\/(index\.html)?$/.test(u.pathname);caches.open(V).then(function(ch){ch.put(home?"./":rq,c)})}
     return r;
   }).catch(function(){return caches.match(rq).then(function(m){return m||caches.match("./")})}));
 });

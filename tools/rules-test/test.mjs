@@ -390,6 +390,29 @@ async function pack(rules) {
   await t('public key: a player changes it', false, () => setDoc(doc(a, 'pub/push'), { key: 'x' }));
   await t('server-only data stays closed, also for admins', false, () => getDoc(doc(o, 'srv/push')));
   await t('the probe is readable', true, () => getDoc(doc(g, 'packv1/probe')));
+  // deleting an account
+  await t('delete account: for myself', true, () => setDoc(doc(a, 'delreq/u1'), { at: serverTimestamp() }));
+  await t('delete account: for somebody else', false, () => setDoc(doc(a, 'delreq/u2'), { at: serverTimestamp() }));
+  await t('delete account: an admin asks for somebody', false, () => setDoc(doc(o, 'delreq/u2'), { at: serverTimestamp() }));
+  await t('delete account: with an old date', false, () => setDoc(doc(b, 'delreq/u2'), { at: Timestamp.fromMillis(now - 5 * 864e5) }));
+  await t('delete account: moving the date', false, () => setDoc(doc(a, 'delreq/u1'), { at: serverTimestamp() }));
+  await t('delete account: extra fields', false, () => setDoc(doc(b, 'delreq/u2'), { at: serverTimestamp(), done: 1 }));
+  await t('delete account: signed out', false, () => setDoc(doc(g, 'delreq/u2'), { at: serverTimestamp() }));
+  await t('delete account: others cannot see it', false, () => getDoc(doc(b, 'delreq/u1')));
+  await t('delete account: I see it', true, () => getDoc(doc(a, 'delreq/u1')));
+  await t('delete account: others cannot take it back', false, () => deleteDoc(doc(b, 'delreq/u1')));
+  await t('delete account: I take it back', true, () => deleteDoc(doc(a, 'delreq/u1')));
+  // accounts and tickets
+  await seed(E, 'users/u1', { name: 'Real Name' }); await seed(E, 'tickets/tk1', { uid: 'u1', nick: 'A', subject: 's', status: 'open' });
+  await t('account names: my own', true, () => getDoc(doc(a, 'users/u1')));
+  await t('account names: somebody else\'s', false, () => getDoc(doc(b, 'users/u1')));
+  await t('account names: the whole list', false, () => getDocs(collection(b, 'users')));
+  await t('account names: an admin searches', true, () => getDocs(collection(o, 'users')));
+  await t('account names: I change mine', true, () => setDoc(doc(a, 'users/u1'), { name: 'New', skin: 'nova' }));
+  await t('ticket: I write in it', true, () => updateDoc(doc(a, 'tickets/tk1'), { lastBy: 'user', lastAt: now }));
+  await t('ticket: handed to another person', false, () => updateDoc(doc(a, 'tickets/tk1'), { uid: 'u2' }));
+  await t('ticket: an admin answers', true, () => updateDoc(doc(o, 'tickets/tk1'), { lastBy: 'admin', lastAt: now }));
+  await t('ticket: a stranger', false, () => updateDoc(doc(b, 'tickets/tk1'), { lastBy: 'user' }));
   await E.cleanup();
 }
 

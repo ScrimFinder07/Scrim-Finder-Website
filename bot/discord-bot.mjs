@@ -4,8 +4,8 @@
 //  - everything that happens by itself: new registrations, new and updated profiles, case drops, reminders,
 //    the daily digest, the weekly recap and the season winner,
 //  - and texts from this repository: announcements (bot/announcements) and what is new on the site (bot/news.json).
-// It also approves results both teams agree on (results.mjs), runs scrim nights, tournaments and predictions (arena.mjs) and
-// sends notifications to phones (push.mjs).
+// It also approves results both teams agree on (results.mjs), runs scrim nights, tournaments and predictions (arena.mjs),
+// sends notifications to phones (push.mjs) and deletes accounts of people who asked for it (accounts.mjs).
 // Each kind of message goes to its own Discord channel, set in the admin panel.
 // Cards (profile, drop, digest, weekly) are drawn by the site itself in a headless browser (index.html?bot=1, window.SFBot).
 // "n_<key>" markers in the config collection make sure a message is sent once.
@@ -15,6 +15,7 @@ import fs from "node:fs";
 import { results } from "./results.mjs";
 import { arena } from "./arena.mjs";
 import { pushAll } from "./push.mjs";
+import { accounts } from "./accounts.mjs";
 
 const SITE = process.env.SITE_URL || "https://scrimfinder07.github.io/Scrim-Finder-Website/"; // SITE_URL: only for the test
 const LOOK = 60 * 60 * 1000;
@@ -325,6 +326,9 @@ if (cfg.lastSeason !== skey.slice(7) && !(await exists(skey))) {
 
 // ---------- 7. scrim night, tournaments, predictions and phone notifications
 await evening({ announce, post });
+
+// accounts that people asked to have deleted two days ago
+await part("accounts", () => accounts({ db, auth: admin.auth(), now }));
 
 // markers of messages that went out more than 40 days ago (once a day)
 if (await claim("sweep_" + dkey)) {
