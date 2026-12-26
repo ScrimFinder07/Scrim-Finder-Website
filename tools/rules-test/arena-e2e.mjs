@@ -100,6 +100,8 @@ t("  chat message: the other side and its manager, with a link to the room", P("
 t("  what was read on the site is not sent", push.every(x => !/already read/.test(x.b)));
 t("  a reminder before the scrim, to both sides", P("ayse", /^\[BBB\] ile scriminiz yaklaşık 1[34] dakika sonra başlıyor\.$/).length === 1 && P("boris", /начнётся/).length === 1);
 r = await bot(); t("  nothing twice", push.length === 0, push.map(x => x.b).join(" | "));
+await put({ "blocks/m1": { u: ["o2"], at: 1 }, "matches/m2b": { fromUid: "o1", toUid: "o2", from: { tag: "AAA" }, to: { tag: "BBB" }, status: "accepted", createdAt: y, mF: ["m1"], mc: 1, la: Date.now() - M, lb: "o2" } }); r = await bot();
+t("  no chat notification from a person I blocked", P("ayse", /maç odasına yazdı/).length === 1 && push.filter(x => x.to === "mert").length === 0); await db.doc("blocks/m1").delete(); await db.doc("matches/m2b").delete();
 // 3. scrim night
 const join = (n, i) => ({ nid: n, teamId: "t" + i, tag: "x", teamName: "x", uid: "o" + i, at: now });
 await put({ "nights/n1": { at: Date.now() + 30 * M, rounds: 2, gap: 60, weekly: true, status: "open" }, "nightjoins/n1_t1": join("n1", 1), "nightjoins/n1_t2": join("n1", 2), "nightjoins/n1_t3": join("n1", 3), "nightjoins/n1_t6": join("n1", 6) });

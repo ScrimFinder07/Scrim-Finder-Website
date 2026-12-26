@@ -6,7 +6,7 @@ import fs from "node:fs";
 
 const HOUR = 36e5, WAIT = 48 * HOUR, AGAIN = 26 * HOUR;
 // removed: documents whose id is the person ...
-const OWN = ["lfs", "profiles", "xp", "wallet", "signins", "members", "mailprefs", "users", "dcids", "pstats", "mailq"];
+const OWN = ["lfs", "profiles", "xp", "wallet", "signins", "members", "mailprefs", "users", "dcids", "pstats", "mailq", "blocks"];
 // ... and documents with the person in one of these fields
 const BY = {
   submissions: ["ownerId"], playerSubmissions: ["ownerId"], notifs: ["toUid", "from"], msgs: ["uid"], handles: ["uid"], promos: ["to"], redeems: ["uid"],
@@ -44,6 +44,7 @@ export async function purge(db, uid) {
   }
   for (const pid of pids) for (const d of (await db.collection("potw").where("pid", "==", pid).get()).docs) upd.set(d.ref.path, [d.ref, { pid: "", pname: GONE }]);
   for (const f of ["mF", "mT"]) for (const d of await find("matches", f, "array-contains")) upd.set(d.ref.path + "?" + f, [d.ref, { [f]: d.data()[f].filter(u => u !== uid) }]);
+  for (const d of await find("blocks", "u", "array-contains")) upd.set(d.ref.path, [d.ref, { u: d.data().u.filter(x => x !== uid) }]);
   for (const [c, [f, d0]] of Object.entries(CLEAR)) for (const d of await find(c, f)) upd.set(d.ref.path, [d.ref, d0]);
   for (const d of await find("roles", "uids", "array-contains")) upd.set(d.ref.path, [d.ref, { uids: (d.data().uids || []).filter(u => u !== uid), staff: (d.data().staff || []).filter(s => s && s.uid !== uid) }]);
 

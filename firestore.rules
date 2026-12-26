@@ -32,6 +32,10 @@ service cloud.firestore {
         || (exists(/databases/$(database)/documents/roles/$(teamId))
             && me() in get(/databases/$(database)/documents/roles/$(teamId)).data.get('uids', []));
     }
+    // Did this person block me? Then I cannot send them requests or notes.
+    function blockedBy(uid) {
+      return exists(/databases/$(database)/documents/blocks/$(uid)) && me() in get(/databases/$(database)/documents/blocks/$(uid)).data.u;
+    }
     // ----- Coin shop (wallet) -----
     // Every wallet write names what it does in "act" and may only change the fields that action needs.
     // No list slices or index loops here: an empty slice is an error in rules, and long checks hit the
@@ -136,7 +140,8 @@ service cloud.firestore {
         && request.resource.data.from is map && request.resource.data.from.size() <= 8
         && request.resource.data.to is map && request.resource.data.to.size() <= 8
         && request.resource.data.get('mF', []) is list && request.resource.data.get('mF', []).size() <= 5
-        && request.resource.data.agreeFrom == false && request.resource.data.agreeTo == false;
+        && request.resource.data.agreeFrom == false && request.resource.data.agreeTo == false
+        && !blockedBy(request.resource.data.toUid);
       // Only the receiver accepts or rejects; either side closes, agrees for itself, sets the time or counts a chat message (mc, +1).
       // Each owner lists only their own side's managers.
       allow update: if isAdmin() || (signedIn() && (sideA(resource.data) || sideB(resource.data))
@@ -183,7 +188,8 @@ service cloud.firestore {
         && request.resource.data.text is string && request.resource.data.text.size() <= 600
         && request.resource.data.read == false
         && request.resource.data.createdAt is int
-        && (!('item' in request.resource.data) || request.resource.data.toUid == me());
+        && (!('item' in request.resource.data) || request.resource.data.toUid == me())
+        && !blockedBy(request.resource.data.toUid);
       allow update: if signedIn() && resource.data.toUid == me()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']);
       allow delete: if signedIn() && (resource.data.toUid == me() || isAdmin());
@@ -446,7 +452,8 @@ service cloud.firestore {
         && request.resource.data.note is string && request.resource.data.note.size() <= 200
         && request.resource.data.teamName is string && request.resource.data.teamName.size() <= 60
         && request.resource.data.tag is string && request.resource.data.tag.size() <= 8
-        && request.resource.data.ownerUid == get(/databases/$(database)/documents/teams/$(request.resource.data.teamId)).data.ownerId;
+        && request.resource.data.ownerUid == get(/databases/$(database)/documents/teams/$(request.resource.data.teamId)).data.ownerId
+        && !blockedBy(request.resource.data.ownerUid);
       allow update: if isAdmin() || (signedIn() && resource.data.ownerUid == me()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
         && request.resource.data.status in ['accepted', 'declined']);
@@ -562,6 +569,15 @@ service cloud.firestore {
       allow read, delete: if signedIn() && resource.data.uid == me();
       allow create: if signedIn() && pushOk(request.resource.data);
       allow update: if signedIn() && pushOk(request.resource.data) && request.resource.data.ep == resource.data.ep;
+    }
+    // People somebody blocked (doc id = user id). Only that person sees and changes the list.
+    match /blocks/{id} {
+      allow read, delete: if signedIn() && id == me();
+      allow create, update: if signedIn() && id == me()
+        && request.resource.data.keys().hasOnly(['u', 'at'])
+        && request.resource.data.u is list && request.resource.data.u.size() <= 200
+        && !(me() in request.resource.data.u)
+        && request.resource.data.at is int;
     }
     // "Delete my account" (doc id = user id). The SF Bot removes everything two days later (bot/accounts.mjs); until then the
     // person can take it back. Nobody can ask for somebody else.
