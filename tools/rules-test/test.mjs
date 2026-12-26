@@ -402,6 +402,22 @@ async function pack(rules) {
   await t('delete account: I see it', true, () => getDoc(doc(a, 'delreq/u1')));
   await t('delete account: others cannot take it back', false, () => deleteDoc(doc(b, 'delreq/u1')));
   await t('delete account: I take it back', true, () => deleteDoc(doc(a, 'delreq/u1')));
+  // blocking: u1 blocks u2
+  const ask = (from, to, tag) => ({ fromUid: from, toUid: to, from: { nick: 'x', tag }, to: { nick: 'y', tag: 'ZZZ' }, status: 'pending', agreeFrom: false, agreeTo: false, createdAt: now }), hi = (from, to) => ({ toUid: to, text: 'hello', createdAt: now, read: false, from });
+  const jr = (uid) => ({ teamId: 't1', teamName: 'Alpha', tag: 'AAA', ownerUid: 'u1', uid, nick: 'x', gameId: '1', role: '', note: '', status: 'pending', createdAt: now });
+  await t('block: a request before it', true, () => setDoc(doc(b, 'matches/bk1'), ask('u2', 'u1', 'BBB')));
+  await t('block: I make my list', true, () => setDoc(doc(a, 'blocks/u1'), { u: ['u2'], at: now }));
+  await t('block: a list for somebody else', false, () => setDoc(doc(a, 'blocks/u2'), { u: ['u3'], at: now }));
+  await t('block: myself', false, () => setDoc(doc(c, 'blocks/u3'), { u: ['u3'], at: now }));
+  await t('block: the blocked person reads the list', false, () => getDoc(doc(b, 'blocks/u1')));
+  await t('block: the blocked person sends a request', false, () => setDoc(doc(b, 'matches/bk2'), ask('u2', 'u1', 'BBB')));
+  await t('block: the blocked person writes into my inbox', false, () => setDoc(doc(b, 'notifs/bk2'), hi('u2', 'u1')));
+  await t('block: the blocked person wants to join my team', false, () => setDoc(doc(b, 'joinreqs/bk2'), jr('u2')));
+  await t('block: others still can', true, async () => { await setDoc(doc(c, 'matches/bk3'), ask('u3', 'u1', 'CCC')); await setDoc(doc(c, 'notifs/bk3'), hi('u3', 'u1')); await setDoc(doc(c, 'joinreqs/bk3'), jr('u3')); });
+  await t('block: I can still write to the person', true, () => setDoc(doc(a, 'matches/bk4'), ask('u1', 'u2', 'AAA')));
+  await t('block: I turn the old request down', true, () => updateDoc(doc(a, 'matches/bk1'), { status: 'rejected' }));
+  await t('block: taken back', true, () => deleteDoc(doc(a, 'blocks/u1')));
+  await t('block: then requests work again', true, () => setDoc(doc(b, 'matches/bk5'), ask('u2', 'u1', 'BBB')));
   // accounts and tickets
   await seed(E, 'users/u1', { name: 'Real Name' }); await seed(E, 'tickets/tk1', { uid: 'u1', nick: 'A', subject: 's', status: 'open' });
   await t('account names: my own', true, () => getDoc(doc(a, 'users/u1')));

@@ -847,7 +847,7 @@ header.bar .wrap:has(#coinChip:not([hidden])) :is(.dcbtn,#gsBtn,#menuBtn){width:
 <button class="totop" id="toTop" type="button" aria-label="Back to top" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14l6-6 6 6"/></svg></button>
 <div id="toastBox"></div>
 <script>/* translations: only the chosen language is downloaded (i18n/en.js, tr.js or ru.js, built from i18n.js by tools/i18n-build.js) */
-(function(){var I18N_V="6c068154";var l=null;try{l=localStorage.getItem("sf-lang")}catch(e){}
+(function(){var I18N_V="168d1e15";var l=null;try{l=localStorage.getItem("sf-lang")}catch(e){}
 if(!l){var nl=((navigator.languages&&navigator.languages[0])||navigator.language||"en").toLowerCase();l=nl.indexOf("tr")===0?"tr":nl.indexOf("ru")===0?"ru":"en"}
 if(!/^(en|tr|ru)$/.test(l))l="en";document.write('<script src="i18n/'+l+'.js?v='+I18N_V+'"><\/script>')})();</script>
 <script src="fx.js" defer></script>
@@ -1863,12 +1863,12 @@ const claude={
     "profile":function(){return head("Profile",'<a class="btn ghost sm" href="#profiles">&larr; All profiles</a>')+'<div id="profDetail">'+profileDetailHtml()+'</div><div id="pLoad"></div>'},
     "profiles":function(){
       var me=ui.myId,mine=(me&&ui.profiles.find(function(x){return x.id===me}))||{};
-      return head("Profiles")+(me&&ui.myEmail?'<div class="panel" id="mailBox"><h3>Email notifications</h3><label class="meta"><input type="checkbox" id="mailOpt"'+(ui.mailOn?' checked':'')+'> Email me when a scrim request is accepted or my scrim result is approved</label><p class="note"><span>Sent to</span> '+esc(ui.myEmail)+' &middot; <span>You can turn it off at any time.</span></p></div>':'')+'<div id="pushBox">'+(me?pushHtml():'')+'</div><div id="dcidBox">'+dcidHtml()+'</div><div id="profFormBox">'+(me?profileForm(mine):'<div class="empty">Sign in with Google to create your profile.</div>')+'</div><div id="delBox">'+delHtml()+'</div>'+
+      return head("Profiles")+(me&&ui.myEmail?'<div class="panel" id="mailBox"><h3>Email notifications</h3><label class="meta"><input type="checkbox" id="mailOpt"'+(ui.mailOn?' checked':'')+'> Email me when a scrim request is accepted or my scrim result is approved</label><p class="note"><span>Sent to</span> '+esc(ui.myEmail)+' &middot; <span>You can turn it off at any time.</span></p></div>':'')+'<div id="pushBox">'+(me?pushHtml():'')+'</div><div id="dcidBox">'+dcidHtml()+'</div><div id="profFormBox">'+(me?profileForm(mine):'<div class="empty">Sign in with Google to create your profile.</div>')+'</div>'+(me?blkList():'')+'<div id="delBox">'+delHtml()+'</div>'+
         '<h3 style="margin:22px 0 10px">Community</h3><div class="tools"><input id="pq" type="search" placeholder="Search profiles" value="'+esc(ui.pq)+'" aria-label="Search profiles"></div><div id="profBox">'+profilesHtml()+'</div>';
     },
     "privacy":function(){
       return head("Privacy & Terms")+'<div class="panel bio"><p>This page explains what ScrimFinder stores, who can see it, and how you can have it removed.</p>'+
-        '<h3>What we store</h3><p>When you sign in with Google we keep your Google account ID, display name, photo and e-mail address. We also keep what you add yourself: your profile, team and player registrations, listings, scrim requests, messages, tickets and the screenshots you upload with scrim results.</p><h3>Who can see it</h3><p>Team, player, ranking and scrim result pages are public. Your e-mail address is never shown publicly and is only visible to you and to the site admins. Messages and tickets are visible only to the people involved and to the admins.</p><p>If you add your Discord ID, only you and the admins can see it. The SF Bot uses it to mention you on Discord when a team sends you a scrim request or accepts yours.</p><p>If you turn on phone notifications, we also keep the address your browser gives for this device so the SF Bot can send them. Only you can see it. It is deleted when you turn the notifications off or sign out.</p><h3>Cookies and local storage</h3><p>We do not use advertising or tracking cookies. Your browser stores your sign-in, your language and your theme so the site works as you left it. If a screenshot is read with the built-in reader it happens in your browser. If the admins turn on the optional AI reader, the screenshot is sent to Google\'s Gemini service to be read.</p><h3>Your rights</h3>'+(PACK_ON?'<p>You can edit or delete your profile at any time on the Profiles page. At the bottom of that page you can also delete your whole account: everything is removed about 2 days later. To have a single registration or screenshot removed, open a ticket on the Support page. Approved results are kept without your name so the rankings stay correct.</p>':'<p>You can edit or delete your profile at any time from the Profiles page. To have your account data, registrations or screenshots removed, open a ticket on the Support page and an admin will delete them. Approved scrim results may be kept in anonymised form so the rankings stay correct.</p>')+'<h3>Rules of use</h3><p>Do not post false results, edited screenshots, spam, hate speech or other people\'s personal data. Admins may reject results, remove content and ban accounts that break these rules. ScrimFinder is a community project and is not affiliated with Axlebolt or Standoff 2.</p><p>Questions? Open a ticket on the Support page.</p><p><a href="privacy.html#'+(window.SFi18n?SFi18n.get():"en")+'">Privacy policy on its own page</a></p></div>';
+        '<h3>What we store</h3><p>When you sign in with Google we keep your Google account ID, display name, photo and e-mail address. We also keep what you add yourself: your profile, team and player registrations, listings, scrim requests, messages, tickets and the screenshots you upload with scrim results.</p><h3>Who can see it</h3><p>Team, player, ranking and scrim result pages are public. Your e-mail address is never shown publicly and is only visible to you and to the site admins. Messages and tickets are visible only to the people involved and to the admins.</p><p>If you add your Discord ID, only you and the admins can see it. The SF Bot uses it to mention you on Discord when a team sends you a scrim request or accepts yours.</p><p>If you turn on phone notifications, we also keep the address your browser gives for this device so the SF Bot can send them. Only you can see it. It is deleted when you turn the notifications off or sign out.</p><h3>Cookies and local storage</h3><p>We do not use advertising or tracking cookies. Your browser stores your sign-in, your language and your theme so the site works as you left it. If a screenshot is read with the built-in reader it happens in your browser. If the admins turn on the optional AI reader, the screenshot is sent to Google\'s Gemini service to be read.</p><h3>Your rights</h3>'+(PACK_ON?'<p>You can edit or delete your profile at any time on the Profiles page. At the bottom of that page you can also delete your whole account: everything is removed about 2 days later. To have a single registration or screenshot removed, open a ticket on the Support page. Approved results are kept without your name so the rankings stay correct.</p>':'<p>You can edit or delete your profile at any time from the Profiles page. To have your account data, registrations or screenshots removed, open a ticket on the Support page and an admin will delete them. Approved scrim results may be kept in anonymised form so the rankings stay correct.</p>')+'<h3>Rules of use</h3><p>Do not post false results, edited screenshots, spam, hate speech or other people\'s personal data. Admins may reject results, remove content and ban accounts that break these rules. ScrimFinder is a community project and is not affiliated with Axlebolt or Standoff 2.</p><p>Questions? Open a ticket on the Support page.</p><p><a href="privacy.html#'+(window.SFi18n?SFi18n.get():"en")+'">Privacy policy on its own page</a> &middot; <a href="terms.html#'+(window.SFi18n?SFi18n.get():"en")+'">Terms of Use</a></p></div>';
     },
     "bio":function(){
       return head("Bio")+'<div class="panel bio"><h3>SF Network · ScrimFinder</h3>'+
@@ -3015,7 +3015,7 @@ const claude={
         '<div class="meta">Rank #'+(order.indexOf(q)+1)+' of '+order.length+(q.kd?' · K/D <b>'+(+q.kd).toFixed(2)+'</b>':'')+'</div></div>'+tierBadge(q.tier)+'</div>'+'<h3 style="margin:18px 0 8px">Match history</h3>'+matchHistoryHtml(q)}).join("");
     var own=x.badge==="owner";
     return '<article class="panel'+(own?' owner':'')+'">'+(bannerOk(x.banner)?'<img class="pbanner" src="'+esc(x.banner)+'" alt="">':'')+'<div class="top">'+photo+'<div><h3>'+esc(x.name||"Player")+ownerBadge(x,true)+'</h3>'+(own?'<span class="ownchip">\uD83D\uDC51 Scrim Finder Owner</span>':'')+'</div></div>'+xpHtml(id)+(x.bio?'<div class="bio">'+esc(x.bio)+'</div>':'')+
-      (links?'<div class="acts" style="flex-wrap:wrap;gap:8px">'+links+'</div>':'<p class="note">No links added.</p>')+(id===ui.myId?'<div class="acts" style="margin-top:12px"><a class="btn sm" href="#profiles">Edit profile</a></div>':(ui.myId?'<div class="acts" style="margin-top:12px"><a class="btn ghost sm" href="#report/profile/'+encodeURIComponent(id)+'">Report this profile</a></div>':''))+
+      (links?'<div class="acts" style="flex-wrap:wrap;gap:8px">'+links+'</div>':'<p class="note">No links added.</p>')+(id===ui.myId?'<div class="acts" style="margin-top:12px"><a class="btn sm" href="#profiles">Edit profile</a></div>':(ui.myId?'<div class="acts" style="margin-top:12px"><a class="btn ghost sm" href="#report/profile/'+encodeURIComponent(id)+'">Report this profile</a> '+blkBtn(id)+'</div>':''))+
       achHtml2(id,x)+(id===ui.myId&&!isOwnerId(id)?questsHtml():'')+plHtml+(teams.length?'<h3 style="margin:18px 0 8px">Teams</h3><div class="pend">'+teams.map(function(t){return '<div class="pitem"><div><b>'+esc(t.name)+'</b> <span class="meta">['+esc(t.tag)+']</span></div>'+tierBadge(t.tier)+'</div>'}).join("")+'</div>':'')+'</article>';
   }
   function renderMe(){
@@ -3115,7 +3115,7 @@ const claude={
     document.body.classList.toggle("inroom",r==="match");vetoSync();roomBar();if(r!=="scrim")ui.regPre=null;
     questRoute(r);paginate(r);if(r==="profile")showLoadout(profileId());if(r==="promo"){startProfiles();promoLoad()}
     startPub();if(r==="profiles"||r==="profile"||r==="report"||(r==="team"&&ui.myId)||(r==="admin"&&ui.unlocked))startProfiles();
-    startLive();startV6();startShop();startPack();packStart();picksLoad();
+    startLive();startV6();startShop();startPack();packStart();picksLoad();blkLoad();termsGate();
     if(r==="team"){var tv=teamById(decodeURIComponent((location.hash||"").slice(1).split("/")[1]||""));tbWatch(tv);setTimeout(joinAuto,600)}else tbWatch(null);
     if(!ui.myId)return;
     if(r==="my-scrims"||r==="match"){markRead()}
@@ -3128,7 +3128,7 @@ const claude={
   function startPack(){
     if(PACK_ON||(packP&&Date.now()-packAt<6e4))return packP;packAt=Date.now();
     return packP=(async function(){try{var db=await dbp();await db.collection("packv1").doc("probe").get()}catch(e){return false}
-      if(!PACK_ON){PACK_ON=true;Object.assign(HELP,HELP_PACK);setRoutes();packStart();picksLoad();if(route()==="profiles")delLoad();var nb=document.getElementById("nextEvBox");if(nb)nb.innerHTML=nextEvHtml();v6Paint();if((location.hash||"")==="#night"||/^(my-scrims|scrim-finder|profiles|tournaments|home)$/.test(route()))softRerender();else renderNav()}
+      if(!PACK_ON){PACK_ON=true;Object.assign(HELP,HELP_PACK);setRoutes();packStart();picksLoad();blkLoad();if(route()==="profiles")delLoad();var nb=document.getElementById("nextEvBox");if(nb)nb.innerHTML=nextEvHtml();v6Paint();if((location.hash||"")==="#night"||/^(my-scrims|scrim-finder|profiles|tournaments|home)$/.test(route()))softRerender();else renderNav()}
       return true})();
   }
   function startShop(){
@@ -3162,7 +3162,7 @@ const claude={
   function readyLeft(l){return Math.max(1,Math.round((l.now+READY_MS-Date.now())/6e4))}
   function lfsHtml(){
     var mine=myListing();
-    var allO=ui.lfs.filter(function(l){return l.uid!==ui.myId&&listOn(l)}),others=lfFilter(allO);
+    var allO=ui.lfs.filter(function(l){return l.uid!==ui.myId&&listOn(l)&&!isBlk(l.uid)}),others=lfFilter(allO);
     others=others.slice().sort(function(a,b){return (readyOn(b)?1:0)-(readyOn(a)?1:0)||(readyOn(b)?b.now-a.now:listAt(b)-listAt(a))});
     var nReady=allO.filter(readyOn).length,mr=readyOn(mine),mon=listOn(mine);
     return (mine?'<div class="panel'+(mr?' readyp':'')+(mon?'':' warnbox')+'"><h3>Your listing</h3>'+teamLine(mine)+'<div class="meta">Times are in your own time zone</div>'+
@@ -3331,11 +3331,11 @@ const claude={
     var el=document.getElementById("chatLog");if(!el)return;
     var admTicket=!!(ui.chatRef&&ui.chatRef.kind==="ticket"&&ui.chatRef.admin);
     var cm=ui.chatRef&&ui.chatRef.kind==="match"?matchBy(ui.chatRef.id):null,sys=cm?sysLines(cm):[],near=el.scrollHeight-el.scrollTop-el.clientHeight<90||!el._n;
-    var rows=ui.chatMsgs.map(function(x){
+    var hid=0,rows=ui.chatMsgs.filter(function(x){var h=cm&&!x.admin&&isBlk(x.uid);if(h)hid++;return !h}).map(function(x){
       var me=x.admin?admTicket:(x.uid===ui.myId&&!admTicket);
       var bb=bubOf(x.uid),own=bb==="owner",tg=cm&&!x.admin?((x.uid===cm.fromUid||(cm.mF||[]).indexOf(x.uid)>-1)?cm.from.tag:(x.uid===cm.toUid||(cm.mT||[]).indexOf(x.uid)>-1)?cm.to.tag:""):"";
       return {at:+x.createdAt||0,h:'<div class="msg'+(me?' me':'')+(bb?' bub-'+bb:'')+(x.q?' quick':'')+'"><div class="who"><span>'+(tg?'<span translate="no">['+esc(tg)+']</span> ':'')+(own?ownerTagHtml()+' '+esc(x.admin?(x.adminNick||x.nick||""):(x.nick||"")):(x.admin?'<span class="adminTag">Admin</span> '+esc(x.adminNick||""):'<span translate="no">'+esc(x.nick)+'</span>'))+'</span><time>'+new Date(x.createdAt||0).toLocaleTimeString(uloc()||[],{hour:"2-digit",minute:"2-digit"})+'</time></div>'+(cm?msgBody(x):esc(x.text))+'</div>'}}).concat(sys.map(function(y){return {at:y.at,h:'<div class="msg sys">'+y.h+'</div>'}})).sort(function(p,q){return p.at-q.at});
-    var html=rows.length?rows.map(function(y){return y.h}).join(""):'<div class="meta">No messages yet.</div>';
+    var html=(hid?'<p class="note">Messages of a person you blocked are hidden.</p>':'')+(rows.length?rows.map(function(y){return y.h}).join(""):hid?'':'<div class="meta">No messages yet.</div>');
     if(el._h===html)return;el._h=html;var add=ui.chatMsgs.length>(el._n||0)&&ui.chatMsgs.length&&ui.chatMsgs[ui.chatMsgs.length-1].uid===ui.myId;
     el.innerHTML=html;el._n=ui.chatMsgs.length||el._n;
     if(!near&&!add)return;
@@ -3620,6 +3620,7 @@ const claude={
     if(type==="team"){var t=teamById(id);label=t?t.name+" ["+t.tag+"]":""}
     else if(type==="profile"){var x=ui.profiles.find(function(q){return q.id===id});label=x?x.name:"Profile "+id.slice(0,8)}
     else if(type==="scrim"){var s=state.scrims.find(function(q){return q.id===id});label=s?"["+s.winTag+"] beat ["+(s.loseTag||"?")+"] "+s.score:""}
+    else if(type==="match"){var rm=(ui.matches||[]).find(function(q){return q.id===id});label=rm?"["+(rm.from||{}).tag+"] vs ["+(rm.to||{}).tag+"]":""}
     return {type:type,id:id,label:label};
   }
   function reportViewHtml(){
@@ -3633,7 +3634,7 @@ const claude={
   function reportsHtml(){
     var l=ui.reports.slice().sort(byNew);if(!l.length)return '<div class="empty">No reports.</div>';
     return '<div class="pend">'+l.map(function(r){
-      var href=r.type==="team"?"#team/"+encodeURIComponent(r.targetId):r.type==="profile"?"#profile/"+encodeURIComponent(r.targetId):"#scrim-results";
+      var href=r.type==="team"?"#team/"+encodeURIComponent(r.targetId):r.type==="profile"?"#profile/"+encodeURIComponent(r.targetId):r.type==="match"?"#match/"+encodeURIComponent(r.targetId):"#scrim-results";
       return '<div class="pitem"><div><b>'+(r.type==="scrim"?"Dispute":"Report")+': <a href="'+esc(href)+'">'+esc(r.label)+'</a></b>'+(r.status==="done"?' <span class="meta">Resolved</span>':'')+'<div class="bio">'+esc(r.reason)+'</div><div class="meta">From '+esc(r.nick||"user")+' · '+fmtDate(r.createdAt)+'</div></div><div class="acts">'+(r.status==="done"?'':'<button class="btn sm" data-act="repok" data-id="'+esc(r.id)+'" type="button">Resolve</button>')+'<button class="btn danger sm" data-act="repdel" data-id="'+esc(r.id)+'" type="button">Delete</button></div></div>'}).join("")+'</div>';
   }
   function repeatPair(a,b){var cut=Date.now()-7*864e5;return state.scrims.filter(function(x){return (x.date||0)>=cut&&((x.winnerId===a&&x.loserId===b)||(x.winnerId===b&&x.loserId===a))}).length}
@@ -5772,7 +5773,7 @@ const claude={
   var rs7={seen:{},open:{}};try{var rs0=JSON.parse(localStorage.getItem("sf-room")||"{}");rs7={seen:rs0.seen||{},open:rs0.open||{}}}catch(e){}
   function rkey(m){return ui.myId+":"+m.id}
   function rsSave(){["seen","open"].forEach(function(k){var ks=Object.keys(rs7[k]);if(ks.length>80)ks.slice(0,ks.length-80).forEach(function(x){delete rs7[k][x]})});try{localStorage.setItem("sf-room",JSON.stringify(rs7))}catch(e){}}
-  function unreadOf(m){if(!mySide(m)||m.status!=="accepted"||m.lb===ui.myId)return 0;return Math.max(0,(+m.mc||0)-(+rs7.seen[rkey(m)]||0))}
+  function unreadOf(m){if(isBlk(m&&m.lb))return 0;if(!mySide(m)||m.status!=="accepted"||m.lb===ui.myId)return 0;return Math.max(0,(+m.mc||0)-(+rs7.seen[rkey(m)]||0))}
   function chatUnread(){return (ui.matches||[]).reduce(function(n,m){return n+unreadOf(m)},0)}
   function badgeN(){return unreadN()+chatUnread()+(ui.matches||[]).filter(function(m){return vetoCall(m)}).length}
   function chatSeen(m){var k=rkey(m),c=+m.mc||0;if((+rs7.seen[k]||0)===c&&rs7.open[k])return;rs7.seen[k]=c;rs7.open[k]=1;rsSave();renderNav();try{if(ui.push&&window.caches)caches.open("sf-read").then(function(z){z.put("read/"+m.id,new Response(String(c)))}).catch(function(){})}catch(e){}}
@@ -5876,7 +5877,7 @@ const claude={
     var h='<div class="panel"><h3>'+(side?'Your opponent':'Details')+'</h3>'+(side?row("Nick",'<a href="#profile/'+encodeURIComponent(ouid)+'" translate="no">'+esc(o.nick)+'</a>')+
       (!o.gameId?'':row("Standoff 2 ID",'<span translate="no">'+esc(o.gameId)+'</span> <button class="btn ghost sm" type="button" data-act="copytx" data-tx="'+esc(o.gameId)+'">Copy</button>'))+(rel?'<div class="rrow">'+rel+'</div>':''):'')+
       (v?row("Map veto link",'<button class="btn ghost sm" type="button" data-act="vlink" data-id="'+esc(m.id)+'">Copy link</button>'):'')+
-      '<p class="note">'+((m.mF||[]).length+(m.mT||[]).length?'The managers of both teams can read this chat, write and ban maps too.':'Only the two teams and the site admins can read this chat.')+'</p></div>';
+      '<p class="note">'+((m.mF||[]).length+(m.mT||[]).length?'The managers of both teams can read this chat, write and ban maps too.':'Only the two teams and the site admins can read this chat.')+'</p>'+(side?'<div class="acts"><a class="btn ghost sm" href="#report/match/'+encodeURIComponent(m.id)+'">Report this chat</a> '+blkBtn(ouid)+'</div>':'')+'</div>';
     if(!side)return h;
     if(m.tid){tresWatch(m);return open?tresHtml(m)+h:h}
     if(open)h+='<div class="panel"><h3>After the match</h3><p class="note">Who won? The result page opens with the teams and the map filled in.</p><div class="acts rwon"><button class="btn sm" type="button" data-act="regres" data-id="'+esc(m.id)+'" data-w="a"><span>Winner</span> ['+esc(m.from.tag)+']</button><button class="btn sm" type="button" data-act="regres" data-id="'+esc(m.id)+'" data-w="b"><span>Winner</span> ['+esc(m.to.tag)+']</button></div>'+
@@ -6180,6 +6181,40 @@ const claude={
     var old=function(){var a=document.createElement("textarea");a.value=tx;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();var ok=false;try{ok=document.execCommand("copy")}catch(e){}a.remove();if(ok)done();else toast(T("Could not complete that. Try again."),true)};
     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(tx).then(done,old);else old();
   };
+
+  /* ---------- blocking: blocks/{uid} = {u:[user ids],at}. The rules keep requests and notes of a blocked person away; their listings and messages are hidden here ---------- */
+  ui.blocks=[];ui.blkOf="";
+  function isBlk(u){return !!u&&ui.blocks.indexOf(u)>=0}
+  async function blkLoad(){
+    if(!ui.myId||!PACK_ON||ui.blkOf===ui.myId)return;ui.blkOf=ui.myId;ui.blocks=[];
+    try{var db=await dbp(),s=await db.collection("blocks").doc(ui.myId).get(),l=s.exists?s.data().u:[];ui.blocks=Array.isArray(l)?l:[]}catch(e){ui.blkOf="";return}
+    if(ui.blocks.length)blkAfter()}
+  function blkAfter(){
+    if(route()==="match"){var c=document.getElementById("chatLog");if(c)c._h="";paintChatLog();paintRoom();roomBar()}else softRerender()}
+  function blkBtn(u){return !ui.myId||!PACK_ON||!u||u===ui.myId?'':isBlk(u)?'<button class="btn ghost sm" type="button" data-act="unblock" data-id="'+esc(u)+'">Unblock</button>':'<button class="btn ghost sm" type="button" data-act="block" data-id="'+esc(u)+'">Block this person</button>'}
+  function blkList(){
+    if(!ui.myId||!ui.blocks.length)return '';
+    return '<div class="panel"><h3>Blocked people</h3><div class="pend">'+ui.blocks.map(function(u){var x=(ui.profiles||[]).find(function(p){return p.id===u});return '<div class="pitem"><b translate="no">'+esc((x&&x.name)||u.slice(0,8))+'</b><div class="acts">'+blkBtn(u)+'</div></div>'}).join("")+'</div></div>'}
+  async function blkSave(l){var db=await dbp(),r=db.collection("blocks").doc(ui.myId);if(l.length)await r.set({u:l,at:Date.now()});else await r.delete();ui.blocks=l;ui.blkOf=ui.myId;return db}
+  acts.block=async function(u,b){
+    if(!u||u===ui.myId||!arm(b,b.textContent))return;b.disabled=true;
+    try{
+      var db=await blkSave(ui.blocks.filter(function(x){return x!==u}).concat([u]).slice(-200));toast(T("Blocked. This person cannot send you requests any more."));
+      (ui.matches||[]).filter(function(m){return m.fromUid===u&&m.toUid===ui.myId&&m.status==="pending"}).forEach(function(m){db.collection("matches").doc(m.id).update({status:"rejected"}).catch(function(){})});
+      blkAfter()
+    }catch(e){b.disabled=false;toast(T("Could not complete that. Try again."),true)}
+  };
+  acts.unblock=async function(u,b){b.disabled=true;try{await blkSave(ui.blocks.filter(function(x){return x!==u}));toast(T("Unblocked"));blkAfter()}catch(e){b.disabled=false;toast(T("Could not complete that. Try again."),true)}};
+  /* The app (opened from the home screen or a store) asks once for the terms of use before anybody writes something. */
+  function termsGate(){
+    var mm=window.matchMedia?function(q){return matchMedia(q).matches}:function(){return false};
+    if(!ui.myId||document.getElementById("termsBox")||!(mm("(display-mode: standalone)")||mm("(display-mode: fullscreen)")||navigator.standalone||/^android-app:/.test(document.referrer)))return;
+    try{if(localStorage.getItem("sf-terms")==="1")return}catch(e){return}
+    var l=window.SFi18n?SFi18n.get():"en",b=document.createElement("div");b.className="hbox";b.id="termsBox";b.setAttribute("role","dialog");b.setAttribute("aria-modal","true");b.setAttribute("aria-label","Terms of Use");
+    b.innerHTML='<div class="hc"><h3>Terms of Use</h3><p>No insults, hate, threats, sexual content or spam, and no false results. You can report or block anybody.</p><p><a href="terms.html#'+l+'">Terms of Use</a> &middot; <a href="privacy.html#'+l+'">Privacy policy</a></p><div class="acts"><button class="btn" type="button" data-k="1">I accept</button> <button class="btn ghost" type="button" data-k="0">Sign out</button></div></div>';
+    document.body.appendChild(b);
+    b.addEventListener("click",function(e){var k=e.target.dataset&&e.target.dataset.k;if(!k)return;if(k==="1"){try{localStorage.setItem("sf-terms","1")}catch(x){}}else signOutAll();b.remove()});
+  }
 
   /* ---------- deleting the own account: delreq/{uid}, done by the SF Bot two days later (bot/accounts.mjs) ---------- */
   ui.del=null;
@@ -6850,7 +6885,7 @@ const claude={
     if(/^#(admin|privacy)/.test(location.hash))return;
     setTimeout(function(){
       var b=document.createElement("div");b.className="hbox";b.setAttribute("role","dialog");b.setAttribute("aria-modal","true");b.setAttribute("aria-label","Welcome to ScrimFinder");
-      b.innerHTML='<div class="hc"><h3>Welcome to ScrimFinder</h3><p>Find practice matches (scrims), see team and player rankings and keep track of your results.</p><p>1. Sign in with Google.</p><p>2. Register your team or yourself as a player.</p><p>3. Find an opponent in Scrim Finder and play.</p><p>4. Report the result in Scrim Register. After an admin approves it, the rankings update.</p><p>Tip: press the ? button next to a page title to see what the page does.</p><button class="btn" type="button">Got it</button></div>';
+      b.innerHTML='<div class="hc"><h3>Welcome to ScrimFinder</h3><p>Find practice matches (scrims), see team and player rankings and keep track of your results.</p><p>1. Sign in with Google.</p><p>2. Register your team or yourself as a player.</p><p>3. Find an opponent in Scrim Finder and play.</p><p>4. Report the result in the match room. When the other team confirms it, the rankings update.</p><p>Tip: press the ? button next to a page title to see what the page does.</p><button class="btn" type="button">Got it</button></div>';
       document.body.appendChild(b);
       function done(){try{localStorage.setItem("sf-welcome","1")}catch(e){}b.remove()}
       b.addEventListener("click",function(e){if(e.target===b||e.target.tagName==="BUTTON")done()});

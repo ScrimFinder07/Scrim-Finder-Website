@@ -16,13 +16,13 @@ for (const [uid, email] of [[G, "gone@example.com"], [S, "stay@example.com"], [L
 // the same kinds of documents for the person who goes and for the one who stays
 const life = (u, k) => ({
   ["lfs/" + u]: { uid: u, nick: k }, ["profiles/" + u]: { name: k }, ["xp/" + u]: { xp: 5 }, ["wallet/" + u]: { coins: 9 }, ["signins/" + u]: { t: 1 }, ["members/" + u]: { email: k + "@example.com" }, ["mailprefs/" + u]: { on: true },
-  ["users/" + u]: { name: k }, ["dcids/" + u]: { id: "1" }, ["pstats/" + u]: { n: 1 }, ["mailq/" + u]: { toUid: u }, ["mailq/x" + k]: { toUid: u }, ["submissions/" + k]: { ownerId: u }, ["playerSubmissions/" + k]: { ownerId: u },
+  ["users/" + u]: { name: k }, ["dcids/" + u]: { id: "1" }, ["pstats/" + u]: { n: 1 }, ["blocks/" + u]: { u: ["somebody"], at: 1 }, ["mailq/" + u]: { toUid: u }, ["mailq/x" + k]: { toUid: u }, ["submissions/" + k]: { ownerId: u }, ["playerSubmissions/" + k]: { ownerId: u },
   ["notifs/1" + k]: { toUid: u, from: "x", text: "a" }, ["notifs/2" + k]: { toUid: "somebody", from: u, text: "b" }, ["handles/" + k]: { uid: u }, ["promos/G" + k]: { to: u }, ["redeems/c_" + u]: { uid: u }, ["recruits/" + u + "_team"]: { uid: u },
   ["joinreqs/" + k]: { uid: u, ownerUid: "x" }, ["follows/" + u + "_t"]: { uid: u }, ["ratings/s_" + u]: { uid: u, stars: 4 }, ["picks/m_" + u]: { uid: u }, ["push/" + k]: { uid: u, ep: "https://x" }, ["drops/" + k]: { uid: u }, ["noshows/m_" + u]: { by: u },
   ["feed/" + k]: { uid: u }, ["teams/t" + k]: { name: "Team " + k, tag: k, ownerId: u, ownerNick: k, points: 50 }, ["scrimSubmissions/" + k]: { ownerId: u, winTag: k }, ["reports/" + k]: { uid: u, nick: k, reason: "r" }, ["avail/t" + k]: { uid: u, slots: [1] },
   ["teamboard/t" + k]: { by: u, msgs: ["m"] }, ["tentries/c_t" + k]: { ownerId: u, teamId: "t" + k }, ["nightjoins/n_t" + k]: { uid: u, teamId: "t" + k }, ["tres/r" + k]: { by: u, w: "a" }, ["live/l" + k]: { by: u, ta: k }, ["players/p" + k]: { uid: u, name: k, kd: 1.2 },
   ["tickets/k" + k]: { uid: u, subject: "s" }, ["tmsgs/1" + k]: { ticketId: "k" + k, uid: u, text: "help" }, ["tmsgs/2" + k]: { ticketId: "k" + k, uid: A, admin: true, text: "answer" } });
-await put({ ...life(G, "gone"), ...life(S, "stay"), ["admins/admin@example.com"]: { nick: "A" }, "config/botseen": { ready: true, ids: { [G]: 1, [S]: 1 } },
+await put({ ...life(G, "gone"), ...life(S, "stay"), ["admins/admin@example.com"]: { nick: "A" }, "config/botseen": { ready: true, ids: { [G]: 1, [S]: 1 } }, ["blocks/" + L]: { u: [G, "x"], at: 1 },
   // a match of both, a match of others that the person managed, one of the other two only
   "matches/both": { fromUid: G, toUid: S, from: { nick: "gone" }, status: "closed" }, "msgs/b1": { matchId: "both", uid: G, text: "hi" }, "msgs/b2": { matchId: "both", uid: S, text: "hello" }, "vetos/both": { a: G, b: S }, "live/both": { by: S },
   "matches/managed": { fromUid: S, toUid: L, mF: [G, A], mT: [], status: "accepted" }, "msgs/m1": { matchId: "managed", uid: G, text: "from the manager" }, "msgs/m2": { matchId: "managed", uid: L, text: "stays" },

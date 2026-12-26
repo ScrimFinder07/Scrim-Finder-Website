@@ -47,7 +47,7 @@ export async function pushAll({ db, now, SITE, claim, inbox }) {
   for (const d of (await db.collection("matches").where("la", ">", now - 30 * MIN).get()).docs) {
     const m = d.data(), c = chat[d.id] || { n: 0, at: 0 }; if (m.status === "closed" || !(m.mc > c.n) || c.at > now - 10 * MIN) continue;
     const by = sideOf(m, "a").includes(m.lb) ? "a" : "b", from = by === "a" ? m.from : m.to; chat[d.id] = { n: m.mc, at: now };
-    for (const u of sideOf(m, by === "a" ? "b" : "a")) jobs.push({ uid: u, text: "[" + (from || {}).tag + "] wrote in the match room", g: "chat_" + d.id, u: "#match/" + encodeURIComponent(d.id), m: d.id, c: m.mc });
+    for (const u of sideOf(m, by === "a" ? "b" : "a")) if (!(((await db.doc("blocks/" + u).get()).data() || {}).u || []).includes(m.lb)) jobs.push({ uid: u, text: "[" + (from || {}).tag + "] wrote in the match room", g: "chat_" + d.id, u: "#match/" + encodeURIComponent(d.id), m: d.id, c: m.mc });
   }
 
   let ok = 0, gone = 0, bad = 0;
