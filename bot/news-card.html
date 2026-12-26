@@ -31,7 +31,7 @@ window.draw=async o=>{
   await Promise.all([document.fonts.load(F(900,90),"AĞ"),document.fonts.load(F(700,40),"AĞ")]);
   const L=new Image();L.src="../sf-laurel.png";await L.decode();
   const up=(t,l)=>String(t||"").trim().toLocaleUpperCase(l);
-  const title=up(o.title,"en"),day=up(o.day,"en");let second=up(o.second,"tr");
+  const title=up(o.title,"en"),day=up(o.day,"en");let second=up(o.second,o.l2||"tr");
   for(const ch of title)seed=(seed*31+ch.charCodeAt(0))>>>0;
   x.clearRect(0,0,W,H);x.fillStyle="#050308";x.fillRect(0,0,W,H);
   x.fillStyle=rad(330,350,760,[[0,"rgba(98,40,255,.60)"],[.5,"rgba(62,18,190,.24)"],[1,"rgba(5,3,8,0)"]]);x.fillRect(0,0,W,H);

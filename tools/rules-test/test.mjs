@@ -5,6 +5,7 @@ import { initializeTestEnvironment } from '@firebase/rules-unit-testing';
 import { doc, setDoc, updateDoc, getDoc, getDocs, deleteDoc, writeBatch, collection, query, where, increment, serverTimestamp, Timestamp } from 'firebase/firestore';
 
 const REPO = fs.readFileSync(new URL('../../firestore.rules', import.meta.url), 'utf8');
+const OWNER_MAIL = /request\.auth\.token\.email == '([^']+)'/.exec(REPO)[1];   // the owner account named in the rules
 const D = Math.floor(Date.now() / 864e5);
 const U1 = { email: 'u1@example.com', email_verified: true };
 const U2 = { email: 'u2@example.com', email_verified: true };
@@ -161,7 +162,7 @@ async function wallet(name, rules) {
   await t('open a case after the daily bonus', true, () => openCase(100, 'p350.fr'));
   await t('CHEAT: a write without "act"', false, async () => { const w = await cur(); return updateDoc(W, { coins: w.coins + 1000 }); });
   lines.push('  saved wallet: ' + JSON.stringify(await cur()));
-  const own = E.authenticatedContext('own', { email: 'ahmetyasingucer5@gmail.com', email_verified: true }).firestore();
+  const own = E.authenticatedContext('own', { email: OWNER_MAIL, email_verified: true }).firestore();
   await seed(E, 'wallet/own', { coins: 0, inv: [], eq: {}, day: D, dayearn: 0, streak: 1, last: D, opened: 0 });
   await t('the site owner opens a case for free', true, () => updateDoc(doc(own, 'wallet/own'), { act: 'buy', coins: 0, inv: ['awm.ph'], opened: 1, st: {}, ni: 'awm.ph' }));
   await t('the shop switch (shopv4) can be read', true, () => getDoc(doc(db, 'shopv4/probe')));
@@ -310,7 +311,7 @@ async function v6(rules) {
 async function pack(rules) {
   lines.push('PACK');
   const E = await env(rules), now = Date.now(), M = 6e4;
-  const OWNER = { email: 'ahmetyasingucer5@gmail.com', email_verified: true };
+  const OWNER = { email: OWNER_MAIL, email_verified: true };
   const a = E.authenticatedContext('u1', U1).firestore(), b = E.authenticatedContext('u2', U2).firestore(), c = E.authenticatedContext('u3', U3).firestore();
   const g = E.unauthenticatedContext().firestore(), o = E.authenticatedContext('own', OWNER).firestore();
   await seed(E, 'teams/t1', { ownerId: 'u1', name: 'Alpha', tag: 'AAA' }); await seed(E, 'teams/t2', { ownerId: 'u2', name: 'Bravo', tag: 'BBB' });

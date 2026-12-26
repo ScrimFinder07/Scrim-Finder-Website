@@ -122,7 +122,7 @@ async function tournaments(x, W) {
       const en = (await db.collection("tentries").where("tid", "==", d.id).get()).docs.map(e => e.data());
       if (left > 0) {
         if (left > ci + 10 * MIN) await announce("tour_open_" + d.id, "**" + name + "**: registration is open / kayıtlar açıldı\n" + dts(t.at) + ", up to " + (+t.max || 16) + " teams, best of " + (+t.bo || 1) + (+t.bof && +t.bof !== +t.bo ? ", final best of " + t.bof : "") + (t.prize ? "\nPrize / Ödül: " + cut(t.prize, 120) : "") + (ci ? "\nCheck-in opens " + ci / MIN + " minutes before the start." : "") + "\n" + link,
-          x.card({ label: "TOURNAMENT", ghost: "CUP", title: name, second: "Registration is open", day: whenTx(t.at) }), { ch: "ann" });
+          x.card({ label: "TOURNAMENT", ghost: "CUP", title: name, second: "Registration is open", l2: "en", day: whenTx(t.at) }), { ch: "ann" });
         if (ci && left <= ci) {
           const m = Math.max(1, Math.round(left / MIN)); busy = busy || left <= 6 * MIN;
           await announce("tour_ci_" + d.id, "**" + name + "**: check-in is open for " + m + " minutes / check-in açıldı\nA team that does not check in loses its place. Check-in yapmayan takım yerini kaybeder.\n" + link, null, { ch: "ann" });
@@ -188,7 +188,7 @@ async function tournaments(x, W) {
       for (const q of [m.a, m.b]) await tell(q.id, "the teams do not agree on the result. An admin decides.");
     }
     if (over) {
-      await announce("tour_won_" + d.id, "**" + label(win) + " won " + name + "!**" + (cur.prize ? "\nPrize / Ödül: " + cut(cur.prize, 120) : "") + "\n" + link, x.card({ label: "CHAMPION", ghost: "WINNER", title: win.name, second: name, day: whenTx(now) }), { ch: "ann" });
+      await announce("tour_won_" + d.id, "**" + label(win) + " won " + name + "!**" + (cur.prize ? "\nPrize / Ödül: " + cut(cur.prize, 120) : "") + "\n" + link, x.card({ label: "CHAMPION", ghost: "WINNER", title: win.name, second: name, l2: "en", day: whenTx(now) }), { ch: "ann" });
       await tell(win.id, "your team is the champion. Congratulations!");
     }
   }
