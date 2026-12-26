@@ -4,12 +4,17 @@
 //  - everything that happens by itself: new registrations, new and updated profiles, case drops, reminders,
 //    the daily digest, the weekly recap and the season winner,
 //  - and texts from this repository: announcements (bot/announcements) and what is new on the site (bot/news.json).
+// It also approves results both teams agree on (results.mjs), runs scrim nights, tournaments and predictions (arena.mjs) and
+// sends notifications to phones (push.mjs).
 // Each kind of message goes to its own Discord channel, set in the admin panel.
 // Cards (profile, drop, digest, weekly) are drawn by the site itself in a headless browser (index.html?bot=1, window.SFBot).
 // "n_<key>" markers in the config collection make sure a message is sent once.
 // Needs the repository secret FIREBASE_SA: the Firebase service account key (JSON).
 import admin from "firebase-admin";
 import fs from "node:fs";
+import { results } from "./results.mjs";
+import { arena } from "./arena.mjs";
+import { pushAll } from "./push.mjs";
 
 const SITE = process.env.SITE_URL || "https://scrimfinder07.github.io/Scrim-Finder-Website/"; // SITE_URL: only for the test
 const LOOK = 60 * 60 * 1000;
@@ -37,12 +42,9 @@ function channel(k) {
   const c = (KEYS.includes(k) && cfg.chan && cfg.chan[k]) || {}, own = (Array.isArray(c.u) ? c.u : []).map(hookUrl).filter(Boolean).slice(0, 5);
   return { urls: own.length ? own : main && k !== "news" ? [main] : [], tag: c.t === undefined ? k === "ann" : !!c.t };
 }
-if (!cfg.on || !KEYS.some(k => channel(k).urls.length)) {
-  console.log("Discord notifications are off or the webhook is missing.");
-  await db.doc("config/bot").set({ at: now, note: "off" });
-  process.exit(0);
-}
-console.log("role to mention:", role ? "set" : "not set", "| own channels:", KEYS.filter(k => cfg.chan && cfg.chan[k] && channel(k).urls.length && channel(k).urls[0] !== main).join(", ") || "none");
+const mute = !cfg.on || !KEYS.some(k => channel(k).urls.length);
+if (mute) console.log("Discord notifications are off or the webhook is missing.");
+else console.log("role to mention:", role ? "set" : "not set", "| own channels:", KEYS.filter(k => cfg.chan && cfg.chan[k] && channel(k).urls.length && channel(k).urls[0] !== main).join(", ") || "none");
 
 // ---------- Discord
 function dataToBlob(d) {
@@ -69,8 +71,8 @@ async function send(url, pj, blob, name) {
   return "429";
 }
 // ch: channel key. user: a Discord user ID, such a message mentions only that person. embed: a Discord embed, the picture goes inside it.
-// quiet: without the role mention. A second link of a channel (for example on another server) gets the message without mentions.
-async function post(text, img, { ch, user, embed, quiet } = {}) {
+// users: Discord user IDs that the text itself mentions. quiet: without the role mention. A second link of a channel (for example on another server) gets the message without mentions.
+async function post(text, img, { ch, user, users, embed, quiet } = {}) {
   const c = channel(ch), blob = dataToBlob(img), name = blob && /jpe?g/.test(blob.type) ? "card.jpg" : "card.png";
   let ok = false, bad = "";
   for (const [i, url] of (user ? c.urls.slice(0, 1) : c.urls).entries()) {
@@ -78,7 +80,7 @@ async function post(text, img, { ch, user, embed, quiet } = {}) {
     const pj = {
       username: "ScrimFinder",
       content: (user ? "<@" + user + "> " : at ? "<@&" + at + "> " : "") + String(text).slice(0, 1800),
-      allowed_mentions: user ? { parse: [], users: [user] } : at ? { parse: [], roles: [at] } : { parse: [] }
+      allowed_mentions: user ? { parse: [], users: [user] } : { parse: [], ...(at ? { roles: [at] } : {}), ...(users && users.length && !i ? { users: users.slice(0, 90) } : {}) }
     };
     if (embed) pj.embeds = [blob ? { ...embed, image: { url: "attachment://" + name } } : embed];
     const e = await send(url, pj, blob, name);
@@ -113,16 +115,44 @@ async function site() {
   return page;
 }
 const card = (fn, ...args) => async () => (await site()).evaluate(([f, a]) => window.SFBot[f](...a), [fn, args]);
-// the card of a site news post (bot/news-card.html draws it; nothing from the internet is needed)
-async function newsCard(n) {
+// the card of a site news post, a tournament or a scrim night (bot/news-card.html draws it; nothing from the internet is needed)
+async function eventCard(o) {
   if (!browser) browser = await (await import("playwright")).chromium.launch();
   const p = await browser.newPage({ viewport: { width: 1600, height: 700 } });
   try {
     await p.goto(new URL("./news-card.html", import.meta.url).href);
-    const day = new Date(n.at).toLocaleDateString("en-GB", { timeZone: "Europe/Istanbul", day: "numeric", month: "long", year: "numeric" });
-    await p.evaluate(a => window.draw(a), { title: n.en.title, second: n.tr.title, day });
+    await p.evaluate(a => window.draw(a), o);
     return "data:image/jpeg;base64," + (await p.screenshot({ type: "jpeg", quality: 92 })).toString("base64");
   } finally { await p.close(); }
+}
+const newsCard = n => eventCard({ title: n.en.title, second: n.tr.title, day: new Date(n.at).toLocaleDateString("en-GB", { timeZone: "Europe/Istanbul", day: "numeric", month: "long", year: "numeric" }) });
+// a line in somebody's inbox on the site; push.mjs also sends it to their phone
+const inbox = (uid, text) => uid ? db.collection("notifs").add({ toUid: String(uid), text: String(text).slice(0, 600), createdAt: Date.now(), read: false, from: "bot" }) : null;
+
+// Discord IDs that players saved on the site (private)
+const dcids = {};
+async function discordId(uid) {
+  if (!(uid in dcids)) { const d = (await db.collection("dcids").doc(String(uid || "-")).get()).data(); dcids[uid] = d && /^\d{17,20}$/.test(String(d.id || "")) ? String(d.id) : ""; }
+  return dcids[uid];
+}
+// one part failing must not stop the others
+const part = async (name, fn) => { try { return await fn(); } catch (e) { console.log(name + " failed:", String((e && e.stack) || e).slice(0, 400)); return false; } };
+// Scrim nights, tournaments, predictions and phone notifications. While an evening is running the bot stays and looks again every
+// half minute, until shortly before the next scheduled run takes over.
+async function evening(out) {
+  const turn = async () => {
+    const t = Date.now(), x = { db, now: t, SITE, claim, inbox, discordId, card: o => () => eventCard(o), ...out };
+    const b = await part("arena", () => arena(x)); await part("phone notifications", () => pushAll(x)); return b;
+  };
+  let running = await turn();
+  while (running && !process.env.BOT_ONCE && Date.now() < now + 4 * 6e4) { await new Promise(ok => setTimeout(ok, 25000)); running = await turn(); }
+}
+if (mute) {   // everything that is not Discord goes on
+  await part("results", () => results({ db, site, inbox }));
+  await evening({ announce: async () => {}, post: async () => true });
+  if (browser) await browser.close();
+  await db.doc("config/bot").set({ at: now, note: "off" });
+  process.exit(0);
 }
 
 // ---------- 0. texts written in the repository. Each is sent once, by the first run after "at".
@@ -150,6 +180,9 @@ if (channel("news").urls.length) {
     }
   } catch (e) { console.log("site news failed:", String(e).slice(0, 160)); }
 } else console.log("site news waits: no webhook link for that channel yet");
+
+// ---------- 0b. scrim results: read the scoreboards, approve what both teams agree on (its Discord cards go out in the next step)
+await part("results", () => results({ db, site, inbox }));
 
 // ---------- 1. messages queued by admins on the site
 const out = await db.collection("outbox").orderBy("at").limit(40).get();
@@ -218,21 +251,16 @@ for (const d of (await db.collection("events").get()).docs) {
 }
 for (const d of (await db.collection("tournaments").get()).docs) {
   const t = d.data(), left = (+t.at || 0) - now;
-  if (left > 0 && left <= 35 * 6e4) await announce("rem_tn_" + d.id, "\u23F0 Tournament starts in about " + Math.max(1, Math.round(left / 6e4)) + " minutes: **" + clean(t.name) + "**", null, { ch: "ann" });
+  if (t.v !== 2 && left > 0 && left <= 35 * 6e4) await announce("rem_tn_" + d.id, "\u23F0 Tournament starts in about " + Math.max(1, Math.round(left / 6e4)) + " minutes: **" + clean(t.name) + "**", null, { ch: "ann" });
 }
 
 // ---------- 5a. scrim requests: mention the player who added a Discord ID on the site (dcids, private)
-const dcids = {};
-async function discordId(uid) {
-  if (!(uid in dcids)) { const d = (await db.collection("dcids").doc(String(uid || "-")).get()).data(); dcids[uid] = d && /^\d{17,20}$/.test(String(d.id || "")) ? String(d.id) : ""; }
-  return dcids[uid];
-}
 const team = t => "[" + clean(t && t.tag).slice(0, 5) + "] " + clean(t && t.teamName).slice(0, 40);
 for (const d of (await db.collection("matches").where("createdAt", ">", now - 30 * 6e4).get()).docs) {
-  const m = d.data(), left = Math.floor(((+m.createdAt || 0) + 30 * 6e4 - now) / 6e4);
+  const m = d.data(), left = Math.floor(((+m.createdAt || 0) + 30 * 6e4 - now) / 6e4), later = String((m.to || {}).day || "") > new Date(now + 36e5).toISOString().slice(0, 10);
   if (m.status !== "pending" || left < 2) continue;
   const id = await discordId(m.toUid);
-  if (id) await announce("req_" + d.id, "**" + team(m.from) + "** sent you a scrim request. You have about " + left + " minutes to answer: " + SITE + "#my-scrims", null, { ch: "scrim", user: id });
+  if (id) await announce("req_" + d.id, "**" + team(m.from) + "** sent you a scrim request. You have " + (later ? "up to 12 hours" : "about " + left + " minutes") + " to answer: " + SITE + "#my-scrims", null, { ch: "scrim", user: id });
 }
 for (const d of (await db.collection("matches").where("acAt", ">", now - 30 * 6e4).get()).docs) {
   const m = d.data();
@@ -254,7 +282,7 @@ for (const d of (await db.collection("lfs").get()).docs) {
 // ---------- 5c. live matches and the player/match of the week
 for (const d of (await db.collection("live").get()).docs) {
   const l = d.data(), at = +l.at || 0;
-  if (at > now - 30 * 6e4 && at <= now + 6e4)
+  if (l.by !== "bot" && at > now - 30 * 6e4 && at <= now + 6e4)
     await announce("live_" + d.id.slice(0, 40), "**Live now**: [" + clean(l.ta).slice(0, 8) + "] vs [" + clean(l.tb).slice(0, 8) + "]" + (l.map ? " on " + clean(l.map).slice(0, 20) : "") + "\n" + SITE + "#home", null, { ch: "scrim" });
   else if (at < now - 6 * 36e5) await d.ref.delete().catch(() => {});
 }
@@ -288,6 +316,12 @@ if (cfg.lastSeason !== skey.slice(7) && !(await exists(skey))) {
   if (r) { await announce(r.key, r.text, null, { ch: "ann" }); await db.doc("config/discord").set({ lastSeason: skey.slice(7) }, { merge: true }); }
   else await claim(skey);
 }
+
+// ---------- 7. scrim night, tournaments, predictions and phone notifications
+await evening({ announce, post });
+
+// markers of messages that went out more than 40 days ago (once a day)
+if (await claim("sweep_" + dkey)) for (const d of (await db.collection("config").where("at", "<", now - 40 * 864e5).get()).docs) if (/^n_/.test(d.id)) await d.ref.delete().catch(() => {});
 
 if (browser) await browser.close();
 const err = { ...(((await db.doc("config/bot").get()).data() || {}).err || {}), ...errs };

@@ -11,7 +11,7 @@ permissions:
 jobs:
   emulator:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -35,7 +35,10 @@ jobs:
         run: npx firebase emulators:exec --only firestore,auth --project demo-sf "node room-e2e.mjs"
       - name: Install the SF Bot
         working-directory: bot
-        run: npm install --no-save --no-audit --no-fund firebase-admin@12 playwright@1.49.1
+        run: npm install --no-save --no-audit --no-fund firebase-admin@12 playwright@1.49.1 web-push@3
       - name: Run the SF Bot (local emulator, stand-in Discord)
         working-directory: tools/rules-test
         run: npx firebase emulators:exec --only firestore --project demo-sf "node bot-e2e.mjs"
+      - name: Results, scrim night, tournament and phone notifications (real page, local emulator)
+        working-directory: tools/rules-test
+        run: npx firebase emulators:exec --only firestore --project demo-sf "node arena-e2e.mjs"

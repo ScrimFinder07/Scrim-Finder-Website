@@ -265,7 +265,7 @@ a.soc:hover{border-color:var(--accent)}
 .menu-btn.hasnew{position:relative}.menu-btn.hasnew::after{content:"";position:absolute;top:2px;right:2px;width:9px;height:9px;border-radius:50%;background:var(--bad)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .chip{background:var(--surface2);border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:13px}
-.chip.pick{cursor:pointer;display:inline-flex;position:relative}.chip.pick input{position:absolute;opacity:0;pointer-events:none}
+.chip.dayc{border-color:var(--accent);font-weight:700}.chip.pick{cursor:pointer;display:inline-flex;position:relative}.chip.pick input{position:absolute;opacity:0;pointer-events:none}
 .chip.pick:has(input:checked){background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 .chip.pick:has(input:focus-visible){outline:2px solid var(--accent2);outline-offset:2px}
 fieldset.times{border:1px solid var(--line);border-radius:8px;margin:12px 0;padding:8px 12px}
@@ -316,13 +316,19 @@ body[data-route="admin"] #app{display:grid;grid-template-columns:repeat(2,minmax
 body[data-route="admin"] #app>*{grid-column:1/-1;margin-bottom:0}
 body[data-route="admin"] #app>.panel.col{grid-column:auto}
 @media(min-width:821px){body[data-route="admin"] #app{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.nextev{display:flex;align-items:center;gap:14px;padding:14px 16px;margin:0 0 14px;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));border-radius:16px;background:linear-gradient(100deg,color-mix(in srgb,var(--accent) 20%,var(--surface)),var(--surface));color:var(--fg);text-decoration:none}.nextev .dt{flex:1;min-width:0}.nextev .dt b{display:block}.nextev .dt small{color:var(--muted)}
+.ntop{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}.ncd{text-align:right;display:flex;flex-direction:column;gap:2px;align-items:flex-end}.ncd small{color:var(--muted)}.cdn{font-variant-numeric:tabular-nums;font-size:19px;color:var(--accent2);white-space:nowrap}.nextev .cdn{font-size:15px}
+.nrd{margin:16px 0 8px;font-size:15px}.npl{display:grid;gap:8px}.npair{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px}.npair>div:last-of-type{text-align:right}.npair i{color:var(--muted);font-style:normal;font-size:13px}.npair .btn{grid-column:1/-1;justify-self:center}.npair.me{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.oktx{color:var(--good,#3ddc84)}.tst{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12.5px;font-weight:700;border:1px solid var(--line);color:var(--muted)}.tst.open,.tst.ci{color:#3ddc84;border-color:#3ddc8466}.tst.live{background:#e5383b;border-color:#e5383b;color:#fff}.champ{font-size:18px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.champ .aic{width:26px;height:26px}.chip.ckd{border-color:#3ddc84}.cx{border:0;background:none;color:var(--bad);font-size:16px;line-height:1;cursor:pointer;padding:2px 4px}
+.brc{display:flex;gap:26px;overflow-x:auto;padding:12px 2px 14px;margin-top:8px}.bc{min-width:212px;flex:1 0 212px;display:flex;flex-direction:column}.bt{text-align:center;color:var(--muted);font-size:13px;font-weight:700;margin-bottom:8px}.bl{flex:1;display:flex;flex-direction:column;justify-content:space-around;gap:12px}.bl.tp{flex:none}.bl.tp+.bt,.bl+.bt{margin-top:18px}
+.bm{position:relative;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:visible}.bm.on{border-color:var(--accent)}.bm.dp{border-color:var(--bad)}.bc:not(:last-child) .bm::after{content:"";position:absolute;left:100%;top:50%;width:26px;border-top:2px solid var(--line)}.bs{display:flex;align-items:center;gap:8px;padding:8px 11px;min-height:38px;font-size:14px}.bs+.bs{border-top:1px solid var(--line)}.bs:first-child{border-radius:11px 11px 0 0}.bs:last-child{border-radius:0 0 11px 11px}.bs>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bs.w{font-weight:700;background:color-mix(in srgb,var(--accent) 18%,transparent)}.bs.l{opacity:.5}.bs.me{box-shadow:inset 3px 0 0 var(--accent)}.bs em{font-style:normal;font-weight:800}.bs .btn{padding:4px 9px;font-size:11px}.bn{padding:6px 11px;color:var(--bad);font-size:12.5px;border-top:1px solid var(--line)}.bu{margin:0 8px 8px;padding:4px 9px;font-size:11px}
+.rtour{text-align:center;color:var(--muted);margin:0 0 10px;font-size:14px}.rtour b{color:var(--accent2)}.trs{display:flex;align-items:flex-end;gap:12px;margin:10px 0}.trs label{display:grid;gap:6px;justify-items:center}.trs input{width:74px;text-align:center;font-size:22px;font-weight:800}.trs i{font-style:normal;font-size:22px;padding-bottom:12px;color:var(--muted)}.trf{display:block;margin:4px 0 12px;color:var(--muted);font-size:14px}.trf input{display:block;margin-top:6px;max-width:100%}.pick{margin-top:8px}.pick .acts{margin-top:6px}
+nav.hubtabs{display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;margin:6px 0 16px;padding:2px 0 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}nav.hubtabs::-webkit-scrollbar{display:none}
+nav.hubtabs a{flex:none;padding:9px 15px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--muted);text-decoration:none;font-weight:600;font-size:14px;line-height:1.2;box-shadow:none}nav.hubtabs a:hover{color:var(--fg)}nav.hubtabs a[aria-current]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+@media(max-width:560px){.ntop{flex-direction:column;gap:8px}.ntop .ncd{flex-direction:row;align-items:baseline;gap:8px;text-align:left;flex-wrap:wrap}}
 .ngrp{display:block}
-.ngrp>button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:var(--font-d);font-weight:900;font-style:italic;text-transform:uppercase;font-size:14px;letter-spacing:.06em;padding:12px 14px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--accent2);cursor:pointer;text-align:left}
-.ngrp>button::after{content:"+";font-size:18px;line-height:1}
-.ngrp.open>button::after{content:"\2212"}
 .ngrp .sub{display:none;flex-direction:column;gap:6px;padding:6px 0 4px 10px;border-left:2px solid var(--line);margin:6px 0 4px 6px}
 .ngrp.open .sub{display:flex}
-.ngrp.adm>button{color:var(--bad)}
 @media (min-width:900px){nav{align-items:flex-start}}
 nav a.cta-nav{color:var(--accent2);border:1px solid var(--accent)}
 .sponsors{display:flex;flex-wrap:wrap;gap:12px}
@@ -490,8 +496,6 @@ body:not([data-route="home"]) .hero{display:none}
 .drawer::-webkit-scrollbar{display:none}
 .drawer nav a{box-shadow:none!important;transition:none}
 html.menuopen,html.menuopen body{overflow:hidden;scroll-behavior:auto}
-#nav .ngrp>button{pointer-events:none;font-size:11.5px;letter-spacing:.14em;color:var(--muted);padding:14px 6px 6px;background:none;border:0;font-style:normal}
-#nav .ngrp>button::after{display:none}
 #nav .ngrp .sub{display:flex;border:0;margin:0;padding:0;gap:2px}
 #nav .ic{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);flex:none}
 #nav .chev{display:block;width:18px;height:18px;margin-left:auto;color:var(--muted)}
@@ -841,7 +845,7 @@ header.bar .wrap:has(#coinChip:not([hidden])) :is(.dcbtn,#gsBtn,#menuBtn){width:
 <button class="totop" id="toTop" type="button" aria-label="Back to top" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14l6-6 6 6"/></svg></button>
 <div id="toastBox"></div>
 <script>/* translations: only the chosen language is downloaded (i18n/en.js, tr.js or ru.js, built from i18n.js by tools/i18n-build.js) */
-(function(){var I18N_V="fcd05729";var l=null;try{l=localStorage.getItem("sf-lang")}catch(e){}
+(function(){var I18N_V="828ffe37";var l=null;try{l=localStorage.getItem("sf-lang")}catch(e){}
 if(!l){var nl=((navigator.languages&&navigator.languages[0])||navigator.language||"en").toLowerCase();l=nl.indexOf("tr")===0?"tr":nl.indexOf("ru")===0?"ru":"en"}
 if(!/^(en|tr|ru)$/.test(l))l="en";document.write('<script src="i18n/'+l+'.js?v='+I18N_V+'"><\/script>')})();</script>
 <script src="fx.js" defer></script>
@@ -871,8 +875,13 @@ function wrapQuery(q){
     get:function(){return getDocs(q).then(function(s){return {docs:s.docs.map(function(d){return {id:d.id,data:function(){return d.data()}}})}})}
   };
 }
+/* While recW is a list, writes are collected there instead of being sent: the SF Bot lets the page work out what an approval changes. */
+let recW=null;
+const recCol=function(col){const put=function(op,id,d){recW.push({op:op,col:col,id:id,d:d===undefined?null:JSON.parse(JSON.stringify(d))});return Promise.resolve()};
+  return {add:function(d){const id="r"+Math.random().toString(36).slice(2,12)+Date.now().toString(36);return put("set",id,d).then(function(){return {id:id}})},doc:function(id){return {set:function(d){return put("set",id,d)},update:function(d){return put("update",id,d)},delete:function(){return put("delete",id)}}}}};
 const dbApi={batch:function(){const b=writeBatch(fdb),api={set:function(col,id,d){b.set(fsDoc(fsCol(fdb,col),id),d);return api},update:function(col,id,d){b.update(fsDoc(fsCol(fdb,col),id),d);return api},commit:function(){return b.commit()}};return api},collection:function(name){
   const c=fsCol(fdb,name),w=wrapQuery(c);
+  if(recW)return Object.assign({onSnapshot:w.onSnapshot,where:w.where,get:w.get},recCol(name));
   return {onSnapshot:w.onSnapshot,where:w.where,get:w.get,add:function(d){return addDoc(c,d)},
     doc:function(id){const r=fsDoc(c,id);return {get:function(){return getDoc(r).then(function(s){return {exists:s.exists(),data:function(){return s.data()}}})},set:function(d){return setDoc(r,d)},update:function(d){return updateDoc(r,d)},delete:function(){return deleteDoc(r)},
       onSnapshot:function(ok,err){return onSnapshot(r,function(s){ok({exists:s.exists(),data:function(){return s.data()}})},err||function(){})}}}};
@@ -887,6 +896,7 @@ const claude={
     if(name==="assets")return {upload:async function(blob){return {id:await blobToDataUrl(blob)}},delete:async function(){}};
     return null;
   },
+  record:function(l){recW=l},
   inc:function(n){return increment(n)},ts:function(){return serverTimestamp()},
   onAuth:function(f){return onAuthStateChanged(auth,function(u){curUser=u;f(u)})},
   signIn:async function(){const p=new GoogleAuthProvider();try{return await signInWithPopup(auth,p)}catch(e){if(e&&e.code==="auth/popup-blocked")return signInWithRedirect(auth,p);throw e}},
@@ -897,11 +907,14 @@ const claude={
   var PLAYER_TIERS=["T1","T2","T2-High","T2-Mid","T2-Low","T3","Tierless"];
   var TEAM_TIERS=["T1","T2","T3","Tierless","Disband"];
   var WIN_POINTS=25,LOSS_POINTS=10; // winner gains WIN_POINTS, loser loses up to LOSS_POINTS (never below 0)
-  var ROUTES=[["home","Home"],["recruit","Find Team / Players"],["events","Events"],["profiles","Profiles"],["teams","Teams"],["players","Players"],["team-tiers","Team Tiers"],["compare","Compare Teams"],["tournaments","Tournaments"],["player-tiers","Player Tiers"],["register","Register Team"],["add-player","Add Player"],["register-player","Register as Player"],["roster","Team Roster"],["scrim","Scrim Register"],["tournament-match","Tournament Match"],["scrim-results","Scrim Results"],["rankings","Rankings"],["maps","Maps"],["inventory","Inventory"],["collection","Collection"],["cases","Cases"],["market","Market"],["promo","Promo Codes"],["standoff2","Standoff 2"],["s2-guide","Standoff 2 Guide"],["managers","Managers Ranking"],["country-ranking","Countries Ranking"],["hall-of-fame","Hall of Fame"],["scrim-finder","Scrim Finder"],["my-scrims","My Scrims"],["support","Support"],["blacklist","Blacklist"],["bio","Bio"],["privacy","Privacy & Terms"],["admin","Admin"]];
+  var ROUTES=[["home","Home"],["recruit","Find Team / Players"],["events","Events"],["profiles","Profiles"],["teams","Teams"],["players","Players"],["team-tiers","Team Tiers"],["compare","Compare Teams"],["tournaments","Tournaments"],["night","Scrim Night"],["player-tiers","Player Tiers"],["register","Register Team"],["add-player","Add Player"],["register-player","Register as Player"],["roster","Team Roster"],["scrim","Scrim Register"],["tournament-match","Tournament Match"],["scrim-results","Scrim Results"],["rankings","Rankings"],["maps","Maps"],["inventory","Inventory"],["collection","Collection"],["cases","Cases"],["market","Market"],["promo","Promo Codes"],["standoff2","Standoff 2"],["s2-guide","Standoff 2 Guide"],["managers","Managers Ranking"],["country-ranking","Countries Ranking"],["hall-of-fame","Hall of Fame"],["scrim-finder","Scrim Finder"],["my-scrims","My Scrims"],["support","Support"],["blacklist","Blacklist"],["bio","Bio"],["privacy","Privacy & Terms"],["admin","Admin"]];
   /* The coin shop (inventory, collection, cases, market, promo codes) stays hidden until the site can read
      shopv4/probe, which only the current Firestore rules allow: the shop writes need those rules. */
   var SHOP_OFF=true,SHOP_R=["inventory","collection","cases","market","promo"],ROUTES_ALL=ROUTES.slice();
-  ROUTES=ROUTES.filter(function(r){return SHOP_R.indexOf(r[0])<0});
+  /* PACK_ON: phone notifications, scrim night, tournaments with check-in and predictions; the site turns them on when it can read packv1/probe. */
+  var PACK_ON=false;
+  function setRoutes(){ROUTES=ROUTES_ALL.filter(function(r){return !(SHOP_OFF&&SHOP_R.indexOf(r[0])>=0)&&(PACK_ON||r[0]!=="night")})}
+  setRoutes();
   // Social links: fill in "url" later (https only). Empty url shows "Coming soon".
   var SOCIALS=[
     {name:"Discord",url:"https://discord.gg/C5hs5rzxHP"},
@@ -1355,7 +1368,7 @@ const claude={
   }
   function visionHtml(){
     var v=ui.vision;
-    return '<p class="note">Optional. The built-in reader runs in the browser and can mix up names on small or blurry screenshots. With a Google Gemini API key, each pending scrim screenshot is read by an AI model instead, using the full-quality copy, and the built-in reader stays as the fallback. Create a key at aistudio.google.com/apikey. The key is kept in the admin-only settings and is used from an admin\'s browser. On Google\'s free tier the images may be used to improve Google products, so turn it on only if that is fine for you.</p>'+
+    return '<p class="note">Optional. The built-in reader runs in the browser and can mix up names on small or blurry screenshots. With a Google Gemini API key, each pending scrim screenshot is read by an AI model instead, using the full-quality copy, and the built-in reader stays as the fallback. Create a key at aistudio.google.com/apikey. The key is kept in the admin-only settings and is used by the SF Bot and from an admin\'s browser. On Google\'s free tier the images may be used to improve Google products, so turn it on only if that is fine for you.</p>'+
       '<div class="f"><label>Gemini API key<input id="aiKey" type="password" autocomplete="off" placeholder="AIza..." value="'+esc(v.key)+'"></label>'+
       '<label>Model (optional)<input id="aiModel" type="text" autocomplete="off" placeholder="gemini-3.5-flash" value="'+esc(v.model)+'"></label>'+
       '<label><input id="aiOn" type="checkbox"'+(v.on?' checked':'')+'> Use the AI reader</label></div>'+
@@ -1548,9 +1561,17 @@ const claude={
   try{var lbT=0;new MutationObserver(function(){clearTimeout(lbT);lbT=setTimeout(function(){labelTables(document)},60)}).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
   function route(){var h=(location.hash||"").slice(1),h0=h.split("/")[0];if(h0==="profile"||h0==="team"||h0==="report"||h0==="compare"||h0==="veto"||h0==="player"||h0==="match")return h0;return ROUTES.some(function(r){return r[0]===h})?h:"home"}
 
-  var GROUPS=[["Home",["home","teams","players","blacklist"]],["Standoff 2",["standoff2","s2-guide","maps"]],["Tiers & Rankings",["team-tiers","compare","player-tiers","rankings","maps","managers","country-ranking","hall-of-fame"]],["Profile",["profiles","bio"]],["Community",["recruit","events","tournaments"]],["Register",["register","add-player","roster","register-player"]],["Scrim",["scrim","tournament-match","scrim-results","scrim-finder","my-scrims"]],["Support",["support"]],["Admin",["admin"]]];
-  var navOpen={};
-  var ICONS={collection:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><path d="M13 16.5h7M16.5 13v7"/>',promo:'<path d="M3 9a2 2 0 002-2h14a2 2 0 002 2v0a2 2 0 000 6v0a2 2 0 00-2 2H5a2 2 0 00-2-2v0a2 2 0 000-6z"/><path d="M13 7v10" stroke-dasharray="2 2"/>',inventory:'<path d="M8 8V6a4 4 0 018 0v2"/><rect x="4" y="8" width="16" height="13" rx="3"/><path d="M9 14h6"/>',cases:'<path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',market:'<path d="M4 9h16l-1.5-5h-13z"/><path d="M5 9v11h14V9"/><path d="M9 20v-6h6v6"/>',standoff2:'<circle cx="12" cy="12" r="7.5"/><path d="M12 2.5v5M12 16.5v5M2.5 12h5M16.5 12h5"/><circle cx="12" cy="12" r="1.2"/>','s2-guide':'<path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M8 4v13M11 8h5M11 11.5h5"/>',tournaments:'<path d="M4 5h5v5H4zM4 14h5v5H4zM15 9.5h5v5h-5zM9 7.5h3v9H9M12 12h3"/>',compare:'<path d="M4 8h13M13 4l4 4-4 4M20 16H7M11 12l-4 4 4 4"/>',home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',teams:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.5 0 4.5 2 4.5 5"/>',players:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/>',blacklist:'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',"team-tiers":'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',"player-tiers":'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',rankings:'<path d="M8 4h8v5a4 4 0 01-8 0z"/><path d="M8 6H4v1a4 4 0 004 4M16 6h4v1a4 4 0 01-4 4"/><path d="M12 13v4M8 21h8M10 17h4"/>',managers:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2M3 13h18"/>',"country-ranking":'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',"hall-of-fame":'<circle cx="12" cy="9" r="5"/><path d="M9 13.5L7.5 21 12 18.5 16.5 21 15 13.5"/>',profiles:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.5 18c1.2-2.4 3-3.5 5.5-3.5s4.3 1.1 5.5 3.5"/>',bio:'<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>',recruit:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',events:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',register:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 8v8M8 12h8"/>',"add-player":'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7M19 8v6M16 11h6"/>',roster:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h6"/>',"register-player":'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.5-2 5.5-2 6 0M14 10h4M14 14h4"/>',scrim:'<circle cx="12" cy="12" r="8"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/>',"scrim-results":'<path d="M9 6h12M9 12h12M9 18h12"/><path d="M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/>',"scrim-finder":'<circle cx="12" cy="12" r="3"/><path d="M12 3a9 9 0 019 9M12 7a5 5 0 015 5M12 21a9 9 0 01-9-9M12 17a5 5 0 01-5-5"/>',"my-scrims":'<path d="M4 5h16v11H9l-5 4z"/>',support:'<path d="M4 14v-2a8 8 0 0116 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>',admin:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',play:'<path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/>',chev:'<path d="M9 6l6 6-6 6"/>'};
+  /* The menu has one entry per topic. The pages of a topic are tabs at the top of each other, and every old address keeps working. */
+  var HUBS=[["Home",["home"]],["Scrims",["scrim-finder","my-scrims","scrim","scrim-results"]],["Tournaments",["tournaments","night","tournament-match","events"]],["Teams",["teams","team-tiers","compare"]],
+    ["Players",["players","player-tiers","profiles"]],["Rankings",["rankings","hall-of-fame","managers","country-ranking"]],["My Team",["register","add-player","roster","register-player"]],["Find Team / Players",["recruit"]],
+    ["Standoff 2",["standoff2","maps","s2-guide"]],["Cases",["cases","inventory","collection","market","promo"]],["About",["bio","blacklist","privacy"]],["Support",["support"]],["Admin",["admin"]]];
+  var TABN={"scrim-finder":"Find a scrim","scrim":"Report a result","scrim-results":"Results","tournament-match":"Report a result","teams":"All teams","team-tiers":"Tiers","compare":"Compare","players":"All players","player-tiers":"Tiers","managers":"Managers","country-ranking":"Countries","standoff2":"Overview","s2-guide":"Guide"};
+  function hubPages(h){return h[1].filter(function(k){return ROUTES.some(function(r){return r[0]===k})})}
+  function hubTabs(r){
+    var h=HUBS.find(function(x){return x[1].indexOf(r)>=0}),pg=h?hubPages(h):[];if(pg.length<2)return "";
+    return '<nav class="hubtabs" aria-label="'+h[0]+'">'+pg.map(function(k){return '<a href="#'+k+'"'+(k===r?' aria-current="page"':'')+'>'+(TABN[k]||ROUTES.find(function(x){return x[0]===k})[1])+'</a>'}).join("")+'</nav>';
+  }
+  var ICONS={night:'<path d="M20 14.5A8.5 8.5 0 119.5 4a7 7 0 0010.5 10.5z"/>',collection:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><path d="M13 16.5h7M16.5 13v7"/>',promo:'<path d="M3 9a2 2 0 002-2h14a2 2 0 002 2v0a2 2 0 000 6v0a2 2 0 00-2 2H5a2 2 0 00-2-2v0a2 2 0 000-6z"/><path d="M13 7v10" stroke-dasharray="2 2"/>',inventory:'<path d="M8 8V6a4 4 0 018 0v2"/><rect x="4" y="8" width="16" height="13" rx="3"/><path d="M9 14h6"/>',cases:'<path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',market:'<path d="M4 9h16l-1.5-5h-13z"/><path d="M5 9v11h14V9"/><path d="M9 20v-6h6v6"/>',standoff2:'<circle cx="12" cy="12" r="7.5"/><path d="M12 2.5v5M12 16.5v5M2.5 12h5M16.5 12h5"/><circle cx="12" cy="12" r="1.2"/>','s2-guide':'<path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M8 4v13M11 8h5M11 11.5h5"/>',tournaments:'<path d="M4 5h5v5H4zM4 14h5v5H4zM15 9.5h5v5h-5zM9 7.5h3v9H9M12 12h3"/>',compare:'<path d="M4 8h13M13 4l4 4-4 4M20 16H7M11 12l-4 4 4 4"/>',home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',teams:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.5 0 4.5 2 4.5 5"/>',players:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/>',blacklist:'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',"team-tiers":'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',"player-tiers":'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',rankings:'<path d="M8 4h8v5a4 4 0 01-8 0z"/><path d="M8 6H4v1a4 4 0 004 4M16 6h4v1a4 4 0 01-4 4"/><path d="M12 13v4M8 21h8M10 17h4"/>',managers:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2M3 13h18"/>',"country-ranking":'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',"hall-of-fame":'<circle cx="12" cy="9" r="5"/><path d="M9 13.5L7.5 21 12 18.5 16.5 21 15 13.5"/>',profiles:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.5 18c1.2-2.4 3-3.5 5.5-3.5s4.3 1.1 5.5 3.5"/>',bio:'<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>',recruit:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',events:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',register:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 8v8M8 12h8"/>',"add-player":'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7M19 8v6M16 11h6"/>',roster:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h6"/>',"register-player":'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.5-2 5.5-2 6 0M14 10h4M14 14h4"/>',scrim:'<circle cx="12" cy="12" r="8"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/>',"scrim-results":'<path d="M9 6h12M9 12h12M9 18h12"/><path d="M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/>',"scrim-finder":'<circle cx="12" cy="12" r="3"/><path d="M12 3a9 9 0 019 9M12 7a5 5 0 015 5M12 21a9 9 0 01-9-9M12 17a5 5 0 01-5-5"/>',"my-scrims":'<path d="M4 5h16v11H9l-5 4z"/>',support:'<path d="M4 14v-2a8 8 0 0116 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>',admin:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',play:'<path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/>',chev:'<path d="M9 6l6 6-6 6"/>'};
   function ic(n){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(ICONS[n]||ICONS.home)+'</svg>'}
   function backfillSignins(){
     if(!ui.unlocked||ui.bfDone||!ui.signins)return;ui.bfDone=true;
@@ -1565,13 +1586,11 @@ const claude={
     return T.map(function(t){if(t[0]==="more")return '<a href="#" data-more="1" role="button" aria-label="Open menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>More</span></a>';return '<a href="#'+t[0]+'"'+(t[0]===cur?' aria-current="page"':'')+(t[0]==="scrim-finder"?' class="mid"':'')+'>'+(t[0]==="scrim-finder"?'<span class="pb">'+ic("play")+'</span>':ic(t[0]))+'<span>'+t[1]+'</span></a>'}).join("");
   }
   function renderNav(){
-    var cur=route();if(cur==="profile")cur="profiles";else if(cur==="team")cur="teams";else if(cur==="report")cur="home";else if(cur==="match"||cur==="veto")cur="my-scrims";
-    var nm={},bn7=badgeN();;ROUTES.forEach(function(r){nm[r[0]]=r[1]});
-    document.getElementById("nav").innerHTML=GROUPS.filter(function(g){return g[0]!=="Admin"||ui.unlocked}).map(function(g){
-      var has=g[1].indexOf(cur)>=0,open=navOpen[g[0]]===undefined?has:navOpen[g[0]];
-      var bd=g[1].indexOf("my-scrims")>=0&&bn7?' <span class="badge">'+bn7+'</span>':'';
-      return '<div class="ngrp'+(open?' open':'')+(g[0]==="Admin"?' adm':'')+'"><button type="button" data-ngrp="'+g[0]+'" aria-expanded="'+(open?'true':'false')+'"><span>'+g[0]+bd+'</span></button><div class="sub">'+g[1].map(function(k){return '<a href="#'+k+'"'+(k===cur?' aria-current="page"':'')+(k==="register"?' class="cta-nav"':'')+'><span class="ic">'+ic(k)+'</span><span class="tx">'+nm[k]+(k==="my-scrims"&&bn7?' <span class="badge">'+bn7+'</span>':'')+'</span><i class="chev">'+ic("chev")+'</i></a>'}).join("")+'</div></div>'}).join("");
-    document.querySelectorAll("#nav [data-ngrp]").forEach(function(b){b.addEventListener("click",function(){var g=b.parentNode,o=!g.classList.contains("open");navOpen[b.dataset.ngrp]=o;g.classList.toggle("open",o);b.setAttribute("aria-expanded",o?"true":"false")})});
+    var cur=route();if(cur==="profile")cur="profiles";else if(cur==="team")cur="teams";else if(cur==="player")cur="players";else if(cur==="report")cur="home";else if(cur==="match"||cur==="veto")cur="my-scrims";
+    var bn7=badgeN();
+    document.getElementById("nav").innerHTML='<div class="ngrp open"><div class="sub">'+HUBS.filter(function(h){return h[0]!=="Admin"||ui.unlocked}).map(function(h){
+      var pg=hubPages(h);if(!pg.length)return "";
+      var scr=pg[0]==="scrim-finder";return '<a href="#'+(scr&&bn7?"my-scrims":pg[0])+'"'+(pg.indexOf(cur)>=0?' aria-current="page"':'')+'><span class="ic">'+ic(pg[0])+'</span><span class="tx">'+h[0]+(scr&&bn7?' <span class="badge">'+bn7+'</span>':'')+'</span><i class="chev">'+ic("chev")+'</i></a>'}).join("")+'</div></div>';
     var mb=document.getElementById("menuBtn");if(mb)mb.classList.toggle("hasnew",bn7>0);
     var tb=document.getElementById("tabbar");if(tb)tb.innerHTML=tabbarHtml(cur);
     document.body.setAttribute("data-route",cur);hdrSub();
@@ -1584,7 +1603,7 @@ const claude={
       '<h3 class="dsh">Dashboard shortcuts</h3><div class="dgrid">'+S.map(function(x){return '<a class="dcard" href="#'+x[0]+'"><span class="dic">'+ic(x[0])+'</span><span class="dt"><b>'+x[1]+'</b><small>'+x[2]+'</small></span></a>'}).join("")+'</div><div style="height:26px"></div>';
   }
   /* "?" buttons next to page titles: a small box that explains what the page is for (texts are translated by i18n.js) */
-  var HELP={"Match room": ["Everything for one scrim is on this page: the chat, the map veto, the time and the result.", "Agree on a time, ban the maps, share the room code in the chat and play. When the match is over, press the winner and send the screenshot."],"Standoff 2": ["Everything about Standoff 2 in one place.", "Read the latest update, the ranked modes and the maps, see live numbers from ScrimFinder and learn how a scrim works here."],"Standoff 2 Guide": ["A short guide for players and teams.", "Weapon picks from community guides, team play basics, a settings checklist and a glossary of common terms."],"Maps": ["Shows how often each map was played in approved scrims.", "For every map you can see which teams win the most there. A team needs at least 2 games on a map to be listed."], "Scrim Register": ["Use this page to report the result of a scrim (practice match) you played against another team.", "Enter the winning team's tag, the losing team's tag, the score and a screenshot of the final scoreboard. An admin checks the screenshot and approves the result.", "Once approved, both teams' wins, losses and points are updated and the players' K/D from the screenshot is saved.", "Tip: upload the original, sharp screenshot of the whole scoreboard so the names and numbers are read correctly."], "Tournament Result": ["Use this page to report a match played in a tournament.", "It works like Scrim Register, with the tournament name added. Tournament matches do not change scrim points, wins or losses.", "After an admin approves the result, it is posted to Discord with a tournament card."], "Register Team": ["Register your team to join the SF Network.", "Enter your nick, the team tag (up to 5 characters), the team name and the other details. An admin verifies the team before it gets the verified tick.", "Only verified teams can add players and send a roster."], "Add Player": ["Add players to your team's roster.", "You need a verified team first: register a team and wait for an admin to verify it."], "Register as Player": ["Register yourself as a player and choose the team you play for.", "Registered players get a player card with their K/D, which is updated when scrim results are approved."], "Team Roster": ["Send your team's full roster to the admins: the name, in-game ID and role of each player.", "You need a verified team to use this page."], "Scrim Finder": ["Looking for a team to practice against? Press Find and save your listing: your nick, ID, team tag, team name and the hours you are free (Paris time).", "Then browse the listings of other teams, filter them by tier or time, and send a scrim request.", "A listing is shown for 24 hours, then you can renew it with one press. When a team accepts your request, the match room opens."], "My Scrims": ["Your scrim inbox: notifications, requests sent to you, requests you sent and matched scrims.", "Accept or reject incoming requests within 30 minutes. When a request is accepted, the match room opens: chat, map veto, time and result on one page.", "After you have played, report the result in Scrim Register."], "Find Team / Players": ["Post a listing if you are a player looking for a team, or a team looking for players.", "Use the tabs to browse players looking for a team and teams looking for players."], "Events": ["Upcoming community events. Times are shown in your local time."], "Tournaments": ["Tournaments run on the SF Network, with their brackets and results.", "To report a finished tournament match, use the Tournament Match page."], "Rankings": ["Teams are ranked by points, then by wins. Disbanded teams are not ranked.", "An approved scrim gives the winner points and takes some from the loser. Past season champions are listed under the table."], "Team Tiers": ["Teams are grouped by level: T1 is the highest, then T2 and T3.", "Teams without a tier are Tierless and teams that stopped playing are listed as Disband. Tiers are set by the admins."], "Player Tiers": ["Players are grouped by level: T1 is the highest, then T2 (High, Mid, Low) and T3.", "Players without a tier are Tierless. Tiers are set by the admins."], "Compare Teams": ["Pick two teams to compare their stats and their scrims against each other side by side."], "Teams": ["All teams registered on the network. Open a team to see its roster, results and stats.", "A tick means an admin has verified the team."], "Players": ["Registered players with their team, role and K/D.", "K/D (kills per death) is updated from the screenshots of approved scrim results."], "Profiles": ["Community profiles. Create yours to introduce yourself to other players.", "You can also turn email notifications on or off here."], "Scrim Results": ["The latest approved scrim results with their screenshots."], "Managers Ranking": ["A ranking of team managers.", "Only admins can add or change entries."], "Countries Ranking": ["A ranking of countries.", "Only admins can add or change entries."], "Hall of Fame": ["Honours for outstanding teams and players of the network.", "Only admins can add or change entries."], "Blacklist": ["People and teams banned from the network, with the reason and whether the ban is permanent or temporary.", "Only admins can add or remove entries."], "Support": ["Open a ticket to contact the admins about a problem or a question.", "Only you and the admins can see your ticket."], "Bio": ["About ScrimFinder, with links to our Discord server and social media."]};
+  var HELP={"Match room": ["Everything for one scrim is on this page: the chat, the map veto, the time and the result.", "Agree on a time, ban the maps, share the room code in the chat and play. When the match is over, press the winner and send the screenshot."],"Standoff 2": ["Everything about Standoff 2 in one place.", "Read the latest update, the ranked modes and the maps, see live numbers from ScrimFinder and learn how a scrim works here."],"Standoff 2 Guide": ["A short guide for players and teams.", "Weapon picks from community guides, team play basics, a settings checklist and a glossary of common terms."],"Maps": ["Shows how often each map was played in approved scrims.", "For every map you can see which teams win the most there. A team needs at least 2 games on a map to be listed."], "Scrim Register": ["Use this page to report the result of a scrim (practice match) you played against another team.", "Enter the winning team's tag, the losing team's tag, the score and a screenshot of the final scoreboard. An admin checks the screenshot and approves the result.", "Once approved, both teams' wins, losses and points are updated and the players' K/D from the screenshot is saved.", "Tip: upload the original, sharp screenshot of the whole scoreboard so the names and numbers are read correctly."], "Tournament Result": ["Use this page to report a match played in a tournament.", "It works like Scrim Register, with the tournament name added. Tournament matches do not change scrim points, wins or losses.", "After an admin approves the result, it is posted to Discord with a tournament card."], "Register Team": ["Register your team to join the SF Network.", "Enter your nick, the team tag (up to 5 characters), the team name and the other details. An admin verifies the team before it gets the verified tick.", "Only verified teams can add players and send a roster."], "Add Player": ["Add players to your team's roster.", "You need a verified team first: register a team and wait for an admin to verify it."], "Register as Player": ["Register yourself as a player and choose the team you play for.", "Registered players get a player card with their K/D, which is updated when scrim results are approved."], "Team Roster": ["Send your team's full roster to the admins: the name, in-game ID and role of each player.", "You need a verified team to use this page."], "Scrim Finder": ["Looking for a team to practice against? Press Find and save your listing: your nick, ID, team tag, team name and the day and the hours you are free.", "Then browse the listings of other teams, filter them by tier or time, and send a scrim request.", "Everybody sees the hours in their own time zone. When the hours are over you can renew the listing with one press. When a team accepts your request, the match room opens."], "My Scrims": ["Your scrim inbox: notifications, requests sent to you, requests you sent and matched scrims.", "Accept or reject incoming requests within 30 minutes. When a request is accepted, the match room opens: chat, map veto, time and result on one page.", "After you have played, report the result in Scrim Register."], "Find Team / Players": ["Post a listing if you are a player looking for a team, or a team looking for players.", "Use the tabs to browse players looking for a team and teams looking for players."], "Events": ["Upcoming community events. Times are shown in your local time."], "Tournaments": ["Tournaments run on the SF Network, with their brackets and results.", "To report a finished tournament match, use the Tournament Match page."], "Rankings": ["Teams are ranked by points, then by wins. Disbanded teams are not ranked.", "An approved scrim gives the winner points and takes some from the loser. Past season champions are listed under the table."], "Team Tiers": ["Teams are grouped by level: T1 is the highest, then T2 and T3.", "Teams without a tier are Tierless and teams that stopped playing are listed as Disband. Tiers are set by the admins."], "Player Tiers": ["Players are grouped by level: T1 is the highest, then T2 (High, Mid, Low) and T3.", "Players without a tier are Tierless. Tiers are set by the admins."], "Compare Teams": ["Pick two teams to compare their stats and their scrims against each other side by side."], "Teams": ["All teams registered on the network. Open a team to see its roster, results and stats.", "A tick means an admin has verified the team."], "Players": ["Registered players with their team, role and K/D.", "K/D (kills per death) is updated from the screenshots of approved scrim results."], "Profiles": ["Community profiles. Create yours to introduce yourself to other players.", "You can also turn email notifications on or off here."], "Scrim Results": ["The latest approved scrim results with their screenshots."], "Managers Ranking": ["A ranking of team managers.", "Only admins can add or change entries."], "Countries Ranking": ["A ranking of countries.", "Only admins can add or change entries."], "Hall of Fame": ["Honours for outstanding teams and players of the network.", "Only admins can add or change entries."], "Blacklist": ["People and teams banned from the network, with the reason and whether the ban is permanent or temporary.", "Only admins can add or remove entries."], "Support": ["Open a ticket to contact the admins about a problem or a question.", "Only you and the admins can see your ticket."], "Bio": ["About ScrimFinder, with links to our Discord server and social media."]};
   function helpBtn(title){return HELP[title]?'<button class="hlp" type="button" data-help="'+esc(title)+'" aria-label="What is this?" title="What is this?">?</button>':''}
   function head(title,tools){return '<div class="head"><h2>'+title+helpBtn(title)+'</h2>'+(tools||"")+'</div>'}
   function toolsHtml(ph,tiers){
@@ -1636,7 +1655,7 @@ const claude={
   var views={
     "home":function(){
       var tt=byTier(state.teams,TEAM_TIERS).slice(0,3), pp=byTier(state.players,PLAYER_TIERS).slice(0,3);
-      return homeDash()+'<div id="liveNowBox">'+liveNowHtml()+'</div>'+head("Top teams",'<a class="btn cta" style="margin:0" href="#register">Register Team</a>')+(tt.length?'<div class="grid">'+tt.map(teamCard).join("")+'</div>':'<div class="empty">No teams yet.</div>')+
+      return homeDash()+'<div id="nextEvBox">'+nextEvHtml()+'</div><div id="liveNowBox">'+liveNowHtml()+'</div>'+head("Top teams",'<a class="btn cta" style="margin:0" href="#register">Register Team</a>')+(tt.length?'<div class="grid">'+tt.map(teamCard).join("")+'</div>':'<div class="empty">No teams yet.</div>')+
         '<div style="height:28px"></div>'+head("Top players")+(pp.length?'<div class="grid">'+pp.map(playerCard).join("")+'</div>':'<div class="empty">No players yet.</div>')+homeExtraHtml();
     },
     "teams":function(){
@@ -1840,7 +1859,7 @@ const claude={
     "profile":function(){return head("Profile",'<a class="btn ghost sm" href="#profiles">&larr; All profiles</a>')+'<div id="profDetail">'+profileDetailHtml()+'</div><div id="pLoad"></div>'},
     "profiles":function(){
       var me=ui.myId,mine=(me&&ui.profiles.find(function(x){return x.id===me}))||{};
-      return head("Profiles")+(me&&ui.myEmail?'<div class="panel" id="mailBox"><h3>Email notifications</h3><label class="meta"><input type="checkbox" id="mailOpt"'+(ui.mailOn?' checked':'')+'> Email me when a scrim request is accepted or my scrim result is approved</label><p class="note"><span>Sent to</span> '+esc(ui.myEmail)+' &middot; <span>You can turn it off at any time.</span></p></div>':'')+'<div id="dcidBox">'+dcidHtml()+'</div><div id="profFormBox">'+(me?profileForm(mine):'<div class="empty">Sign in with Google to create your profile.</div>')+'</div>'+
+      return head("Profiles")+(me&&ui.myEmail?'<div class="panel" id="mailBox"><h3>Email notifications</h3><label class="meta"><input type="checkbox" id="mailOpt"'+(ui.mailOn?' checked':'')+'> Email me when a scrim request is accepted or my scrim result is approved</label><p class="note"><span>Sent to</span> '+esc(ui.myEmail)+' &middot; <span>You can turn it off at any time.</span></p></div>':'')+'<div id="pushBox">'+(me?pushHtml():'')+'</div><div id="dcidBox">'+dcidHtml()+'</div><div id="profFormBox">'+(me?profileForm(mine):'<div class="empty">Sign in with Google to create your profile.</div>')+'</div>'+
         '<h3 style="margin:22px 0 10px">Community</h3><div class="tools"><input id="pq" type="search" placeholder="Search profiles" value="'+esc(ui.pq)+'" aria-label="Search profiles"></div><div id="profBox">'+profilesHtml()+'</div>';
     },
     "privacy":function(){
@@ -1998,11 +2017,14 @@ const claude={
     if(ui.pendingS&&ui.pendingS.some(function(x){return x.id!==r.id&&x.ssHash===h&&(x.createdAt||0)<=(r.createdAt||0)&&(x.createdAt||0)!==(r.createdAt||0)}))return "This screenshot was already sent in another request.";
     return "";
   }
+  var AUTO_WHY={team:"both teams must be registered and verified.",shot:"the screenshot is missing.",dup:"this screenshot was already used.",same:"the same teams and score were approved in the last 48 hours.",
+    repeat:"these two teams already have 3 approved scrims this week.",many:"one of the teams already has 6 approved scrims today.",owner:"the same person runs both teams."};
   function pendingScrimsHtml(){
     if(ui.pendingSState==="error")return '<p class="note">The scrim inbox is unavailable. Open this page as its owner to review scrims.</p>';
     if(ui.pendingSState==="loading")return '<p class="note">Loading scrims…</p>';
-    if(!ui.pendingS.length)return '<div class="empty">No pending scrims.</div>';
-    return bulkBar("s")+'<div class="pend">'+ui.pendingS.map(function(r){
+    var aw='<label class="meta autosw"><input type="checkbox" data-autosw'+(ui.auto!==false?' checked':'')+'> Approve automatically when both teams agree</label>';
+    if(!ui.pendingS.length)return aw+'<div class="empty">No pending scrims.</div>';
+    return aw+bulkBar("s")+'<div class="pend">'+ui.pendingS.map(function(r){
       var w=findTeamByTag(r.winTag),l=findTeamByTag(r.loseTag);
       var warn=!w?'<div class="err">Unknown winner tag.</div>':(l&&w.id===l.id?'<div class="err">Same team on both sides.</div>':(!l?'<div class="meta">Loser not registered: only the winner gets points.</div>':''));
       var dup=dupShot(r),dm=sameMatchDone(r);
@@ -2011,6 +2033,7 @@ const claude={
       var cf=ui.confAll&&ui.confAll[r.id];
       warn+=cf?(cf.vote==="ok"?'<div class="meta"><b style="color:var(--good)">Opponent confirmed this result.</b></div>':(cf.vote==="dispute"?'<div class="err">Opponent DISPUTED this result.</div>':'<div class="meta">Waiting for the opponent to confirm.</div>')):'';
       warn+=(dup?'<div class="err">Duplicate: '+esc(dup)+'</div>':'')+(dm?'<div class="err">Same teams and score were already approved in the last 48 hours.</div>':'');
+      if(AUTO_WHY[r.auto])warn+='<div class="meta"><b>Not approved automatically:</b> <span>'+AUTO_WHY[r.auto]+'</span></div>';
       return '<div class="pitem"><input type="checkbox" class="bk" data-bk="'+esc(r.id)+'" aria-label="Select"><div>'+(r.tournament?'<div class="meta"><b>\uD83C\uDFC6 Tournament:</b> '+esc(r.tournament)+' (no points or W/L)</div>':'')+'<b>'+esc(r.winTag)+'</b> beat <b>'+esc(r.loseTag)+'</b> · '+esc(r.score)+warn+'</div>'+
         (validShot(r.ss)?'<img class="shot" data-shot data-sid="'+esc(r.id)+'" src="'+r.ss+'" alt="Screenshot">'+(validShotHi(r.ssHi)?'<div class="meta">Tap the image to see the full-quality copy.</div>':''):'')+ocrBlock(r)+
         '<div class="acts"><button class="btn sm" data-sok="'+esc(r.id)+'" type="button">Approve</button>'+reasonSel(r.id)+'<button class="btn danger sm" data-sno="'+esc(r.id)+'" type="button">Reject</button></div></div>'}).join("")+'</div>';
@@ -2251,8 +2274,15 @@ const claude={
       var a=inp.dataset.ocr.split("|"),v=inp.value===""?null:Math.max(0,Math.min(99,Math.floor(+inp.value)));
       var e=ui.ocrEdit[a[0]]=ui.ocrEdit[a[0]]||{};e=e[a[1]]=e[a[1]]||{};e[a[2]]=v;paintPendingScrims();
     })});
-    box.querySelectorAll("[data-sok]").forEach(function(b){b.addEventListener("click",async function(){
-      var id=b.dataset.sok, r=ui.pendingS.find(function(x){return x.id===id});
+    var asw=box.querySelector("[data-autosw]");
+    if(asw)asw.addEventListener("change",async function(){var v=asw.checked;try{var db=await dbp();await db.collection("config").doc("auto").set({on:v});ui.auto=v;toast(T("Saved"));logAct("Automatic approval "+(v?"on":"off"))}catch(e){asw.checked=!v;toast("Could not save. Try again.",true)}});
+    box.querySelectorAll("[data-sok]").forEach(function(b){b.addEventListener("click",function(){approveScrim(b.dataset.sok)})});
+    box.querySelectorAll("[data-sno]").forEach(function(b){b.addEventListener("click",async function(){
+      try{await rejectSub("s",b.dataset.sno,reasonOf(box,b.dataset.sno));toast("Scrim rejected")}catch(e){toast("Could not reject the scrim.",true)}
+    })});
+  }
+  async function approveScrim(id){
+      var r=ui.pendingS.find(function(x){return x.id===id});
       if(!r){toast("Scrim not found. Reload the page and try again.",true);return}
       if(r.tournament){await approveTournament(r,id);return}
       var w=findTeamByTag(r.winTag),l=findTeamByTag(r.loseTag);
@@ -2307,10 +2337,6 @@ const claude={
       }catch(e){}
       if(l)closeMatchesFor(String(w.tag||"").toUpperCase(),String(l.tag||"").toUpperCase());
       try{await removeSub("scrimSubmissions",id)}catch(e){toast("Scrim approved, but the request could not be removed from the inbox.",true)}
-    })});
-    box.querySelectorAll("[data-sno]").forEach(function(b){b.addEventListener("click",async function(){
-      try{await rejectSub("s",b.dataset.sno,reasonOf(box,b.dataset.sno));toast("Scrim rejected")}catch(e){toast("Could not reject the scrim.",true)}
-    })});
   }
   function openRenameEditor(teamId){
     var t=state.teams.find(function(x){return x.id===teamId});var box=document.getElementById("ownerBox");if(!t||!box)return;
@@ -2368,22 +2394,34 @@ const claude={
     pushNames();renderNav();var r=route();
     if(!ui.unlocked)stopInbox();
     if(!document.getElementById("chatBox")&&logUnsub){logUnsub();logUnsub=null}
-    app.innerHTML=ui.loaded?views[r]():'<div class="empty">Loading…</div>';
+    app.innerHTML=ui.loaded?hubTabs(r)+views[r]():'<div class="empty">Loading…</div>';
+    var ht=app.querySelector('.hubtabs [aria-current]');if(ht)ht.parentNode.scrollLeft=Math.max(0,ht.offsetLeft-ht.parentNode.offsetLeft-60);
     bind(r);bindNew(r);
     liveAfterRender(r);
     if(ui.unlocked){if(!ui.unsub&&!ui.unsubP&&!ui.unsubS&&ui.pendingState==="idle")startInbox();else if(r==="admin"){paintPending();paintPendingPlayers();paintPendingScrims()}}
   }
   // ===== live features (db): scrim finder, matches, chat, support
+  /* Hours are saved as Paris time ("20:00") and shown in everybody's own time. A listing can be for a later day: day="2026-12-30"
+     is the Paris day, and hours before 06:00 belong to the night after it. */
   var HOURS=["12:00","13:00","14:00","15:00","16:00","17:00","18:00","19:00","20:00","21:00","22:00","23:00","00:00","01:00"];
+  var PARF=new Intl.DateTimeFormat("en-US",{timeZone:"Europe/Paris",hourCycle:"h23",year:"numeric",month:"numeric",day:"numeric",hour:"numeric",minute:"numeric"});
+  function parAsUtc(ts){var o={};PARF.formatToParts(new Date(ts)).forEach(function(p){o[p.type]=+p.value});return Date.UTC(o.year,o.month-1,o.day,o.hour%24,o.minute)}
+  function parDay(ts){return new Date(parAsUtc(ts)-216e5).toISOString().slice(0,10)}
+  function dayOk(d){return /^20\d\d-\d\d-\d\d$/.test(d||"")}
+  function slotTs(day,h){var u=Date.parse((dayOk(day)?day:parDay(Date.now()))+"T"+h+":00Z")+(+String(h).slice(0,2)<6?864e5:0);return u-(parAsUtc(u)-u)}
+  function locH(h,day){if(!/^\d\d:\d\d$/.test(h))return String(h);return new Date(slotTs(day,h)).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}
+  function locRange(r){return r.split("-").map(function(h){return locH(h==="24:00"?"00:00":h)}).join("-")}
+  function dayAdd(d,n){return new Date(Date.parse(d+"T12:00:00Z")+n*864e5).toISOString().slice(0,10)}
+  function dayTx(d){var t=parDay(Date.now());if(d===t)return "Today";if(d===dayAdd(t,1))return "Tomorrow";try{return new Date(d+"T12:00:00Z").toLocaleDateString(uloc()||"en-GB",{timeZone:"UTC",weekday:"short",day:"numeric",month:"short"})}catch(e){return d}}
   ui.lfs=[];ui.matches=[];ui.notifs=[];ui.tickets=[];ui.findOpen=false;ui.chatRef=null;ui.chatMsgs=[];ui.adminNick="";
   var liveStarted=false,notifSeen=null,marking={},logUnsub=null;
   function coolOk(key,ms){try{var n=Date.now(),t=+localStorage.getItem("sf-cd-"+key)||0;if(n-t<ms){toast("Please wait a few seconds before sending again");return false}localStorage.setItem("sf-cd-"+key,String(n))}catch(e){}return true}
   function dbp(){return claude.use("db")}
   function unreadN(){return ui.notifs.filter(function(n){return !n.read}).length}
   function myListing(){return ui.lfs.find(function(l){return l.uid===ui.myId})}
-  function info(x){return {nick:x.nick,gameId:x.gameId,tag:x.tag,teamName:x.teamName,times:x.times||[]}}
+  function info(x){var o={nick:x.nick,gameId:x.gameId,tag:x.tag,teamName:x.teamName,times:x.times||[]};if(dayOk(x.day))o.day=x.day;return o}
   function teamSel(sel){return '<option value="">No team</option>'+state.teams.map(function(t){return '<option value="'+esc(t.id)+'"'+(t.id===sel?' selected':'')+'>'+esc(t.name)+'</option>'}).join("")}
-  function teamLine(t){t=t||{};return '<b>['+esc(t.tag)+']</b> '+esc(t.teamName)+'<div class="meta">'+esc(t.nick)+' · ID '+esc(t.gameId)+'</div><div class="chips">'+(t.times||[]).map(function(h){return '<span class="chip">'+esc(h)+'</span>'}).join("")+'</div>'}
+  function teamLine(t){t=t||{};return '<b>['+esc(t.tag)+']</b> '+esc(t.teamName)+'<div class="meta">'+esc(t.nick)+(t.gameId?' · ID '+esc(t.gameId):'')+'</div><div class="chips">'+(dayOk(t.day)?'<span class="chip dayc">'+esc(dayTx(t.day))+'</span>':'')+(t.times||[]).map(function(h){return '<span class="chip">'+esc(locH(h,t.day))+'</span>'}).join("")+'</div>'}
   function byNew(a,b){return (b.createdAt||0)-(a.createdAt||0)}
   var liveUnsubs=[];
   function stopLive(){
@@ -2409,7 +2447,7 @@ const claude={
         liveUnsubs.push(db.collection("drops").onSnapshot(function(s){dropPump(readSnap(s))},noop));
         liveUnsubs.push(db.collection("tickets").onSnapshot(function(s){ui.tickets=readSnap(s);livePaint()},noop));
         liveUnsubs.push(db.collection("reports").onSnapshot(function(s){ui.reports=readSnap(s);var a=document.getElementById("adminRep");if(a){a.innerHTML=reportsHtml();var h=a.parentNode.querySelector("h3");if(h)h.textContent="Reports ("+ui.reports.filter(function(r){return r.status!=="done"}).length+" open)"}},noop));
-        liveUnsubs.push(db.collection("config").onSnapshot(function(s){var cfg=readSnap(s),d=cfg.find(function(x){return x.id==="discord"}),vz=cfg.find(function(x){return x.id==="vision"});if(d)ui.discord={url:String(d.url||""),on:!!d.on,lastSeason:String(d.lastSeason||""),role:String(d.role||""),chan:d.chan&&typeof d.chan==="object"?d.chan:{}};ui.botSt=cfg.find(function(x){return x.id==="bot"})||null;if(vz){ui.vision={key:String(vz.key||""),model:String(vz.model||""),on:!!vz.on};var av=document.getElementById("adminAi");if(av&&!av.contains(document.activeElement))av.innerHTML=visionHtml();aiQueueScan()}var a=document.getElementById("adminDc");if(a&&!a.contains(document.activeElement))a.innerHTML=discordHtml();setTimeout(function(){seasonAnnounce();adminDigest();adminWeekly();adminReminders()},3000)},noop));
+        liveUnsubs.push(db.collection("config").onSnapshot(function(s){var cfg=readSnap(s),d=cfg.find(function(x){return x.id==="discord"}),vz=cfg.find(function(x){return x.id==="vision"});if(d)ui.discord={url:String(d.url||""),on:!!d.on,lastSeason:String(d.lastSeason||""),role:String(d.role||""),chan:d.chan&&typeof d.chan==="object"?d.chan:{}};ui.botSt=cfg.find(function(x){return x.id==="bot"})||null;var au=cfg.find(function(x){return x.id==="auto"});ui.auto=!au||au.on!==false;if(vz){ui.vision={key:String(vz.key||""),model:String(vz.model||""),on:!!vz.on};var av=document.getElementById("adminAi");if(av&&!av.contains(document.activeElement))av.innerHTML=visionHtml();aiQueueScan()}var a=document.getElementById("adminDc");if(a&&!a.contains(document.activeElement))a.innerHTML=discordHtml();setTimeout(function(){seasonAnnounce();adminDigest();adminWeekly();adminReminders()},3000)},noop));
         liveUnsubs.push(db.collection("mailprefs").onSnapshot(function(s){ui.mailprefs=readSnap(s);if(ui.mailq)mailProcess(db,ui.mailq)},noop));
         liveUnsubs.push(db.collection("mailq").onSnapshot(function(s){ui.ml=1;ui.mailq=readSnap(s);mailProcess(db,ui.mailq)},noop));
         liveUnsubs.push(db.collection("adminlog").onSnapshot(function(s){ui.adminlog=readSnap(s);var a=document.getElementById("adminLog");if(a)a.innerHTML=adminLogHtml()},noop));
@@ -2424,7 +2462,7 @@ const claude={
       liveUnsubs.push(db.collection("confirmations").where("toUid","==",me).onSnapshot(function(s){ui.confIn=readSnap(s);if(route()==="my-scrims")softRerender()},noop));
       liveUnsubs.push(db.collection("notifs").where("toUid","==",me).onSnapshot(function(s){
         var l=readSnap(s);
-        if(notifSeen){l.forEach(function(n){if(!notifSeen[n.id]&&!n.read){toast(n.text);bn(n.text)}})}
+        if(notifSeen){l.forEach(function(n){if(!notifSeen[n.id]&&!n.read){toast(n.text);bn(n.text,"n_"+n.id)}})}
         notifSeen={};l.forEach(function(n){notifSeen[n.id]=1});
         ui.notifs=l;livePaint();
       },noop));
@@ -3073,7 +3111,7 @@ const claude={
     document.body.classList.toggle("inroom",r==="match");vetoSync();roomBar();if(r!=="scrim")ui.regPre=null;
     questRoute(r);paginate(r);if(r==="profile")showLoadout(profileId());if(r==="promo"){startProfiles();promoLoad()}
     startPub();if(r==="profiles"||r==="profile"||r==="report"||(r==="team"&&ui.myId)||(r==="admin"&&ui.unlocked))startProfiles();
-    startLive();startV6();startShop();
+    startLive();startV6();startShop();startPack();packStart();picksLoad();
     if(r==="team"){var tv=teamById(decodeURIComponent((location.hash||"").slice(1).split("/")[1]||""));tbWatch(tv);setTimeout(joinAuto,600)}else tbWatch(null);
     if(!ui.myId)return;
     if(r==="my-scrims"||r==="match"){markRead()}
@@ -3082,14 +3120,20 @@ const claude={
     else if(((r==="support"&&ui.chatRef&&ui.chatRef.kind==="ticket")||(r==="admin"&&ui.unlocked&&ui.chatRef))&&document.getElementById("chatBox"))openChat(ui.chatRef);
   }
   var shopP=null;
+  var packP=null,packAt=0;
+  function startPack(){
+    if(PACK_ON||(packP&&Date.now()-packAt<6e4))return packP;packAt=Date.now();
+    return packP=(async function(){try{var db=await dbp();await db.collection("packv1").doc("probe").get()}catch(e){return false}
+      if(!PACK_ON){PACK_ON=true;setRoutes();packStart();picksLoad();var nb=document.getElementById("nextEvBox");if(nb)nb.innerHTML=nextEvHtml();v6Paint();if((location.hash||"")==="#night"||/^(my-scrims|scrim-finder|profiles|tournaments|home)$/.test(route()))softRerender();else renderNav()}
+      return true})();
+  }
   function startShop(){
     if(shopP||!SHOP_OFF)return;
     shopP=(async function(){try{var db=await dbp();await db.collection("shopv4").doc("probe").get();return true}catch(e){return false}})();
     shopP.then(function(ok){if(ok)shopOn();else shopP=null});
   }
   function shopOn(){
-    if(!SHOP_OFF)return;SHOP_OFF=false;ROUTES=ROUTES_ALL.slice();
-    GROUPS.forEach(function(g){if(g[0]==="Standoff 2")g[1]=["standoff2","inventory","collection","cases","market","promo","s2-guide","maps"]});
+    if(!SHOP_OFF)return;SHOP_OFF=false;setRoutes();
     var h=(location.hash||"").slice(1).split("/")[0];
     if(SHOP_R.indexOf(h)>=0||route()==="home")rerender();else renderNav();
     if(ui.myId)wlLoad();
@@ -3117,20 +3161,21 @@ const claude={
     var allO=ui.lfs.filter(function(l){return l.uid!==ui.myId&&listOn(l)}),others=lfFilter(allO);
     others=others.slice().sort(function(a,b){return (readyOn(b)?1:0)-(readyOn(a)?1:0)||(readyOn(b)?b.now-a.now:listAt(b)-listAt(a))});
     var nReady=allO.filter(readyOn).length,mr=readyOn(mine),mon=listOn(mine);
-    return (mine?'<div class="panel'+(mr?' readyp':'')+(mon?'':' warnbox')+'"><h3>Your listing</h3>'+teamLine(mine)+'<div class="meta">Times are Paris time</div>'+
-      (mon?'<p class="meta lage"><span>Listed</span> '+agoText(listAt(mine))+' &middot; <span>Listings are shown for 24 hours.</span></p>':'<p class="lold"><b>Your listing is hidden.</b> <span>It is older than 24 hours, so other teams do not see it. Renew it if you are still looking for a scrim.</span></p>')+
+    return (mine?'<div class="panel'+(mr?' readyp':'')+(mon?'':' warnbox')+'"><h3>Your listing</h3>'+teamLine(mine)+'<div class="meta">Times are in your own time zone</div>'+
+      (mon?'<p class="meta lage"><span>Listed</span> '+agoText(listAt(mine))+' &middot; '+(dayOk(mine.day)?'<span>Shown until the last hour you picked.</span>':'<span>Listings are shown for 24 hours.</span>')+'</p>':'<p class="lold"><b>Your listing is hidden.</b> <span>Its time is over, so other teams do not see it. Renew it if you are still looking for a scrim.</span></p>')+
       (mr?'<p class="readyst"><i class="dot" aria-hidden="true"></i><b>You are marked as ready to play now.</b> <span class="meta"><span>Ends in</span> '+readyLeft(mine)+' <span>min</span></span></p>':'<p class="note">Can you play right now? Press Ready to play now: your team goes to the top of the list for 90 minutes and the SF Bot announces it on Discord.</p>')+
-      '<div class="acts">'+(mr?'<button class="btn ghost sm" data-act="readyoff" type="button">Not ready anymore</button>':'<button class="btn sm readybtn" data-act="readyon" type="button">Ready to play now</button>')+'<button class="btn '+(mon?'ghost ':'')+'sm" data-act="renew" type="button">Renew listing</button>'+'<button class="btn danger sm" data-act="rmlist" type="button">Remove listing</button></div>'+(ui.rv7&&ui.dcid===""?'<p class="note"><span>Want a ping on Discord when a team sends you a request?</span> <a href="#profiles">Add your Discord ID</a></p>':'')+'</div>'
+      '<div class="acts">'+(mr?'<button class="btn ghost sm" data-act="readyoff" type="button">Not ready anymore</button>':'<button class="btn sm readybtn" data-act="readyon" type="button">Ready to play now</button>')+(mon&&dayOk(mine.day)&&mine.day>parDay(Date.now())?'':'<button class="btn '+(mon?'ghost ':'')+'sm" data-act="renew" type="button">Renew listing</button>')+'<button class="btn danger sm" data-act="rmlist" type="button">Remove listing</button></div>'+(ui.rv7&&ui.dcid===""?'<p class="note"><span>Want a ping on Discord when a team sends you a request?</span> <a href="#profiles">Add your Discord ID</a></p>':'')+(PACK_ON&&!ui.push&&pushCan()&&Notification.permission!=="denied"?'<p class="note"><span>Hear about a request even when the site is closed:</span> <button class="btn ghost sm" type="button" data-act="pushon">Turn on notifications</button></p>':'')+'</div>'
       :'<p class="note">You can see every team that is looking for a scrim. Press <b>Match</b> on one: you will be asked for your team details once, then the request is sent.</p>')+
       (nReady?'<p class="readybar" role="status"><i class="dot" aria-hidden="true"></i><b>'+nReady+'</b> <span>'+(nReady===1?'team is ready to play right now':'teams are ready to play right now')+'</span></p>':'')+suggestHtml(others)+'<h3 style="margin:18px 0 10px">Teams looking for a scrim ('+others.length+')</h3>'+
       (others.length?'<div class="grid">'+others.map(function(l){
         var busy=busyWith(l.uid);
-        var tm=teamByTag(l.tag),rd=readyOn(l);return '<article class="card'+(rd?' readyc':'')+'">'+(rd?'<span class="readychip"><i class="dot" aria-hidden="true"></i><span>Ready now</span></span>':'')+teamLine(l)+'<div class="meta">'+(tm?tierBadge(tm.tier)+' <a href="'+teamHref(tm)+'">Team page</a> · ':'')+'<span>Paris time</span> · <span>Listed</span> '+agoText(listAt(l))+'</div><button class="btn" data-act="match" data-id="'+esc(l.uid)+'" type="button"'+(busy?' disabled':'')+'>'+(busy?'Requested':'Match')+'</button></article>'}).join("")+'</div>':'<div class="empty">No other teams are searching right now.</div>');
+        var tm=teamByTag(l.tag),rd=readyOn(l);return '<article class="card'+(rd?' readyc':'')+'">'+(rd?'<span class="readychip"><i class="dot" aria-hidden="true"></i><span>Ready now</span></span>':'')+teamLine(l)+'<div class="meta">'+(tm?tierBadge(tm.tier)+' <a href="'+teamHref(tm)+'">Team page</a> · ':'')+'<span>Your time</span> · <span>Listed</span> '+agoText(listAt(l))+'</div><button class="btn" data-act="match" data-id="'+esc(l.uid)+'" type="button"'+(busy?' disabled':'')+'>'+(busy?'Requested':'Match')+'</button></article>'}).join("")+'</div>':'<div class="empty">No other teams are searching right now.</div>');
   }
   function findForm(m){
     m=m||{};
     return '<form class="panel" id="findForm"><div class="f"><label>Nick<input name="nick" required maxlength="30" value="'+esc(m.nick||"")+'"></label><label>ID<input name="gameId" required maxlength="30" value="'+esc(m.gameId||"")+'"></label><label>Tag<input name="tag" required maxlength="5" value="'+esc(m.tag||"")+'"></label><label>Team name<input name="teamName" required maxlength="40" value="'+esc(m.teamName||"")+'"></label></div>'+
-      '<fieldset class="times"><legend>Time (Paris Time) — pick one or more</legend><div class="chips">'+HOURS.map(function(h){return '<label class="chip pick"><input type="checkbox" name="t" value="'+h+'"'+((m.times||[]).indexOf(h)>-1?' checked':'')+'><span>'+h+'</span></label>'}).join("")+'</div></fieldset>'+
+      '<fieldset class="times"><legend>Day</legend><div class="chips">'+[0,1,2,3,4,5,6,7].map(function(n){var t=parDay(Date.now()),d=dayAdd(t,n),cur=dayOk(m.day)&&m.day>t?m.day:t;return '<label class="chip pick"><input type="radio" name="day" value="'+d+'"'+(d===cur?' checked':'')+'><span>'+esc(dayTx(d))+'</span></label>'}).join("")+'</div></fieldset>'+
+      '<fieldset class="times"><legend>Time (your time zone): pick one or more</legend><div class="chips">'+HOURS.map(function(h){return '<label class="chip pick"><input type="checkbox" name="t" value="'+h+'"'+((m.times||[]).indexOf(h)>-1?' checked':'')+'><span>'+locH(h)+'</span></label>'}).join("")+'</div></fieldset>'+
       '<p class="err" id="findErr" role="alert"></p><button class="btn" type="submit">Save &amp; find teams</button></form>';
   }
   function mineHtml(){
@@ -3140,12 +3185,12 @@ const claude={
     var act=M.filter(function(m){return mySide(m)&&(m.status==="accepted"||m.status==="closed")}).sort(function(a,b){return (a.status==="closed"?1:0)-(b.status==="closed"?1:0)||accAt(b)-accAt(a)});
     var nt=ui.notifs.slice().sort(byNew).slice(0,6);
     var cw=(ui.confIn||[]).filter(function(c){return !c.vote}).sort(byNew);
-    var h=alertPanel()+upcomingHtml()+(cw.length?'<div class="panel"><h3>Results waiting for your confirmation ('+cw.length+')</h3><div class="pend">'+cw.map(function(c){return '<div class="pitem"><div><b>'+esc(c.winTag)+'</b> beat <b>'+esc(c.loseTag)+'</b> '+esc(c.score)+'<div class="meta">'+fmtDate(c.at)+'</div></div><div class="acts"><button class="btn sm" type="button" data-act="confok" data-id="'+esc(c.id)+'">Confirm</button><button class="btn danger sm" type="button" data-act="confno" data-id="'+esc(c.id)+'">Dispute</button></div></div>'}).join("")+'</div><p class="note">A confirmed result is approved faster. A disputed one is checked closely by the admins.</p></div>':'');
+    var h=pushHtml()+upcomingHtml()+(cw.length?'<div class="panel"><h3>Results waiting for your confirmation ('+cw.length+')</h3><div class="pend">'+cw.map(function(c){return '<div class="pitem"><div><b>'+esc(c.winTag)+'</b> beat <b>'+esc(c.loseTag)+'</b> '+esc(c.score)+'<div class="meta">'+fmtDate(c.at)+'</div></div><div class="acts"><button class="btn sm" type="button" data-act="confok" data-id="'+esc(c.id)+'">Confirm</button><button class="btn danger sm" type="button" data-act="confno" data-id="'+esc(c.id)+'">Dispute</button></div></div>'}).join("")+'</div><p class="note">When you confirm, the result is approved by itself within a few minutes. A disputed one is checked by the admins.</p></div>':'');
     h+='<div class="panel"><h3>Notifications</h3>'+notifRows()+'</div>';
-    h+='<div class="panel"><h3>Scrim requests for you ('+inc.length+')</h3>'+(inc.length?'<div class="pend">'+inc.map(function(m){return '<div class="pitem"><div>'+teamLine(m.from)+'<div class="meta"><span>wants to scrim with you · Paris time</span></div><div class="meta rleft"><span>Answer within</span> <b>'+minLeft(reqLeft(m))+'</b> <span>min</span></div></div><div class="acts"><button class="btn sm" data-act="accept" data-id="'+esc(m.id)+'" type="button">Accept</button><button class="btn danger sm" data-act="reject" data-id="'+esc(m.id)+'" type="button">Reject</button></div></div>'}).join("")+'</div>':'<div class="empty">No pending requests.</div>')+'</div>';
+    h+='<div class="panel"><h3>Scrim requests for you ('+inc.length+')</h3>'+(inc.length?'<div class="pend">'+inc.map(function(m){return '<div class="pitem"><div>'+teamLine(m.from)+'<div class="meta"><span>wants to scrim with you</span></div><div class="meta rleft"><span>Answer within</span> <b>'+leftTx(reqLeft(m))+'</b></div></div><div class="acts"><button class="btn sm" data-act="accept" data-id="'+esc(m.id)+'" type="button">Accept</button><button class="btn danger sm" data-act="reject" data-id="'+esc(m.id)+'" type="button">Reject</button></div></div>'}).join("")+'</div>':'<div class="empty">No pending requests.</div>')+'</div>';
     h+='<div class="panel"><h3>Requests you sent</h3>'+(out.length?'<div class="pend">'+out.map(function(m){
       var on=reqOn(m),rej=m.status==="rejected";
-      return '<div class="pitem"><div>'+teamLine(m.to)+'<div class="meta">'+(rej?'<span>Rejected</span>':on?'<span>Waiting for an answer</span> &middot; '+minLeft(reqLeft(m))+' <span>min left</span>':'<span>No answer within 30 minutes</span>')+'</div></div><div class="acts">'+
+      return '<div class="pitem"><div>'+teamLine(m.to)+'<div class="meta">'+(rej?'<span>Rejected</span>':on?'<span>Waiting for an answer</span> &middot; '+'<span>Time left:</span> '+leftTx(reqLeft(m)):'<span>No answer in time</span>')+'</div></div><div class="acts">'+
         (on?'<button class="btn ghost sm" data-act="mcancel" data-id="'+esc(m.id)+'" type="button">Cancel request</button>':(rej?'':'<button class="btn sm" data-act="mresend" data-id="'+esc(m.id)+'" type="button">Send again</button>')+'<button class="btn ghost sm" data-act="mdismiss" data-id="'+esc(m.id)+'" type="button">Dismiss</button>')+'</div></div>'}).join("")+'</div>':'<div class="empty">Nothing sent.</div>')+'</div>';
     h+='<div class="panel"><h3>Matched scrims</h3>'+(act.length?'<div class="pend">'+act.map(function(m){
       var o=foe(m),u=unreadOf(m),cl=m.status==="closed",vc=vetoCall(m);
@@ -3245,7 +3290,7 @@ const claude={
   async function closeMatchesFor(a,b){
     try{var db=await dbp();if(!db)return;
       ui.matches.forEach(function(m){
-        if(m.status!=="accepted")return;
+        if(m.status!=="accepted"||m.tid)return;
         var t=[String((m.from||{}).tag||"").toUpperCase(),String((m.to||{}).tag||"").toUpperCase()];
         if(t.indexOf(a)>-1&&t.indexOf(b)>-1&&t[0]!==t[1])db.collection("matches").doc(m.id).update({status:"closed"}).catch(function(){});
       });
@@ -3357,7 +3402,7 @@ const claude={
     },
     profdel:async function(){try{var db=await dbp();var cp=ui.profiles.find(function(z){return z.id===ui.myId});await db.collection("profiles").doc(ui.myId).delete();if(cp&&cp.name){try{await db.collection("handles").doc(hkey(cp.name)).delete()}catch(e0){}}toast("Profile deleted");rerender()}catch(e){toast("Could not delete",true)}},
     signin:function(){claude.signIn().catch(function(){toast("Sign-in failed. Allow pop-ups and try again.",true)})},
-    signout:function(){claude.signOut()},
+    signout:function(){signOutAll()},
     seed:async function(id,b){
       if(!b.dataset.arm){b.dataset.arm="1";b.textContent="Click again to confirm";setTimeout(function(){b.dataset.arm="";b.textContent="Import starter data"},5000);return}
       try{
@@ -3395,8 +3440,10 @@ const claude={
     },
     accept:async function(id){
       var m=ui.matches.find(function(x){return x.id===id});if(!m||m.toUid!==ui.myId)return;
-      if(!reqOn(m)){toast(T("This request is older than 30 minutes. Ask the team to send it again."),true);livePaint();return}
-      var ac={status:"accepted"};if(await rulesRoom()){ac.acAt=Date.now();ac.mT=await sideUids(m.to.tag)}
+      if(!reqOn(m)){toast(T("This request has expired. Ask the team to send it again."),true);livePaint();return}
+      var ac={status:"accepted"},sh=(m.to.times||[]).filter(function(h){return (m.from.times||[]).indexOf(h)>=0});
+      if(sh.length===1&&dayOk(m.to.day)&&slotTs(m.to.day,sh[0])>Date.now())ac.when=slotTs(m.to.day,sh[0]);
+      if(await rulesRoom()){ac.acAt=Date.now();ac.mT=await sideUids(m.to.tag)}
       if(await upd("matches",id,ac)){
         roomGo(id);
         var t1="Match found! ["+m.to.tag+"] accepted your scrim request. Open My Scrims to chat.",t2="Match found with ["+m.from.tag+"]. Open the chat to arrange the scrim.";
@@ -3471,7 +3518,7 @@ const claude={
     if(!on.length&&!mine)return "";
     var h='<div class="panel"><h3>Availability</h3>'+(mine?'<form id="availForm">':'')+'<div style="overflow-x:auto"><table class="avt"><thead><tr><th></th>'+ADAYS.map(function(d){return '<th>'+d+'</th>'}).join("")+'</tr></thead><tbody>';
     ASLOTS.forEach(function(sl){
-      h+='<tr><th scope="row" title="'+sl[2]+'">'+sl[1]+'<small>'+sl[2]+'</small></th>';
+      h+='<tr><th scope="row" title="'+locRange(sl[2])+'">'+sl[1]+'<small>'+locRange(sl[2])+'</small></th>';
       ADAYS.forEach(function(d,i){
         var k=i+"-"+sl[0],o=on.indexOf(k)>=0,both=o&&my.indexOf(k)>=0;
         h+='<td class="'+(o?(both?'both':'on'):'')+'">'+(mine?'<input type="checkbox" name="av" value="'+k+'"'+(o?' checked':'')+' aria-label="'+d+' '+sl[1]+'">':(o?(both?'\u2713\u2713':'\u2713'):''))+'</td>';
@@ -3479,7 +3526,7 @@ const claude={
       h+='</tr>';
     });
     h+='</tbody></table></div>'+(mine?'<div class="acts" style="margin-top:10px"><button type="submit" class="btn sm">Save availability</button></div>':'')+(mine?'</form>':'')+
-      '<p class="note">Times are in Paris time.'+(!mine&&mt&&my.length?' Double ticks are times you both can play.':'')+'</p></div>';
+      '<p class="note">Times are in your own time zone.'+(!mine&&mt&&my.length?' Double ticks are times you both can play.':'')+'</p></div>';
     return h;
   }
   function teamDetailHtml(){
@@ -3594,11 +3641,57 @@ const claude={
     return '<div class="pend">'+l.map(function(x){return '<div class="pitem"><div><b>'+esc(x.admin)+'</b> '+esc(x.text)+'</div><span class="meta">'+esc(fmtWhen(x.at))+'</span></div>'}).join("")+'</div>';
   }
   async function logAct(text){try{if(!ui.unlocked||!ui.myId)return;var db=await dbp();await db.collection("adminlog").add({admin:ui.adminNick||"Admin",text:String(text).slice(0,200),at:Date.now()})}catch(e){}}
-  function bn(text){try{if(!("Notification" in window)||Notification.permission!=="granted"||!document.hidden)return;
-    var o={body:String(text),icon:"logo-gold.png",badge:"logo-gold.png"};
+  function bn(text,tag){try{if(!("Notification" in window)||Notification.permission!=="granted"||!document.hidden)return;
+    var o={body:tag?T(String(text)):String(text),icon:"logo-gold.png",badge:"logo-gold.png"};if(tag)o.tag=tag;
     /* iPad/iPhone home-screen apps and Android only allow notifications through the service worker */
     if(navigator.serviceWorker&&navigator.serviceWorker.ready)navigator.serviceWorker.ready.then(function(r){return r.showNotification("ScrimFinder",o)}).catch(function(){try{new Notification("ScrimFinder",o)}catch(e){}});
     else new Notification("ScrimFinder",o)}catch(e){}}
+  /* ---------- notifications while the site is closed (Web Push) ----------
+     The device's address is saved in push/{hash}; the SF Bot sends what lands in the person's inbox (notifs) to it. The bot's public key is in pub/push. */
+  ui.push=false;
+  function pushCan(){return "serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window}
+  function b64u(b){var o="",a=new Uint8Array(b);for(var i=0;i<a.length;i++)o+=String.fromCharCode(a[i]);return btoa(o).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+  function unb64u(t){var b=atob(t.replace(/-/g,"+").replace(/_/g,"/")),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
+  function pushLs(v){try{if(v===undefined)return localStorage.getItem("sf-push")||"";if(v)localStorage.setItem("sf-push",v);else localStorage.removeItem("sf-push")}catch(e){}return ""}
+  async function pushStart(ask){
+    var perm=Notification.permission;if(perm!=="granted"&&ask)perm=await Notification.requestPermission();if(perm!=="granted")return false;
+    var db=await dbp(),kd=await db.collection("pub").doc("push").get(),key=kd.exists?String((kd.data()||{}).key||""):"";if(!key)throw new Error("no key yet");
+    var reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();
+    if(sub&&sub.options&&sub.options.applicationServerKey&&b64u(sub.options.applicationServerKey)!==key){await sub.unsubscribe();sub=null}
+    if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:unb64u(key)});
+    var j=sub.toJSON(),l=window.SFi18n?SFi18n.get():"en";
+    await db.collection("push").doc((await ssHash(j.endpoint)).slice(0,40)).set({uid:ui.myId,ep:j.endpoint,k:j.keys.p256dh,a:j.keys.auth,l:l,t:Date.now()});
+    pushLs(ui.myId+"|"+l+"|"+new Date().toDateString());ui.push=true;return true;
+  }
+  /* a device that has it on: save its address again when the person, the language or the day changed */
+  function pushKeep(){
+    if(!ui.myId||!PACK_ON||!pushCan()||Notification.permission!=="granted")return;var v=pushLs();if(!v)return;ui.push=true;
+    if(v!==ui.myId+"|"+(window.SFi18n?SFi18n.get():"en")+"|"+new Date().toDateString())pushStart(false).catch(function(){});
+  }
+  async function pushStop(){
+    pushLs("");ui.push=false;
+    try{var reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(!sub)return;
+      var db=await dbp();await db.collection("push").doc((await ssHash(sub.endpoint)).slice(0,40)).delete().catch(function(){});await sub.unsubscribe()}catch(e){}
+  }
+  /* signing out also stops the notifications of this account on the device */
+  async function signOutAll(){if(pushLs())try{await Promise.race([pushStop(),new Promise(function(ok){setTimeout(ok,2500)})])}catch(e){}claude.signOut()}
+  function pushHtml(){
+    if(!ui.myId)return "";if(!PACK_ON)return alertPanel();
+    var box=function(t,b){return '<div class="panel pushp"><h3>Phone notifications</h3>'+t+(b?'<div class="acts" style="margin-top:12px">'+b+'</div>':'')+'</div>'};
+    if(!pushCan())return /iPhone|iPad|iPod/.test(navigator.userAgent)?box('<p class="note">On an iPhone, first add this site to the Home Screen (Share, Add to Home Screen) and open it from there. Then you can turn on notifications here.</p>'):"";
+    if(Notification.permission==="denied")return box('<p class="note">Notifications are blocked for this site. Allow them in your browser settings and reload the page.</p>');
+    pushKeep();
+    if(ui.push)return box('<p class="readyst"><i class="dot" aria-hidden="true"></i><b>Notifications are on for this device.</b></p><p class="note">They also arrive when the site is closed. It can take a few minutes.</p>','<button class="btn ghost sm" type="button" data-act="pushtest">Send me a test</button> <button class="btn ghost sm" type="button" data-act="pushoff">Turn off</button>');
+    return box('<p class="note">Hear about scrim requests, answers, chat messages, match times and results on this device, even when the site is closed.</p>','<button class="btn sm" type="button" data-act="pushon">Turn on notifications</button>');
+  }
+  acts.pushon=async function(_,b){
+    if(b)b.disabled=true;
+    try{if(await pushStart(true))toast(T("Notifications are on for this device."));else toast(T("Your browser did not allow notifications."),true)}
+    catch(e){toast(T(String(e&&e.message)==="no key yet"?"Not ready yet. Try again in a few minutes.":"This browser could not turn on notifications. Try Chrome, or add the site to your home screen."),true)}
+    if(b)b.disabled=false;rerender();
+  };
+  acts.pushoff=async function(_,b){if(b)b.disabled=true;await pushStop();toast(T("Notifications are off for this device."));rerender()};
+  acts.pushtest=async function(_,b){if(b)b.disabled=true;await note(ui.myId,"Test: notifications work on this device.");toast(T("Close the site now. The test arrives within a few minutes."))};
   function alertPanel(){return ("Notification" in window&&Notification.permission==="default")?'<div class="panel"><h3>Browser alerts</h3><p class="note">Get a pop-up when you receive a scrim request while this tab is in the background.</p><button class="btn sm" data-act="notifyperm" type="button">Enable alerts</button></div>':''}
   var pubSub=false;
   async function startPub(){
@@ -3609,7 +3702,7 @@ const claude={
       db.collection("events").onSnapshot(function(s){ui.events=readSnap(s);paintPub()},noop);
       db.collection("recruits").onSnapshot(function(s){ui.recruits=readSnap(s);paintPub()},noop);
       db.collection("sponsors").onSnapshot(function(s){ui.sponsors=readSnap(s);paintPub()},noop);
-      db.collection("tournaments").onSnapshot(function(s){ui.tourns=readSnap(s);if(route()==="tournaments")softRerender()},noop);
+      db.collection("tournaments").onSnapshot(function(s){ui.tourns=readSnap(s);packPaint()},noop);
       db.collection("tentries").onSnapshot(function(s){ui.tentries=readSnap(s);if(route()==="tournaments")softRerender()},noop);
       db.collection("signins").onSnapshot(function(s){ui.signins=readSnap(s);hdrSub();backfillSignins()},noop);
       db.collection("board").onSnapshot(function(s){ui.board=readSnap(s);paintPub()},noop);
@@ -3642,7 +3735,7 @@ const claude={
     });
   }
   function lfBar(){
-    return '<div class="tools" id="lfBar"><input id="lfQ" type="search" placeholder="Search tag, team or nick" value="'+esc(ui.lf.q)+'" aria-label="Search listings"><select id="lfT" aria-label="Tier"><option value="">All tiers</option>'+TEAM_TIERS.concat(["Unregistered"]).map(function(t){return '<option'+(ui.lf.tier===t?' selected':'')+'>'+t+'</option>'}).join("")+'</select><select id="lfH" aria-label="Time"><option value="">Any time</option>'+HOURS.map(function(h){return '<option'+(ui.lf.time===h?' selected':'')+'>'+h+'</option>'}).join("")+'</select></div>';
+    return '<div class="tools" id="lfBar"><input id="lfQ" type="search" placeholder="Search tag, team or nick" value="'+esc(ui.lf.q)+'" aria-label="Search listings"><select id="lfT" aria-label="Tier"><option value="">All tiers</option>'+TEAM_TIERS.concat(["Unregistered"]).map(function(t){return '<option'+(ui.lf.tier===t?' selected':'')+'>'+t+'</option>'}).join("")+'</select><select id="lfH" aria-label="Time"><option value="">Any time</option>'+HOURS.map(function(h){return '<option value="'+h+'"'+(ui.lf.time===h?' selected':'')+'>'+locH(h)+'</option>'}).join("")+'</select></div>';
   }
   var ADM_OPEN=/^(overview|pending|reports)/i;
   function admKey(h){return String(h.textContent||"").replace(/\s*\(.*$/,"").trim().toLowerCase()}
@@ -4044,6 +4137,27 @@ const claude={
   if(/[?&]bot=1/.test(location.search)){
     var toData=function(b){return b?new Promise(function(ok){var r=new FileReader();r.onload=function(){ok(r.result)};r.readAsDataURL(b)}):Promise.resolve("")};
     window.SFBot={
+      /* reads a scoreboard screenshot with the AI model that is set in the admin panel */
+      read:async function(r,v){ui.unlocked=true;ui.pendingState="bot";ui.vision={key:String(v.key||""),model:String(v.model||""),on:true};
+        try{return (await aiRead(validShotHi(r.ssHi)?r.ssHi:r.ss)).slice(0,6000)}finally{ui.unlocked=false;ui.vision={key:"",model:"",on:false}}},
+      /* r: a result both teams agree on. Answers {why} when an admin has to look at it, otherwise {writes}: everything an admin's approval would save.
+         Kills and deaths only count when the AI read them and the two teams add up. */
+      approve:async function(r){
+        var w=findTeamByTag(r.winTag),l=findTeamByTag(r.loseTag),out=[];
+        if(!w||!l||w.id===l.id||!w.verified||!l.verified)return {why:"team"};
+        if(!validShot(r.ss))return {why:"shot"};
+        if(!r.ssHash)r.ssHash=await ssHash(r.ss);ui.pendingS=[r];
+        if(state.scrims.some(function(x){return x.ssHash===r.ssHash}))return {why:"dup"};
+        if(sameMatchDone(r))return {why:"same"};
+        if(repeatPair(w.id,l.id)>=3)return {why:"repeat"};
+        var day=function(t){return state.scrims.filter(function(x){return (x.winnerId===t.id||x.loserId===t.id)&&(x.date||0)>Date.now()-864e5}).length};
+        if(day(w)>=6||day(l)>=6)return {why:"many"};
+        if(!/^#AI\b/.test(ocrTextOf(r).trim())||ocrWarn(r)){r.ocrText="";delete ui.ocrCache[r.id]}
+        ui.unlocked=true;ui.pendingState="bot";ui.adminNick="SF Bot";ui.discord={url:"https://discord.com/api/webhooks/1/x",on:true,lastSeason:"",role:"",chan:{}};
+        claude.record(out);
+        try{await approveScrim(r.id)}finally{claude.record(null);ui.unlocked=false}
+        return {writes:out,win:w.id,lose:l.id};
+      },
       ready:async function(){startProfiles();var t0=Date.now();while(Date.now()-t0<25000&&!(ui.loaded&&state.teams.length&&(ui.profiles||[]).length))await new Promise(function(ok){setTimeout(ok,300)});try{await document.fonts.ready}catch(e){}return {teams:state.teams.length,scrims:state.scrims.length,profiles:(ui.profiles||[]).length}},
       profileCard:async function(id,fresh){var x=(ui.profiles||[]).find(function(p){return p.id===id});if(!x)return "";return toData(await profileCardImg(x,{label:fresh?"NEW PLAYER PROFILE":"PROFILE UPDATED"}))},
       potwCard:async function(pid){var p=state.players.find(function(q){return q.id===pid});if(!p)return "";var t=teamById(p.teamId||p.team);return toData(await playerCardImg(p,t,{title:"PLAYER OF THE WEEK"}))},
@@ -4509,7 +4623,7 @@ const claude={
     [["ovT",n],["ovP",pp],["ovS",ps]].forEach(function(a){var e=document.getElementById(a[0]);if(e){e.textContent=a[1];e.parentNode.classList.toggle("hot",a[1]>0)}});
     var on=document.getElementById("ovOn"),ln=document.getElementById("liveN");if(on&&ln)on.textContent=ln.textContent;
     var tot=ui.unlocked?n+pp+ps:0;
-    document.querySelectorAll('#nav .ngrp.adm > button, #nav a[href="#admin"]').forEach(function(e){e.setAttribute("data-count",String(tot>99?"99+":tot))});
+    document.querySelectorAll('#nav a[href="#admin"]').forEach(function(e){e.setAttribute("data-count",String(tot>99?"99+":tot))});
   }
   function admOverview(){
     var now=Date.now(),day=864e5,wk=0,c={},act={};
@@ -4874,8 +4988,10 @@ const claude={
   function tournamentsHtml(){
     var adm=ui.unlocked,mine=state.teams.filter(function(x){return x.ownerId===ui.myId});
     var list=ui.tourns.slice().sort(function(a,b){return (b.at||0)-(a.at||0)});
-    var form=adm?'<div class="panel"><h3>New tournament</h3><form id="tnForm" class="f"><label>Name<input name="name" required maxlength="60"></label><label>Date and time<input name="when" type="datetime-local" required></label><label>Max teams<select name="max"><option>4</option><option>8</option><option selected>16</option><option>32</option></select></label><label>Details (optional)<textarea name="desc" maxlength="400" rows="2"></textarea></label><button class="btn" type="submit">Create tournament</button></form></div>':"";
+    var form=adm&&PACK_ON?tour2Form():adm?'<div class="panel"><h3>New tournament</h3><form id="tnForm" class="f"><label>Name<input name="name" required maxlength="60"></label><label>Date and time<input name="when" type="datetime-local" required></label><label>Max teams<select name="max"><option>4</option><option>8</option><option selected>16</option><option>32</option></select></label><label>Details (optional)<textarea name="desc" maxlength="400" rows="2"></textarea></label><button class="btn" type="submit">Create tournament</button></form></div>':"";
+    if(PACK_ON)list.sort(function(a,b){var o=function(t){return t.status==="done"||t.status==="cancelled"?1:0};return o(a)-o(b)||(o(a)?(b.at||0)-(a.at||0):(a.at||0)-(b.at||0))});
     var body=list.length?list.map(function(t){
+      if(t.v===2)return tour2Html(t);
       var en=ui.tentries.filter(function(e){return e.tid===t.id}),max=+t.max||16,started=!!(t.rounds&&Object.keys(t.rounds).length);
       var myIn=en.find(function(e){return mine.some(function(m){return m.id===e.teamId})});
       var canJoin=ui.myId&&mine.length&&!myIn&&!started&&en.length<max&&t.status!=="done";
@@ -4884,7 +5000,7 @@ const claude={
         '<div class="acts" style="margin-top:10px">'+(canJoin?mine.map(function(m){return '<button class="btn sm" type="button" data-act="tjoin" data-id="'+esc(t.id)+'|'+esc(m.id)+'">Join with '+esc(m.name)+'</button>'}).join(""):"")+(myIn&&!started?'<button class="btn ghost sm" type="button" data-act="tleave" data-id="'+esc(myIn.id)+'">Leave tournament</button>':"")+
         (adm&&!started&&en.length>=2?'<button class="btn sm" type="button" data-act="tbuild" data-id="'+esc(t.id)+'">Generate bracket</button>':"")+(adm?'<button class="btn danger sm" type="button" data-act="tdel" data-id="'+esc(t.id)+'">Delete</button>':"")+'</div>'+
         (en.length&&!started?'<div class="chips">'+en.map(function(e){return '<span class="chip">['+esc(e.tag)+'] '+esc(e.teamName)+'</span>'}).join("")+'</div>':"")+bracketHtml(t)+'</div>'}).join(""):'<div class="empty">No tournaments yet.</div>';
-    return head("Tournaments")+form+body;
+    return head("Tournaments")+(PACK_ON?body+form:form+body);
   }
   views.tournaments=tournamentsHtml;
   function tAdvance(R,r,i){
@@ -4914,6 +5030,181 @@ const claude={
       var patch={rounds:R};if(last){var wn=m.w==="a"?m.a:m.b;patch.champion=wn?wn.name:"";patch.status="done"}
       try{await tSave(t,patch);logAct("Tournament result: "+t.name)}catch(e){toast("Could not save",true)}}
   });
+  /* ---------- tournaments with check-in, scrim night and predictions ----------
+     The site lets teams join, check in and report; the SF Bot draws the pairs, opens the match rooms and moves the winners on (bot/arena.mjs). */
+  ui.nights=[];ui.njoins=[];ui.picks={};ui.pst=null;ui.tres={};
+  var packSub=false,tresUn={};
+  async function packStart(){
+    if(packSub||!PACK_ON)return;packSub=true;
+    try{var db=await dbp(),noop=function(){};
+      db.collection("nights").onSnapshot(function(s){ui.nights=readSnap(s);packPaint()},noop);
+      db.collection("nightjoins").onSnapshot(function(s){ui.njoins=readSnap(s);packPaint()},noop);
+    }catch(e){packSub=false}
+  }
+  async function picksLoad(){
+    if(!ui.myId||!PACK_ON||ui.picksOf===ui.myId)return;ui.picksOf=ui.myId;ui.picks={};ui.pst=null;
+    try{var db=await dbp(),s=await db.collection("picks").where("uid","==",ui.myId).get();s.docs.forEach(function(d){var x=d.data();ui.picks[x.mid]=x.p});
+      var p=await db.collection("pstats").doc(ui.myId).get();if(p.exists)ui.pst=p.data();v6Paint()}catch(e){}
+  }
+  function packPaint(){var r=route();if(r==="night"||r==="tournaments")softRerender();var b=document.getElementById("nextEvBox");if(b)b.innerHTML=nextEvHtml()}
+  function myMng(){return ui.myId?state.teams.filter(canManage):[]}
+  function cdTx(ms){var s=Math.max(0,Math.floor(ms/1e3)),d=Math.floor(s/86400),p=function(n){return ("0"+n).slice(-2)};return (d?d+" "+T(d===1?"day":"days")+" ":"")+p(Math.floor(s%86400/3600))+":"+p(Math.floor(s%3600/60))+":"+p(s%60)}
+  setInterval(function(){document.querySelectorAll("[data-cd]").forEach(function(e){var t=cdTx(+e.dataset.cd-Date.now());if(e.textContent!==t)e.textContent=t})},1000);
+  function cdHtml(at){return '<b class="cdn" translate="no" data-cd="'+at+'">'+cdTx(at-Date.now())+'</b>'}
+  function tmTx(x){return '<b translate="no">['+esc(x.tag)+']</b> <span translate="no">'+esc(x.name)+'</span>'}
+
+  /* --- scrim night --- */
+  function nightCur(){return ui.nights.filter(function(n){return n.status!=="done"}).sort(function(a,b){return a.at-b.at})[0]||null}
+  function nightPairs(n,ids){
+    var rs={};(n.pairs||[]).forEach(function(p){(rs[p.r]=rs[p.r]||[]).push(p)});
+    return Object.keys(rs).sort(function(a,b){return b-a}).map(function(r){return '<h4 class="nrd"><span>Round</span> '+r+'</h4><div class="npl">'+rs[r].map(function(p){
+      var me=ids.indexOf(p.a.id)>=0||ids.indexOf(p.b.id)>=0;
+      return '<div class="npair'+(me?' me':'')+'"><div>'+tmTx(p.a)+'</div><i>vs</i><div>'+tmTx(p.b)+'</div>'+(me&&n.status!=="done"&&+r===+n.r?'<a class="btn sm" href="#match/'+encodeURIComponent(p.mid)+'">Open match room</a>':'')+'</div>'}).join("")+'</div>'}).join("");
+  }
+  function nightHtml(){
+    var n=nightCur(),adm=ui.unlocked,mine=myMng(),ids=mine.map(function(t){return t.id}),h=head("Scrim Night")+'<p class="note">One evening with a fixed start. Your team joins with one press, the site finds the opponents and opens a match room for every pair.</p>';
+    if(!n)h+='<div class="empty">No scrim night is planned right now.</div>';
+    else{
+      var js=ui.njoins.filter(function(j){return j.nid===n.id}).sort(function(a,b){return a.at-b.at}),live=n.at<=Date.now(),has=function(t){return js.some(function(j){return j.teamId===t.id})};
+      h+='<div class="panel nightp"><div class="ntop"><div><h3>'+esc(whenText(n.at))+'</h3><div class="meta"><span>Your time</span> &middot; '+n.rounds+' <span>'+(+n.rounds===1?'round':'rounds')+'</span> &middot; '+n.gap+' <span>minutes each</span>'+(n.weekly?' &middot; <span>every week</span>':'')+'</div></div><div class="ncd">'+(live?'<b class="cdn">Running now</b>':'<small>Starts in</small>'+cdHtml(n.at))+'</div></div>';
+      if(!live)h+=!ui.myId?'<p class="note">Sign in with Google to join with your team.</p>':!mine.length?'<p class="note"><span>Only the owner or a manager of a verified team can join.</span> <a href="#register">Register Team</a></p>':
+        '<div class="pend">'+mine.map(function(t){return '<div class="pitem"><div>'+tmTx(t)+(has(t)?'<div class="meta oktx">&#10003; <span>Your team has joined.</span></div>':'')+'</div><div class="acts">'+(!t.verified?'<span class="meta">Not verified yet</span>':has(t)?'<button class="btn ghost sm" type="button" data-act="nleave" data-id="'+esc(n.id+"|"+t.id)+'">Leave</button>':'<button class="btn sm" type="button" data-act="njoin" data-id="'+esc(n.id+"|"+t.id)+'">Join</button>')+'</div></div>'}).join("")+'</div>';
+      else h+=nightPairs(n,ids)||'<p class="note">The first pairs are being drawn. This takes up to a few minutes.</p>';
+      h+='<h4 class="nrd"><span>Teams</span> ('+js.length+')</h4>'+(js.length?'<div class="chips">'+js.map(function(j){return '<span class="chip" translate="no">['+esc(j.tag)+'] '+esc(j.teamName)+'</span>'}).join("")+'</div>':'<p class="note">No team has joined yet. Be the first.</p>')+
+        (adm?'<div class="acts" style="margin-top:14px"><button class="btn danger sm" type="button" data-act="nkill" data-id="'+esc(n.id)+'">Cancel this night</button></div>':'')+'</div>';
+    }
+    var old=ui.nights.filter(function(x){return x.status==="done"&&(x.pairs||[]).length}).sort(function(a,b){return b.at-a.at}).slice(0,3);
+    if(adm&&!n)h+='<form class="panel" id="ngForm"><h3>Plan a scrim night</h3><div class="f"><label>Date and time<input name="when" type="datetime-local" required></label><label>Rounds<select name="rounds"><option>1</option><option selected>2</option><option>3</option></select></label><label>Minutes per round<select name="gap"><option>45</option><option selected>60</option><option>75</option><option>90</option></select></label><label><input type="checkbox" name="weekly" checked> Repeat every week</label></div><p class="note">The SF Bot announces it on Discord two days before, draws the pairs at the start of every round and plans the next week by itself.</p><button class="btn" type="submit">Plan it</button></form>';
+    if(old.length)h+='<h3 style="margin:20px 0 10px">Past nights</h3>'+old.map(function(x){return '<details class="panel byhand"><summary>'+esc(whenText(x.at))+' &middot; '+(x.pairs||[]).length+' <span>matches</span></summary>'+nightPairs(x,ids)+'</details>'}).join("");
+    return h;
+  }
+  views.night=nightHtml;
+  /* home: the next evening worth joining */
+  function nextEvHtml(){
+    if(!PACK_ON)return "";var n=nightCur(),now=Date.now(),l=[];
+    if(n&&n.at<now+7*864e5)l.push({at:n.at,href:"#night",ic:"night",t:'<span>Scrim Night</span>',c:ui.njoins.filter(function(j){return j.nid===n.id}).length});
+    ui.tourns.forEach(function(t){if(t.v===2&&t.status!=="done"&&t.status!=="cancelled"&&t.at<now+14*864e5)l.push({at:t.at,href:"#tournaments",ic:"tournaments",t:'<span translate="no">'+esc(t.name)+'</span>',c:ui.tentries.filter(function(e){return e.tid===t.id}).length})});
+    return l.sort(function(a,b){return a.at-b.at}).slice(0,2).map(function(x){return '<a class="nextev" href="'+x.href+'"><span class="dic">'+ic(x.ic)+'</span><span class="dt"><b>'+x.t+'</b><small>'+esc(whenText(x.at))+' &middot; '+x.c+' <span>'+(x.c===1?'team':'teams')+'</span></small></span><span class="ncd">'+(x.at<=now?'<b class="cdn">Running now</b>':cdHtml(x.at))+'</span></a>'}).join("");
+  }
+
+  /* --- tournaments (v: 2) --- */
+  function tOn(t){return !!(t.rounds&&Object.keys(t.rounds).length)}
+  function tState(t){
+    var n=Date.now(),ci=(+t.ci||0)*6e4;
+    return t.status==="done"?["Finished","done"]:t.status==="cancelled"?["Cancelled","off"]:tOn(t)?["Running","live"]:n>=t.at?["Starting","live"]:ci&&n>=t.at-ci?["Check-in open","ci"]:["Registration open","open"];
+  }
+  function roundNm(r,N){return r==="tp"?"Third place":["Final","Semi-finals","Quarter-finals"][N-1-r]||'<span>Round</span> '+(+r+1)}
+  function tMatches(t){var o=[];Object.keys(t.rounds||{}).sort(function(a,b){return a-b}).forEach(function(k){t.rounds[k].forEach(function(m,i){o.push({m:m,r:+k,i:i})})});if(t.tp)o.push({m:t.tp,r:"tp",i:0});return o}
+  function brHtml(t){
+    var ks=Object.keys(t.rounds||{}).sort(function(a,b){return a-b}),N=ks.length;if(!N)return "";
+    var adm=ui.unlocked&&t.status!=="cancelled",mine=myMng().map(function(x){return x.id}),done=t.status==="done";
+    var card=function(m,r,i){
+      var open=m.a&&m.b&&!m.w,sc=String(m.score||"").split("-"),id=esc(t.id+"|"+r+"|"+i),nx=r==="tp"||!t.rounds[+r+1]?null:t.rounds[+r+1][i>>1];
+      var sd=function(x,s){var w=m.w===s;return '<div class="bs'+(w?' w':m.w?' l':'')+(x&&mine.indexOf(x.id)>=0?' me':'')+'">'+(x?'<span translate="no"><b>'+esc(x.tag)+'</b> '+esc(x.name)+'</span>':'<span class="meta">'+(m.bye?'free pass':'to be decided')+'</span>')+
+        (m.score&&sc.length===2?'<em>'+esc(w?sc[0]:sc[1])+'</em>':'')+(adm&&open?'<button type="button" class="btn ghost sm" data-act="tw2" data-id="'+id+'|'+s+'">Winner</button>':'')+'</div>'};
+      return '<div class="bm'+(open&&m.mid?' on':'')+(m.dp&&!m.w?' dp':'')+'">'+sd(m.a,"a")+sd(m.b,"b")+(m.dp&&!m.w?'<div class="bn">The teams do not agree</div>':'')+(adm&&m.w&&!m.bye&&(!nx||!nx.w)?'<button type="button" class="btn ghost sm bu" data-act="tundo" data-id="'+id+'">Undo</button>':'')+'</div>'};
+    return '<div class="brc">'+ks.map(function(k,ri){return '<div class="bc"><div class="bt">'+roundNm(ri,N)+'</div><div class="bl">'+t.rounds[k].map(function(m,i){return card(m,k,i)}).join("")+'</div>'+(ri===N-1&&t.tp?'<div class="bt">Third place</div><div class="bl tp">'+card(t.tp,"tp",0)+'</div>':'')+'</div>'}).join("")+'</div>'+(adm&&!done?'<p class="note">As an admin you can pick the winner of any open match. The bracket moves on by itself.</p>':'');
+  }
+  function tTeamRow(t,m,en,st){
+    var e=en.find(function(x){return x.teamId===m.id}),full=en.length>=(+t.max||16),b="",x="";
+    if(st==="live"||st==="done"){
+      if(!e)return "";
+      var ms=tMatches(t).filter(function(q){return q.m.a&&q.m.b&&(q.m.a.id===m.id||q.m.b.id===m.id)}),op=ms.find(function(q){return !q.m.w}),N=Object.keys(t.rounds||{}).length;
+      if(st==="done")x=t.championId===m.id?'<span>Champion</span>':'<span>The tournament is over.</span>';
+      else if(op){var o=op.m.a.id===m.id?op.m.b:op.m.a;x='<span>'+roundNm(op.r,N)+'</span>: vs '+tmTx(o);b=op.m.mid?'<a class="btn sm" href="#match/'+encodeURIComponent(op.m.mid)+'">Open match room</a>':'<span class="meta">The match room opens in a moment.</span>'}
+      else{var lost=ms.some(function(q){return q.r!=="tp"&&(q.m.w==="a"?q.m.b:q.m.a).id===m.id});x=!tOn(t)?'<span>The bracket is being drawn.</span>':lost?'<span>Your team is out. Thank you for playing.</span>':tMatches(t).some(function(q){return [q.m.a,q.m.b].some(function(z){return z&&z.id===m.id})})?'<span>Waiting for the next opponent.</span>':'<span>Your team did not check in.</span>'}
+    }else if(!e){x=full?'<span>The tournament is full.</span>':'';b=full?'':m.verified?'<button class="btn sm" type="button" data-act="tjoin2" data-id="'+esc(t.id+"|"+m.id)+'">Join</button>':'<span class="meta">Not verified yet</span>'}
+    else{
+      x='<span class="oktx">&#10003; <span>'+(e.ci?'Checked in':'Registered')+'</span></span>'+(st==="ci"&&!e.ci?' <b class="err">Check in or your team loses its place.</b>':'');
+      b=(st==="ci"&&!e.ci?'<button class="btn sm" type="button" data-act="tcheck" data-id="'+esc(e.id)+'">Check in</button>':'')+'<button class="btn ghost sm" type="button" data-act="tleave" data-id="'+esc(e.id)+'">Leave</button>';
+    }
+    return '<div class="pitem"><div>'+tmTx(m)+'<div class="meta">'+x+'</div></div><div class="acts">'+b+'</div></div>';
+  }
+  function tour2Html(t){
+    var en=ui.tentries.filter(function(e){return e.tid===t.id}).sort(function(a,b){return a.at-b.at}),st=tState(t),adm=ui.unlocked,ci=+t.ci||0,mine=myMng();
+    var rows=mine.map(function(m){return tTeamRow(t,m,en,st[1])}).join(""),pre=st[1]==="open"||st[1]==="ci";
+    return '<div class="panel tourp"><div class="ntop"><div><h3 translate="no">'+esc(t.name)+'</h3><div class="meta">'+esc(whenText(t.at))+' (<span>your local time</span>) &middot; '+en.length+'/'+(+t.max||16)+' <span>teams</span></div></div><div class="ncd"><span class="tst '+st[1]+'">'+st[0]+'</span>'+(pre?cdHtml(st[1]==="open"&&ci?t.at-ci*6e4:t.at)+'<small>'+(st[1]==="open"&&ci?'until check-in':'until the start')+'</small>':'')+'</div></div>'+
+      '<div class="chips"><span class="chip">Bo'+(+t.bo||1)+(+t.bof&&+t.bof!==+t.bo?' &middot; <span>final</span> Bo'+t.bof:'')+'</span>'+(ci?'<span class="chip"><span>Check-in</span> '+ci+' min</span>':'')+(t.third?'<span class="chip">Third-place match</span>':'')+(t.prize?'<span class="chip dayc"><span>Prize</span>: <span translate="no">'+esc(t.prize)+'</span></span>':'')+'</div>'+
+      (t.desc?'<div class="bio">'+esc(t.desc)+'</div>':'')+(t.champion?'<p class="champ">'+achSvg("w50")+' <span><span>Champion</span>: <b translate="no">'+esc(t.champion)+'</b></span></p>':'')+
+      (rows?'<div class="pend">'+rows+'</div>':pre?'<p class="note">'+(ui.myId?'<span>Only the owner or a manager of a verified team can join.</span> <a href="#register">Register Team</a>':'Sign in with Google to join with your team.')+'</p>':'')+brHtml(t)+
+      (!tOn(t)?'<h4 class="nrd"><span>Teams</span> ('+en.length+')</h4>'+(en.length?'<div class="chips">'+en.map(function(e){return '<span class="chip'+(e.ci?' ckd':'')+'" translate="no">'+(e.ci?'&#10003; ':'')+'['+esc(e.tag)+'] '+esc(e.teamName)+(adm?' <button type="button" class="cx" data-act="tkick" data-id="'+esc(e.id)+'" aria-label="Remove">&times;</button>':'')+'</span>'}).join("")+'</div>':'<p class="note">No team has joined yet. Be the first.</p>'):'')+
+      (adm?'<div class="acts" style="margin-top:14px">'+(pre&&en.length>=2?'<button class="btn ghost sm" type="button" data-act="tnow" data-id="'+esc(t.id)+'">Start now with all teams</button>':'')+(st[1]!=="done"&&st[1]!=="off"?'<button class="btn ghost sm" type="button" data-act="tcancel" data-id="'+esc(t.id)+'">Cancel tournament</button>':'')+'<button class="btn danger sm" type="button" data-act="tdel" data-id="'+esc(t.id)+'">Delete</button></div>':'')+'</div>';
+  }
+  function tour2Form(){
+    return '<div class="panel"><h3>New tournament</h3><form id="tnForm"><div class="f"><label>Name<input name="name" required maxlength="60"></label><label>Date and time<input name="when" type="datetime-local" required></label><label>Max teams<select name="max"><option>4</option><option>8</option><option selected>16</option><option>32</option></select></label>'+
+      '<label>Matches<select name="bo"><option value="1">Bo1 (one map)</option><option value="3">Bo3 (three maps)</option></select></label><label>Final<select name="bof"><option value="1">Bo1 (one map)</option><option value="3" selected>Bo3 (three maps)</option></select></label>'+
+      '<label>Check-in<select name="ci"><option value="60">60 minutes before the start</option><option value="30">30 minutes before the start</option><option value="0">No check-in</option></select></label><label>Bracket order<select name="seed"><option value="points">By points</option><option value="random">Random</option></select></label><label>Prize (optional)<input name="prize" maxlength="120"></label><label><input type="checkbox" name="third" checked> Third-place match</label></div>'+
+      '<div class="f"><label class="wide">Details (optional)<textarea name="desc" maxlength="400" rows="2"></textarea></label></div><p class="note">The SF Bot announces it on Discord, opens the check-in, draws the bracket at the start time and opens a match room for every match.</p><button class="btn" type="submit">Create tournament</button></form></div>';
+  }
+  function tFind(id){return ui.tourns.find(function(x){return x.id===id})}
+  /* the same steps as in the bot: winners go to the next place */
+  function tMoveOn(t){var R=t.rounds,L=Object.keys(R).length-1;for(var r=0;r<L;r++)R[r].forEach(function(m,i){var s=i%2?"b":"a",nx=R[r+1][i>>1];if(m.w&&!nx[s])nx[s]=m.w==="a"?m.a:m.b});if(t.tp&&L>0)R[L-1].forEach(function(m,i){var s=i?"b":"a";if(m.w&&!m.bye&&!t.tp[s])t.tp[s]=m.w==="a"?m.b:m.a});return t}
+  async function tEdit(id,fn){
+    var p=String(id).split("|"),t=tFind(p[0]);if(!ui.unlocked||!t)return;t=JSON.parse(JSON.stringify(t));var r=p[1]==="tp"?"tp":+p[1],m=r==="tp"?t.tp:t.rounds[r][+p[2]];
+    if(!m||fn(t,m,r,+p[2],p[3])===false)return;tMoveOn(t);
+    try{var pa={rounds:t.rounds,tp:t.tp||null};if(t.status==="done"&&tMatches(t).some(function(q){return q.m.a&&q.m.b&&!q.m.w})){pa.status="live";pa.champion="";pa.championId=""}await tSave(t,pa);logAct("Bracket changed: "+t.name)}catch(e){toast("Could not save",true)}
+  }
+  Object.assign(acts,{
+    njoin:async function(id,b){var p=String(id).split("|"),t=teamById(p[1]);if(!t||!ui.myId)return;b.disabled=true;
+      try{var db=await dbp();await db.collection("nightjoins").doc(p[0]+"_"+t.id).set({nid:p[0],teamId:t.id,tag:String(t.tag||"").slice(0,8),teamName:String(t.name||"").slice(0,60),uid:ui.myId,at:Date.now()});toast(T("Your team has joined."))}catch(e){b.disabled=false;toast(T("Could not join. Try again."),true)}},
+    nleave:async function(id,b){var p=String(id).split("|");b.disabled=true;try{var db=await dbp();await db.collection("nightjoins").doc(p[0]+"_"+p[1]).delete();toast(T("Your team has left."))}catch(e){b.disabled=false;toast(T("Could not complete that. Try again."),true)}},
+    nkill:async function(id,b){if(!ui.unlocked||!arm(b,b.textContent))return;try{var db=await dbp();for(const j of ui.njoins.filter(function(x){return x.nid===id}))await db.collection("nightjoins").doc(j.id).delete();await db.collection("nights").doc(id).delete();logAct("Scrim night cancelled")}catch(e){toast(T("Could not complete that. Try again."),true)}},
+    tjoin2:async function(id,b){var p=String(id).split("|"),t=tFind(p[0]),m=teamById(p[1]);if(!t||!m||!ui.myId)return;b.disabled=true;
+      try{var db=await dbp();await db.collection("tentries").doc(t.id+"_"+m.id).set({tid:t.id,teamId:m.id,teamName:String(m.name||"").slice(0,60),tag:String(m.tag||"").slice(0,8),ownerId:ui.myId,at:Date.now()});toast(T("Registered"))}catch(e){b.disabled=false;toast(T("Could not join. Try again."),true)}},
+    tcheck:async function(id,b){b.disabled=true;try{var db=await dbp();await db.collection("tentries").doc(id).update({ci:Date.now()});toast(T("Checked in"))}catch(e){b.disabled=false;toast(T("Could not complete that. Try again."),true)}},
+    tkick:async function(id,b){if(!ui.unlocked)return;if(!b.dataset.arm){b.dataset.arm="1";b.textContent="?";setTimeout(function(){b.dataset.arm="";b.innerHTML="&times;"},3000);return}try{var db=await dbp();await db.collection("tentries").doc(id).delete();logAct("Team removed from a tournament")}catch(e){toast(T("Could not complete that. Try again."),true)}},
+    tnow:async function(id,b){var t=tFind(id);if(!t||!ui.unlocked||!arm(b,b.textContent))return;try{await tSave(t,{at:Date.now(),ci:0});toast(T("The SF Bot draws the bracket within a few minutes."));logAct("Tournament started: "+t.name)}catch(e){toast("Could not save",true)}},
+    tcancel:async function(id,b){var t=tFind(id);if(!t||!ui.unlocked||!arm(b,b.textContent))return;try{await tSave(t,{status:"cancelled"});logAct("Tournament cancelled: "+t.name)}catch(e){toast("Could not save",true)}},
+    tw2:function(id,b){if(!arm(b,b.textContent))return;tEdit(id,function(t,m,r,i,s){if(!m.a||!m.b||m.w)return false;m.w=s;m.score="";delete m.dp})},
+    /* takes a result back: the place in the next match (and its room) is given up as well */
+    tundo:function(id,b){if(!arm(b,b.textContent))return;tEdit(id,function(t,m,r,i){
+      var again=function(x){x.w=null;x.score="";delete x.said;delete x.dp;if(x.mid){x.k=(x.k||0)+1;delete x.mid}},L=Object.keys(t.rounds).length-1;
+      if(r!=="tp"&&r<L){var nx=t.rounds[r+1][i>>1];if(nx.w)return false;nx[i%2?"b":"a"]=null;again(nx)}
+      if(t.tp&&r===L-1){if(t.tp.w)return false;t.tp[i?"b":"a"]=null;again(t.tp)}
+      again(m)})}
+  });
+
+  /* --- the result of a tournament match, reported and confirmed in the match room --- */
+  function tresWatch(m){
+    if(!m||!m.tid||!mySide(m)||tresUn[m.id])return;tresUn[m.id]=1;
+    dbp().then(function(db){tresUn[m.id]=db.collection("tres").doc(m.id).onSnapshot(function(s){ui.tres[m.id]=s.exists?s.data():null;if(roomId()===m.id)paintRoom()},function(){})}).catch(function(){tresUn[m.id]=0});
+  }
+  function tresHtml(m){
+    var s=mySide(m),r=ui.tres[m.id],bo=+m.bo||1,tag=function(x){return '<b translate="no">['+esc(x.tag)+']</b>'},line=r?tag(r.w==="a"?m.from:m.to)+' <span>beat</span> '+tag(r.w==="a"?m.to:m.from)+' '+esc(r.score):"";
+    var h='<div class="panel tresp"><h3>Match result</h3>';
+    if(!r)h+='<p class="note">'+(bo===3?'Write how many maps each team won, for example 2 and 1.':'Write the rounds each team won, for example 13 and 7.')+' <span>The other team confirms it and the bracket moves on by itself.</span></p><div class="trs"><label>'+tag(m.from)+'<input id="trA" inputmode="numeric" maxlength="2" autocomplete="off"></label><i>-</i><label>'+tag(m.to)+'<input id="trB" inputmode="numeric" maxlength="2" autocomplete="off"></label></div><label class="trf">Screenshot (optional)<input id="trF" type="file" accept="image/png,image/jpeg,image/webp"></label><div class="acts"><button class="btn sm" type="button" data-act="tresend" data-id="'+esc(m.id)+'">Send the result</button></div>';
+    else if(r.vote==="ok")h+='<p>'+line+'</p><p class="note">Confirmed by both teams. The bracket moves on in a moment.</p>';
+    else if(r.vote==="no")h+='<p>'+line+'</p><p class="note">The teams do not agree. An admin decides.</p>';
+    else if(r.side===s)h+='<p>'+line+'</p><p class="note">Waiting for the other team to confirm. If nobody answers within 20 minutes, the result counts.</p>'+(r.by===ui.myId?'<div class="acts"><button class="btn ghost sm" type="button" data-act="tresback" data-id="'+esc(m.id)+'">Take it back</button></div>':'');
+    else h+='<p><span>The other team reported:</span> '+line+'</p>'+(validShot(r.ss)?'<img class="shot" data-shot src="'+r.ss+'" alt="Screenshot">':'')+'<p class="note">If nobody answers within 20 minutes, the result counts.</p><div class="acts"><button class="btn sm" type="button" data-act="tresok" data-id="'+esc(m.id)+'">Correct</button><button class="btn danger sm" type="button" data-act="tresno" data-id="'+esc(m.id)+'">Not correct</button></div>';
+    return h+(isOwnerOf(m)&&!noshowMine(m.id)&&Date.now()>accAt(m)+9e5&&!r?'<div class="acts" style="margin-top:10px"><button class="btn danger sm" data-act="noshow" data-id="'+esc(m.id)+'" type="button">Opponent did not show up</button></div>':'')+'</div>';
+  }
+  Object.assign(acts,{
+    tresend:async function(id,b){
+      var m=matchBy(id),s=mySide(m),v=function(i){var e=document.getElementById(i),t=e?e.value.trim():"";return /^\d{1,2}$/.test(t)?+t:-1},A=v("trA"),B=v("trB"),f=(document.getElementById("trF")||{files:[]}).files[0];if(!m||!s)return;
+      if(A<0||B<0){toast(T("Write a number for both teams."),true);return}if(A===B){toast(T("A tournament match needs a winner."),true);return}
+      b.disabled=true;
+      try{var d={tid:m.tid,w:A>B?"a":"b",score:Math.max(A,B)+"-"+Math.min(A,B),by:ui.myId,side:s,at:claude.ts(),vote:""};if(f)d.ss=(await shotCopies(f)).ss;
+        var db=await dbp();await db.collection("tres").doc(id).set(d);noteSide(m,s==="a"?"b":"a","["+mine7(m).tag+"] sent the result of your tournament match. Confirm it in the match room.");toast(T("Result sent"))}
+      catch(e){b.disabled=false;toast(e&&e.message&&!e.code?e.message:T("Could not complete that. Try again."),true)}
+    },
+    tresok:async function(id,b){b.disabled=true;try{var db=await dbp();await db.collection("tres").doc(id).update({vote:"ok"});toast(T("Result confirmed"))}catch(e){b.disabled=false;toast(T("Could not complete that. Try again."),true)}},
+    tresno:async function(id,b){if(!arm(b,b.textContent))return;try{var db=await dbp();await db.collection("tres").doc(id).update({vote:"no"});toast(T("An admin will decide this match."))}catch(e){toast(T("Could not complete that. Try again."),true)}},
+    tresback:async function(id,b){if(!arm(b,b.textContent))return;try{var db=await dbp();await db.collection("tres").doc(id).delete()}catch(e){toast(T("Could not complete that. Try again."),true)}},
+    /* a prediction: one press, no stake */
+    pick:async function(id,b){
+      var p=String(id).split("|"),l=ui.live.find(function(x){return x.id===p[0]});if(!l||!ui.myId||ui.picks[l.id])return;b.disabled=true;
+      try{var db=await dbp();await db.collection("picks").doc(l.id+"_"+ui.myId).set({mid:l.id,uid:ui.myId,p:p[1],ta:l.ta,tb:l.tb,at:claude.ts()});ui.picks[l.id]=p[1];v6Paint();toast(T("Prediction saved"))}
+      catch(e){b.disabled=false;toast(T("Predictions for this match are closed."),true)}
+    }
+  });
+  function pickHtml(l){
+    if(!PACK_ON||!ui.myId)return "";var my=ui.picks[l.id],m=matchBy(l.id);
+    if(my)return '<div class="pick"><span class="meta">Your prediction:</span> <b translate="no">['+esc(my==="a"?l.ta:l.tb)+']</b></div>';
+    if((m&&mySide(m))||Date.now()>(+l.at||0)+59e4)return "";
+    return '<div class="pick"><span class="meta">Who wins? A right prediction earns 20 coins.</span><div class="acts">'+[["a",l.ta],["b",l.tb]].map(function(x){return '<button class="btn ghost sm" type="button" data-act="pick" data-id="'+esc(l.id+"|"+x[0])+'"><span translate="no">['+esc(x[1])+']</span></button>'}).join("")+'</div></div>';
+  }
+
   /* long lists: show the first PAGE items, "Show more" reveals the rest */
   var PAGE=8;
   function bindPager(r){
@@ -4950,6 +5241,10 @@ const claude={
   app.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-hftab]");if(b){ui.hofTab=b.dataset.hftab;var bb=document.getElementById("boardBox");if(bb)bb.innerHTML=boardHtml("hof")}});
   app.addEventListener("submit",async function(e){
     var f=e.target,id=f.id;
+    if(id==="ngForm"){
+      e.preventDefault();var nd=new FormData(e.target),na=new Date(String(nd.get("when"))).getTime();if(!ui.unlocked)return;if(!(na>Date.now()+6e5)){toast(T("Pick a time at least 10 minutes from now."),true);return}
+      try{var ndb=await dbp();await ndb.collection("nights").add({at:na,rounds:+nd.get("rounds")||2,gap:+nd.get("gap")||60,weekly:!!nd.get("weekly"),status:"open",created:Date.now(),by:ui.adminNick||"Admin"});toast(T("The scrim night is planned."));logAct("Scrim night planned")}catch(x){toast(T("Could not save. Try again."),true)}
+      return}
     if(id!=="evForm"&&id!=="recForm"&&id!=="reportForm"&&id!=="joinForm"&&id!=="spForm"&&id!=="bdForm"&&id!=="tnForm")return;
     e.preventDefault();
     var d=new FormData(f);
@@ -4985,7 +5280,9 @@ const claude={
         }catch(x){se.textContent=(x&&x.message)||"Could not add the sponsor."}
       }else if(id==="tnForm"){
         if(!ui.unlocked)return;var tat=new Date(d.get("when")).getTime();if(!isFinite(tat)){toast("Pick a date",true);return}
-        await db.collection("tournaments").add({name:String(d.get("name")).trim().slice(0,60),at:tat,max:+d.get("max")||16,desc:String(d.get("desc")||"").trim().slice(0,400),status:"open",by:ui.adminNick||"Admin",createdAt:Date.now()});
+        var tn={name:String(d.get("name")).trim().slice(0,60),at:tat,max:+d.get("max")||16,desc:String(d.get("desc")||"").trim().slice(0,400),status:"open",by:ui.adminNick||"Admin",createdAt:Date.now()};
+        if(PACK_ON)Object.assign(tn,{v:2,bo:+d.get("bo")===3?3:1,bof:+d.get("bof")===3?3:1,ci:Math.min(60,Math.max(0,+d.get("ci")||0)),seed:d.get("seed")==="random"?"random":"points",third:!!d.get("third"),prize:String(d.get("prize")||"").trim().slice(0,120)});
+        await db.collection("tournaments").add(tn);
         f.reset();toast("Tournament created");logAct("Tournament created: "+String(d.get("name")).slice(0,40));
       }else if(id==="evForm"){
         var at=new Date(d.get("when")).getTime();if(!isFinite(at)){toast("Pick a date",true);return}
@@ -5445,14 +5742,17 @@ const claude={
   function foe(m){return (mySide(m)==="b"?m.from:m.to)||{}}
   function mine7(m){return (mySide(m)==="b"?m.to:m.from)||{}}
   function accAt(m){return +m.acAt||+m.createdAt||0}
-  function reqLeft(m){return (+m.createdAt||0)+REQ_MS-Date.now()}
+  /* a request for today can be answered for 30 minutes; for a listing on a later day up to 12 hours, but not later than 30 minutes before its first hour */
+  function reqMs(m){var t=m.to||{};if(!dayOk(t.day)||!(t.times||[]).length)return REQ_MS;var first=Math.min.apply(null,t.times.map(function(h){return slotTs(t.day,h)}));return Math.max(REQ_MS,Math.min(432e5,first-18e5-(+m.createdAt||0)))}
+  function reqLeft(m){return (+m.createdAt||0)+reqMs(m)-Date.now()}
+  function leftTx(ms){var n=Math.max(1,Math.ceil(ms/6e4));return n<100?n+' <span>min</span>':Math.floor(n/60)+' <span>h</span>'}
   function reqOn(m){return m.status==="pending"&&reqLeft(m)>0}
-  function minLeft(ms){return Math.max(1,Math.ceil(ms/6e4))}
   /* a waiting request or a fresh match with this person: an old match that nobody reported stops blocking after 3 days */
-  function busyWith(uid){return ui.matches.some(function(m){return ((m.fromUid===ui.myId&&m.toUid===uid)||(m.fromUid===uid&&m.toUid===ui.myId))&&(reqOn(m)||(m.status==="accepted"&&Math.max(accAt(m),+m.when||0)>Date.now()-3*DAY))})}
-  /* listings are shown for 24 hours after they were saved, renewed or marked as ready */
+  function busyWith(uid){return ui.matches.some(function(m){return !m.tid&&!m.nid&&((m.fromUid===ui.myId&&m.toUid===uid)||(m.fromUid===uid&&m.toUid===ui.myId))&&(reqOn(m)||(m.status==="accepted"&&Math.max(accAt(m),+m.when||0)>Date.now()-3*DAY))})}
+  /* listings are shown until an hour after the last time they offer; older ones without a day for 24 hours after they were saved, renewed or marked as ready */
   function listAt(l){return Math.max(+l.createdAt||0,+l.now||0)}
-  function listOn(l){return !!l&&Date.now()-listAt(l)<DAY}
+  function listOn(l){if(!l)return false;if(readyOn(l))return true;
+    if(dayOk(l.day)&&(l.times||[]).length)return Date.now()<Math.max.apply(null,l.times.map(function(h){return slotTs(l.day,h)}))+36e5;return Date.now()-listAt(l)<DAY}
   function agoText(t){var mn=Math.max(0,Math.round((Date.now()-t)/6e4));var h=Math.round(mn/60);return mn<60?Math.max(1,mn)+' <span>'+(mn<2?'minute ago':'minutes ago')+'</span>':h+' <span>'+(h<2?'hour ago':'hours ago')+'</span>'}
   function newId(){var c="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789",a=new Uint8Array(20);crypto.getRandomValues(a);return [].map.call(a,function(x){return c[x%62]}).join("")}
   /* the other people of my own team who may use the room: the managers, plus the owner when a manager sent the request */
@@ -5471,7 +5771,7 @@ const claude={
   function unreadOf(m){if(!mySide(m)||m.status!=="accepted"||m.lb===ui.myId)return 0;return Math.max(0,(+m.mc||0)-(+rs7.seen[rkey(m)]||0))}
   function chatUnread(){return (ui.matches||[]).reduce(function(n,m){return n+unreadOf(m)},0)}
   function badgeN(){return unreadN()+chatUnread()+(ui.matches||[]).filter(function(m){return vetoCall(m)}).length}
-  function chatSeen(m){var k=rkey(m),c=+m.mc||0;if((+rs7.seen[k]||0)===c&&rs7.open[k])return;rs7.seen[k]=c;rs7.open[k]=1;rsSave();renderNav()}
+  function chatSeen(m){var k=rkey(m),c=+m.mc||0;if((+rs7.seen[k]||0)===c&&rs7.open[k])return;rs7.seen[k]=c;rs7.open[k]=1;rsSave();renderNav();try{if(ui.push&&window.caches)caches.open("sf-read").then(function(z){z.put("read/"+m.id,new Response(String(c)))}).catch(function(){})}catch(e){}}
 
   var r7={st:null,mc:{},parts:{},jump:""};
   function roomStop(){r7={st:null,mc:{},parts:{},jump:""};Object.keys(ui.vt).forEach(vetoDrop);roomBar()}
@@ -5547,14 +5847,15 @@ const claude={
     return '<div class="rt">'+(t?'<a href="'+teamHref(t)+'" translate="no"><b>['+esc(x.tag)+']</b></a>':'<b translate="no">['+esc(x.tag)+']</b>')+'<span translate="no">'+esc(x.teamName||"")+'</span><small>'+(t?tierBadge(t.tier):'<span>Unregistered</span>')+(e!=null?' Elo '+Math.round(e):'')+'</small></div>';
   }
   function roomTopHtml(m){
-    var v=(ui.vt[m.id]||{}).v,s=v&&v.ok!==false?vetoState(v):null,side=mySide(m),live=liveMine(m.id),closed=m.status==="closed",
+    var v=(ui.vt[m.id]||{}).v,s=v&&v.ok!==false?vetoState(v):null,side=mySide(m),live=liveMine(m.id);if(live&&live.by==="bot")live=null;   // the bot lists tournament and night matches as live from the start
+    var closed=m.status==="closed",
       ok=[!!+m.when,!!(s&&s.done),!!live||closed,closed],cur=closed?-1:(live?3:(s&&!s.done?1:(ok[1]?2:(ok[0]?1:0)))),
-      nx=closed?"This scrim is finished and registered.":live?"You are playing now. Register the result when the match is over.":
+      nx=closed?(m.tid?"This match is finished.":"This scrim is finished and registered."):m.tid&&s&&s.done?"Share the room code in the chat, play, then send the result on this page.":live?"You are playing now. Register the result when the match is over.":
         !side?"You are viewing this room as an admin.":v&&v.ok===false?(v.bs===side?"Waiting for the other team to accept the map veto.":"The other team wants to start the map veto. Check the maps and accept."):
         s&&!s.done?(s.turn===side?"It is your turn in the map veto.":"The other team is choosing a map."):
         s&&s.done?"The map is ready. Share the room code in the chat and play.":
         +m.when?"Now start the map veto.":"Agree on a time in the chat, then start the map veto.";
-    return '<div class="rvs">'+roomTeam(m.from)+'<span class="rx">vs</span>'+roomTeam(m.to)+'</div>'+
+    return (m.tid||m.nid?'<p class="rtour">'+(m.tid?'<b translate="no">'+esc(m.tn)+'</b> &middot; <span>'+esc(m.rn||"")+'</span> &middot; Bo'+(+m.bo||1):'<b>Scrim Night</b>')+'</p>':'')+'<div class="rvs">'+roomTeam(m.from)+'<span class="rx">vs</span>'+roomTeam(m.to)+'</div>'+
       '<ol class="rsteps">'+["Scrim time","Map","Playing","Result"].map(function(x,i){return '<li class="'+(ok[i]?'dn':'')+(i===cur?' now':'')+'"><i>'+(ok[i]?'&#10003;':(i+1))+'</i><span>'+x+'</span></li>'}).join("")+'</ol>'+
       '<p class="rnext" role="status">'+nx+'</p>'+(side&&!closed&&!live&&!(s&&s.done)&&(+m.when||v)?'<p class="rgo"><button class="btn sm" type="button" data-act="rtab" data-id="veto">Open the map veto</button></p>':'')+(closed?'':roomTimeHtml(m,side));
   }
@@ -5568,10 +5869,11 @@ const claude={
     var side=mySide(m),o=foe(m),ouid=side==="b"?m.fromUid:m.toUid,ot=teamByTag(o.tag),v=(ui.vt[m.id]||{}).v,rel=ot?relChip(ot):"",open=m.status==="accepted",
       row=function(l,x){return '<div class="rrow"><span>'+l+'</span><b>'+x+'</b></div>'};
     var h='<div class="panel"><h3>'+(side?'Your opponent':'Details')+'</h3>'+(side?row("Nick",'<a href="#profile/'+encodeURIComponent(ouid)+'" translate="no">'+esc(o.nick)+'</a>')+
-      row("Standoff 2 ID",'<span translate="no">'+esc(o.gameId)+'</span> <button class="btn ghost sm" type="button" data-act="copytx" data-tx="'+esc(o.gameId)+'">Copy</button>')+(rel?'<div class="rrow">'+rel+'</div>':''):'')+
+      (!o.gameId?'':row("Standoff 2 ID",'<span translate="no">'+esc(o.gameId)+'</span> <button class="btn ghost sm" type="button" data-act="copytx" data-tx="'+esc(o.gameId)+'">Copy</button>'))+(rel?'<div class="rrow">'+rel+'</div>':''):'')+
       (v?row("Map veto link",'<button class="btn ghost sm" type="button" data-act="vlink" data-id="'+esc(m.id)+'">Copy link</button>'):'')+
       '<p class="note">'+((m.mF||[]).length+(m.mT||[]).length?'The managers of both teams can read this chat, write and ban maps too.':'Only the two teams and the site admins can read this chat.')+'</p></div>';
     if(!side)return h;
+    if(m.tid){tresWatch(m);return open?tresHtml(m)+h:h}
     if(open)h+='<div class="panel"><h3>After the match</h3><p class="note">Who won? The result page opens with the teams and the map filled in.</p><div class="acts rwon"><button class="btn sm" type="button" data-act="regres" data-id="'+esc(m.id)+'" data-w="a"><span>Winner</span> ['+esc(m.from.tag)+']</button><button class="btn sm" type="button" data-act="regres" data-id="'+esc(m.id)+'" data-w="b"><span>Winner</span> ['+esc(m.to.tag)+']</button></div>'+
       '<div class="acts">'+liveBtn(m)+(isOwnerOf(m)&&!noshowMine(m.id)&&(!m.when||Date.now()>m.when+18e5)?'<button class="btn danger sm" data-act="noshow" data-id="'+esc(m.id)+'" type="button">Opponent did not show up</button>':'')+(noshowMine(m.id)?'<span class="meta">No-show reported</span>':'')+'</div></div>';
     return h;
@@ -5759,7 +6061,7 @@ const claude={
   function vetoSetupHtml(m){
     var pool=vetoDefaultPool();
     return '<form class="panel" id="vetoForm" data-id="'+esc(m.id)+'"><h3>Start a map veto</h3><p class="note"><span>Against</span> <b>['+esc(foe(m).tag)+']</b>. <span>'+(ui.rv7===false?'The team that sent the request goes first.':'The other team sees your settings and accepts them. Then the first 60 seconds start.')+'</span></p>'+
-      '<div class="f one"><label>Format<select name="fmt"><option value="1">Bo1 (one map)</option><option value="3">Bo3 (three maps)</option></select></label></div>'+
+      (m.bo?'<input type="hidden" name="fmt" value="'+(+m.bo===3?3:1)+'"><p class="note"><b>'+(+m.bo===3?'Bo3 (three maps)':'Bo1 (one map)')+'</b></p>':'<div class="f one"><label>Format<select name="fmt"><option value="1">Bo1 (one map)</option><option value="3">Bo3 (three maps)</option></select></label></div>')+
       '<fieldset class="vpool"><legend>Map pool (5 to 9 maps)</legend>'+MAPS.map(function(mp){return '<label class="chk"><input type="checkbox" name="pool" value="'+esc(mp)+'"'+(pool.indexOf(mp)>-1?' checked':'')+'><span translate="no">'+esc(mp)+'</span></label>'}).join("")+'</fieldset>'+
       '<p class="err" id="vetoErr" role="alert"></p><button class="btn" type="submit">'+(ui.rv7===false?'Start veto':'Send to the other team')+'</button></form>';
   }
@@ -5808,7 +6110,10 @@ const claude={
     },
     renew:async function(_,b){
       var l=myListing();if(!l)return;if(b)b.disabled=true;
-      try{var db=await dbp(),t=Date.now();await db.collection("lfs").doc(ui.myId).update({createdAt:t});l.createdAt=t;livePaint();toast(T("Your listing is on top of the list again for 24 hours."))}
+      try{var db=await dbp(),t=Date.now(),td=parDay(t),nx={createdAt:t};
+        /* a listing whose hours are over moves to the next day that still has them */
+        if(dayOk(l.day)&&(l.times||[]).length){nx.day=l.day>td?l.day:td;if(!l.times.some(function(h){return slotTs(nx.day,h)+36e5>t}))nx.day=dayAdd(td,1)}
+        await db.collection("lfs").doc(ui.myId).update(nx);Object.assign(l,nx);livePaint();toast(T("Your listing is on top of the list again."))}
       catch(e){if(b)b.disabled=false;toast(T("Could not save. Reload the page and try again."),true)}
     },
     vetopick:async function(mp,b){
@@ -6094,13 +6399,13 @@ const claude={
   function liveOn(){return (ui.live||[]).filter(function(l){return (l.at||0)>Date.now()-LIVE_MS}).sort(function(a,b){return (b.at||0)-(a.at||0)})}
   function liveNowHtml(){
     var l=liveOn();if(!l.length)return '';
-    return '<div class="panel livep"><h3><i class="dot" aria-hidden="true"></i><span>Live now</span> <span class="meta">('+l.length+')</span></h3><div class="pend">'+l.map(function(x){
+    return '<div class="panel livep"><h3><i class="dot" aria-hidden="true"></i><span>Live now</span> <span class="meta">('+l.length+')</span></h3>'+(ui.pst&&ui.pst.n?'<p class="meta"><span>Your predictions:</span> '+(+ui.pst.ok||0)+' / '+(+ui.pst.n||0)+' <span>right</span></p>':'')+'<div class="pend">'+l.map(function(x){
       var mins=Math.max(1,Math.round((Date.now()-x.at)/6e4));
-      return '<div class="pitem"><div><b translate="no">['+esc(x.ta)+']</b> <span class="meta">vs</span> <b translate="no">['+esc(x.tb)+']</b>'+(x.map?' <span class="chip">'+esc(x.map)+'</span>':'')+'<div class="meta"><span>Started</span> '+mins+' <span>min ago</span></div></div><div class="acts"><a class="btn ghost sm" href="#veto/'+encodeURIComponent(x.id)+'">Map veto</a></div></div>'}).join("")+'</div></div>';
+      return '<div class="pitem"><div><b translate="no">['+esc(x.ta)+']</b> <span class="meta">vs</span> <b translate="no">['+esc(x.tb)+']</b>'+(x.map?' <span class="chip">'+esc(x.map)+'</span>':'')+(x.t?' <span class="chip" translate="no">'+esc(x.t)+'</span>':'')+'<div class="meta"><span>Started</span> '+mins+' <span>min ago</span></div>'+pickHtml(x)+'</div><div class="acts"><a class="btn ghost sm" href="#veto/'+encodeURIComponent(x.id)+'">Map veto</a></div></div>'}).join("")+'</div></div>';
   }
   function liveMine(mid){return (ui.live||[]).find(function(l){return l.id===mid&&(l.at||0)>Date.now()-LIVE_MS})}
   function liveBtn(m){
-    if(m.status!=="accepted"||ui.rv3===false)return '';
+    if(m.status!=="accepted"||ui.rv3===false||m.tid||m.nid)return '';
     return liveMine(m.id)?'<button class="btn ghost sm" data-act="liveoff" data-id="'+esc(m.id)+'" type="button">Match finished</button>':'<button class="btn sm liveb" data-act="liveon" data-id="'+esc(m.id)+'" type="button">We are playing now</button>';
   }
 
@@ -6141,7 +6446,9 @@ const claude={
       e.preventDefault();
       var d=new FormData(f),times=d.getAll("t"),err=document.getElementById("findErr");
       if(!times.length){err.textContent="Pick at least one time.";return}
-      var rec={uid:ui.myId,nick:String(d.get("nick")).trim().slice(0,30),gameId:String(d.get("gameId")).trim().slice(0,30),tag:String(d.get("tag")).trim().toUpperCase().slice(0,5),teamName:String(d.get("teamName")).trim().slice(0,40),times:times,createdAt:Date.now()};var oldL=myListing();if(readyOn(oldL))rec.now=oldL.now;
+      var lday=String(d.get("day")||"");if(!dayOk(lday))lday=parDay(Date.now());
+      if(!times.some(function(h){return slotTs(lday,h)+36e5>Date.now()})){err.textContent="These times are already over. Pick a later time or another day.";return}
+      var rec={uid:ui.myId,nick:String(d.get("nick")).trim().slice(0,30),gameId:String(d.get("gameId")).trim().slice(0,30),tag:String(d.get("tag")).trim().toUpperCase().slice(0,5),teamName:String(d.get("teamName")).trim().slice(0,40),times:times,day:lday,createdAt:Date.now()};var oldL=myListing();if(readyOn(oldL))rec.now=oldL.now;
       try{var db=await dbp();await db.collection("lfs").doc(ui.myId).set(rec);ui.findOpen=false;var fb=document.getElementById("findFormBox");if(fb)fb.innerHTML="";
         var pm=ui.pendingMatch;ui.pendingMatch=null;
         if(pm){ui.lfs=ui.lfs.filter(function(x){return x.uid!==ui.myId}).concat([rec]);acts.match(pm,{})}else toast("You are listed. Pick a team to match with.")}
@@ -6349,7 +6656,7 @@ const claude={
     if(lf)lf.addEventListener("submit",async function(e){e.preventDefault();
       var nk=document.getElementById("adminNick").value.trim().toLowerCase();var h=await sha(nk+":"+document.getElementById("pw").value);var ad=ADMINS.find(function(a){return a.h===h&&a.nick.toLowerCase()===nk});
       if(ad){ui.unlocked=true;ui.adminNick=ad.nick;rerender()}else{document.getElementById("loginErr").textContent="Wrong nick or password."}});
-    var lb=document.getElementById("lockBtn");if(lb)lb.addEventListener("click",function(){claude.signOut()});
+    var lb=document.getElementById("lockBtn");if(lb)lb.addEventListener("click",function(){signOutAll()});
     var tfm=document.getElementById("teamForm");
     if(tfm)tfm.addEventListener("submit",function(e){e.preventDefault();var f=new FormData(tfm);
       state.teams.push({id:uid("t"),name:f.get("name").trim(),tag:f.get("tag").trim().toUpperCase(),region:f.get("region").trim(),tier:f.get("tier"),wins:+f.get("wins")||0,losses:+f.get("losses")||0,verified:true});
@@ -6579,10 +6886,10 @@ const claude={
   });
   setTimeout(function(){if(!ui.loaded){ui.loaded=true;rerender()}},6000);
   var authBtn=document.getElementById("authBtn");
-  if(authBtn)authBtn.addEventListener("click",function(){if(ui.myId)claude.signOut();else acts.signin()});
+  if(authBtn)authBtn.addEventListener("click",function(){if(ui.myId)signOutAll();else acts.signin()});
   var drawUser=document.getElementById("drawUser"),drawOut=document.getElementById("drawOut");
   if(drawUser)drawUser.addEventListener("click",function(){if(ui.myId){closeMenu();location.hash="#profile/"+encodeURIComponent(ui.myId)}else acts.signin()});
-  if(drawOut)drawOut.addEventListener("click",function(){closeMenu();claude.signOut()});
+  if(drawOut)drawOut.addEventListener("click",function(){closeMenu();signOutAll()});
   document.addEventListener("click",function(e){
     var a=e.target.closest&&e.target.closest('a[href^="data:"]');if(!a)return;
     e.preventDefault();var w=window.open("about:blank");

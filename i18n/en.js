@@ -18,6 +18,23 @@ D.forEach(function(r){DICT[r[0]]={tr:r[1],ru:r[2]};});
 Object.keys(DICT).forEach(function(k){if((k.length>=10&&/[ (:\]·]/.test(k))||(/:$/.test(k)&&k.length>=5))FR.push(k);});
 FR.sort(function(a,b){return b.length-a.length;});
 var RULES=[
+  [/^Please confirm the result: (\S+) beat (\S+) (\S+)\. Open My Scrims\.$/,{tr:"Sonucu onayla: $1 - $2, $3, kazanan $1. Scrimlerim'i aç.",ru:"Подтвердите результат: $1 - $2, $3, победитель $1. Откройте «Мои скримы»."}],
+  [/^Your scrim with \[(.+?)\] starts in about (\d+) minutes\.$/,{tr:"[$1] ile scriminiz yaklaşık $2 dakika sonra başlıyor.",ru:"Ваш скрим с [$1] начнётся примерно через $2 мин."}],
+  [/^\[(.+?)\] wrote in the match room$/,{tr:"[$1] maç odasına yazdı",ru:"[$1] пишет в комнате матча"}],
+  [/^Result approved: (\S+) beat (\S+) (\S+)\. ([+-]\d+) points\.$/,{tr:"Sonuç onaylandı: $1 - $2, $3, kazanan $1. $4 puan.",ru:"Результат подтверждён: $1 - $2, $3, победитель $1. Очки: $4."}],
+  [/^Scrim night starts in about (\d+) minutes\.$/,{tr:"Scrim gecesi yaklaşık $1 dakika sonra başlıyor.",ru:"Вечер скримов начнётся примерно через $1 мин."}],
+  [/^Scrim night: your opponent is (.+)\. The match room is open\.$/,{tr:"Scrim gecesi: rakibin $1. Maç odası açıldı.",ru:"Вечер скримов: ваш соперник $1. Комната матча открыта."}],
+  [/^Scrim night: not enough teams joined this time\.$/,{tr:"Scrim gecesi: bu sefer yeterli takım katılmadı.",ru:"Вечер скримов: в этот раз команд не хватило."}],
+  [/^Scrim night: there is no opponent for your team in this round\.$/,{tr:"Scrim gecesi: bu turda takımına rakip çıkmadı.",ru:"Вечер скримов: в этом раунде для вашей команды нет соперника."}],
+  [/^(.+): check-in is open\. Check in within (\d+) minutes or your team loses its place\.$/,{tr:"$1: check-in açıldı. $2 dakika içinde check-in yap, yoksa takımın yerini kaybeder.",ru:"$1: чек-ин открыт. Пройдите его за $2 мин., иначе команда потеряет место."}],
+  [/^(.+): your team did not check in and lost its place\.$/,{tr:"$1: takımın check-in yapmadığı için yerini kaybetti.",ru:"$1: ваша команда не прошла чек-ин и потеряла место."}],
+  [/^(.+): the tournament was cancelled, fewer than 2 teams checked in\.$/,{tr:"$1: 2 takım bile check-in yapmadığı için turnuva iptal edildi.",ru:"$1: турнир отменён, чек-ин прошли меньше 2 команд."}],
+  [/^(.+): your match against (.+) is ready\. The match room is open\.$/,{tr:"$1: $2 ile maçın hazır. Maç odası açıldı.",ru:"$1: ваш матч против $2 готов. Комната матча открыта."}],
+  [/^(.+): the teams do not agree on the result\. An admin decides\.$/,{tr:"$1: takımlar sonuçta anlaşamadı. Kararı admin verecek.",ru:"$1: команды не согласны с результатом. Решает админ."}],
+  [/^(.+): your team is the champion\. Congratulations!$/,{tr:"$1: takımın şampiyon oldu. Tebrikler!",ru:"$1: ваша команда чемпион. Поздравляем!"}],
+  [/^\[(.+?)\] sent the result of your tournament match\. Confirm it in the match room\.$/,{tr:"[$1] turnuva maçınızın sonucunu gönderdi. Maç odasında onayla.",ru:"[$1] отправил результат вашего турнирного матча. Подтвердите его в комнате матча."}],
+  [/^Your prediction was right: (\S+) beat (\S+)\. \+(\d+) coins\.$/,{tr:"Tahminin doğru çıktı: $1 kazandı ($1 - $2). +$3 coin.",ru:"Ваш прогноз верен: победил $1 ($1 - $2). +$3 монет."}],
+  [/^Your prediction was right: (\S+) beat (\S+)\.$/,{tr:"Tahminin doğru çıktı: $1 kazandı ($1 - $2).",ru:"Ваш прогноз верен: победил $1 ($1 - $2)."}],
   [/^\[(.+)\] wants other settings for the map veto\. Open My Scrims\.$/,{tr:"[$1] harita vetosu için başka ayarlar istiyor. Scrimlerim'i aç.",ru:"[$1] хочет другие настройки вето карт. Откройте «Мои скримы»."}],
   [/^\[(.+)\] asks to start the map veto over\. Open My Scrims to answer\.$/,{tr:"[$1] harita vetosunu baştan başlatmak istiyor. Cevaplamak için Scrimlerim'i aç.",ru:"[$1] просит начать вето карт заново. Откройте «Мои скримы», чтобы ответить."}],
   [/^Your name change was approved: (.+) → (.+)$/,{tr:"İsim değişikliğin onaylandı: $1 → $2",ru:"Смена имени одобрена: $1 → $2"}],
