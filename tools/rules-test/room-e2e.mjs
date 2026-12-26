@@ -57,7 +57,9 @@ async function person(n, lang, vp, skew) {
 const go = async (pg, h) => { await pg.evaluate((x) => { location.hash = x; }, h); await pg.waitForTimeout(900); };
 const see = async (pg, sel, text, ms) => { try { await pg.waitForFunction(([s, t]) => [...document.querySelectorAll(s)].some((e) => e.getClientRects().length && (!t || e.textContent.includes(t))), [sel, text || ''], { timeout: ms || 12000 }); return true; } catch { return false; } };
 const gone = async (pg, sel) => { try { await pg.waitForFunction((s) => ![...document.querySelectorAll(s)].some((e) => e.getClientRects().length), sel, { timeout: 8000 }); return true; } catch { return false; } };
-const tap = async (pg, sel) => { await pg.locator(sel).first().click({ timeout: 12000 }); };
+const tap = async (pg, sel) => {   // like a finger: bring it to the middle of the screen first, away from the fixed bars
+  const l = pg.locator(sel).first(); await l.waitFor({ timeout: 12000 }); await l.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' })).catch(() => {}); await l.click({ timeout: 12000 });
+};
 const hash = (pg) => pg.evaluate(() => location.hash);
 
 try {
