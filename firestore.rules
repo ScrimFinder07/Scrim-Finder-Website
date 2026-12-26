@@ -193,7 +193,7 @@ service cloud.firestore {
     match /tickets/{id} {
       allow read: if signedIn() && (resource.data.uid == me() || isAdmin());
       allow create: if signedIn() && request.resource.data.uid == me() && request.resource.data.keys().size() <= 15;
-      allow update: if signedIn() && (resource.data.uid == me() || isAdmin());
+      allow update: if signedIn() && (resource.data.uid == me() || isAdmin()) && request.resource.data.uid == resource.data.uid;
       allow delete: if isAdmin();
     }
     match /tmsgs/{id} {
@@ -563,6 +563,14 @@ service cloud.firestore {
       allow create: if signedIn() && pushOk(request.resource.data);
       allow update: if signedIn() && pushOk(request.resource.data) && request.resource.data.ep == resource.data.ep;
     }
+    // "Delete my account" (doc id = user id). The SF Bot removes everything two days later (bot/accounts.mjs); until then the
+    // person can take it back. Nobody can ask for somebody else.
+    match /delreq/{id} {
+      allow read, delete: if signedIn() && (id == me() || isAdmin());
+      allow create: if signedIn() && id == me()
+        && request.resource.data.keys().hasOnly(['at'])
+        && request.resource.data.at == request.time;
+    }
     // Small public facts written by the SF Bot (for example the public key for phone notifications).
     match /pub/{id} { allow get: if true; }
 
@@ -649,9 +657,9 @@ service cloud.firestore {
       allow create: if isAdmin() && request.resource.data.keys().hasOnly(['admin', 'text', 'at']);
     }
 
-    // Names for the admin "change owner" search.
+    // Names for the admin "change owner" search: only admins see all of them.
     match /users/{id} {
-      allow read: if signedIn();
+      allow read: if signedIn() && (id == me() || isAdmin());
       allow create, update: if signedIn() && id == me()
         && request.resource.data.keys().hasOnly(['name', 'skin'])
         && request.resource.data.get('name', '') is string && request.resource.data.get('name', '').size() <= 80
