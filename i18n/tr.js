@@ -244,6 +244,7 @@ var D=[
 ["Your account will be deleted in about 2 days.","Hesabın yaklaşık 2 gün sonra silinecek.",""],
 ["Your account stays.","Hesabın duruyor.",""],
 ["You can edit or delete your profile at any time on the Profiles page. At the bottom of that page you can also delete your whole account: everything is removed about 2 days later. To have a single registration or screenshot removed, open a ticket on the Support page. Approved results are kept without your name so the rankings stay correct.","Profilini istediğin zaman Profiller sayfasında düzenleyebilir veya silebilirsin. Aynı sayfanın altından bütün hesabını da silebilirsin: her şey yaklaşık 2 gün sonra silinir. Tek bir kaydın ya da ekran görüntüsünün silinmesi için Destek sayfasından bilet aç. Onaylanmış sonuçlar, sıralamalar doğru kalsın diye adın olmadan tutulur.",""],
+["Privacy policy on its own page","Gizlilik politikası ayrı sayfada",""],
 ["Match room","Maç Odası",""],
 ["New Firestore rules are waiting","Yeni Firebase kuralları bekliyor",""],
 ["Some parts of the site stay off until they are published. 1. Press Publish on GitHub. 2. Press Run workflow, then the green Run workflow button. 3. Wait about a minute for the green check, then reload this page.","Bunlar yayınlanana kadar sitenin bazı bölümleri kapalı kalır. 1. GitHub'da yayınla'ya bas. 2. Run workflow'a, sonra yeşil Run workflow butonuna bas. 3. Yaklaşık 1 dakika yeşil tiki bekle, sonra bu sayfayı yenile.",""],

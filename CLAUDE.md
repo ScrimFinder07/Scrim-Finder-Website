@@ -2,7 +2,7 @@
 
 Static site: `index.html` (page, styles and script), translations in `i18n.js`, Firestore rules in `firestore.rules`, Discord bot in `bot/`. Talk to the owner in Turkish.
 
-The bot (`bot/discord-bot.mjs`, GitHub Actions, every 5 minutes) does more than post: `results.mjs` approves results both teams agree on (switch in the admin panel, `config/auto`), `arena.mjs` runs scrim nights, tournaments with `v: 2` and predictions, `push.mjs` sends phone notifications. Features that need rules which are not published yet stay hidden: the site reads a probe (`packv1/probe`, `roomv1/probe`, ...) first.
+The bot (`bot/discord-bot.mjs`, GitHub Actions, every 5 minutes) does more than post: `results.mjs` approves results both teams agree on (switch in the admin panel, `config/auto`), `arena.mjs` runs scrim nights, tournaments with `v: 2` and predictions, `push.mjs` sends phone notifications, `accounts.mjs` deletes accounts of people who pressed "Delete my account" (`delreq/{uid}`, two days later). Features that need rules which are not published yet stay hidden: the site reads a probe (`packv1/probe`, `roomv1/probe`, ...) first.
 
 ## Every update of the site gets a Discord post
 
@@ -27,4 +27,5 @@ Announcements the owner asks for (New Year, tournaments, ...) go to **Website An
 - After editing `i18n.js` run `node tools/i18n-build.js`. Every visible text needs English, Turkish and Russian.
 - Raise `V` in `sw.js`.
 - `firestore.rules` and the bot: test with `tools/rules-test` (GitHub Actions, emulators only: rules, a match in four browsers, the bot, results / night / tournament / phone notifications). Publishing to the live project: the workflow "Publish rules", only when the owner says so.
+- New collection or field with somebody's user id: add it to `bot/accounts.mjs` (and to `tools/rules-test/accounts-test.mjs`). New kind of personal data or outside service: change `privacy.html` in all three languages.
 - Webhook links, keys and e-mail addresses never go into this repository: it is public. Webhook links live in the admin-only `config/discord` document.

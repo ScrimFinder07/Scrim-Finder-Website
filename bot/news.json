@@ -57,7 +57,8 @@
         "Phone notifications: press Turn on notifications on My Scrims or Profiles. Requests, answers, chat messages and match times then reach you even when the site is closed.",
         "Scrim Night: one evening with a fixed start. Join with one press, the SF Bot pairs the teams and opens a match room for every pair.",
         "Tournaments run by themselves: sign up and check in, then the bracket, the match rooms and the Bo3 map veto are made for you.",
-        "Predictions: say who wins a live match in its first 10 minutes. A right prediction earns 20 coins and you risk nothing."
+        "Predictions: say who wins a live match in its first 10 minutes. A right prediction earns 20 coins and you risk nothing.",
+        "Your account is yours: Delete my account is at the bottom of the Profiles page."
       ]
     },
     "tr": {
@@ -66,7 +67,8 @@
         "Telefon bildirimleri: Scrimlerim ya da Profiller sayfasında Bildirimleri aç'a bas. İstekler, cevaplar, sohbet mesajları ve maç saatleri site kapalıyken bile sana ulaşır.",
         "Scrim Gecesi: başlangıç saati belli bir akşam. Tek tuşla katıl, SF Bot takımları eşleştirir ve her eşleşme için maç odası açar.",
         "Turnuvalar kendiliğinden yürür: kaydol ve check-in yap, eşleşme tablosu, maç odaları ve Bo3 harita vetosu senin için hazırlanır.",
-        "Maç tahmini: canlı maçın ilk 10 dakikasında kazananı tahmin et. Doğru tahmin 20 coin kazandırır, hiçbir şey riske atmazsın."
+        "Maç tahmini: canlı maçın ilk 10 dakikasında kazananı tahmin et. Doğru tahmin 20 coin kazandırır, hiçbir şey riske atmazsın.",
+        "Hesabını istediğin zaman tamamen silebilirsin: Hesabımı sil düğmesi Profiller sayfasının en altında."
       ]
     }
   }
