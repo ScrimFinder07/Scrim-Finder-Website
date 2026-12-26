@@ -51,6 +51,8 @@ const bot = () => new Promise(ok => {
 let bad = 0;
 const t = (name, ok, info) => { if (!ok) bad++; console.log((ok ? "  ok      " : "  FAILED  ") + name + (info === undefined ? "" : " -> " + info)); };
 admin.initializeApp({ projectId: "demo-sf" });
+// the page is an ordinary visitor here as well: load the real rules (the bot itself is not bound by them)
+{ const r = await fetch("http://" + process.env.FIRESTORE_EMULATOR_HOST + "/emulator/v1/projects/demo-sf:securityRules", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ rules: { files: [{ name: "firestore.rules", content: fs.readFileSync(new URL("firestore.rules", root), "utf8") }] } }) }); if (!r.ok) throw new Error("rules: " + await r.text()); }
 const db = admin.firestore(), M = 6e4, D = 864e5, H = n => "https://discord.com/api/webhooks/" + n + "/link-" + n, ROLE = "111111111111111111";
 const put = async o => { for (const [p, v] of Object.entries(o)) await db.doc(p).set(v); };
 const get = async p => (await db.doc(p).get()).data();
