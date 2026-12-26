@@ -306,6 +306,92 @@ async function v6(rules) {
   await E.cleanup();
 }
 
+// ---------- 6. tournaments with check-in, scrim night, predictions, phone notifications
+async function pack(rules) {
+  lines.push('PACK');
+  const E = await env(rules), now = Date.now(), M = 6e4;
+  const OWNER = { email: 'ahmetyasingucer5@gmail.com', email_verified: true };
+  const a = E.authenticatedContext('u1', U1).firestore(), b = E.authenticatedContext('u2', U2).firestore(), c = E.authenticatedContext('u3', U3).firestore();
+  const g = E.unauthenticatedContext().firestore(), o = E.authenticatedContext('own', OWNER).firestore();
+  await seed(E, 'teams/t1', { ownerId: 'u1', name: 'Alpha', tag: 'AAA' }); await seed(E, 'teams/t2', { ownerId: 'u2', name: 'Bravo', tag: 'BBB' });
+  await seed(E, 'roles/t1', { uids: ['u3'] });
+  // tournaments: later (a day away), soon (check-in open), running
+  await seed(E, 'tournaments/later', { name: 'Later', at: now + 864e5, ci: 60 }); await seed(E, 'tournaments/soon', { name: 'Soon', at: now + 20 * M, ci: 60 });
+  await seed(E, 'tournaments/noci', { name: 'NoCheckIn', at: now + 20 * M }); await seed(E, 'tournaments/run', { name: 'Run', at: now - 5 * M, ci: 60, rounds: { 0: [{ a: null, b: null, w: null }] } });
+  const en = (tid, team, uid) => ({ tid, teamId: team, teamName: 'Alpha', tag: 'AAA', ownerId: uid, at: now });
+  await t('tournament: the owner enters the team', true, () => setDoc(doc(a, 'tentries/later_t1'), en('later', 't1', 'u1')));
+  await t('tournament: entering twice under another id', false, () => setDoc(doc(a, 'tentries/x1'), en('later', 't1', 'u1')));
+  await t('tournament: entering another team', false, () => setDoc(doc(b, 'tentries/later_t1x'), en('later', 't1x', 'u2')));
+  await t('tournament: entering after the draw', false, () => setDoc(doc(a, 'tentries/run_t1'), en('run', 't1', 'u1')));
+  await t('tournament: a player draws the bracket', false, () => updateDoc(doc(a, 'tournaments/soon'), { rounds: {} }));
+  await seed(E, 'tentries/soon_t1', en('soon', 't1', 'u1')); await seed(E, 'tentries/soon_t2', en('soon', 't2', 'u2')); await seed(E, 'tentries/noci_t1', en('noci', 't1', 'u1')); await seed(E, 'tentries/run_t2', en('run', 't2', 'u2'));
+  await t('check-in: a manager checks in', true, () => updateDoc(doc(c, 'tentries/soon_t1'), { ci: now }));
+  await t('check-in: for another team', false, () => updateDoc(doc(c, 'tentries/soon_t2'), { ci: now }));
+  await t('check-in: too early', false, () => updateDoc(doc(a, 'tentries/later_t1'), { ci: now }));
+  await t('check-in: after the start', false, () => updateDoc(doc(b, 'tentries/run_t2'), { ci: now }));
+  await t('check-in: a tournament without check-in', false, () => updateDoc(doc(a, 'tentries/noci_t1'), { ci: now }));
+  await t('check-in: changing the team name with it', false, () => updateDoc(doc(a, 'tentries/soon_t1'), { ci: now, teamName: 'X' }));
+  await t('check-in: an admin for a team', true, () => updateDoc(doc(o, 'tentries/later_t1'), { ci: now }));
+  await t('leaving before the draw', true, () => deleteDoc(doc(a, 'tentries/later_t1')));
+  await t('leaving after the draw', false, () => deleteDoc(doc(b, 'tentries/run_t2')));
+  // results of tournament matches
+  for (const id of ['tm1', 'tm2', 'tm3']) await seed(E, 'matches/' + id, { fromUid: 'u1', toUid: 'u2', mF: ['u3'], mT: [], status: 'accepted', tid: 'run' });
+  await seed(E, 'matches/plain', { fromUid: 'u1', toUid: 'u2', status: 'accepted' });
+  const res = (side, by, x) => ({ tid: 'run', w: 'a', score: '2-1', by, side, at: serverTimestamp(), vote: '', ...x });
+  await t('result: a side reports it', true, () => setDoc(doc(a, 'tres/tm1'), res('a', 'u1', {})));
+  await t('result: with a screenshot, by a manager', true, () => setDoc(doc(c, 'tres/tm2'), res('a', 'u3', { ss: 'data:image/jpeg;base64,xx' })));
+  await t('result: reported as the other side', false, () => setDoc(doc(a, 'tres/tm3'), res('b', 'u1', {})));
+  await t('result: already confirmed by the reporter', false, () => setDoc(doc(a, 'tres/tm3'), res('a', 'u1', { vote: 'ok' })));
+  await t('result: a scrim that is not a tournament match', false, () => setDoc(doc(a, 'tres/plain'), res('a', 'u1', {})));
+  await t('result: a wrong score text', false, () => setDoc(doc(a, 'tres/tm3'), res('a', 'u1', { score: 'two' })));
+  await t('result: the reporter confirms it', false, () => updateDoc(doc(a, 'tres/tm1'), { vote: 'ok' }));
+  await t('result: the other side confirms it', true, () => updateDoc(doc(b, 'tres/tm1'), { vote: 'ok' }));
+  await t('result: changing the vote afterwards', false, () => updateDoc(doc(b, 'tres/tm1'), { vote: 'no' }));
+  await t('result: the other side changes the winner', false, () => updateDoc(doc(b, 'tres/tm2'), { w: 'b' }));
+  await t('result: taking back a report nobody answered', true, () => deleteDoc(doc(c, 'tres/tm2')));
+  await t('result: taking back a confirmed one', false, () => deleteDoc(doc(a, 'tres/tm1')));
+  await t('result: a side reads it', true, () => getDoc(doc(b, 'tres/tm1')));
+  await t('result: a stranger reads it', false, () => getDoc(doc(E.authenticatedContext('u9', U3).firestore(), 'tres/tm1')));
+  // scrim night
+  await seed(E, 'nights/n1', { at: now + 864e5, status: 'open' }); await seed(E, 'nights/n2', { at: now, status: 'live' });
+  const nj = (nid, team, uid) => ({ nid, teamId: team, tag: 'AAA', teamName: 'Alpha', uid, at: now });
+  await t('night: the owner joins', true, () => setDoc(doc(a, 'nightjoins/n1_t1'), nj('n1', 't1', 'u1')));
+  await t('night: joining twice under another id', false, () => setDoc(doc(a, 'nightjoins/zz'), nj('n1', 't1', 'u1')));
+  await t('night: joining with another team', false, () => setDoc(doc(a, 'nightjoins/n1_t2'), nj('n1', 't2', 'u1')));
+  await t('night: joining when it runs', false, () => setDoc(doc(a, 'nightjoins/n2_t1'), nj('n2', 't1', 'u1')));
+  await t('night: an outsider takes a team out', false, () => deleteDoc(doc(b, 'nightjoins/n1_t1')));
+  await t('night: a manager takes the team out', true, () => deleteDoc(doc(c, 'nightjoins/n1_t1')));
+  await t('night: a player makes one', false, () => setDoc(doc(a, 'nights/n3'), { at: now, status: 'open' }));
+  await t('night: an admin makes one', true, () => setDoc(doc(o, 'nights/n3'), { at: now, status: 'open' }));
+  // predictions
+  await seed(E, 'live/plain', { ta: 'AAA', tb: 'BBB', map: '', at: now, by: 'u1' }); await seed(E, 'live/tm1', { ta: 'AAA', tb: 'BBB', map: '', at: now - 11 * M, by: 'u1' });
+  const z = E.authenticatedContext('u9', U3).firestore(), pk = (mid, uid, x) => ({ mid, uid, p: 'a', ta: 'AAA', tb: 'BBB', at: serverTimestamp(), ...x });
+  await t('prediction: in the first 10 minutes', true, () => setDoc(doc(z, 'picks/plain_u9'), pk('plain', 'u9', {})));
+  await t('prediction: changing it', false, () => setDoc(doc(z, 'picks/plain_u9'), pk('plain', 'u9', { p: 'b' })));
+  await t('prediction: a second one under another id', false, () => setDoc(doc(z, 'picks/plain_u9x'), pk('plain', 'u9', {})));
+  await t('prediction: after 10 minutes', false, () => setDoc(doc(z, 'picks/tm1_u9'), pk('tm1', 'u9', {})));
+  await t('prediction: on your own match', false, () => setDoc(doc(a, 'picks/plain_u1'), pk('plain', 'u1', {})));
+  await t('prediction: on a match that is not live', false, () => setDoc(doc(z, 'picks/tm2_u9'), pk('tm2', 'u9', {})));
+  await t('prediction: reading somebody else\'s', false, () => getDoc(doc(b, 'picks/plain_u9')));
+  await t('prediction: writing your own hits', false, () => setDoc(doc(z, 'pstats/u9'), { n: 1, ok: 1 }));
+  await t('prediction: everyone reads the hits', true, () => getDoc(doc(g, 'pstats/u9')));
+  // phone notifications
+  const pu = (uid, x) => ({ uid, ep: 'https://fcm.googleapis.com/fcm/send/abc', k: 'BK', a: 'AU', l: 'tr', t: now, ...x });
+  await t('push: a device is added', true, () => setDoc(doc(a, 'push/d1'), pu('u1', {})));
+  await t('push: for somebody else', false, () => setDoc(doc(a, 'push/d2'), pu('u2', {})));
+  await t('push: an address that is not https', false, () => setDoc(doc(a, 'push/d2'), pu('u1', { ep: 'http://x' })));
+  await t('push: the next person on the same phone takes it over', true, () => setDoc(doc(b, 'push/d1'), pu('u2', {})));
+  await t('push: taking over with another address', false, () => setDoc(doc(a, 'push/d1'), pu('u1', { ep: 'https://other.example/1' })));
+  await t('push: reading another person\'s device', false, () => getDoc(doc(a, 'push/d1')));
+  await t('push: an admin reads it', false, () => getDoc(doc(o, 'push/d1')));
+  await t('push: switched off', true, () => deleteDoc(doc(b, 'push/d1')));
+  await t('public key: everyone reads', true, () => getDoc(doc(g, 'pub/push')));
+  await t('public key: a player changes it', false, () => setDoc(doc(a, 'pub/push'), { key: 'x' }));
+  await t('server-only data stays closed, also for admins', false, () => getDoc(doc(o, 'srv/push')));
+  await t('the probe is readable', true, () => getDoc(doc(g, 'packv1/probe')));
+  await E.cleanup();
+}
+
 const variants = (globalThis.process.env.SF_ONLY || '').split(',').filter(Boolean);
 const want = (k) => !variants.length || variants.includes(k);
 if (want('probe')) await probe();
@@ -313,4 +399,5 @@ if (want('wallet')) await wallet('WALLET (firestore.rules in the repo)', REPO);
 if (want('room')) await room(REPO);
 if (want('veto')) await veto(REPO);
 if (want('v6')) await v6(REPO);
+if (want('pack')) await pack(REPO);
 console.log('\n===== SF RULES TEST =====\n' + lines.join('\n') + '\n===== ' + (wrong ? wrong + ' UNEXPECTED RESULT(S)' : 'ALL AS EXPECTED') + ' =====\n');
