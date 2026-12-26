@@ -10,5 +10,8 @@ Static site (index.html) + Firebase (Google sign-in, Firestore).
 
 ## Notes
 - **Discord**: every message is sent by the SF Bot (`bot/discord-bot.mjs`, GitHub Actions, every 5 minutes). Admin > Discord notifications sets a webhook per channel: announcements, site news, scrims, community, management. Site news comes from `bot/news.json`, announcements from `bot/announcements/` or the form in the admin panel.
+- **Results** both teams confirm are approved by the SF Bot (`bot/results.mjs`). Disputes, repeated results and unverified teams stay in Admin > Pending scrims. Switch: Admin > Pending scrims > automatic approval.
+- **Scrim Night, tournaments, predictions**: teams join, check in and report on the site; the SF Bot draws the pairs, opens the match rooms and moves the winners on (`bot/arena.mjs`).
+- **Phone notifications**: web push, sent by the SF Bot (`bot/push.mjs`). Its key pair is made on the first run and kept in Firestore (`srv/push`, closed for everybody; `pub/push` holds the public half).
 - **Scrim screenshots** are read in the player's browser with Tesseract.js (loaded from jsdelivr) when the result is submitted; the raw text is stored as `ocrText`. In Admin > Pending scrims the registered players found are listed with editable kills/deaths; Approve adds them to the player's totals (`kills`, `deaths`, `kd`), which drives the player ranking. Deleting the scrim takes them back.
 - No Firestore rules changes are needed for these features.

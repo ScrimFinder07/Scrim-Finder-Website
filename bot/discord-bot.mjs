@@ -170,10 +170,16 @@ for (const f of fs.existsSync(here("announcements")) ? fs.readdirSync(here("anno
   } catch (e) { console.log("announcement failed:", f, String(e).slice(0, 160)); }
 }
 // Site news: bot/news.json = [{ id, at, en: { title, items: [...] }, tr: { title, items: [...] } }]. Every update of the site adds an entry; the bot writes the post and draws its card.
+// "after": "packv1" holds an entry back until the Firestore rules it needs are live (visitors can read packv1/probe).
+const live = async p => {
+  const host = process.env.FIRESTORE_EMULATOR_HOST ? "http://" + process.env.FIRESTORE_EMULATOR_HOST : "https://firestore.googleapis.com";
+  try { return [200, 404].includes((await fetch(host + "/v1/projects/" + JSON.parse(process.env.FIREBASE_SA).project_id + "/databases/(default)/documents/" + p + "/probe")).status); } catch { return false; }
+};
 if (channel("news").urls.length) {
   try {
     const due = JSON.parse(fs.readFileSync(here("news.json"), "utf8")).filter(n => Date.parse(n.at) <= now && Date.parse(n.at) > now - 14 * 864e5).sort((a, b) => Date.parse(a.at) - Date.parse(b.at)).slice(-5);
     for (const n of due) {
+      if (n.after && !(await live(n.after))) { console.log("site news waits for new Firestore rules:", n.id); continue; }
       const part = l => ("**" + n[l].title + "**\n" + n[l].items.map(t => "- " + t).join("\n")).slice(0, 1024), was = sent;
       await announce("news_" + n.id, "**New on Scrim Finder: " + n.en.title + "**\n<" + SITE + ">", () => newsCard(n), { ch: "news", embed: { ...BRAND, fields: [{ name: "English", value: part("en") }, { name: "T\u00FCrk\u00E7e", value: part("tr") }] } });
       if (sent > was) console.log("news sent:", n.id);

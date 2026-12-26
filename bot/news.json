@@ -24,5 +24,50 @@
         "Kasa sistemi yeniden açık."
       ]
     }
+  },
+  {
+    "id": "smarter-scrims",
+    "at": "2026-12-26T22:40:00+03:00",
+    "en": {
+      "title": "Smarter Scrims",
+      "items": [
+        "Every time on the site is shown in your own time zone, wherever you live.",
+        "A listing can be for a later day: pick the day and the hours you are free.",
+        "When both teams confirm a result, it is approved by itself within a few minutes. Admins only look at results the teams do not agree on.",
+        "The menu is half as long. Pages about the same topic are now tabs at the top of the page."
+      ]
+    },
+    "tr": {
+      "title": "Daha Akıllı Scrimler",
+      "items": [
+        "Sitedeki bütün saatler artık nerede yaşıyorsan oranın saatiyle gösterilir.",
+        "İlanı ileri bir gün için de verebilirsin: günü ve müsait olduğun saatleri seç.",
+        "İki takım da sonucu onaylayınca sonuç birkaç dakika içinde kendiliğinden onaylanır. Adminler sadece takımların anlaşamadığı sonuçlara bakar.",
+        "Menü yarı yarıya kısaldı. Aynı konudaki sayfalar artık sayfanın üstünde sekme olarak duruyor."
+      ]
+    }
+  },
+  {
+    "id": "phone-alerts-scrim-night",
+    "at": "2026-12-26T22:41:00+03:00",
+    "after": "packv1",
+    "en": {
+      "title": "Phone Alerts and Scrim Night",
+      "items": [
+        "Phone notifications: press Turn on notifications on My Scrims or Profiles. Requests, answers, chat messages and match times then reach you even when the site is closed.",
+        "Scrim Night: one evening with a fixed start. Join with one press, the SF Bot pairs the teams and opens a match room for every pair.",
+        "Tournaments run by themselves: sign up and check in, then the bracket, the match rooms and the Bo3 map veto are made for you.",
+        "Predictions: say who wins a live match in its first 10 minutes. A right prediction earns 20 coins and you risk nothing."
+      ]
+    },
+    "tr": {
+      "title": "Bildirim ve Scrim Gecesi",
+      "items": [
+        "Telefon bildirimleri: Scrimlerim ya da Profiller sayfasında Bildirimleri aç'a bas. İstekler, cevaplar, sohbet mesajları ve maç saatleri site kapalıyken bile sana ulaşır.",
+        "Scrim Gecesi: başlangıç saati belli bir akşam. Tek tuşla katıl, SF Bot takımları eşleştirir ve her eşleşme için maç odası açar.",
+        "Turnuvalar kendiliğinden yürür: kaydol ve check-in yap, eşleşme tablosu, maç odaları ve Bo3 harita vetosu senin için hazırlanır.",
+        "Maç tahmini: canlı maçın ilk 10 dakikasında kazananı tahmin et. Doğru tahmin 20 coin kazandırır, hiçbir şey riske atmazsın."
+      ]
+    }
   }
 ]

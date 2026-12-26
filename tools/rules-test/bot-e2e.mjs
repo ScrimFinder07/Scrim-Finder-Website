@@ -38,7 +38,7 @@ const db = admin.firestore(), now = Date.now(), H = n => "https://discord.com/ap
 const seed = async o => { for (const [p, v] of Object.entries(o)) await db.doc(p).set(v); };
 fs.writeFileSync(new URL("bot/announcements/zz-test.json", root), JSON.stringify({ id: "test", at: new Date(now - 6e4).toISOString(), text: "Hello announcement", embed: { description: "body" } }));
 const news = new URL("bot/news.json", root), keep = fs.readFileSync(news, "utf8");
-const addNews = id => fs.writeFileSync(news, JSON.stringify([{ id, at: new Date(now - 6e4).toISOString(), en: { title: "Test update", items: ["One", "Two"] }, tr: { title: "Deneme yeniliği", items: ["Bir", "İki"] } }, { id: "old", at: new Date(now - 20 * 864e5).toISOString(), en: { title: "Old", items: ["x"] }, tr: { title: "Eski", items: ["x"] } }]));
+const addNews = id => fs.writeFileSync(news, JSON.stringify([{ id: "later", after: "nopev9", at: new Date(now - 6e4).toISOString(), en: { title: "Later", items: ["x"] }, tr: { title: "Sonra", items: ["x"] } }, { id, after: "packv1", at: new Date(now - 6e4).toISOString(), en: { title: "Test update", items: ["One", "Two"] }, tr: { title: "Deneme yeniliği", items: ["Bir", "İki"] } }, { id: "old", at: new Date(now - 20 * 864e5).toISOString(), en: { title: "Old", items: ["x"] }, tr: { title: "Eski", items: ["x"] } }]));
 addNews("t1");
 const chan = { ann: { u: [H(2), H(5)], t: true }, news: { u: [H(3)], t: false }, scrim: { u: [H(4)], t: false }, com: { u: [], t: false }, adm: { u: [H(6)], t: false } };
 await seed({
@@ -60,6 +60,7 @@ t("announcement: Website Announcement with the role, second link without it", at
 only("3", /New on Scrim Finder: Test update/, "site news: Website News, no role");
 const n = at("3", /Test update/)[0];
 t("  its text is written from the entry", !!n && n.embed.fields[0].value === "**Test update**\n- One\n- Two" && n.embed.fields[1].value === "**Deneme yeniliği**\n- Bir\n- İki" && n.embed.image.url === "attachment://card.jpg");
+t("  an entry that waits for new rules is held back", /site news waits for new Firestore rules: later/.test(r.out) && !got.some(x => /Later/.test(x.text)));
 t("  its card is drawn", !!n && n.file === "card.jpg image/jpeg" && n.size > 40000, n && n.size); if (n && n.bytes) fs.writeFileSync("/tmp/news-card.jpg", n.bytes);
 t("  an update older than 14 days is not sent", !got.some(x => /Old/.test(x.text)));
 only("4", /Scrim approved/, "approved scrim: Scrims"); only("1", /Player verified/, "verified player: Community has no link, so the main channel"); only("1", /From an old page/, "message without a channel: main channel, no role");
