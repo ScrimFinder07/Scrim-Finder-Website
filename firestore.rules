@@ -78,6 +78,14 @@ service cloud.firestore {
       let m = matchOf(matchId);
       return sideA(m) || sideB(m);
     }
+    function tourOf(tid) { return get(/databases/$(database)/documents/tournaments/$(tid)).data; }
+    function liveOf(matchId) { return get(/databases/$(database)/documents/live/$(matchId)).data; }
+    function pushOk(d) {
+      return d.keys().hasOnly(['uid', 'ep', 'k', 'a', 'l', 't']) && d.uid == me()
+        && d.ep is string && d.ep.size() <= 600 && d.ep.matches('^https://.*')
+        && d.k is string && d.k.size() <= 120 && d.a is string && d.a.size() <= 60
+        && d.l in ['en', 'tr', 'ru'] && d.t is int;
+    }
     // Map veto: which map is taken when a side lets its 60 seconds run out. It follows from the server's start time
     // (t0) and the turn number, so nobody can choose it. The site computes the same map.
     function autoMap(v) {
@@ -471,18 +479,92 @@ service cloud.firestore {
       allow delete: if signedIn() && (resource.data.uid == me() || isAdmin());
     }
 
-    // Tournaments: everyone reads, only admins write. Entries: team owners register and remove their own.
+    // Tournaments: everyone reads, only admins (and the SF Bot) write. Entries (doc id = tournament_team): a team's owner or
+    // manager registers it until the bracket is drawn, checks in during the last t.ci minutes before the start, or takes it out.
     match /tournaments/{id} { allow read: if true; allow write: if isAdmin(); }
     match /tentries/{id} {
       allow read: if true;
       allow create: if signedIn() && request.resource.data.ownerId == me()
+        && id == request.resource.data.tid + '_' + request.resource.data.teamId
+        && tourOf(request.resource.data.tid).get('rounds', {}).size() == 0
         && request.resource.data.keys().hasOnly(['tid', 'teamId', 'teamName', 'tag', 'ownerId', 'at'])
         && request.resource.data.tid is string && request.resource.data.tid.size() <= 60
         && request.resource.data.teamName is string && request.resource.data.teamName.size() <= 60
         && request.resource.data.tag is string && request.resource.data.tag.size() <= 8
         && isStaff(request.resource.data.teamId);
-      allow delete: if signedIn() && (resource.data.ownerId == me() || isAdmin());
+      allow update: if isAdmin() || (signedIn() && isStaff(resource.data.teamId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ci'])
+        && request.resource.data.ci is int
+        && request.time.toMillis() < tourOf(resource.data.tid).at
+        && request.time.toMillis() >= tourOf(resource.data.tid).at - tourOf(resource.data.tid).get('ci', 0) * 60000);
+      allow delete: if signedIn() && (isAdmin()
+        || ((resource.data.ownerId == me() || isStaff(resource.data.teamId)) && tourOf(resource.data.tid).get('rounds', {}).size() == 0));
     }
+    // Result of a tournament match (doc id = match id): one side reports it, the other side confirms or disputes. The SF Bot
+    // moves the winner on; an open dispute is decided by an admin.
+    match /tres/{id} {
+      allow read: if signedIn() && (isAdmin() || isPart(id));
+      allow create: if isAdmin() || (signedIn()
+        && matchOf(id).status == 'accepted'
+        && request.resource.data.keys().hasOnly(['tid', 'w', 'score', 'by', 'side', 'at', 'vote', 'ss'])
+        && request.resource.data.tid == matchOf(id).tid
+        && request.resource.data.w in ['a', 'b']
+        && request.resource.data.score is string && request.resource.data.score.matches('^[0-9]{1,2}-[0-9]{1,2}$')
+        && request.resource.data.by == me()
+        && ((request.resource.data.side == 'a' && sideA(matchOf(id))) || (request.resource.data.side == 'b' && sideB(matchOf(id))))
+        && request.resource.data.at == request.time
+        && request.resource.data.vote == ''
+        && (!('ss' in request.resource.data) || (request.resource.data.ss is string && request.resource.data.ss.size() <= 700000)));
+      allow update: if isAdmin() || (signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['vote'])
+        && resource.data.vote == '' && request.resource.data.vote in ['ok', 'no']
+        && ((resource.data.side == 'b' && sideA(matchOf(id))) || (resource.data.side == 'a' && sideB(matchOf(id)))));
+      allow delete: if isAdmin() || (signedIn() && resource.data.by == me() && resource.data.vote == '');
+    }
+
+    // Scrim night: a fixed evening on which the SF Bot pairs every team that joined. Admins create it, a team's owner or
+    // manager joins it (doc id = night_team) while it is open.
+    match /nights/{id} { allow read: if true; allow write: if isAdmin(); }
+    match /nightjoins/{id} {
+      allow read: if true;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['nid', 'teamId', 'tag', 'teamName', 'uid', 'at'])
+        && id == request.resource.data.nid + '_' + request.resource.data.teamId
+        && request.resource.data.uid == me()
+        && request.resource.data.tag is string && request.resource.data.tag.size() <= 8
+        && request.resource.data.teamName is string && request.resource.data.teamName.size() <= 60
+        && request.resource.data.at is int
+        && isStaff(request.resource.data.teamId)
+        && get(/databases/$(database)/documents/nights/$(request.resource.data.nid)).data.status == 'open';
+      allow delete: if signedIn() && (isAdmin() || isStaff(resource.data.teamId));
+    }
+
+    // Predictions on a live match (doc id = match_user): one per person, only in its first 10 minutes, never on your own match.
+    // Nothing is staked. The SF Bot compares them with the result, gives the coins and counts the hits in pstats.
+    match /picks/{id} {
+      allow read: if signedIn() && resource.data.uid == me();
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['mid', 'uid', 'p', 'ta', 'tb', 'at'])
+        && id == request.resource.data.mid + '_' + me()
+        && request.resource.data.uid == me()
+        && request.resource.data.p in ['a', 'b']
+        && request.resource.data.at == request.time
+        && request.resource.data.ta == liveOf(request.resource.data.mid).ta
+        && request.resource.data.tb == liveOf(request.resource.data.mid).tb
+        && request.time.toMillis() < liveOf(request.resource.data.mid).at + 600000
+        && !isPart(request.resource.data.mid);
+    }
+    match /pstats/{id} { allow read: if true; }
+
+    // Phone notifications while the site is closed (doc id = hash of the device address). Only the person sees their devices;
+    // the SF Bot sends. On a shared phone the last person who signed in takes the device over: the address proves it is the same one.
+    match /push/{id} {
+      allow read, delete: if signedIn() && resource.data.uid == me();
+      allow create: if signedIn() && pushOk(request.resource.data);
+      allow update: if signedIn() && pushOk(request.resource.data) && request.resource.data.ep == resource.data.ep;
+    }
+    // Small public facts written by the SF Bot (for example the public key for phone notifications).
+    match /pub/{id} { allow get: if true; }
 
     // Sign-in counter: one anonymous doc per user who ever signed in (no personal data). Everyone reads.
     match /signins/{id} {
@@ -723,5 +805,7 @@ service cloud.firestore {
     match /shopv4/{id} { allow get: if true; }
     // The match room uses its new fields only when it can read this.
     match /roomv1/{id} { allow get: if true; }
+    // Phone notifications, scrim night, tournaments with check-in and predictions are shown only when the site can read this.
+    match /packv1/{id} { allow get: if true; }
   }
 }

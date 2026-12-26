@@ -21,7 +21,7 @@ jobs:
           node-version: 20
       - name: Install
         working-directory: bot
-        run: npm install --no-save --no-audit --no-fund firebase-admin@12 playwright@1.49.1
+        run: npm install --no-save --no-audit --no-fund firebase-admin@12 playwright@1.49.1 web-push@3
       - name: Browser cache
         uses: actions/cache@v4
         with:

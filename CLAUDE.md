@@ -2,6 +2,8 @@
 
 Static site: `index.html` (page, styles and script), translations in `i18n.js`, Firestore rules in `firestore.rules`, Discord bot in `bot/`. Talk to the owner in Turkish.
 
+The bot (`bot/discord-bot.mjs`, GitHub Actions, every 5 minutes) does more than post: `results.mjs` approves results both teams agree on (switch in the admin panel, `config/auto`), `arena.mjs` runs scrim nights, tournaments with `v: 2` and predictions, `push.mjs` sends phone notifications. Features that need rules which are not published yet stay hidden: the site reads a probe (`packv1/probe`, `roomv1/probe`, ...) first.
+
 ## Every update of the site gets a Discord post
 
 The owner wants the SF Bot to post what is new in the **Website News** channel by itself. So when a change is something players can notice (new feature, changed behaviour, a fix people were waiting for), add an entry to the end of `bot/news.json` **in the same commit**. The bot writes the post, draws its card and sends it within about 5 minutes, once per `id`.
@@ -13,6 +15,7 @@ The owner wants the SF Bot to post what is new in the **Website News** channel b
 ```
 
 - `at` is the time of the update (Istanbul time). Entries older than 14 days are not sent.
+- `"after": "packv1"` holds an entry back until the Firestore rules it needs are published (the bot checks whether `packv1/probe` can be read).
 - Titles: at most about 28 characters. Each language: title and items together under 1000 characters.
 - Plain words for players, no emojis, no technical details, nothing that is not live yet.
 - No entry for invisible work (tests, bot, admin panel, small text or layout fixes).
@@ -23,5 +26,5 @@ Announcements the owner asks for (New Year, tournaments, ...) go to **Website An
 
 - After editing `i18n.js` run `node tools/i18n-build.js`. Every visible text needs English, Turkish and Russian.
 - Raise `V` in `sw.js`.
-- `firestore.rules`: test with `tools/rules-test` (GitHub Actions, emulator only). Publishing to the live project: the workflow "Publish rules", only when the owner says so.
+- `firestore.rules` and the bot: test with `tools/rules-test` (GitHub Actions, emulators only: rules, a match in four browsers, the bot, results / night / tournament / phone notifications). Publishing to the live project: the workflow "Publish rules", only when the owner says so.
 - Webhook links, keys and e-mail addresses never go into this repository: it is public. Webhook links live in the admin-only `config/discord` document.
