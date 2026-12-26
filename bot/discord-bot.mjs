@@ -321,7 +321,10 @@ if (cfg.lastSeason !== skey.slice(7) && !(await exists(skey))) {
 await evening({ announce, post });
 
 // markers of messages that went out more than 40 days ago (once a day)
-if (await claim("sweep_" + dkey)) for (const d of (await db.collection("config").where("at", "<", now - 40 * 864e5).get()).docs) if (/^n_/.test(d.id)) await d.ref.delete().catch(() => {});
+if (await claim("sweep_" + dkey)) {
+  for (const d of (await db.collection("config").where("at", "<", now - 40 * 864e5).get()).docs) if (/^n_/.test(d.id)) await d.ref.delete().catch(() => {});
+  for (const d of (await db.collection("promos").where("by", "==", "bot").get()).docs) if ((+d.data().used || 0) >= (+d.data().max || 1) || d.data().exp < now) await d.ref.delete().catch(() => {});   // prediction gifts that were taken or ran out
+}
 
 if (browser) await browser.close();
 const err = { ...(((await db.doc("config/bot").get()).data() || {}).err || {}), ...errs };

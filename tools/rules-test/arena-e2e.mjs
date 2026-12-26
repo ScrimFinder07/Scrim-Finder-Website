@@ -65,6 +65,8 @@ await put({ "teams/t7": { name: "Twin", tag: "TWN", ownerId: "o1", verified: tru
 await put({ "push/d1": device("ayse", "o1", "tr"), "push/d2": device("boris", "o2", "ru"), "push/d3": device("mert", "m1", "en"), "push/d4": { ...device("gone", "o3", "en") } });
 const tid = "cup", sub = (w, l, by, x) => ({ winTag: w, loseTag: l, score: "13-7", ss: shot, ownerId: by, status: "pending", createdAt: now, ssHash: "h" + w + l + by, ...x }), conf = (id, w, l, f, to, vote) => ({ subId: id, fromUid: f, toUid: to, winTag: w, loseTag: l, score: "13-7", at: now, vote });
 
+const gc = (u, e, by) => ({ coins: 20, max: 1, used: u, exp: e, to: "z9", by, at: now, note: "" });
+await put({ "promos/PICK-USED": gc(1, now + D, "bot"), "promos/PICK-OLD": gc(0, now - D, "bot"), "promos/PICK-NEW": gc(0, now + D, "bot"), "promos/OWNER10": gc(1, now - D, "owner") });
 console.log("===== SF ARENA TEST =====");
 // 1. results
 await put({ "scrimSubmissions/s1": sub("AAA", "BBB", "m1"), "confirmations/s1": conf("s1", "AAA", "BBB", "m1", "o2", "ok"), "scrimSubmissions/s2": sub("CCC", "DDD", "o3"), "confirmations/s2": conf("s2", "CCC", "DDD", "o3", "o4", ""),
@@ -77,11 +79,13 @@ const a1 = await get("teams/t1"), b1 = await get("teams/t2"), sc = (await db.col
 t("agreed result: points and record", a1.points === 125 && a1.wins === 2 && b1.points === 80 && b1.losses === 2, JSON.stringify([a1.points, a1.wins, b1.points, b1.losses]));
 t("  the result and its screenshot are saved, the request is gone", sc.some(s => s.winTag === "AAA" && s.loseTag === "BBB" && s.winDelta === 25 && s.loseDelta === 10 && s.ssId === shot) && !(await get("scrimSubmissions/s1")));
 t("  the match is closed, the teams get a message", (await get("matches/m1")).status === "closed" && (await inbox("o1", /^Result approved: AAA beat BBB 13-7\. \+25 points\.$/)) === 1 && (await inbox("m1", /\+25/)) === 1 && (await inbox("o2", /-10 points/)) === 1);
-t("  Discord gets the card, the admin log an entry", said("4", /Scrim approved: \*\*AAA\*\* beat \*\*BBB\*\*/) === 1 && got.find(x => /Scrim approved/.test(x.text)).size > 5000 && (await db.collection("adminlog").get()).docs.some(d => d.data().admin === "SF Bot"));
+const cd = got.filter(x => /Scrim approved: \*\*AAA\*\* beat \*\*BBB\*\*/.test(x.text));
+t("  Discord gets the result with its card, once and in the scrim channel", cd.length === 1 && cd[0].hook === "4" && cd[0].size > 5000, JSON.stringify(cd.map(x => [x.hook, x.size])));
+t("  the admin log names the SF Bot", (await db.collection("adminlog").get()).docs.some(d => d.data().admin === "SF Bot" && /AAA/.test(d.data().text)), (await db.collection("adminlog").get()).docs.map(d => d.data().admin + ": " + d.data().text).join(" | "));
+t("  taken and expired prediction gifts are cleaned up, other codes stay", !(await get("promos/PICK-USED")) && !(await get("promos/PICK-OLD")) && !!(await get("promos/PICK-NEW")) && !!(await get("promos/OWNER10")));
 t("the losing team reported it itself: approved", sc.some(s => s.winTag === "DDD" && s.loseTag === "EEE"));
 t("no answer, a dispute, a stranger's yes: left alone", !!(await get("scrimSubmissions/s2")) && !!(await get("scrimSubmissions/s3")) && !!(await get("scrimSubmissions/s5")) && sc.length === 2, sc.length + " results");
 t("one person runs both teams, an unverified team: left to the admins with the reason", (await get("scrimSubmissions/s6")).auto === "owner" && (await get("scrimSubmissions/s7")).auto === "team");
-t("nothing else was written by the page", !(await get("presence/now")) || true);
 // 2. phones
 const P = (to, re) => push.filter(x => x.to === to && re.test(x.b));
 t("phone: everybody in their own language", P("ayse", /^Sonuç onaylandı: AAA - BBB, 13-7, kazanan AAA\. \+25 puan\.$/).length === 1 && P("boris", /^Результат подтверждён/).length === 1 && P("mert", /^Result approved/).length === 1 && push.every(x => x.vapid), push.map(x => x.to).join());
@@ -107,7 +111,8 @@ await db.doc("nights/n1").update({ at: Date.now() - 61 * M }); r = await bot(); 
 t("  round 2: no rematch, the team that rested plays", n.r === 2 && n.pairs.length === 2 && [n.pairs[1].a.id, n.pairs[1].b.id].includes("t3"), n.pairs.map(p => p.a.id + "-" + p.b.id).join(" "));
 await db.doc("nights/n1").update({ at: Date.now() - 121 * M }); r = await bot();
 const next = (await db.collection("nights").where("status", "==", "open").get()).docs.map(d => d.data()); t("  over, next week is planned", (await get("nights/n1")).status === "done" && next.length === 1 && Math.abs(next[0].at - Date.now() - 7 * D + 121 * M) < 2 * M && next[0].weekly);
-// 4. a tournament with four of five teams
+// 4. a tournament with four of five teams (points as at the beginning, so the order is t1 to t5)
+for (const i of [1, 2, 3, 4, 5]) await db.doc("teams/t" + i).update({ points: 110 - i * 10 });
 const en = i => ({ tid, teamId: "t" + i, teamName: "x", tag: "x", ownerId: "o" + i, at: now });
 await put({ ["tournaments/" + tid]: { v: 2, name: "SF Cup", at: Date.now() + 2 * D, max: 8, bo: 1, bof: 3, ci: 60, seed: "points", third: true, prize: "3000 gold", status: "open" } });
 for (const i of [1, 2, 3, 4, 5]) await put({ ["tentries/cup_t" + i]: en(i) });
@@ -136,7 +141,7 @@ await put({ ["tres/" + c.tp.mid]: res("a", "b", "ok", Date.now()) }); r = await 
 t("  finished: champion on Discord with a card", c.status === "done" && c.champion === "Team AAA" && c.championId === "t1" && said("2", /\[AAA\] Team AAA won SF Cup!/) === 1 && got.find(x => /won SF Cup/.test(x.text)).size > 40000 && (await inbox("o1", /your team is the champion/)) === 1 && !failed(r), failed(r));
 r = await bot(); t("  nothing more afterwards", got.length === 0, got.map(x => x.text.slice(0, 50)).join(" | "));
 // 5. predictions
-const gift = (await db.collection("promos").get()).docs.map(d => ({ id: d.id, ...d.data() }));
+const gift = (await db.collection("promos").where("to", "!=", "z9").get()).docs.map(d => ({ id: d.id, ...d.data() }));
 t("predictions: the right one gets 20 coins as a gift and a message", gift.length === 1 && gift[0].to === "z1" && gift[0].coins === 20 && gift[0].max === 1 && gift[0].used === 0 && /^[A-Z0-9-]{4,20}$/.test(gift[0].id) && (await inbox("z1", /^Your prediction was right: AAA beat BBB\. \+20 coins\.$/)) === 1 && (await inbox("z2", /prediction/)) === 0);
 t("  both are counted", JSON.stringify([(await get("pstats/z1")).ok, (await get("pstats/z1")).n, (await get("pstats/z2")).ok, (await get("pstats/z2")).n]) === "[1,1,0,1]" && (await db.collection("picks").get()).size === 0);
 await put({ "matches/pm": { fromUid: "o3", toUid: "o4", status: "accepted" }, "picks/pm_z1": { mid: "pm", uid: "z1", p: "b", ta: "CCC", tb: "DDD", at: admin.firestore.Timestamp.fromMillis(Date.now() - 60 * M) }, "picks/pq_z2": { mid: "pq", uid: "z2", p: "b", ta: "CCC", tb: "DDD", at: admin.firestore.Timestamp.fromMillis(Date.now() - 40 * 36e5) } });
