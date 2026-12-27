@@ -3,7 +3,8 @@
 // that loads every collection for every visitor uses that up. Visitors read this summary instead (index.html, "summary") and listen only for
 // what changed after it was written. Pictures are left out: "pic:teams/<id>/logoId/<hash>" says where one is, the page loads it when it is seen.
 //   pub/sum            { v, t: time of the data, parts: { a: [names], ... }, n: people who signed in, del: { tag("scrims/<id>"): time }, ... }
-//   pub/sum_a_<hash>   { j: JSON text of { teams: { id: {...} }, ... } }; a long text goes on in the next name. A name never changes its content.
+//   pub/sum_a_<hash>   { j: JSON text of { teams: { id: {...} }, ... } }; a long text goes on in the next name. A name never changes its content,
+//                      so a device keeps it. Results have a part for every month: a new one does not make everybody load the old ones again.
 // Changes are found by the time of the last change, removed documents by counting. Every six hours everything is compared once.
 import crypto from "node:crypto";
 
@@ -72,7 +73,7 @@ export async function summary({ db, force = "", clean = false }) {
   if (!full && !force && t - old.t < 30 * MIN && mark === (+old.mark || 0)) return "";
   if (old.v === 1) try {
     base = {};
-    for (const names of Object.values(old.parts)) { let j = ""; for (const n of names) { j += (await db.doc("pub/" + n).get()).data().j; there.add(n); } Object.assign(base, JSON.parse(j)); }
+    for (const names of Object.values(old.parts)) { let j = ""; for (const n of names) { j += (await db.doc("pub/" + n).get()).data().j; there.add(n); } for (const [c, o] of Object.entries(JSON.parse(j))) base[c] = { ...base[c], ...o }; }
   } catch { base = null; }
 
   const now = {}, xpDue = full || !base || t - (+old.xp || 0) > 2 * HOUR;
@@ -91,10 +92,15 @@ export async function summary({ db, force = "", clean = false }) {
   for (const [k, at] of Object.entries(old.del || {})) if (at > t - 3 * DAY && !here.has(k)) del[k] = at;
   for (const c of Object.keys(SUM)) for (const id of Object.keys((base || {})[c] || {})) if (!now[c][id]) del[tag(c + "/" + id)] = t;
 
+  const group = {}, into = (p, c) => { const g = group[p] = group[p] || {}; return g[c] = g[c] || {}; };
+  for (const [c, [p]] of Object.entries(SUM)) {
+    const ids = Object.keys(now[c]); if (!ids.length) into(p, c);
+    for (const id of ids) into(c === "scrims" ? p + new Date(+now[c][id].date || 0).toISOString().slice(0, 7).replace("-", "") : p, c)[id] = now[c][id];
+  }
   const parts = {}, gone = (old.gone || []).filter(g => g && g.n), had = new Set(Object.values(old.parts || {}).flat());
   let wrote = 0;
-  for (const p of new Set(Object.values(SUM).map(x => x[0]))) {
-    const j = plain(text(Object.fromEntries(Object.keys(SUM).filter(c => SUM[c][0] === p).map(c => [c, now[c]])))), h = sha(j);
+  for (const p of Object.keys(group)) {
+    const j = plain(text(group[p])), h = sha(j);
     parts[p] = [];
     for (let i = 0; i * CHUNK < j.length; i++) {
       const name = "sum_" + p + "_" + h + (i ? "_" + i : ""); parts[p].push(name);
