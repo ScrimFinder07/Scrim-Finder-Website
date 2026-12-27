@@ -71,5 +71,23 @@
         "Maç odasında ya da profilinden bir kişiyi engelleyebilir, sohbeti tek tuşla şikâyet edebilirsin. Profiller sayfasının altından hesabını tamamen de silebilirsin."
       ]
     }
+  },
+  {
+    "id": "faster-pages",
+    "at": "2026-12-28T01:30:00+03:00",
+    "en": {
+      "title": "Faster pages",
+      "items": [
+        "The site now loads much less data, so pages open faster, above all on phones.",
+        "Logos and screenshots load when you get to them and stay on your device for your next visit."
+      ]
+    },
+    "tr": {
+      "title": "Daha hızlı sayfalar",
+      "items": [
+        "Site artık çok daha az veri yüklüyor. Sayfalar özellikle telefonda daha hızlı açılıyor.",
+        "Logolar ve ekran görüntüleri sen onlara geldiğinde yükleniyor ve sonraki ziyaretin için cihazında kalıyor."
+      ]
+    }
   }
 ]
