@@ -110,7 +110,8 @@ async function post(text, img, { ch, user, users, embed, quiet } = {}) {
 let sent = 0;
 // srv/bot is the bot's own note book (no rule opens it): the last markers, so that a run need not ask for each of them again, and the errors of the channels
 const book = (await db.doc("srv/bot").get()).data() || {}, went = book.went || {};
-const markerId = key => "n_" + String(key).replace(/[^\w-]/g, "").slice(0, 60), markerRef = key => db.doc("config/" + markerId(key)), known = key => markerId(key) in went;
+const markerId = key => "n_" + String(key).replace(/[^\w-]/g, "").slice(0, 60), markerRef = key => db.doc("config/" + markerId(key));
+const known = key => { const k = markerId(key); if (!(k in went)) return false; went[k] = now; return true; };   // a day after the last question it leaves the note book
 async function claim(key) {
   if (known(key)) return false;
   try { await markerRef(key).create({ at: Date.now(), by: "SF Bot" }); went[markerId(key)] = now; return true; }
@@ -181,7 +182,7 @@ async function finish(b) {
   if (approved.size) await sums("new");
   if (await part("accounts", () => accounts({ db, auth: admin.auth(), now }))) await sums("all", true);
   if (browser) await browser.close();
-  for (const k of Object.keys(went)) if (went[k] < now - 15 * 864e5) delete went[k];
+  for (const k of Object.keys(went)) if (went[k] < now - 864e5) delete went[k];
   await db.doc("srv/bot").set({ went, err: b.err || {} });
   await db.doc("config/bot").set({ at: now, ...b });
   console.log("done, messages sent: " + sent + ", documents read: " + reads);
