@@ -345,15 +345,15 @@ if (!(await exists(dkey))) {
   const left = async col => (await db.collection(col).get()).docs.filter(d => (d.data().status || "pending") === "pending").length;
   const waiting = { t: await left("submissions"), p: await left("playerSubmissions"), s: waitingScrims.filter(d => !approved.has(d.id) && (d.data().status || "pending") === "pending").length };
   const r = await (await site()).evaluate(w => window.SFBot.digest(w), waiting);
-  if (r) await announce(r.key, r.text, async () => r.img, { ch: "scrim" }); else await claim(dkey);
+  if (r) await announce(dkey, r.text, async () => r.img, { ch: "scrim" }); else await claim(dkey);
 }
 if (wkey && !(await exists(wkey))) {
   const r = await (await site()).evaluate(() => window.SFBot.weekly());
-  if (r) await announce(r.key, r.text, async () => r.img, { ch: "ann" }); else await claim(wkey);
+  if (r) await announce(wkey, r.text, async () => r.img, { ch: "ann" }); else await claim(wkey);
 }
 if (cfg.lastSeason !== skey.slice(7) && !(await exists(skey))) {
   const r = await (await site()).evaluate(() => window.SFBot.season());
-  if (r) { await announce(r.key, r.text, null, { ch: "ann" }); await db.doc("config/discord").set({ lastSeason: skey.slice(7) }, { merge: true }); }
+  if (r) { await announce(skey, r.text, null, { ch: "ann" }); await db.doc("config/discord").set({ lastSeason: skey.slice(7) }, { merge: true }); }
   else await claim(skey);
 }
 
