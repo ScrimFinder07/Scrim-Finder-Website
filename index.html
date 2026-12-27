@@ -911,18 +911,20 @@ async function sumParts(ix,local){
       return j}));
     const x=JSON.parse(l.join(""));Object.keys(x).forEach(function(c){base[c]=Object.assign(base[c]||{},x[c])});
   }));
-  sum.base=base;sum.from=sum.from?Math.min(sum.from,ix.t):ix.t;sum.names=names.sort().join();
-  if(!local){keepIt("sum/index",JSON.stringify(ix));tidy(names)}
+  return {base:base,list:names};
 }
 function sumLoad(){
   if(sum.p)return sum.p;
   return sum.p=new Promise(function(done){
-    let shown=false;
-    const news=function(ix){sum.t=Math.max(sum.t,ix.t);sum.n=ix.n||0;sum.del=ix.del||{}};
-    const show=function(){shown=true;done(sum);sum.out.forEach(function(f){f()})};
+    let shown=false,busy=null; // busy: the parts are on their way
+    const nameOf=function(l){return l.slice().sort().join()};
+    const take=function(r,ix){sum.base=r.base;sum.names=nameOf(r.list);sum.from=sum.from?Math.min(sum.from,ix.t):ix.t};
+    const show=function(ix){sum.t=Math.max(sum.t,ix.t);sum.n=ix.n||0;sum.del=ix.del||{};shown=true;done(sum);sum.out.forEach(function(f){f()})};
     // no answer from the database: this device may still have the summary of the last visit
-    const local=async function(){if(shown||sum.answered)return;const j=await kept("sum/index");if(!j||shown||sum.answered)return;
-      try{const ix=JSON.parse(j);await sumParts(ix,true);if(!shown&&!sum.answered){news(ix);show()}}catch(e){}};
+    const local=async function(){
+      if(shown||sum.answered)return;
+      try{const j=await kept("sum/index");if(!j)return;const ix=JSON.parse(j),r=await sumParts(ix,true);if(shown||sum.answered)return;take(r,ix);show(ix)}catch(e){}
+    };
     setTimeout(async function(){if(sum.answered)return;if(await limitHit()&&sum.onLimit)sum.onLimit(true);local()},4000);
     onSnapshot(fsDoc(fsCol(fdb,"pub"),"sum"),async function(s){
       const ix=s.exists()?s.data():null;
@@ -930,10 +932,11 @@ function sumLoad(){
       nRead++;const first=!sum.answered;sum.answered=true;if(first&&sum.onLimit)sum.onLimit(false);
       if(!ix||ix.v!==1||Math.abs(Date.now()-ix.t)>26*36e5){if(!shown){shown=true;done(null)}return}
       if(first){
-        try{const a=[].concat.apply([],Object.keys(ix.parts).map(function(p){return ix.parts[p]})).sort().join();if(!shown||a!==sum.names)await sumParts(ix)}
-        catch(e){if(!shown){shown=true;done(null)}return}
+        const all=[].concat.apply([],Object.keys(ix.parts).map(function(p){return ix.parts[p]}));
+        busy=(async function(){if(!sum.base||nameOf(all)!==sum.names)take(await sumParts(ix),ix);keepIt("sum/index",JSON.stringify(ix));tidy(all)})();
       }
-      news(ix);show();
+      try{await busy}catch(e){if(!shown){shown=true;done(null)}return}
+      if(sum.base)show(ix);
     },function(){sum.answered=true;if(!shown){shown=true;done(null)}});
   });
 }
@@ -970,10 +973,10 @@ function dated(name,d){
   if(f==="u")return Object.assign({},d,{u:Math.max(Date.now(),sum.t)});
   return f&&typeof d[f]==="number"&&d[f]<sum.t?Object.assign({},d,{[f]:sum.t}):d;
 }
-let dirtyT=0;
+let dirtyT=0,tellT=0;
 function touched(name,id,d){ // removed, or changed without a time: other pages get this with the next summary, so the bot is told
   const f=SUM[name],k=name+"/"+id;if(f===undefined||(d&&(f==="u"||f in d)))return;
-  sum.mine[k]=d?Object.assign({},sum.mine[k],d):null;sum.out.forEach(function(g){g()});
+  sum.mine[k]=d?Object.assign({},sum.mine[k],d):null;clearTimeout(tellT);tellT=setTimeout(function(){sum.out.forEach(function(g){g()})},20);
   if(claude.admin()){clearTimeout(dirtyT);dirtyT=setTimeout(function(){setDoc(fsDoc(fsCol(fdb,"config"),"dirty"),{at:Date.now()}).catch(function(){})},1500)}
 }
 /* When the limit of the free plan is used up the database gives no answer at all; a plain request says why. */
@@ -1074,7 +1077,7 @@ const claude={
   var PIC_PH="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'/%3E#";
   function isPic(u){return typeof u==="string"&&u.slice(0,4)==="pic:"}
   function picSrc(u){return isPic(u)?(claude.picNow(u)||PIC_PH+u):u}
-  function picName(src){src=String(src||"");return src.indexOf(PIC_PH+"pic:")===0?src.slice(PIC_PH.length):isPic(src)?src:""}
+  function picName(src){src=String(src||"");return src.slice(0,PIC_PH.length+4)===PIC_PH+"pic:"?src.slice(PIC_PH.length):isPic(src)?src:""}
   function picFill(el){var n=picName(el.getAttribute("src"));if(n)claude.pic(n).then(function(d){if(d&&picName(el.getAttribute("src"))===n)el.src=d}).catch(function(){})}
   (function(){
     var io="IntersectionObserver" in window?new IntersectionObserver(function(l){l.forEach(function(e){if(e.isIntersecting){io.unobserve(e.target);picFill(e.target)}})},{rootMargin:"300px"}):null;
