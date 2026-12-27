@@ -86,6 +86,9 @@ t("  Discord gets the result with its card, once and in the scrim channel", cd.l
 t("  the admin log names the SF Bot", (await db.collection("adminlog").get()).docs.some(d => d.data().admin === "SF Bot" && /AAA/.test(d.data().text)), (await db.collection("adminlog").get()).docs.map(d => d.data().admin + ": " + d.data().text).join(" | "));
 t("  taken and expired prediction gifts are cleaned up, other codes stay", !(await get("promos/PICK-USED")) && !(await get("promos/PICK-OLD")) && !!(await get("promos/PICK-NEW")) && !!(await get("promos/OWNER10")));
 t("the losing team reported it itself: approved", sc.some(s => s.winTag === "DDD" && s.loseTag === "EEE"));
+const part = async c => { const ix = await get("pub/sum"); for (const l of Object.values(ix.parts)) { const j = JSON.parse((await Promise.all(l.map(async n => (await get("pub/" + n)).j))).join("")); if (c in j) return j[c]; } };
+t("  the summary for visitors has the new points and the result, its screenshot only by name", (await part("teams")).t1.points === 125 && Object.values(await part("scrims")).some(s => s.winTag === "AAA" && /^pic:scrims\//.test(s.ssId)) && a1.u > now, r.out.split("\n").filter(x => /^summary/.test(x)).join(" / "));
+t("  the page of the bot reads little", +(/"reads":(\d+)/.exec(r.out) || [])[1] < 70, (/site data:.*/.exec(r.out) || [])[0]);
 t("no answer, a dispute, a stranger's yes: left alone", !!(await get("scrimSubmissions/s2")) && !!(await get("scrimSubmissions/s3")) && !!(await get("scrimSubmissions/s5")) && sc.length === 2, sc.length + " results");
 t("one person runs both teams, an unverified team: left to the admins with the reason", (await get("scrimSubmissions/s6")).auto === "owner" && (await get("scrimSubmissions/s7")).auto === "team");
 // 2. phones

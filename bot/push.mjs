@@ -26,7 +26,7 @@ const sideOf = (m, side) => (side === "a" ? [m.fromUid, ...(m.mF || [])] : [m.to
 export async function pushAll({ db, now, SITE, claim, inbox }) {
   const ref = db.doc("srv/push"), s = (await ref.get()).data() || {};
   if (!s.pub || !s.priv) { const k = webpush.generateVAPIDKeys(); s.pub = k.publicKey; s.priv = k.privateKey; await ref.set(s); }
-  if (((await db.doc("pub/push").get()).data() || {}).key !== s.pub) await db.doc("pub/push").set({ key: s.pub });
+  if (s.said !== s.pub && ((await db.doc("pub/push").get()).data() || {}).key !== s.pub) await db.doc("pub/push").set({ key: s.pub });
   webpush.setVapidDetails("https://scrimfinder07.github.io/Scrim-Finder-Website/", s.pub, s.priv);
   const done = new Set(s.done || []), chat = s.chat || {}, jobs = [];
 
@@ -38,7 +38,7 @@ export async function pushAll({ db, now, SITE, claim, inbox }) {
     for (const u of sideOf(m, "b")) await inbox(u, "Your scrim with [" + (m.from || {}).tag + "] starts in about " + n + " minutes.");
   }
   // the inbox on the site; what was already read there is not sent
-  for (const d of (await db.collection("notifs").where("createdAt", ">", now - 30 * MIN).get()).docs) {
+  for (const d of (await db.collection("notifs").where("createdAt", ">", Math.max(now - 30 * MIN, (+s.at || 0) - 10 * MIN)).get()).docs) {
     const n = d.data(); if (done.has(d.id)) continue; done.add(d.id);
     if (n.read && !/^Test: /.test(n.text)) continue;
     jobs.push({ uid: n.toUid, text: String(n.text || ""), g: "n_" + d.id, u: page(String(n.text || "")) });
@@ -60,6 +60,6 @@ export async function pushAll({ db, now, SITE, claim, inbox }) {
     catch (e) { if (e.statusCode === 404 || e.statusCode === 410) { gone++; await d.ref.delete().catch(() => {}); } else { bad++; console.log("push refused:", e.statusCode || String(e.code || e.message).slice(0, 60)); } }
   }));
   for (const k of Object.keys(chat)) if (chat[k].at < now - 864e5) delete chat[k];
-  await ref.set({ pub: s.pub, priv: s.priv, done: [...done].slice(-400), chat });
+  await ref.set({ pub: s.pub, priv: s.priv, said: s.pub, at: now, done: [...done].slice(-400), chat });
   if (ok || gone || bad) console.log("phone notifications: " + ok + " sent, " + gone + " old devices removed, " + bad + " refused");
 }

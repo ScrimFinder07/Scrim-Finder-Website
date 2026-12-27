@@ -6,24 +6,40 @@
 //  - and texts from this repository: announcements (bot/announcements) and what is new on the site (bot/news.json).
 // It also approves results both teams agree on (results.mjs), runs scrim nights, tournaments and predictions (arena.mjs),
 // sends notifications to phones (push.mjs) and deletes accounts of people who asked for it (accounts.mjs).
+// It writes the summary that visitors read instead of whole collections (summary.mjs).
+// It runs about 300 times a day and the free Firebase plan allows 50,000 reads a day: a run where nothing happened must stay around
+// 25 reads. So every query asks only for what is new. The last line of the log says how many documents were read.
 // Each kind of message goes to its own Discord channel, set in the admin panel.
 // Cards (profile, drop, digest, weekly) are drawn by the site itself in a headless browser (index.html?bot=1, window.SFBot).
 // "n_<key>" markers in the config collection make sure a message is sent once.
 // Needs the repository secret FIREBASE_SA: the Firebase service account key (JSON).
 import admin from "firebase-admin";
 import fs from "node:fs";
-import { results } from "./results.mjs";
+import { results, LIGHT } from "./results.mjs";
 import { arena } from "./arena.mjs";
 import { pushAll } from "./push.mjs";
 import { accounts } from "./accounts.mjs";
+import { summary } from "./summary.mjs";
 
 const SITE = process.env.SITE_URL || "https://scrimfinder07.github.io/Scrim-Finder-Website/"; // SITE_URL: only for the test
 const LOOK = 60 * 60 * 1000;
 const now = Date.now();
 
+// The free Firebase plan has a daily limit for reading. When it is used up nothing can be done until it starts again (midnight in
+// California), so the run ends quietly instead of failing: a failed run sends the owner an e-mail, every five minutes.
+const stop = e => {
+  if (e && (e.code === 8 || /RESOURCE_EXHAUSTED|Quota exceeded/i.test(String(e.message || e)))) { console.log("The daily Firebase limit is used up. The bot goes on when it starts again."); process.exit(0); }
+  console.error(e); process.exit(1);
+};
+process.on("uncaughtException", stop); process.on("unhandledRejection", stop);
+
 if (!process.env.FIREBASE_SA) { console.log("FIREBASE_SA secret is not set: nothing to do."); process.exit(0); }
 admin.initializeApp({ credential: admin.credential.cert(JSON.parse(process.env.FIREBASE_SA)) });
 const db = admin.firestore();
+let reads = 0;
+for (const C of [db.collection("x").where("a", "==", 1), db.doc("x/y"), db.collection("x").count()].map(Object.getPrototypeOf)) {
+  const get = C.get; C.get = async function (...a) { const r = await get.apply(this, a); reads += r.docs ? Math.max(1, r.size) : 1; return r; };
+}
 
 const clean = s => String(s || "").replace(/[*_`~|>@]/g, "").replace(/\s+/g, " ").trim();
 const cfg = (await db.doc("config/discord").get()).data() || {};
@@ -92,14 +108,21 @@ async function post(text, img, { ch, user, users, embed, quiet } = {}) {
   return ok;
 }
 let sent = 0;
-const markerRef = key => db.doc("config/n_" + String(key).replace(/[^\w-]/g, "").slice(0, 60));
-async function claim(key) { try { await markerRef(key).create({ at: Date.now(), by: "SF Bot" }); return true; } catch { return false; } }
+// srv/bot is the bot's own note book (no rule opens it): the last markers, so that a run need not ask for each of them again, and the errors of the channels
+const book = (await db.doc("srv/bot").get()).data() || {}, went = book.went || {};
+const markerId = key => "n_" + String(key).replace(/[^\w-]/g, "").slice(0, 60), markerRef = key => db.doc("config/" + markerId(key)), known = key => markerId(key) in went;
+async function claim(key) {
+  if (known(key)) return false;
+  try { await markerRef(key).create({ at: Date.now(), by: "SF Bot" }); went[markerId(key)] = now; return true; }
+  catch (e) { if (e.code === 6) went[markerId(key)] = now; return false; }   // 6: it exists already
+}
+const exists = async key => { if (!known(key) && (await markerRef(key).get()).exists) went[markerId(key)] = now; return known(key); };
 async function announce(key, text, imgFn, opt) {
   if (!(await claim(key))) return;
   let img = "";
   if (imgFn) { try { img = await imgFn(); } catch (e) { console.log("card failed:", key, String(e).slice(0, 120)); } }
   if (await post(text, img, opt)) sent++;
-  else await markerRef(key).delete().catch(() => {});
+  else { delete went[markerId(key)]; await markerRef(key).delete().catch(() => {}); }
 }
 
 // ---------- the site in a headless browser, only started when a card is needed
@@ -142,18 +165,31 @@ const part = async (name, fn) => { try { return await fn(); } catch (e) { consol
 // half minute, until shortly before the next scheduled run takes over.
 async function evening(out) {
   const turn = async () => {
-    const t = Date.now(), x = { db, now: t, SITE, claim, inbox, discordId, card: o => () => eventCard(o), ...out };
+    const t = Date.now(), x = { db, now: t, SITE, claim, known, inbox, discordId, card: o => () => eventCard(o), ...out };
     const b = await part("arena", () => arena(x)); await part("phone notifications", () => pushAll(x)); return b;
   };
   let running = await turn();
   while (running && !process.env.BOT_ONCE && Date.now() < now + 4 * 6e4) { await new Promise(ok => setTimeout(ok, 25000)); running = await turn(); }
 }
-if (mute) {   // everything that is not Discord goes on
-  await part("results", () => results({ db, site, inbox }));
-  await evening({ announce: async () => {}, post: async () => true });
+// ---------- the summary for visitors: when something changed, at least every half hour
+const sums = async (force, clean) => { const r = await part("summary", () => summary({ db, force, clean })); if (r) console.log("summary:", r); };
+await sums();
+// scrim results: read the scoreboards, approve what both teams agree on (its Discord cards go out in step 1)
+const waitingScrims = (await db.collection("scrimSubmissions").select(...LIGHT).get()).docs;
+const approved = await part("results", () => results({ db, site, inbox, docs: waitingScrims })) || new Set();
+async function finish(b) {
+  if (approved.size) await sums("new");
+  if (await part("accounts", () => accounts({ db, auth: admin.auth(), now }))) await sums("all", true);
   if (browser) await browser.close();
-  await db.doc("config/bot").set({ at: now, note: "off" });
+  for (const k of Object.keys(went)) if (went[k] < now - 15 * 864e5) delete went[k];
+  await db.doc("srv/bot").set({ went, err: b.err || {} });
+  await db.doc("config/bot").set({ at: now, ...b });
+  console.log("done, messages sent: " + sent + ", documents read: " + reads);
   process.exit(0);
+}
+if (mute) {   // everything that is not Discord goes on
+  await evening({ announce: async () => {}, post: async () => true });
+  await finish({ note: "off" });
 }
 
 // ---------- 0. texts written in the repository. Each is sent once, by the first run after "at".
@@ -180,6 +216,7 @@ if (channel("news").urls.length) {
   try {
     const due = JSON.parse(fs.readFileSync(here("news.json"), "utf8")).filter(n => Date.parse(n.at) <= now && Date.parse(n.at) > now - 14 * 864e5).sort((a, b) => Date.parse(a.at) - Date.parse(b.at)).slice(-5);
     for (const n of due) {
+      if (known("news_" + n.id)) continue;
       if (n.after && !(await live(n.after))) { console.log("site news waits for new Firestore rules:", n.id); continue; }
       const part = l => ("**" + n[l].title + "**\n" + n[l].items.map(t => "- " + t).join("\n")).slice(0, 1024), was = sent;
       await announce("news_" + n.id, "**New on Scrim Finder: " + n.en.title + "**\n<" + SITE + ">", () => newsCard(n), { ch: "news", embed: { ...BRAND, fields: [{ name: "English", value: part("en") }, { name: "T\u00FCrk\u00E7e", value: part("tr") }] } });
@@ -187,9 +224,6 @@ if (channel("news").urls.length) {
     }
   } catch (e) { console.log("site news failed:", String(e).slice(0, 160)); }
 } else console.log("site news waits: no webhook link for that channel yet");
-
-// ---------- 0b. scrim results: read the scoreboards, approve what both teams agree on (its Discord cards go out in the next step)
-await part("results", () => results({ db, site, inbox }));
 
 // ---------- 1. messages queued by admins on the site
 const out = await db.collection("outbox").orderBy("at").limit(40).get();
@@ -201,36 +235,35 @@ for (const d of out.docs) {
 }
 
 // ---------- 2. new registrations waiting for review
-const recent = x => (+x.createdAt || +x.at || 0) > now - 2 * 60 * 60 * 1000;
-const waiting = { t: 0, p: 0, s: 0 };
+const recent = now - 2 * 60 * 60 * 1000;
 for (const [col, kind, fmt] of [
   ["submissions", "t", x => "\uD83D\uDCE5 New team registration: **" + clean(x.name).slice(0, 40) + "** [" + clean(x.tag).slice(0, 5) + "]"],
   ["playerSubmissions", "p", x => "\uD83D\uDCE5 New player request: **" + clean(x.name).slice(0, 30) + "**"],
   ["scrimSubmissions", "s", x => "\uD83D\uDCE5 New scrim result to review: **" + clean(x.winTag) + "** beat **" + (clean(x.loseTag) || "—") + "** " + clean(x.score)],
 ]) {
-  const snap = await db.collection(col).get();
-  for (const d of snap.docs) {
+  for (const d of kind === "s" ? waitingScrims.filter(d => !approved.has(d.id) && +d.data().createdAt > recent) : (await db.collection(col).where("createdAt", ">", recent).get()).docs) {
     const x = d.data();
     if ((x.status || "pending") !== "pending") continue;
-    waiting[kind]++;
-    if (!recent(x)) continue;
-    const shot = kind === "s" ? (/^data:image\//.test(String(x.ssHi || "")) ? x.ssHi : x.ss) : "";
-    await announce(kind + "_" + d.id, fmt(x), shot ? async () => shot : null, { ch: "adm" });
+    const shot = kind === "s" ? async () => { const f = (await d.ref.get()).data() || {}; return /^data:image\//.test(String(f.ssHi || "")) ? f.ssHi : f.ss || ""; } : null;
+    await announce(kind + "_" + d.id, fmt(x), shot, { ch: "adm" });
   }
 }
 
 // ---------- 3. new and updated profiles (one message per profile per 20 minutes)
-const seenRef = db.doc("config/botseen"), seen = (await seenRef.get()).data() || {};
-const first = !seen.ready, known = seen.ids || {};
-for (const d of (await db.collection("profiles").get()).docs) {
-  const x = d.data(), u = +x.updatedAt || 0, fresh = !known[d.id];
-  known[d.id] = 1;
-  if (first || !u || u < now - LOOK) continue;
-  await announce("pf_" + d.id + "_" + Math.floor(u / 12e5),
-    (fresh ? "**New player profile**: " : "**Profile updated**: ") + clean(x.name || "Player").slice(0, 30) + "\n" + SITE + "#profile/" + encodeURIComponent(d.id),
-    card("profileCard", d.id, fresh), { ch: "com" });
+const changed = (await db.collection("profiles").where("updatedAt", ">", now - LOOK).get()).docs;
+if (changed.length) {
+  const seenRef = db.doc("config/botseen"), seen = (await seenRef.get()).data() || {}, ids = seen.ids || {}, had = Object.keys(ids).length;
+  if (!seen.ready) for (const d of (await db.collection("profiles").select().get()).docs) ids[d.id] = 1;   // the very first run: nobody is new
+  for (const d of changed) {
+    const x = d.data(), u = +x.updatedAt || 0, fresh = !ids[d.id];
+    ids[d.id] = 1;
+    if (!seen.ready) continue;
+    await announce("pf_" + d.id + "_" + Math.floor(u / 12e5),
+      (fresh ? "**New player profile**: " : "**Profile updated**: ") + clean(x.name || "Player").slice(0, 30) + "\n" + SITE + "#profile/" + encodeURIComponent(d.id),
+      card("profileCard", d.id, fresh), { ch: "com" });
+  }
+  if (!seen.ready || Object.keys(ids).length !== had) await seenRef.set({ ready: true, ids });
 }
-await seenRef.set({ ready: true, ids: known });
 
 // ---------- 4. Rare+ case drops queued by players
 const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
@@ -249,14 +282,15 @@ for (const d of (await db.collection("drops").get()).docs) {
 }
 
 // ---------- 5. reminders 35 minutes before events and tournaments
-for (const d of (await db.collection("events").get()).docs) {
+const soon = async col => (await db.collection(col).where("at", ">", now).where("at", "<=", now + 35 * 6e4).get()).docs;
+for (const d of await soon("events")) {
   const e = d.data(), left = (+e.at || 0) - now;
   if (left > 0 && left <= 35 * 6e4) {
     const link = /^https:\/\/\S+$/i.test(String(e.link || "").trim()) ? "\n" + String(e.link).trim().slice(0, 300) : "";
     await announce("rem_ev_" + d.id, "\u23F0 Starting in about " + Math.max(1, Math.round(left / 6e4)) + " minutes: **" + clean(e.title) + "**" + link, null, { ch: "ann" });
   }
 }
-for (const d of (await db.collection("tournaments").get()).docs) {
+for (const d of await soon("tournaments")) {
   const t = d.data(), left = (+t.at || 0) - now;
   if (t.v !== 2 && left > 0 && left <= 35 * 6e4) await announce("rem_tn_" + d.id, "\u23F0 Tournament starts in about " + Math.max(1, Math.round(left / 6e4)) + " minutes: **" + clean(t.name) + "**", null, { ch: "ann" });
 }
@@ -277,7 +311,7 @@ for (const d of (await db.collection("matches").where("acAt", ">", now - 30 * 6e
 }
 
 // ---------- 5b. teams that pressed "Ready to play now" in the Scrim Finder
-for (const d of (await db.collection("lfs").get()).docs) {
+for (const d of (await db.collection("lfs").where("now", ">", now - 30 * 6e4).get()).docs) {
   const l = d.data(), at = +l.now || 0;
   if (at > now - 30 * 6e4 && at <= now + 6e4) {
     const tag = clean(l.tag).slice(0, 5), team = clean(l.teamName).slice(0, 40);
@@ -287,36 +321,35 @@ for (const d of (await db.collection("lfs").get()).docs) {
 }
 
 // ---------- 5c. live matches and the player/match of the week
-for (const d of (await db.collection("live").get()).docs) {
+for (const d of (await db.collection("live").where("at", ">", now - 30 * 6e4).get()).docs) {
   const l = d.data(), at = +l.at || 0;
-  if (l.by !== "bot" && at > now - 30 * 6e4 && at <= now + 6e4)
+  if (l.by !== "bot" && at <= now + 6e4)
     await announce("live_" + d.id.slice(0, 40), "**Live now**: [" + clean(l.ta).slice(0, 8) + "] vs [" + clean(l.tb).slice(0, 8) + "]" + (l.map ? " on " + clean(l.map).slice(0, 20) : "") + "\n" + SITE + "#home", null, { ch: "scrim" });
-  else if (at < now - 6 * 36e5) await d.ref.delete().catch(() => {});
 }
-for (const d of (await db.collection("potw").get()).docs) {
-  const w = d.data();
-  if ((+w.at || 0) > now - 2 * 864e5) {
-    const lines = ["**Player and match of the week**"];
-    if (w.pid) lines.push("Player of the week: **" + (clean(w.pname) || "Player") + "**" + (w.pwhy ? " - " + clean(w.pwhy).slice(0, 120) : ""));
-    if (w.sid) lines.push("Match of the week: " + (w.swhy ? clean(w.swhy).slice(0, 120) : "see the site"));
-    lines.push(SITE + (w.pid ? "#player/" + encodeURIComponent(w.pid) : "#home"));
-    await announce("potw_" + d.id + "_" + Math.floor((+w.at || 0) / 6e4), lines.join("\n"), w.pid ? card("potwCard", w.pid) : null, { ch: "ann" });
-  }
+if (await claim("tidy_" + Math.floor(now / 216e5))) for (const d of (await db.collection("live").where("at", "<", now - 6 * 36e5).get()).docs) await d.ref.delete().catch(() => {});
+for (const d of (await db.collection("potw").where("at", ">", now - 2 * 864e5).get()).docs) {
+  const w = d.data(), lines = ["**Player and match of the week**"];
+  if (w.pid) lines.push("Player of the week: **" + (clean(w.pname) || "Player") + "**" + (w.pwhy ? " - " + clean(w.pwhy).slice(0, 120) : ""));
+  if (w.sid) lines.push("Match of the week: " + (w.swhy ? clean(w.swhy).slice(0, 120) : "see the site"));
+  lines.push(SITE + (w.pid ? "#player/" + encodeURIComponent(w.pid) : "#home"));
+  await announce("potw_" + d.id + "_" + Math.floor((+w.at || 0) / 6e4), lines.join("\n"), w.pid ? card("potwCard", w.pid) : null, { ch: "ann" });
 }
 
 // ---------- 6. daily digest (after midnight Istanbul time), weekly recap (Sunday from 18:00), season winner (new month)
 const ist = new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/Istanbul" }));
 const y = new Date(ist.getTime() - 864e5), dkey = "digest_" + y.getFullYear() + "-" + String(y.getMonth() + 1).padStart(2, "0") + "-" + String(y.getDate()).padStart(2, "0");
-const wkey = ist.getDay() === 0 && ist.getHours() >= 18;
+const week = d => { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7)); return t.getUTCFullYear() + "-W" + Math.ceil(((t - Date.UTC(t.getUTCFullYear(), 0, 1)) / 864e5 + 1) / 7); };   // the same as isoWeek in index.html
+const wkey = ist.getDay() === 0 && ist.getHours() >= 18 ? "weekly_" + week(ist) : "";
 const pm = new Date(ist.getFullYear(), ist.getMonth() - 1, 1), skey = "season_" + pm.getFullYear() + "-" + String(pm.getMonth() + 1).padStart(2, "0");
-const exists = async k => (await markerRef(k).get()).exists;
 if (!(await exists(dkey))) {
+  const left = async col => (await db.collection(col).get()).docs.filter(d => (d.data().status || "pending") === "pending").length;
+  const waiting = { t: await left("submissions"), p: await left("playerSubmissions"), s: waitingScrims.filter(d => !approved.has(d.id) && (d.data().status || "pending") === "pending").length };
   const r = await (await site()).evaluate(w => window.SFBot.digest(w), waiting);
   if (r) await announce(r.key, r.text, async () => r.img, { ch: "scrim" }); else await claim(dkey);
 }
-if (wkey) {
+if (wkey && !(await exists(wkey))) {
   const r = await (await site()).evaluate(() => window.SFBot.weekly());
-  if (r && !(await exists(r.key))) await announce(r.key, r.text, async () => r.img, { ch: "ann" });
+  if (r) await announce(r.key, r.text, async () => r.img, { ch: "ann" }); else await claim(wkey);
 }
 if (cfg.lastSeason !== skey.slice(7) && !(await exists(skey))) {
   const r = await (await site()).evaluate(() => window.SFBot.season());
@@ -327,18 +360,15 @@ if (cfg.lastSeason !== skey.slice(7) && !(await exists(skey))) {
 // ---------- 7. scrim night, tournaments, predictions and phone notifications
 await evening({ announce, post });
 
-// accounts that people asked to have deleted two days ago
-await part("accounts", () => accounts({ db, auth: admin.auth(), now }));
-
 // markers of messages that went out more than 40 days ago (once a day)
 if (await claim("sweep_" + dkey)) {
   for (const d of (await db.collection("config").where("at", "<", now - 40 * 864e5).get()).docs) if (/^n_/.test(d.id)) await d.ref.delete().catch(() => {});
+  for (const d of (await db.collection("nights").where("status", "==", "done").get()).docs) if (+d.data().at < now - 60 * 864e5) await d.ref.delete().catch(() => {});
+  for (const d of (await db.collection("feed").where("at", "<", now - 7 * 864e5).get()).docs) await d.ref.delete().catch(() => {});   // the home page shows the latest eight
   for (const d of (await db.collection("promos").where("by", "==", "bot").get()).docs) if ((+d.data().used || 0) >= (+d.data().max || 1) || d.data().exp < now) await d.ref.delete().catch(() => {});   // prediction gifts that were taken or ran out
 }
 
-if (browser) await browser.close();
-const err = { ...(((await db.doc("config/bot").get()).data() || {}).err || {}), ...errs };
+// accounts that people asked to have deleted two days ago, the summary, the note book
+const err = { ...(book.err || {}), ...errs };
 for (const k of Object.keys(fine)) if (!errs[k]) delete err[k];
-await db.doc("config/bot").set({ at: now, sent, err });
-console.log("done, messages sent:", sent);
-process.exit(0);
+await finish({ sent, err });
