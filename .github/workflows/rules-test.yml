@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main, tmp-address-check]
-    paths: ['firestore.rules', 'bot/**', 'tools/rules-test/**', '.github/workflows/rules-test.yml']
+    paths: ['index.html', 'firestore.rules', 'bot/**', 'tools/rules-test/**', '.github/workflows/rules-test.yml']
 permissions:
   contents: read
 jobs:
