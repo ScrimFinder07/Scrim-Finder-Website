@@ -3261,7 +3261,8 @@ const claude={
     if(bio){var words=bio.split(" "),ln=[],cur="";q.font="500 22px "+F;words.forEach(function(w){var t2=cur?cur+" "+w:w;if(q.measureText(t2).width>860&&cur){ln.push(cur);cur=w}else cur=t2});if(cur)ln.push(cur);ln.slice(0,2).forEach(function(l,i){T(l,264,362+i*28,"500 22px "+F,"#b8c6e6")})}
     var n=list.filter(function(z){return z.on}).length;
     T("ACHIEVEMENTS  "+n+" / "+list.length,60,438,"700 14px "+F,"#7f93b8");
-    list.forEach(function(z,i){var bx=60+i*92,by=456;q.fillStyle=z.on?"rgba(255,213,74,.10)":"rgba(255,255,255,.04)";if(!own&&z.on)q.fillStyle="rgba(90,168,255,.12)";rrect(q,bx,by,80,72,16);q.fill();q.strokeStyle=z.on?ac:"rgba(255,255,255,.10)";q.lineWidth=z.on?2:1;q.stroke();var im=aic[i];if(im){q.save();q.globalAlpha=z.on?1:.5;q.drawImage(im,bx+20,by+14,40,40);q.restore()}});
+    var stp=Math.min(92,1092/Math.max(1,list.length)),aw=stp-12,ai=Math.min(40,aw-14); // all of them fit on the card
+    list.forEach(function(z,i){var bx=60+i*stp,by=456;q.fillStyle=z.on?"rgba(255,213,74,.10)":"rgba(255,255,255,.04)";if(!own&&z.on)q.fillStyle="rgba(90,168,255,.12)";rrect(q,bx,by,aw,72,Math.min(16,aw/4));q.fill();q.strokeStyle=z.on?ac:"rgba(255,255,255,.10)";q.lineWidth=z.on?2:1;q.stroke();var im=aic[i];if(im){q.save();q.globalAlpha=z.on?1:.5;q.drawImage(im,bx+(aw-ai)/2,by+(72-ai)/2,ai,ai);q.restore()}});
     T("LINKS",60,556,"700 14px "+F,"#7f93b8");
     if(!LK.length)T("No links added",60,584,"600 18px "+F,"#5d7096");
     var lx=60;LK.forEach(function(k,i){var lab=k[1],wd;q.font="700 18px "+F;wd=q.measureText(lab).width;var pw=18+26+8+wd+22;q.fillStyle="rgba(255,255,255,.07)";rrect(q,lx,566,pw,36,18);q.fill();q.strokeStyle="rgba(255,255,255,.14)";q.lineWidth=1;q.stroke();if(bic[i])q.drawImage(bic[i],lx+16,572,24,24);T(lab,lx+16+26+6,584,"700 18px "+F,"#e8eefc");lx+=pw+12});
