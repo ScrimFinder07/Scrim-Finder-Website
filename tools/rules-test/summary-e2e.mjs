@@ -110,8 +110,9 @@ t('a saved profile is shown at once, also to others', await has(P, 'second text'
 const pr = await get('profiles/' + me); t('  photo and banner are still the real pictures', pr.bio === 'second text' && pr.photo === PHOTO && pr.banner === PHOTO, pr.photo.slice(0, 40));
 await go(P, 'team/t0', 1200); t('own team: the page knows its owner', /availab/i.test(await text(P)));
 await go(P, 'recruit', 900); await P.evaluate(() => { const f = document.getElementById('recForm'); f.elements.nick.value = 'Mert'; f.elements.contact.value = 'dc: mert'; f.requestSubmit(); }); t('a new post is there at once, also for others', await has(P, 'dc: mert') && (await go(B, 'recruit'), await has(B, 'dc: mert')));
-await P.evaluate(() => { const b = [...document.querySelectorAll('[data-act=recdel]')].find(x => x.dataset.id.startsWith(x.dataset.id.split('_')[0]) && x.closest('article,.pitem,.card').innerText.includes('dc: mert')); b.click(); }); await P.waitForTimeout(300); await P.evaluate(() => { const b = [...document.querySelectorAll('[data-act=recdel]')].find(x => x.closest('article,.pitem,.card').innerText.includes('dc: mert')); if (b) b.click(); });
-t('  deleted by its owner: gone at once', await hasNot(P, 'dc: mert') && !(await get('recruits/' + me + '_player')) && !(await get('recruits/' + me + '_team')));
+await P.evaluate(() => { const q = () => [...document.querySelectorAll('[data-act=recdel]')].find(x => x.closest('.card').innerText.includes('dc: mert')); q().click(); q().click(); });
+const off = await hasNot(P, 'dc: mert'), still = (await db.collection('recruits').where('uid', '==', me).get()).size;
+t('  deleted by its owner: gone at once', off && still === 0, [off, still, await P.evaluate(() => [...document.querySelectorAll('[data-act=recdel]')].map(b => b.innerText).join())]);
 
 // 5. nothing that only names a picture was saved, nothing was refused
 let named = 0; for (const c of await db.listCollections()) if (c.id !== 'pub') for (const d of (await c.get()).docs) if (JSON.stringify(d.data()).includes('"pic:')) named++;
