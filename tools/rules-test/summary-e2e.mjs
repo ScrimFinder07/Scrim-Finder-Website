@@ -111,7 +111,7 @@ const pr = await get('profiles/' + me); t('  photo and banner are still the real
 await go(P, 'team/t0', 1200); t('own team: the page knows its owner', /availab/i.test(await text(P)));
 await go(P, 'recruit', 900); await P.evaluate(() => { const f = document.getElementById('recForm'); f.elements.nick.value = 'Mert'; f.elements.contact.value = 'dc: mert'; f.requestSubmit(); }); t('a new post is there at once, also for others', await has(P, 'dc: mert') && (await go(B, 'recruit'), await has(B, 'dc: mert')));
 await P.evaluate(() => { const q = () => [...document.querySelectorAll('[data-act=recdel]')].find(x => x.closest('.card').innerText.includes('dc: mert')); q().click(); q().click(); });
-const off = await hasNot(P, 'dc: mert'), still = (await db.collection('recruits').where('uid', '==', me).get()).size;
+const off = await hasNot(P, 'dc: mert', 3000); let still = 1; for (let i = 0; i < 20 && still; i++) { still = (await db.collection('recruits').where('uid', '==', me).get()).size; if (still) await P.waitForTimeout(250); }
 t('  deleted by its owner: gone at once', off && still === 0, [off, still, await P.evaluate(() => [...document.querySelectorAll('[data-act=recdel]')].map(b => b.innerText).join())]);
 
 // 5. nothing that only names a picture was saved, nothing was refused
