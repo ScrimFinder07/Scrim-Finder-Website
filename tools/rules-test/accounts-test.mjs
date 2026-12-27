@@ -3,7 +3,7 @@ import fs from "node:fs";
 import { createRequire } from "node:module";
 const root = new URL("../../", import.meta.url), admin = createRequire(new URL("bot/", root))("firebase-admin");
 if (!process.env.FIRESTORE_EMULATOR_HOST || !process.env.FIREBASE_AUTH_EMULATOR_HOST) throw new Error("run this with firebase emulators:exec --only firestore,auth");
-const { accounts } = await import(new URL("bot/accounts.mjs", root).href);
+const { accounts } = await import(new URL("bot/accounts.mjs", root).href), { summary } = await import(new URL("bot/summary.mjs", root).href);
 admin.initializeApp({ projectId: "demo-sf" });
 const db = admin.firestore(), auth = admin.auth(), now = Date.now(), H = 36e5, TS = t => admin.firestore.Timestamp.fromMillis(t);
 let bad = 0; const t = (name, ok, info) => { if (!ok) bad++; console.log((ok ? "  ok      " : "  FAILED  ") + name + (info === undefined ? "" : " -> " + info)); };
@@ -32,7 +32,8 @@ await put({ ...life(G, "gone"), ...life(S, "stay"), ["admins/admin@example.com"]
   ["delreq/" + G]: { at: TS(now - 49 * H) }, ["delreq/" + L]: { at: TS(now - 40 * H) }, ["delreq/" + A]: { at: TS(now - 90 * H) }, ["delreq/" + O]: { at: TS(now - 90 * H) }, "delreq/bad": { at: TS(now - 90 * H) } });
 
 console.log("===== SF ACCOUNT TEST =====");
-const before = await dump(); await accounts({ db, auth, now }); const after = await dump();
+await summary({ db }); const before = await dump(), n0 = await accounts({ db, auth, now }); await summary({ db, force: "all", clean: true }); const after = await dump();   // the same as at the end of a run of the bot
+t("the summary named the person before", Object.entries(before).some(([p, d]) => p.startsWith("pub/sum_") && d.includes(G)) && n0 > 20, n0 + " documents changed");
 const left = Object.entries(after).filter(([p, d]) => (p + d).includes(G) && p !== "delreq/" + G);
 t("nothing in the whole database names the person any more", left.length === 0, left.map(x => x.join(" ")).join(" | ") || Object.keys(before).length + " documents before, " + Object.keys(after).length + " after");
 t("the Google sign-in is gone, the others are there", !(await auth.getUser(G).catch(() => null)) && !!(await auth.getUser(S)) && !!(await auth.getUser(L)) && !!(await auth.getUser(A)));
@@ -43,13 +44,13 @@ t("the approved result stays with its numbers, without the name", JSON.stringify
 t("the name is in none of the texts", !Object.entries(after).some(([p, d]) => /"(nick|name|ownerNick|pname)":"gone"/.test(d)));
 t("the shared match is gone with its chat, map veto and live entry", !after["matches/both"] && !after["msgs/b1"] && !after["msgs/b2"] && !after["vetos/both"] && !after["live/both"]);
 t("matches of others stay, without the manager and his messages", JSON.stringify(j("matches/managed").mF) === JSON.stringify([A]) && !after["msgs/m1"] && !!after["msgs/m2"] && !!after["matches/others"] && !!after["vetos/others"] && !!after["confirmations/c3"]);
-t("he is no manager any more", JSON.stringify(j("roles/tstay")) === JSON.stringify({ by: S, uids: [L], staff: [{ uid: L, name: "late" }] }));
+t("he is no manager any more", JSON.stringify([j("roles/tstay").by, j("roles/tstay").uids, j("roles/tstay").staff]) === JSON.stringify([S, [L], [{ uid: L, name: "late" }]]));
 t("tickets are gone with the answers", !after["tickets/kgone"] && !after["tmsgs/1gone"] && !after["tmsgs/2gone"]);
 t("a request from 40 hours ago waits", !!after["delreq/" + L]);
 t("the owner and an admin are not deleted, their request is dropped", !!(await auth.getUser(A)) && !!(await auth.getUser(O)) && !after["delreq/" + A] && !after["delreq/" + O] && !!after["admins/admin@example.com"]);
 t("a broken request is dropped", !after["delreq/bad"]);
 t("the admin log has a line without a name", Object.entries(after).filter(([p, d]) => p.startsWith("adminlog/") && /Account deleted/.test(d) && !/gone/.test(d)).length === 1);
 await put({ ["xp/" + G]: { xp: 1 }, ["signins/" + G]: { t: 2 } }); await accounts({ db, auth, now: now + 2 * H }); t("a trace from an open page waits for the second round", !!(await db.doc("xp/" + G).get()).exists);
-await accounts({ db, auth, now: now + 27 * H }); const end = await dump(); t("a day later the trace and the request are gone, the late request is done too", !Object.entries(end).some(([p, d]) => (p + d).includes(G)) && !(await auth.getUser(L).catch(() => null)) && !!(await auth.getUser(S)));
+await accounts({ db, auth, now: now + 27 * H }); await summary({ db, force: "all", clean: true }); const end = await dump(); t("a day later the trace and the request are gone, the late request is done too", !Object.entries(end).some(([p, d]) => (p + d).includes(G)) && !(await auth.getUser(L).catch(() => null)) && !!(await auth.getUser(S)));
 const lost2 = mine.filter(p => end[p] !== before[p]); t("the person who stays still has everything", lost2.length === 0, lost2.join());
 console.log(bad ? "===== " + bad + " FAILED =====" : "===== ALL OK ====="); process.exit(bad ? 1 : 0);

@@ -3,6 +3,7 @@
 // person is removed, including the Google sign-in. What other people rely on stays without the person: the team (without an owner),
 // approved results (without the name) and the team's entries. A day later it runs once more, for anything an open page still wrote.
 import fs from "node:fs";
+import { stamp } from "./summary.mjs";
 
 const HOUR = 36e5, WAIT = 48 * HOUR, AGAIN = 26 * HOUR;
 // removed: documents whose id is the person ...
@@ -48,15 +49,16 @@ export async function purge(db, uid) {
   for (const [c, [f, d0]] of Object.entries(CLEAR)) for (const d of await find(c, f)) upd.set(d.ref.path, [d.ref, d0]);
   for (const d of await find("roles", "uids", "array-contains")) upd.set(d.ref.path, [d.ref, { uids: (d.data().uids || []).filter(u => u !== uid), staff: (d.data().staff || []).filter(s => s && s.uid !== uid) }]);
 
-  const ops = [...[...upd].filter(([p]) => !del.has(p.split("?")[0])).map(([, u]) => b => b.update(u[0], u[1])), ...[...del.values()].map(r => b => b.delete(r))];
+  const ops = [...[...upd].filter(([p]) => !del.has(p.split("?")[0])).map(([, u]) => b => b.update(u[0], stamp(u[0].parent.id, u[1]))), ...[...del.values()].map(r => b => b.delete(r))];
   const seen = db.doc("config/botseen"), ids = ((await seen.get()).data() || {}).ids;   // the bot's list of known profiles
   if (ids && uid in ids) { delete ids[uid]; ops.push(b => b.update(seen, { ids })); }
   for (let i = 0; i < ops.length; i += 400) { const b = db.batch(); for (const f of ops.slice(i, i + 400)) f(b); await b.commit(); }
   return ops.length;
 }
 
+// answers with the number of documents that were removed or changed
 export async function accounts({ db, auth, now }) {
-  const all = (await db.collection("delreq").get()).docs; if (!all.length) return;
+  const all = (await db.collection("delreq").get()).docs; let total = 0;
   const owner = (/request\.auth\.token\.email == '([^']+)'/.exec(fs.readFileSync(new URL("../firestore.rules", import.meta.url), "utf8")) || [])[1] || "";
   for (const d of all) {
     const uid = d.id, r = d.data(), at = r.at && r.at.toMillis ? r.at.toMillis() : 0;
@@ -69,10 +71,11 @@ export async function accounts({ db, auth, now }) {
       if (mail && (mail === owner.toLowerCase() || (await db.doc("admins/" + mail).get()).exists)) { await d.ref.delete(); console.log("account of an admin: not deleted by the bot"); continue; }
       if (u) await auth.deleteUser(uid);
     }
-    const n = await purge(db, uid);
+    const n = await purge(db, uid); total += n;
     if (r.done) { await d.ref.delete(); continue; }
     await d.ref.set({ at: r.at, done: now });
     await db.collection("adminlog").add({ admin: "SF Bot", text: "Account deleted, as the person asked on the Profiles page", at: now });
     console.log("account deleted on request:", n, "documents");
   }
+  return total;
 }

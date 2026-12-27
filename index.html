@@ -143,6 +143,7 @@ nav a[aria-current="page"]{background:var(--accent);color:var(--on-accent)}
 .stat span{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
 
 main{padding-block:26px 60px}
+.limitbar{margin:14px 0 0;padding:12px 16px;border:1px solid var(--line);border-left:4px solid var(--bad);border-radius:12px;background:var(--surface);color:var(--fg);font-size:14px;line-height:1.5}
 .head{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
 .head h2{font-size:30px}
 .head h2::after{content:"";display:block;height:4px;width:56px;background:var(--accent);margin-top:6px;transform:skewX(-25deg)}
@@ -837,6 +838,7 @@ header.bar .wrap:has(#coinChip:not([hidden])) :is(.dcbtn,#gsBtn,#menuBtn){width:
   <div class="stats" id="stats"></div></div>
 </div></section>
 
+<div class="wrap" id="limitBox"></div>
 <main><div class="wrap" id="app"></div></main>
 <footer><div class="wrap foot"><div class="fl"><b>ScrimFinder</b><span>SF Network &copy; 2026 &middot; Find scrims. Climb the ranks.</span><button type="button" class="btn ghost sm" id="installBtn" hidden style="margin-top:8px">Install app</button></div><nav class="fn" aria-label="Footer"><a href="#rankings">Rankings</a><a href="#hall-of-fame">Hall of Fame</a><a href="#blacklist">Blacklist</a><a href="#support">Support</a><a href="#privacy">Privacy</a><a href="https://discord.gg/C5hs5rzxHP" target="_blank" rel="noopener noreferrer">Discord</a></nav></div></footer>
 <div class="sleigh" id="sleigh" aria-hidden="true"><svg viewBox="0 0 420 120" width="460" height="131" aria-hidden="true" focusable="false">
@@ -847,7 +849,7 @@ header.bar .wrap:has(#coinChip:not([hidden])) :is(.dcbtn,#gsBtn,#menuBtn){width:
 <button class="totop" id="toTop" type="button" aria-label="Back to top" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14l6-6 6 6"/></svg></button>
 <div id="toastBox"></div>
 <script>/* translations: only the chosen language is downloaded (i18n/en.js, tr.js or ru.js, built from i18n.js by tools/i18n-build.js) */
-(function(){var I18N_V="168d1e15";var l=null;try{l=localStorage.getItem("sf-lang")}catch(e){}
+(function(){var I18N_V="f84970d7";var l=null;try{l=localStorage.getItem("sf-lang")}catch(e){}
 if(!l){var nl=((navigator.languages&&navigator.languages[0])||navigator.language||"en").toLowerCase();l=nl.indexOf("tr")===0?"tr":nl.indexOf("ru")===0?"ru":"en"}
 if(!/^(en|tr|ru)$/.test(l))l="en";document.write('<script src="i18n/'+l+'.js?v='+I18N_V+'"><\/script>')})();</script>
 <script src="fx.js" defer></script>
@@ -855,7 +857,7 @@ if(!/^(en|tr|ru)$/.test(l))l="en";document.write('<script src="i18n/'+l+'.js?v='
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {getAuth,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,signInWithRedirect,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {getFirestore,collection as fsCol,doc as fsDoc,setDoc,updateDoc,deleteDoc,addDoc,onSnapshot,query,where,getDocs,getDoc,writeBatch,increment,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {getFirestore,collection as fsCol,doc as fsDoc,setDoc,updateDoc,deleteDoc,addDoc,onSnapshot,query,where,orderBy,limit,getDocs,getDoc,getCountFromServer,writeBatch,increment,serverTimestamp,deleteField} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig={
   apiKey:"AIzaSyCoF-TbXwQUW_HLhQ7J8H9Mklyphh9fYS0",
@@ -869,24 +871,141 @@ const firebaseConfig={
 const OWNER_EMAIL="ahmetyasingucer5@gmail.com";
 
 const fbApp=initializeApp(firebaseConfig),auth=getAuth(fbApp),fdb=getFirestore(fbApp);
-let curUser=null;
+let curUser=null,nRead=0;
+window.SFReads=function(){return nRead}; // documents this page has read, for the tests and the SF Bot's log
+const docList=function(s){return s.docs.map(function(d){return {id:d.id,data:function(){return d.data()}}})};
 function wrapQuery(q){
   return {
-    onSnapshot:function(ok,err){return onSnapshot(q,function(s){ok({docs:s.docs.map(function(d){return {id:d.id,data:function(){return d.data()}}})})},err||function(){})},
+    onSnapshot:function(ok,err){let first=true;return onSnapshot(q,function(s){nRead+=first?Math.max(1,s.docs.length):s.docChanges?s.docChanges().length:0;first=false;ok({docs:docList(s)})},err||function(){})},
     where:function(f,op,v){return wrapQuery(query(q,where(f,op,v)))},
-    get:function(){return getDocs(q).then(function(s){return {docs:s.docs.map(function(d){return {id:d.id,data:function(){return d.data()}}})}})}
+    latest:function(f,n){return wrapQuery(query(q,orderBy(f,"desc"),limit(n)))},
+    count:function(){nRead++;return getCountFromServer(q).then(function(s){return s.data().count})},
+    get:function(){return getDocs(q).then(function(s){nRead+=Math.max(1,s.docs.length);return {docs:docList(s)}})}
   };
+}
+/* ---------- summary ----------
+   Reading a collection costs one read for every document in it, and the free Firebase plan has a daily limit. So a visit does not read the public
+   collections: the SF Bot keeps a summary of them in pub/sum (bot/summary.mjs), and the page listens only for what changed after it was written.
+   SUM names the field with the time of the last change (the bot has the same list). Without a fresh summary the collections are read completely.
+   Pictures are not in the summary: "pic:teams/<id>/logoId/<hash>" says where one is. It is read when it comes into view and stays on the device. */
+const SUM={teams:"u",players:"u",blacklist:"u",scrims:"u",profiles:"updatedAt",xp:"",avail:"at",roles:"at",noshows:"at",events:"u",recruits:"createdAt",ratings:"at",sponsors:"u",board:"u",potw:"u"};
+const SUM_OFF=/[?&]full=1/.test(location.search);
+const sum={p:null,base:null,from:0,t:0,n:0,del:{},mine:{},out:new Set(),names:"",answered:false,onLimit:null};
+// removed documents are listed by a number made from their name (the same function as in bot/summary.mjs)
+function sumTag(s){let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}
+  a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return (4294967296*(2097151&b)+(a>>>0)).toString(36)}
+const store=("caches" in window)?caches.open("sf-data").catch(function(){return null}):Promise.resolve(null);
+async function kept(k){try{const c=await store,r=c&&await c.match(k);return r?await r.text():""}catch(e){return ""}}
+function keepIt(k,v){store.then(function(c){return c&&c.put(k,new Response(v))}).catch(function(){})}
+// Old parts are dropped, and pictures when there are very many of them
+function tidy(names){store.then(async function(c){if(!c)return;const pics=[];
+  for(const r of await c.keys()){const u=decodeURIComponent(r.url),m=/\/sum\/([^/]+)$/.exec(u);if(m){if(m[1]!=="index"&&names.indexOf(m[1])<0)await c.delete(r)}else if(u.indexOf("/pic/")>0)pics.push(r)}
+  for(const r of pics.slice(0,Math.max(0,pics.length-700)))await c.delete(r)}).catch(function(){})}
+async function sumParts(ix,local){
+  const base={},names=[];
+  await Promise.all(Object.keys(ix.parts).map(async function(p){
+    const l=await Promise.all(ix.parts[p].map(async function(n){
+      names.push(n);let j=await kept("sum/"+n);
+      if(!j&&!local){nRead++;const d=await getDoc(fsDoc(fsCol(fdb,"pub"),n));j=d.exists()?String(d.data().j||""):"";if(j)keepIt("sum/"+n,j)}
+      if(!j)throw new Error("a part is missing");
+      return j}));
+    Object.assign(base,JSON.parse(l.join("")));
+  }));
+  sum.base=base;sum.from=sum.from?Math.min(sum.from,ix.t):ix.t;sum.names=names.sort().join();
+  if(!local){keepIt("sum/index",JSON.stringify(ix));tidy(names)}
+}
+function sumLoad(){
+  if(sum.p)return sum.p;
+  return sum.p=new Promise(function(done){
+    let shown=false;
+    const news=function(ix){sum.t=Math.max(sum.t,ix.t);sum.n=ix.n||0;sum.del=ix.del||{}};
+    const show=function(){shown=true;done(sum);sum.out.forEach(function(f){f()})};
+    // no answer from the database: this device may still have the summary of the last visit
+    const local=async function(){if(shown||sum.answered)return;const j=await kept("sum/index");if(!j||shown||sum.answered)return;
+      try{const ix=JSON.parse(j);await sumParts(ix,true);if(!shown&&!sum.answered){news(ix);show()}}catch(e){}};
+    setTimeout(async function(){if(sum.answered)return;if(await limitHit()&&sum.onLimit)sum.onLimit(true);local()},4000);
+    onSnapshot(fsDoc(fsCol(fdb,"pub"),"sum"),async function(s){
+      const ix=s.exists()?s.data():null;
+      if(!ix&&s.metadata&&s.metadata.fromCache){local();return}
+      nRead++;const first=!sum.answered;sum.answered=true;if(first&&sum.onLimit)sum.onLimit(false);
+      if(!ix||ix.v!==1||Math.abs(Date.now()-ix.t)>26*36e5){if(!shown){shown=true;done(null)}return}
+      if(first){
+        try{const a=[].concat.apply([],Object.keys(ix.parts).map(function(p){return ix.parts[p]})).sort().join();if(!shown||a!==sum.names)await sumParts(ix)}
+        catch(e){if(!shown){shown=true;done(null)}return}
+      }
+      news(ix);show();
+    },function(){sum.answered=true;if(!shown){shown=true;done(null)}});
+  });
+}
+// The same as onSnapshot of the whole collection: the summary, what changed since, and what this page did itself
+function sumListen(name,ok,err){
+  let dead=false,off=null,live=null,last="";
+  const emit=function(changed){
+    if(dead||!live)return;
+    const b=sum.base[name]||{},m=new Map();
+    Object.keys(b).forEach(function(id){const k=name+"/"+id;if(sum.mine[k]!==null&&!(sumTag(k) in sum.del))m.set(id,b[id])});
+    live.forEach(function(d,id){m.set(id,d)});
+    m.forEach(function(d,id){const x=sum.mine[name+"/"+id];if(x)m.set(id,Object.assign({},d,x))});
+    const ids=Array.from(m.keys()).sort(),now=ids.join()+"|"+JSON.stringify(ids.map(function(id){return sum.mine[name+"/"+id]||0}))+sum.names;
+    if(!changed&&now===last)return;last=now;
+    ok({docs:ids.map(function(id){const t=JSON.stringify(m.get(id));return {id:id,data:function(){return JSON.parse(t)}}})});
+  };
+  const all=function(){sum.out.delete(emit);if(!dead)off=wrapQuery(fsCol(fdb,name)).onSnapshot(ok,err)};
+  sumLoad().then(function(x){
+    if(dead)return;if(!x){all();return}
+    sum.out.add(emit);if(!SUM[name]){live=new Map();emit(true);return}
+    const late=setTimeout(function(){if(!live){live=new Map();emit(true)}},2500);let first=true;
+    off=onSnapshot(query(fsCol(fdb,name),where(SUM[name],">",sum.from-3e5)),function(s){
+      nRead+=first?Math.max(1,s.docs.length):s.docChanges?s.docChanges().length:0;first=false;clearTimeout(late);
+      const was=live;live=new Map(s.docs.map(function(d){return [d.id,d.data()]}));
+      if(!was||was.size||live.size)emit(true);
+    },function(){clearTimeout(late);all()});
+  });
+  return function(){dead=true;sum.out.delete(emit);if(off)off()};
+}
+// What the page writes: the time of the change (never older than the summary, clocks can be wrong), and never a picture that is only a reference
+function dated(name,d){
+  if(/"pic:\w+\/[^"\/]+\/[^"\/]+\/[0-9a-f]{12}"/.test(JSON.stringify(d)))throw new Error("a picture is not loaded yet");
+  const f=SUM[name];
+  if(f==="u")return Object.assign({},d,{u:Math.max(Date.now(),sum.t)});
+  return f&&typeof d[f]==="number"&&d[f]<sum.t?Object.assign({},d,{[f]:sum.t}):d;
+}
+let dirtyT=0;
+function touched(name,id,d){ // removed, or changed without a time: other pages get this with the next summary, so the bot is told
+  const f=SUM[name],k=name+"/"+id;if(f===undefined||(d&&(f==="u"||f in d)))return;
+  sum.mine[k]=d?Object.assign({},sum.mine[k],d):null;sum.out.forEach(function(g){g()});
+  if(claude.admin()){clearTimeout(dirtyT);dirtyT=setTimeout(function(){setDoc(fsDoc(fsCol(fdb,"config"),"dirty"),{at:Date.now()}).catch(function(){})},1500)}
+}
+/* When the limit of the free plan is used up the database gives no answer at all; a plain request says why. */
+async function limitHit(){try{const r=await fetch("https://firestore.googleapis.com/v1/projects/"+firebaseConfig.projectId+"/databases/(default)/documents/pub/sum?mask.fieldPaths=t");return r.status===429}catch(e){return false}}
+function sent(p){const t=setTimeout(async function(){if(await limitHit()&&sum.onLimit)sum.onLimit(true)},9000),end=function(){clearTimeout(t)};p.then(end,end);return p}
+const pics=new Map(),picWait=new Map(),docWait=new Map();
+function docOnce(c,id){const k=c+"/"+id;if(!docWait.has(k)){nRead++;const p=getDoc(fsDoc(fsCol(fdb,c),id)).then(function(s){return s.exists()?s.data():{}});docWait.set(k,p);const end=function(){setTimeout(function(){docWait.delete(k)},15000)};p.then(end,function(){docWait.delete(k)})}return docWait.get(k)}
+function picData(ref){
+  if(pics.has(ref))return Promise.resolve(pics.get(ref));
+  if(picWait.has(ref))return picWait.get(ref);
+  const p=(async function(){
+    const m=/^pic:(\w+)\/([^/]+)\/([^/]+)\/\w+$/.exec(ref);if(!m)return "";
+    const k="pic/"+encodeURIComponent(ref.slice(4));let d=await kept(k);
+    if(!d){let v=await docOnce(m[1],m[2]);m[3].split(".").forEach(function(f){v=v&&v[f]});d=typeof v==="string"?v:"";if(d)keepIt(k,d)}
+    pics.set(ref,d);return d;
+  })();
+  picWait.set(ref,p);const end=function(){picWait.delete(ref)};p.then(end,end);return p;
 }
 /* While recW is a list, writes are collected there instead of being sent: the SF Bot lets the page work out what an approval changes. */
 let recW=null;
 const recCol=function(col){const put=function(op,id,d){recW.push({op:op,col:col,id:id,d:d===undefined?null:JSON.parse(JSON.stringify(d))});return Promise.resolve()};
-  return {add:function(d){const id="r"+Math.random().toString(36).slice(2,12)+Date.now().toString(36);return put("set",id,d).then(function(){return {id:id}})},doc:function(id){return {set:function(d){return put("set",id,d)},update:function(d){return put("update",id,d)},delete:function(){return put("delete",id)}}}}};
-const dbApi={batch:function(){const b=writeBatch(fdb),api={set:function(col,id,d){b.set(fsDoc(fsCol(fdb,col),id),d);return api},update:function(col,id,d){b.update(fsDoc(fsCol(fdb,col),id),d);return api},commit:function(){return b.commit()}};return api},collection:function(name){
+  return {add:function(d){const id="r"+Math.random().toString(36).slice(2,12)+Date.now().toString(36);return put("set",id,d).then(function(){return {id:id}})},doc:function(id){return {get:function(){return getDoc(fsDoc(fsCol(fdb,col),id)).then(function(s){return {exists:s.exists(),data:function(){return s.data()}}})},set:function(d){return put("set",id,d)},update:function(d){return put("update",id,d)},delete:function(){return put("delete",id)}}}}};
+const dbApi={batch:function(){const b=writeBatch(fdb),api={set:function(col,id,d){b.set(fsDoc(fsCol(fdb,col),id),dated(col,d));return api},update:function(col,id,d){b.update(fsDoc(fsCol(fdb,col),id),dated(col,d));return api},commit:function(){return sent(b.commit())}};return api},collection:function(name){
   const c=fsCol(fdb,name),w=wrapQuery(c);
   if(recW)return Object.assign({onSnapshot:w.onSnapshot,where:w.where,get:w.get},recCol(name));
-  return {onSnapshot:w.onSnapshot,where:w.where,get:w.get,add:function(d){return addDoc(c,d)},
-    doc:function(id){const r=fsDoc(c,id);return {get:function(){return getDoc(r).then(function(s){return {exists:s.exists(),data:function(){return s.data()}}})},set:function(d){return setDoc(r,d)},update:function(d){return updateDoc(r,d)},delete:function(){return deleteDoc(r)},
-      onSnapshot:function(ok,err){return onSnapshot(r,function(s){ok({exists:s.exists(),data:function(){return s.data()}})},err||function(){})}}}};
+  return {onSnapshot:SUM_OFF||SUM[name]===undefined?w.onSnapshot:function(ok,err){return sumListen(name,ok,err)},where:w.where,latest:w.latest,count:w.count,get:w.get,
+    add:async function(d){return sent(addDoc(c,dated(name,d)))},
+    doc:function(id){const r=fsDoc(c,id);return {get:function(){nRead++;return getDoc(r).then(function(s){return {exists:s.exists(),data:function(){return s.data()}}})},
+      set:async function(d){return sent(setDoc(r,dated(name,d)))},
+      update:async function(d){await sent(updateDoc(r,dated(name,d)));touched(name,id,d)},
+      delete:async function(){await sent(deleteDoc(r));touched(name,id,null)},
+      onSnapshot:function(ok,err){return onSnapshot(r,function(s){nRead++;ok({exists:s.exists(),data:function(){return s.data()}})},err||function(){})}}}};
 }};
 function blobToDataUrl(b){return new Promise(function(res,rej){const r=new FileReader();r.onload=function(){res(r.result)};r.onerror=rej;r.readAsDataURL(b)})}
 const claude={
@@ -899,7 +1018,11 @@ const claude={
     return null;
   },
   record:function(l){recW=l},
-  inc:function(n){return increment(n)},ts:function(){return serverTimestamp()},
+  inc:function(n){return increment(n)},ts:function(){return serverTimestamp()},gone:function(){return recW?null:deleteField()},
+  pic:picData,picNow:function(ref){return pics.get(ref)||""},admin:function(){return false},
+  onLimit:function(f){sum.onLimit=f},
+  // how many people have signed in: the summary knows it
+  signedIn:function(f){if(SUM_OFF)return wrapQuery(fsCol(fdb,"signins")).count().then(f,function(){});sumLoad().then(function(x){if(!x)return wrapQuery(fsCol(fdb,"signins")).count().then(f,function(){});const g=function(){f(sum.n)};sum.out.add(g);g()})},
   onAuth:function(f){return onAuthStateChanged(auth,function(u){curUser=u;f(u)})},
   signIn:async function(){const p=new GoogleAuthProvider();try{return await signInWithPopup(auth,p)}catch(e){if(e&&e.code==="auth/popup-blocked")return signInWithRedirect(auth,p);throw e}},
   signOut:function(){return signOut(auth)}
@@ -929,6 +1052,14 @@ const claude={
       return x.url?'<a class="soc" href="'+esc(x.url)+'" target="_blank" rel="noopener noreferrer"><b>'+esc(x.name)+'</b><span>Open</span></a>'
                   :'<div class="soc off" aria-disabled="true"><b>'+esc(x.name)+'</b><span>Coming soon</span></div>'}).join("")+'</div></div>';
   }
+  claude.admin=function(){return !!ui.unlocked&&ui.pendingState!=="bot"};
+  /* The free plan has a daily limit for reading. When it is used up the database does not answer: people see why, and when it goes on (midnight in California). */
+  claude.onLimit(function(hit){
+    var b=document.getElementById("limitBox"),p={};if(!b)return;if(!hit){b.innerHTML="";return}if(b.firstChild)return;
+    new Intl.DateTimeFormat("en-US",{timeZone:"America/Los_Angeles",hourCycle:"h23",hour:"numeric",minute:"numeric"}).formatToParts(new Date()).forEach(function(x){p[x.type]=+x.value});
+    var at=new Date(Date.now()+(1440-p.hour*60-p.minute)*6e4).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
+    b.innerHTML='<div class="limitbar" role="status"><b>The site has used up its free data for today.</b> <span>It should work normally again at</span> <b translate="no">'+at+'</b>. <span>Until then entries can be missing or old, and changes may not be saved.</span></div>';
+  });
   var ADMINS=[]; // admins are Google accounts now (see OWNER_EMAIL and the admins collection)
   var state={teams:[],players:[],scrims:[],blacklist:[]};
   var ui={q:"",tier:"",unlocked:false,loaded:false,pending:[],pendingState:"idle",unsub:null,sent:false,myId:null,pendingP:[],pendingPState:"idle",unsubP:null,sentP:false,pendingS:[],pendingSState:"idle",unsubS:null,sentS:false,shotData:""};
@@ -939,7 +1070,21 @@ const claude={
   function tc(t){return String(normTier(t)).toLowerCase()}
   function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
   function uid(p){return p+Math.random().toString(36).slice(2,8)}
-  function logoUrl(id){return id?(String(id).indexOf("data:")===0?id:"/_blob/"+encodeURIComponent(id)):""}
+  /* Pictures that the summary only names (see "summary" above): an empty picture that carries the name stands in until the real one is on this device */
+  var PIC_PH="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'/%3E#";
+  function isPic(u){return typeof u==="string"&&u.slice(0,4)==="pic:"}
+  function picSrc(u){return isPic(u)?(claude.picNow(u)||PIC_PH+u):u}
+  function picName(src){src=String(src||"");return src.indexOf(PIC_PH+"pic:")===0?src.slice(PIC_PH.length):isPic(src)?src:""}
+  function picFill(el){var n=picName(el.getAttribute("src"));if(n)claude.pic(n).then(function(d){if(d&&picName(el.getAttribute("src"))===n)el.src=d}).catch(function(){})}
+  (function(){
+    var io="IntersectionObserver" in window?new IntersectionObserver(function(l){l.forEach(function(e){if(e.isIntersecting){io.unobserve(e.target);picFill(e.target)}})},{rootMargin:"300px"}):null;
+    function look(el){if(picName(el.getAttribute("src")))io?io.observe(el):picFill(el)}
+    new MutationObserver(function(l){l.forEach(function(m){
+      if(m.type==="attributes"){if(m.target.tagName==="IMG")look(m.target);return}
+      m.addedNodes.forEach(function(n){if(n.nodeType!==1)return;if(n.tagName==="IMG")look(n);else n.querySelectorAll('img[src*="#pic:"]').forEach(look)})})
+    }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["src"]});
+  })();
+  function logoUrl(id){return id?(isPic(id)?picSrc(id):String(id).indexOf("data:")===0?id:"/_blob/"+encodeURIComponent(id)):""}
   function teamMark(t){return t.logoId?'<img loading="lazy" decoding="async" class="logo-img" src="'+esc(logoUrl(t.logoId))+'" alt="'+esc(t.name)+' logo">':'<div class="tagbox">'+esc(t.tag)+'</div>'}
   function validPng(u){return typeof u==="string"&&u.length<140000&&/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(u)}
   function resizePng(file){
@@ -970,7 +1115,7 @@ const claude={
   function playerPhoto(p){
     if(p&&p.photoId)return logoUrl(p.photoId);
     var pr=p&&p.uid?ui.profiles.find(function(x){return x.id===p.uid}):null;
-    return pr&&photoOk(pr.photo)?pr.photo:"";
+    return pr&&photoOk(pr.photo)?picSrc(pr.photo):"";
   }
   async function uploadDataPng(dataUrl){
     var bin=atob(dataUrl.split(",")[1]),arr=new Uint8Array(bin.length);
@@ -979,7 +1124,7 @@ const claude={
     var res=await as.upload(new Blob([arr],{type:"image/png"}));
     return res.id;
   }
-  function photoOk(u){return typeof u==="string"&&(/^https:\/\//.test(u)||(u.length<60000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(u)))}
+  function photoOk(u){return typeof u==="string"&&(isPic(u)||/^https:\/\//.test(u)||(u.length<60000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(u)))}
   function resizeAvatar(file){
     return new Promise(function(resolve,reject){
       if(!file||!/^image\/(png|jpe?g|webp)$/.test(file.type)){reject(new Error("The photo must be a PNG, JPG or WebP image."));return}
@@ -997,7 +1142,7 @@ const claude={
       img.src=url;
     });
   }
-  function bannerOk(u){return typeof u==="string"&&u.length<140000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(u)}
+  function bannerOk(u){return typeof u==="string"&&(isPic(u)||(u.length<140000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(u)))}
   function resizeBanner(file){
     return new Promise(function(resolve,reject){
       if(!file||!/^image\/(png|jpe?g|webp)$/.test(file.type)){reject(new Error("The banner must be a PNG, JPG or WebP image."));return}
@@ -1575,14 +1720,7 @@ const claude={
   }
   var ICONS={night:'<path d="M20 14.5A8.5 8.5 0 119.5 4a7 7 0 0010.5 10.5z"/>',collection:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><path d="M13 16.5h7M16.5 13v7"/>',promo:'<path d="M3 9a2 2 0 002-2h14a2 2 0 002 2v0a2 2 0 000 6v0a2 2 0 00-2 2H5a2 2 0 00-2-2v0a2 2 0 000-6z"/><path d="M13 7v10" stroke-dasharray="2 2"/>',inventory:'<path d="M8 8V6a4 4 0 018 0v2"/><rect x="4" y="8" width="16" height="13" rx="3"/><path d="M9 14h6"/>',cases:'<path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',market:'<path d="M4 9h16l-1.5-5h-13z"/><path d="M5 9v11h14V9"/><path d="M9 20v-6h6v6"/>',standoff2:'<circle cx="12" cy="12" r="7.5"/><path d="M12 2.5v5M12 16.5v5M2.5 12h5M16.5 12h5"/><circle cx="12" cy="12" r="1.2"/>','s2-guide':'<path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M8 4v13M11 8h5M11 11.5h5"/>',tournaments:'<path d="M4 5h5v5H4zM4 14h5v5H4zM15 9.5h5v5h-5zM9 7.5h3v9H9M12 12h3"/>',compare:'<path d="M4 8h13M13 4l4 4-4 4M20 16H7M11 12l-4 4 4 4"/>',home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',teams:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.5 0 4.5 2 4.5 5"/>',players:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/>',blacklist:'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',"team-tiers":'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',"player-tiers":'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',rankings:'<path d="M8 4h8v5a4 4 0 01-8 0z"/><path d="M8 6H4v1a4 4 0 004 4M16 6h4v1a4 4 0 01-4 4"/><path d="M12 13v4M8 21h8M10 17h4"/>',managers:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2M3 13h18"/>',"country-ranking":'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',"hall-of-fame":'<circle cx="12" cy="9" r="5"/><path d="M9 13.5L7.5 21 12 18.5 16.5 21 15 13.5"/>',profiles:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.5 18c1.2-2.4 3-3.5 5.5-3.5s4.3 1.1 5.5 3.5"/>',bio:'<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>',recruit:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',events:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',register:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 8v8M8 12h8"/>',"add-player":'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7M19 8v6M16 11h6"/>',roster:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h6"/>',"register-player":'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.5-2 5.5-2 6 0M14 10h4M14 14h4"/>',scrim:'<circle cx="12" cy="12" r="8"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/>',"scrim-results":'<path d="M9 6h12M9 12h12M9 18h12"/><path d="M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/>',"scrim-finder":'<circle cx="12" cy="12" r="3"/><path d="M12 3a9 9 0 019 9M12 7a5 5 0 015 5M12 21a9 9 0 01-9-9M12 17a5 5 0 01-5-5"/>',"my-scrims":'<path d="M4 5h16v11H9l-5 4z"/>',support:'<path d="M4 14v-2a8 8 0 0116 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>',admin:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',play:'<path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/>',chev:'<path d="M9 6l6 6-6 6"/>'};
   function ic(n){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(ICONS[n]||ICONS.home)+'</svg>'}
-  function backfillSignins(){
-    if(!ui.unlocked||ui.bfDone||!ui.signins)return;ui.bfDone=true;
-    dbp().then(function(db){return db.collection("users").get().then(function(snap){
-      var have={};ui.signins.forEach(function(x){have[x.id]=1});
-      readSnap(snap).forEach(function(x){if(!have[x.id])db.collection("signins").doc(x.id).set({t:0}).catch(function(){})});
-    })}).catch(function(){});
-  }
-  function hdrSub(){var e=document.getElementById("hdrSub");if(!e)return;var n=(document.getElementById("liveN")||{}).textContent||"1";var h='<i class="dot" aria-hidden="true"></i>'+n+' online \u00B7 '+((ui.signins||[]).length)+' signed in';e.innerHTML=h;var ls=document.getElementById("liveStrip");if(ls)ls.innerHTML=h}
+  function hdrSub(){var e=document.getElementById("hdrSub");if(!e)return;var n=(document.getElementById("liveN")||{}).textContent||"1";var h='<i class="dot" aria-hidden="true"></i>'+n+' online \u00B7 '+(ui.signN||0)+' signed in';e.innerHTML=h;var ls=document.getElementById("liveStrip");if(ls)ls.innerHTML=h}
   function tabbarHtml(cur){
     var T=[["home","Home"],["teams","Teams"],["scrim-finder","Find Scrim"],["profiles","Profiles"],["more","More"]];
     return T.map(function(t){if(t[0]==="more")return '<a href="#" data-more="1" role="button" aria-label="Open menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>More</span></a>';return '<a href="#'+t[0]+'"'+(t[0]===cur?' aria-current="page"':'')+(t[0]==="scrim-finder"?' class="mid"':'')+'>'+(t[0]==="scrim-finder"?'<span class="pb">'+ic("play")+'</span>':ic(t[0]))+'<span>'+t[1]+'</span></a>'}).join("");
@@ -2043,6 +2181,7 @@ const claude={
         '<div class="acts"><button class="btn sm" data-sok="'+esc(r.id)+'" type="button">Approve</button>'+reasonSel(r.id)+'<button class="btn danger sm" data-sno="'+esc(r.id)+'" type="button">Reject</button></div></div>'}).join("")+'</div>';
   }
   async function approveTournament(r,id){
+    await freshen([findTeamByTag(r.winTag),findTeamByTag(r.loseTag)]);
     var w=findTeamByTag(r.winTag),l=findTeamByTag(r.loseTag),kd0={};
     if(w&&l&&w.id===l.id){toast("Winner and loser are the same team.",true);return}
     state.players.forEach(function(p){kd0[p.id]=+p.kd||0});
@@ -2146,12 +2285,30 @@ const claude={
   var COLLS=["teams","players","scrims","blacklist"];
   var lastSaved={teams:{},players:{},scrims:{},blacklist:{}};
   function snapMap(c){var m={};state[c].forEach(function(x){m[x.id]=JSON.stringify(x)});return m}
+  /* Only the fields that changed are sent: pictures are not sent again, and two admins do not undo each other's work. */
+  function changedIn(was,o){
+    var d={};Object.keys(o).forEach(function(k){if(JSON.stringify(was[k])!==JSON.stringify(o[k]))d[k]=o[k]});
+    Object.keys(was).forEach(function(k){if(!(k in o)){var g=claude.gone();if(g)d[k]=g}});return d;
+  }
+  /* The newest numbers of these teams and their players straight from the database, before points are counted. */
+  async function freshen(teams){
+    var ids=teams.filter(Boolean).map(function(t){return t.id});if(!ids.length)return;
+    function put(c,id,d){var i=state[c].findIndex(function(y){return y.id===id});
+      if(!d){if(i>=0)state[c].splice(i,1);delete lastSaved[c][id];return}
+      var x=Object.assign({},d);x.id=id;if(x.tier!=null)x.tier=normTier(x.tier);if(i<0)state[c].push(x);else state[c][i]=x;lastSaved[c][id]=JSON.stringify(x)}
+    try{
+      var db=await claude.use("db");
+      for(var i=0;i<ids.length;i++){var sn=await db.collection("teams").doc(ids[i]).get();put("teams",ids[i],sn.exists?sn.data():null)}
+      (await db.collection("players").where("team","in",ids).get()).docs.forEach(function(d){put("players",d.id,d.data())});
+    }catch(e){}
+  }
   async function save(msg){
     try{
       var db=await claude.use("db"),jobs=[],names=[];
       COLLS.forEach(function(c){
         var cur=snapMap(c);
-        Object.keys(cur).forEach(function(id){if(lastSaved[c][id]!==cur[id]){var o=JSON.parse(cur[id]);names.push(o.name||o.winTag||id);jobs.push(db.collection(c).doc(id).set(o))}});
+        Object.keys(cur).forEach(function(id){if(lastSaved[c][id]===cur[id])return;var o=JSON.parse(cur[id]),was=lastSaved[c][id]&&JSON.parse(lastSaved[c][id]),ref=db.collection(c).doc(id);names.push(o.name||o.winTag||id);
+          jobs.push(was?ref.update(changedIn(was,o)).catch(function(e){if(!e||e.code!=="not-found")throw e}):ref.set(o))});
         Object.keys(lastSaved[c]).forEach(function(id){if(!(id in cur)){try{var o2=JSON.parse(lastSaved[c][id]);names.push(o2.name||o2.winTag||id)}catch(e){}jobs.push(db.collection(c).doc(id).delete())}});
       });
       await Promise.all(jobs);
@@ -2192,16 +2349,21 @@ const claude={
         clearTimeout(t);ui.pendingP=readSnap(snap);ui.pendingPState="ready";paintPendingPlayers();watchNew("p",ui.pendingP,function(x){return "\uD83D\uDCE5 New player request: **"+String(x.name||"").slice(0,30)+"**"});
       },function(){ui.pendingPState="error";paintPendingPlayers()});
       ui.unsubS=db.collection("scrimSubmissions").onSnapshot(function(snap){
-        clearTimeout(t);ui.pendingS=readSnap(snap);ui.pendingSState="ready";paintPendingScrims();aiQueueScan();watchNew("s",ui.pendingS,function(x){return "\uD83D\uDCE5 New scrim result to review: **"+String(x.winTag||"")+"** beat **"+String(x.loseTag||"—")+"** "+String(x.score||"")});
+        clearTimeout(t);ui.pendingS=readSnap(snap);ui.pendingSState="ready";confWatch(db);paintPendingScrims();aiQueueScan();watchNew("s",ui.pendingS,function(x){return "\uD83D\uDCE5 New scrim result to review: **"+String(x.winTag||"")+"** beat **"+String(x.loseTag||"—")+"** "+String(x.score||"")});
       },function(){ui.pendingSState="error";paintPendingScrims()});
-      ui.unsubC=db.collection("confirmations").onSnapshot(function(snap){ui.confAll={};readSnap(snap).forEach(function(c){ui.confAll[c.subId||c.id]=c});paintPendingScrims()},function(){});
     }catch(e){ui.pendingState="error";ui.pendingPState="error";ui.pendingSState="error";paintPending();paintPendingPlayers();paintPendingScrims()}
+  }
+  var confUn={};
+  function confWatch(db){ // what the other team answered, for the results that are waiting
+    var l=db?ui.pendingS:[];
+    Object.keys(confUn).forEach(function(id){if(!l.some(function(r){return r.id===id})){confUn[id]();delete confUn[id];delete ui.confAll[id]}});
+    l.forEach(function(r){if(confUn[r.id])return;confUn[r.id]=db.collection("confirmations").doc(r.id).onSnapshot(function(s){if(s.exists&&confUn[r.id]){ui.confAll[r.id]=s.data();paintPendingScrims()}},function(){})});
   }
   function stopInbox(){
     if(ui.unsub){ui.unsub();ui.unsub=null}
     if(ui.unsubP){ui.unsubP();ui.unsubP=null}
     if(ui.unsubS){ui.unsubS();ui.unsubS=null}
-    if(ui.unsubC){ui.unsubC();ui.unsubC=null}
+    confWatch(null);
     ui.seen={};ui.pending=[];ui.pendingP=[];ui.pendingS=[];ui.pendingState="idle";ui.pendingPState="idle";ui.pendingSState="idle";
   }
   function paintPending(){
@@ -2289,6 +2451,7 @@ const claude={
       var r=ui.pendingS.find(function(x){return x.id===id});
       if(!r){toast("Scrim not found. Reload the page and try again.",true);return}
       if(r.tournament){await approveTournament(r,id);return}
+      await freshen([findTeamByTag(r.winTag),findTeamByTag(r.loseTag)]);
       var w=findTeamByTag(r.winTag),l=findTeamByTag(r.loseTag);
       if(!r.ssHash&&validShot(r.ss))r.ssHash=await ssHash(r.ss);
       var dpl=dupShot(r);if(dpl){toast(dpl+" Reject it instead.",true);return}
@@ -2402,7 +2565,7 @@ const claude={
     var ht=app.querySelector('.hubtabs [aria-current]');if(ht)ht.parentNode.scrollLeft=Math.max(0,ht.offsetLeft-ht.parentNode.offsetLeft-60);
     bind(r);bindNew(r);
     liveAfterRender(r);
-    if(ui.unlocked){if(!ui.unsub&&!ui.unsubP&&!ui.unsubS&&ui.pendingState==="idle")startInbox();else if(r==="admin"){paintPending();paintPendingPlayers();paintPendingScrims()}}
+    if(ui.unlocked&&r==="admin"){if(!ui.unsub&&!ui.unsubP&&!ui.unsubS&&ui.pendingState==="idle")startInbox();else{paintPending();paintPendingPlayers();paintPendingScrims()}}
   }
   // ===== live features (db): scrim finder, matches, chat, support
   /* Hours are saved as Paris time ("20:00") and shown in everybody's own time. A listing can be for a later day: day="2026-12-30"
@@ -2433,36 +2596,71 @@ const claude={
     ui.lfs=[];ui.matches=[];ui.notifs=[];ui.tickets=[];ui.reports=[];ui.adminlog=[];
     ui.confIn=[];ui.confAll={};ui.joinIn=[];ui.joinOut=[];ui.follows=[];ui.followsReady=false;ui.dcid=null;
     if(logUnsub){logUnsub();logUnsub=null}
-    roomStop();
+    admReset();roomStop();
   }
+  /* ---------- what only admins read: with the admin page, not with every page ---------- */
+  var adm;function admReset(){adm={on:false,m:[],one:{},asked:{},t:[],myT:[],merge:function(){},log:60};ui.pendN=0}
+  admReset();
+  function cfgGot(k,x){
+    if(k==="discord"&&x)ui.discord={url:String(x.url||""),on:!!x.on,lastSeason:String(x.lastSeason||""),role:String(x.role||""),chan:x.chan&&typeof x.chan==="object"?x.chan:{}};
+    if(k==="bot")ui.botSt=x;
+    if(k==="auto"){ui.auto=!x||x.on!==false;var sw=document.querySelector("[data-autosw]");if(sw)sw.checked=ui.auto}
+    if(k==="vision"&&x){ui.vision={key:String(x.key||""),model:String(x.model||""),on:!!x.on};var av=document.getElementById("adminAi");if(av&&!av.contains(document.activeElement))av.innerHTML=visionHtml();aiQueueScan()}
+    if(k==="discord"||k==="bot"){var a=document.getElementById("adminDc");if(a&&!a.contains(document.activeElement))a.innerHTML=discordHtml()}
+  }
+  function admTickets(){var m={};adm.t.concat(adm.myT).forEach(function(x){m[x.id]=x});ui.tickets=Object.keys(m).map(function(k){return m[k]});livePaint()}
+  async function admStart(){
+    if(adm.on||!ui.unlocked||!ui.myId)return;adm.on=true;
+    try{var db=await dbp(),noop=function(){},add=function(q,f){liveUnsubs.push(q.onSnapshot(function(s){f(readSnap(s))},noop))};
+      add(db.collection("matches").where("createdAt",">",Date.now()-21*864e5),function(l){adm.m=l;adm.merge()});
+      add(db.collection("tickets").latest("lastAt",60),function(l){adm.t=l;admTickets()});
+      add(db.collection("reports").latest("createdAt",80),function(l){ui.reports=l;var a=document.getElementById("adminRep");if(a){a.innerHTML=reportsHtml();var h=a.parentNode.querySelector("h3");if(h)h.textContent="Reports ("+l.filter(function(r){return r.status!=="done"}).length+" open)"}});
+      add(db.collection("adminlog").latest("at",60),function(l){if(adm.log>60)return;ui.adminlog=l;var a=document.getElementById("adminLog");if(a)a.innerHTML=adminLogHtml()});
+    }catch(e){adm.on=false}
+  }
+  // the search box of the admin log looks through the last 600 actions
+  async function admLogMore(){
+    if(adm.log>60)return;adm.log=600;
+    try{var db=await dbp(),s=await db.collection("adminlog").latest("at",600).get();ui.adminlog=readSnap(s);var a=document.getElementById("adminLog");if(a)a.innerHTML=adminLogHtml()}catch(e){adm.log=60}
+  }
+  // an admin opens the room of two other teams
+  async function admMatch(id){
+    var me=adm;if(!ui.unlocked||!id||matchBy(id)||me.asked[id])return;me.asked[id]=1;
+    try{var db=await dbp();liveUnsubs.push(db.collection("matches").doc(id).onSnapshot(function(s){if(s.exists)me.one[id]=Object.assign({},s.data(),{id:id});else delete me.one[id];me.merge()},function(){}))}catch(e){}
+  }
+  // the number next to "Admin" in the menu: counted, not loaded
+  async function admCount(){
+    if(!ui.unlocked||document.hidden)return;
+    try{var db=await dbp(),l=await Promise.all(["submissions","playerSubmissions","scrimSubmissions"].map(function(c){return db.collection(c).count()}));ui.pendN=l[0]+l[1]+l[2];admStats()}catch(e){}
+  }
+  setInterval(function(){if(ui.unlocked&&ui.pendingState==="idle")admCount()},6e5);
   async function startLive(){
     if(liveStarted||!ui.myId)return;liveStarted=true;
     try{
       var db=await dbp();if(!db){liveStarted=false;return}
       var noop=function(){},me=ui.myId,mA=[],mB=[],mC=[],mD=[];
-      function mergeM(){var m={};mC.concat(mD,mA,mB).forEach(function(x){m[x.id]=x});ui.matches=Object.keys(m).map(function(k){return m[k]}).sort(function(a,b){return (a.createdAt||0)-(b.createdAt||0)});roomSync();livePaint()}
+      adm.merge=mergeM;
+      function mergeM(){var m={};adm.m.concat(Object.keys(adm.one).map(function(k){return adm.one[k]}),mC,mD,mA,mB).forEach(function(x){m[x.id]=x});ui.matches=Object.keys(m).map(function(k){return m[k]}).sort(function(a,b){return (a.createdAt||0)-(b.createdAt||0)});roomSync();livePaint()}
       setTimeout(function(){r7.parts.late=1;paintRoom()},6000);
-      liveUnsubs.push(db.collection("lfs").onSnapshot(function(s){ui.lfs=readSnap(s);livePaint()},noop));
+      // listings are for the next seven days at most; my own one is there however old it is, it fills in the form
+      var lfA=[],lfM=[],lfP=function(){ui.lfs=lfA.filter(function(l){return l.id!==me}).concat(lfM);livePaint()};
+      liveUnsubs.push(db.collection("lfs").where("createdAt",">",Date.now()-9*864e5).onSnapshot(function(s){lfA=readSnap(s);lfP()},noop));
+      liveUnsubs.push(db.collection("lfs").doc(me).onSnapshot(function(s){lfM=s.exists?[Object.assign({},s.data(),{id:me})]:[];lfP()},noop));
       liveUnsubs.push(db.collection("follows").where("uid","==",me).onSnapshot(function(s){ui.follows=readSnap(s);ui.followsReady=true;var r=route();if(r==="team"||r==="home")softRerender()},noop));
       liveUnsubs.push(db.collection("joinreqs").where("ownerUid","==",me).onSnapshot(function(s){ui.joinIn=readSnap(s);var r=route();if(r==="roster")softRerender()},noop));
       liveUnsubs.push(db.collection("joinreqs").where("uid","==",me).onSnapshot(function(s){ui.joinOut=readSnap(s);var r=route();if(r==="team")softRerender()},noop));
       if(ui.unlocked){
-        liveUnsubs.push(db.collection("matches").onSnapshot(function(s){mA=readSnap(s);mergeM()},noop));
-        liveUnsubs.push(db.collection("drops").onSnapshot(function(s){dropPump(readSnap(s))},noop));
-        liveUnsubs.push(db.collection("tickets").onSnapshot(function(s){ui.tickets=readSnap(s);livePaint()},noop));
-        liveUnsubs.push(db.collection("reports").onSnapshot(function(s){ui.reports=readSnap(s);var a=document.getElementById("adminRep");if(a){a.innerHTML=reportsHtml();var h=a.parentNode.querySelector("h3");if(h)h.textContent="Reports ("+ui.reports.filter(function(r){return r.status!=="done"}).length+" open)"}},noop));
-        liveUnsubs.push(db.collection("config").onSnapshot(function(s){var cfg=readSnap(s),d=cfg.find(function(x){return x.id==="discord"}),vz=cfg.find(function(x){return x.id==="vision"});if(d)ui.discord={url:String(d.url||""),on:!!d.on,lastSeason:String(d.lastSeason||""),role:String(d.role||""),chan:d.chan&&typeof d.chan==="object"?d.chan:{}};ui.botSt=cfg.find(function(x){return x.id==="bot"})||null;var au=cfg.find(function(x){return x.id==="auto"});ui.auto=!au||au.on!==false;if(vz){ui.vision={key:String(vz.key||""),model:String(vz.model||""),on:!!vz.on};var av=document.getElementById("adminAi");if(av&&!av.contains(document.activeElement))av.innerHTML=visionHtml();aiQueueScan()}var a=document.getElementById("adminDc");if(a&&!a.contains(document.activeElement))a.innerHTML=discordHtml();setTimeout(function(){seasonAnnounce();adminDigest();adminWeekly();adminReminders()},3000)},noop));
-        liveUnsubs.push(db.collection("mailprefs").onSnapshot(function(s){ui.mailprefs=readSnap(s);if(ui.mailq)mailProcess(db,ui.mailq)},noop));
-        liveUnsubs.push(db.collection("mailq").onSnapshot(function(s){ui.ml=1;ui.mailq=readSnap(s);mailProcess(db,ui.mailq)},noop));
-        liveUnsubs.push(db.collection("adminlog").onSnapshot(function(s){ui.adminlog=readSnap(s);var a=document.getElementById("adminLog");if(a)a.innerHTML=adminLogHtml()},noop));
-      }else{
-        liveUnsubs.push(db.collection("matches").where("fromUid","==",me).onSnapshot(function(s){mA=readSnap(s);mergeM()},noop));
-        liveUnsubs.push(db.collection("matches").where("toUid","==",me).onSnapshot(function(s){mB=readSnap(s);mergeM()},noop));
-        rulesRoom().then(function(ok){if(!ok||me!==ui.myId||!liveStarted)return;
-          liveUnsubs.push(db.collection("matches").where("mF","array-contains",me).onSnapshot(function(s){mC=readSnap(s);mergeM()},noop));
-          liveUnsubs.push(db.collection("matches").where("mT","array-contains",me).onSnapshot(function(s){mD=readSnap(s);mergeM()},noop))});
-        liveUnsubs.push(db.collection("tickets").where("uid","==",me).onSnapshot(function(s){ui.tickets=readSnap(s);livePaint()},noop));
+        // four documents, not the whole collection: it also holds a marker for every message of the bot
+        ["discord","vision","bot","auto"].forEach(function(k){liveUnsubs.push(db.collection("config").doc(k).onSnapshot(function(s){cfgGot(k,s.exists?s.data():null)},noop))});
+        liveUnsubs.push(db.collection("mailq").onSnapshot(function(s){ui.mailq=readSnap(s);mailProcess(db,ui.mailq)},noop));
+        admCount();
       }
+      liveUnsubs.push(db.collection("matches").where("fromUid","==",me).onSnapshot(function(s){mA=readSnap(s);mergeM()},noop));
+      liveUnsubs.push(db.collection("matches").where("toUid","==",me).onSnapshot(function(s){mB=readSnap(s);mergeM()},noop));
+      rulesRoom().then(function(ok){if(!ok||me!==ui.myId||!liveStarted)return;
+        liveUnsubs.push(db.collection("matches").where("mF","array-contains",me).onSnapshot(function(s){mC=readSnap(s);mergeM()},noop));
+        liveUnsubs.push(db.collection("matches").where("mT","array-contains",me).onSnapshot(function(s){mD=readSnap(s);mergeM()},noop))});
+      liveUnsubs.push(db.collection("tickets").where("uid","==",me).onSnapshot(function(s){adm.myT=readSnap(s);admTickets()},noop));
       liveUnsubs.push(db.collection("confirmations").where("toUid","==",me).onSnapshot(function(s){ui.confIn=readSnap(s);if(route()==="my-scrims")softRerender()},noop));
       liveUnsubs.push(db.collection("notifs").where("toUid","==",me).onSnapshot(function(s){
         var l=readSnap(s);
@@ -2669,7 +2867,6 @@ const claude={
       }}catch(e){}
   }
   /* Rare and better case drops go to Discord. Players only queue a small record; an admin's open browser (which holds the webhook) sends it. */
-  var dropBusy={};
   async function dropCardImg(it,nick){
     try{if(document.fonts&&document.fonts.ready)await document.fonts.ready}catch(e){}
     var W=1000,H=520,col=RAR[it.r][1],F="'Exo 2','Segoe UI',Roboto,Arial,sans-serif",c=document.createElement("canvas");c.width=W;c.height=H;var q=c.getContext("2d");
@@ -2684,21 +2881,6 @@ const claude={
     q.lineWidth=it.r===4?12:6;q.strokeStyle=col;q.strokeRect(q.lineWidth/2,q.lineWidth/2,W-q.lineWidth,H-q.lineWidth);
     if(it.r===4){q.lineWidth=2;q.strokeStyle="rgba(255,236,160,.7)";q.strokeRect(18,18,W-36,H-36)}
     return await new Promise(function(ok){c.toBlob(ok,"image/png")});
-  }
-  async function dropPump(list){
-    if(BOT_POSTS||!ui.unlocked||!ui.discord||!ui.discord.on||!discordOk(ui.discord.url))return;
-    var db=await dbp();
-    for(var i=0;i<list.length;i++){
-      var d=list[i];if(dropBusy[d.id])continue;dropBusy[d.id]=1;
-      var it=gi(d.item);
-      try{
-        if(it&&Date.now()-(+d.at||0)<864e5){
-          var bl=null;try{bl=await dropCardImg(it,String(d.nick||"A player"))}catch(e){}
-          await announceOnce("drop_"+d.id,"Case drop: **"+String(d.nick||"A player").replace(/[*_`~|>@]/g,"")+"** opened a case and got **"+it.n+"** ("+RAR[it.r][0]+")",bl);
-        }
-        await db.collection("drops").doc(d.id).delete();
-      }catch(e){delete dropBusy[d.id]}
-    }
   }
   function notifRows(){
     var l=ui.notifs.slice().sort(byNew).slice(0,8);
@@ -2888,10 +3070,10 @@ const claude={
       '<label>Standoff 2 ID<input name="s2id" required inputmode="numeric" pattern="[0-9]{5,12}" maxlength="12" value="'+esc(m.s2id||"")+'" autocomplete="off" placeholder="e.g. 66619529"></label><div class="meta">Digits only. Your in-game ID, so teams can add you.</div>'+
       '<label>Bio<textarea name="bio" maxlength="300" rows="3" placeholder="Tell people about you or your team">'+esc(m.bio||"")+'</textarea></label>'+
       '<label>Profile photo (optional)<input type="file" name="photoFile" id="photoFile" accept="image/png,image/jpeg,image/webp"></label>'+
-      '<div class="acts" style="align-items:center">'+(photoOk(ui.profPhoto!=null?ui.profPhoto:(m.photo||ui.photo))?'<img class="avatar" id="photoPrev" alt="Your photo" src="'+esc(ui.profPhoto!=null?ui.profPhoto:(m.photo||ui.photo))+'" referrerpolicy="no-referrer">':'<img class="avatar" id="photoPrev" alt="Your photo" hidden>')+
-        (m.photo&&String(m.photo).indexOf("data:")===0?'<label class="meta"><input type="checkbox" name="useGoogle"> Use my Google photo instead</label>':'')+'</div>'+
+      '<div class="acts" style="align-items:center">'+(photoOk(ui.profPhoto!=null?ui.profPhoto:(m.photo||ui.photo))?'<img class="avatar" id="photoPrev" alt="Your photo" src="'+esc(picSrc(ui.profPhoto!=null?ui.profPhoto:(m.photo||ui.photo)))+'" referrerpolicy="no-referrer">':'<img class="avatar" id="photoPrev" alt="Your photo" hidden>')+
+        (m.photo&&(isPic(m.photo)||String(m.photo).indexOf("data:")===0)?'<label class="meta"><input type="checkbox" name="useGoogle"> Use my Google photo instead</label>':'')+'</div>'+
       '<label>Profile banner (optional)<input type="file" name="bannerFile" id="bannerFile" accept="image/png,image/jpeg,image/webp"></label>'+
-      (bannerOk(ui.profBanner!=null?ui.profBanner:m.banner)?'<img class="pbanner" id="bannerPrev" alt="Your banner" src="'+esc(ui.profBanner!=null?ui.profBanner:m.banner)+'">':'<img class="pbanner" id="bannerPrev" alt="Your banner" hidden>')+
+      (bannerOk(ui.profBanner!=null?ui.profBanner:m.banner)?'<img class="pbanner" id="bannerPrev" alt="Your banner" src="'+esc(picSrc(ui.profBanner!=null?ui.profBanner:m.banner))+'">':'<img class="pbanner" id="bannerPrev" alt="Your banner" hidden>')+
       (m.banner?'<label class="meta"><input type="checkbox" name="noBanner"> Remove my banner</label>':'')+
       (m.badge==='owner'?'<p class="note">Your message bubbles are gold. This style belongs to the owner.</p>':'<label>Message bubble<select name="bubble" id="bubSel">'+BUBS.map(function(b){return '<option value="'+b[0]+'"'+((m.bubble||'')===b[0]?' selected':'')+'>'+b[1]+'</option>'}).join('')+'</select></label><div class="msg me bubprev'+(m.bubble?' bub-'+esc(m.bubble):'')+'" id="bubPrev"><div class="who"><span>Preview</span></div>Your messages will look like this.</div>')+
       LINKS.map(function(k){return '<label>'+k[1]+' link<input name="l_'+k[0]+'" maxlength="200" inputmode="url" autocomplete="off" placeholder="https://" value="'+esc(l[k[0]]||"")+'"></label>'}).join("")+
@@ -2903,9 +3085,9 @@ const claude={
     var l=ui.profiles.filter(function(x){return !pqq||(String(x.name||'')+' '+String(x.bio||'')).toLowerCase().indexOf(pqq)>=0}).sort(function(a,b){return String(a.name||"").localeCompare(String(b.name||""))});
     if(!l.length)return '<div class="empty">No profiles found.</div>';
     return '<div class="grid">'+l.map(function(x){
-      var photo=photoOk(x.photo)?'<img loading="lazy" decoding="async" class="avatar" src="'+esc(x.photo)+'" alt="" referrerpolicy="no-referrer" decoding="async">':'<div class="tagbox">'+esc((x.name||"?").slice(0,2).toUpperCase())+'</div>';
+      var photo=photoOk(x.photo)?'<img loading="lazy" decoding="async" class="avatar" src="'+esc(picSrc(x.photo))+'" alt="" referrerpolicy="no-referrer" decoding="async">':'<div class="tagbox">'+esc((x.name||"?").slice(0,2).toUpperCase())+'</div>';
       var chips=(x.s2id?'<span class="chip">Standoff 2 ID '+esc(x.s2id)+'</span>':'')+LINKS.map(function(k){var u=cleanLink(k[2],(x.links||{})[k[0]]);return u?'<a class="chip" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer nofollow">'+brandIc(k[0])+k[1]+'</a>':''}).join("");
-      return '<article class="card'+(x.badge==="owner"?' owner':'')+'">'+(bannerOk(x.banner)?'<img class="pbanner sm" src="'+esc(x.banner)+'" alt="">':'')+'<a class="top" href="#profile/'+encodeURIComponent(x.id)+'" style="text-decoration:none;color:inherit">'+photo+'<div><h3>'+esc(x.name||"Player")+(x.badge==="owner"?'<img class="obadge" src="logo-gold.png" alt="Scrim Finder Owner" title="Scrim Finder Owner" style="width:22px;margin-left:6px">':'')+'</h3><div class="meta">'+lvlChip(x.id)+' '+earnedEmoji(x.id,x)+'</div></div></a>'+(x.bio?'<div class="bio">'+esc(x.bio)+'</div>':'')+(chips?'<div class="chips">'+chips+'</div>':'')+'</article>'}).join("")+'</div>';
+      return '<article class="card'+(x.badge==="owner"?' owner':'')+'">'+(bannerOk(x.banner)?'<img class="pbanner sm" src="'+esc(picSrc(x.banner))+'" alt="">':'')+'<a class="top" href="#profile/'+encodeURIComponent(x.id)+'" style="text-decoration:none;color:inherit">'+photo+'<div><h3>'+esc(x.name||"Player")+(x.badge==="owner"?'<img class="obadge" src="logo-gold.png" alt="Scrim Finder Owner" title="Scrim Finder Owner" style="width:22px;margin-left:6px">':'')+'</h3><div class="meta">'+lvlChip(x.id)+' '+earnedEmoji(x.id,x)+'</div></div></a>'+(x.bio?'<div class="bio">'+esc(x.bio)+'</div>':'')+(chips?'<div class="chips">'+chips+'</div>':'')+'</article>'}).join("")+'</div>';
   }
   function adminProfilesHtml(){
     var l=ui.profiles.slice().sort(function(a,b){return String(a.name||"").localeCompare(String(b.name||""))});
@@ -3006,7 +3188,7 @@ const claude={
     var id=profileId(),x=ui.profiles.find(function(p){return p.id===id});
     if(!x&&id===ui.myId&&ui.profLoaded)return '<div class="empty">You have not created a profile yet. <a href="#profiles">Create your profile</a></div>';
     if(!x)return ui.profLoaded?'<div class="empty">This user has no profile yet.</div>':'<div class="empty">Loading…</div>';
-    var photo=photoOk(x.photo)?'<img loading="lazy" decoding="async" class="avatar" style="width:84px;height:84px" src="'+esc(x.photo)+'" alt="" referrerpolicy="no-referrer">':'<div class="tagbox">'+esc((x.name||"?").slice(0,2).toUpperCase())+'</div>';
+    var photo=photoOk(x.photo)?'<img loading="lazy" decoding="async" class="avatar" style="width:84px;height:84px" src="'+esc(picSrc(x.photo))+'" alt="" referrerpolicy="no-referrer">':'<div class="tagbox">'+esc((x.name||"?").slice(0,2).toUpperCase())+'</div>';
     var links=(x.s2id?'<span class="chip">Standoff 2 ID '+esc(x.s2id)+'</span> ':'')+LINKS.map(function(k){var u=cleanLink(k[2],(x.links||{})[k[0]]);return u?'<a class="btn ghost" style="margin:0" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer nofollow">'+brandIc(k[0])+k[1]+'</a>':''}).join("");
     var teams=state.teams.filter(function(t){return t.ownerId===id});
     var order=rankPlayers();
@@ -3014,7 +3196,7 @@ const claude={
       return '<h3 style="margin:18px 0 8px">Player</h3><div class="pitem"><div><b>'+esc(q.name)+'</b> <span class="meta">'+(q.role?esc(q.role)+' · ':'')+esc(teamName(q.team,q))+(q.gameId?' · ID '+esc(q.gameId):'')+'</span>'+
         '<div class="meta">Rank #'+(order.indexOf(q)+1)+' of '+order.length+(q.kd?' · K/D <b>'+(+q.kd).toFixed(2)+'</b>':'')+'</div></div>'+tierBadge(q.tier)+'</div>'+'<h3 style="margin:18px 0 8px">Match history</h3>'+matchHistoryHtml(q)}).join("");
     var own=x.badge==="owner";
-    return '<article class="panel'+(own?' owner':'')+'">'+(bannerOk(x.banner)?'<img class="pbanner" src="'+esc(x.banner)+'" alt="">':'')+'<div class="top">'+photo+'<div><h3>'+esc(x.name||"Player")+ownerBadge(x,true)+'</h3>'+(own?'<span class="ownchip">\uD83D\uDC51 Scrim Finder Owner</span>':'')+'</div></div>'+xpHtml(id)+(x.bio?'<div class="bio">'+esc(x.bio)+'</div>':'')+
+    return '<article class="panel'+(own?' owner':'')+'">'+(bannerOk(x.banner)?'<img class="pbanner" src="'+esc(picSrc(x.banner))+'" alt="">':'')+'<div class="top">'+photo+'<div><h3>'+esc(x.name||"Player")+ownerBadge(x,true)+'</h3>'+(own?'<span class="ownchip">\uD83D\uDC51 Scrim Finder Owner</span>':'')+'</div></div>'+xpHtml(id)+(x.bio?'<div class="bio">'+esc(x.bio)+'</div>':'')+
       (links?'<div class="acts" style="flex-wrap:wrap;gap:8px">'+links+'</div>':'<p class="note">No links added.</p>')+(id===ui.myId?'<div class="acts" style="margin-top:12px"><a class="btn sm" href="#profiles">Edit profile</a></div>':(ui.myId?'<div class="acts" style="margin-top:12px"><a class="btn ghost sm" href="#report/profile/'+encodeURIComponent(id)+'">Report this profile</a> '+blkBtn(id)+'</div>':''))+
       achHtml2(id,x)+(id===ui.myId&&!isOwnerId(id)?questsHtml():'')+plHtml+(teams.length?'<h3 style="margin:18px 0 8px">Teams</h3><div class="pend">'+teams.map(function(t){return '<div class="pitem"><div><b>'+esc(t.name)+'</b> <span class="meta">['+esc(t.tag)+']</span></div>'+tierBadge(t.tier)+'</div>'}).join("")+'</div>':'')+'</article>';
   }
@@ -3023,7 +3205,7 @@ const claude={
     if(!ui.myId){a.hidden=true;return}
     var mine=ui.profiles.find(function(x){return x.id===ui.myId}),name=(mine&&mine.name)||ui.dname||"Me",photo=(mine&&mine.photo)||ui.photo;
     a.hidden=false;a.href="#profile/"+encodeURIComponent(ui.myId);a.title="My profile";
-    a.innerHTML=(photoOk(photo)?'<img loading="lazy" decoding="async" src="'+esc(photo)+'" alt="" referrerpolicy="no-referrer">':'<span class="av">'+esc(name.slice(0,1).toUpperCase())+'</span>')+'<span class="nm">'+esc(name)+'</span>';
+    a.innerHTML=(photoOk(photo)?'<img loading="lazy" decoding="async" src="'+esc(picSrc(photo))+'" alt="" referrerpolicy="no-referrer">':'<span class="av">'+esc(name.slice(0,1).toUpperCase())+'</span>')+'<span class="nm">'+esc(name)+'</span>';
   }
   function paintProfiles(){
     renderMe();
@@ -3094,7 +3276,7 @@ const claude={
       db.collection("xp").onSnapshot(function(sn){sn.docs.forEach(function(d){if(d.id!==ui.myId||!ui.xpAll[d.id])ui.xpAll[d.id]=d.data()});paintProfiles()},function(){});
       profSub=db.collection("profiles").onSnapshot(function(snap){ui.profiles=readSnap(snap);paintProfiles();profWatch(ui.profiles);if(ui.chatRef&&document.getElementById("chatLog"))paintChatLog();
       var mp=ui.myEmail===OWNER_EMAIL&&ui.profiles.find(function(z){return z.id===ui.myId});
-      if(mp&&mp.badge!=="owner"&&!ui.badging){ui.badging=true;var np={name:mp.name,bio:mp.bio||"",links:mp.links||{},photo:mp.photo||"",updatedAt:mp.updatedAt||Date.now(),badge:"owner"};if(bannerOk(mp.banner))np.banner=mp.banner;if(mp.s2id)np.s2id=mp.s2id;if(mp.bubble)np.bubble=mp.bubble;db.collection("profiles").doc(ui.myId).set(np).catch(function(){ui.badging=false})}
+      if(mp&&mp.badge!=="owner"&&!ui.badging){ui.badging=true;db.collection("profiles").doc(ui.myId).update({badge:"owner"}).catch(function(){ui.badging=false})}
       if(!ui.profLoaded){ui.profLoaded=true;var fb=document.getElementById("profFormBox"),me2=ui.myId;
         if(fb&&me2&&!fb.contains(document.activeElement))fb.innerHTML=profileForm(ui.profiles.find(function(x){return x.id===me2})||{})}},function(){profSub=null})}catch(e){profSub=null}
   }
@@ -3115,7 +3297,7 @@ const claude={
     document.body.classList.toggle("inroom",r==="match");vetoSync();roomBar();if(r!=="scrim")ui.regPre=null;
     questRoute(r);paginate(r);if(r==="profile")showLoadout(profileId());if(r==="promo"){startProfiles();promoLoad()}
     startPub();if(r==="profiles"||r==="profile"||r==="report"||(r==="team"&&ui.myId)||(r==="admin"&&ui.unlocked))startProfiles();
-    startLive();startV6();startShop();startPack();packStart();picksLoad();blkLoad();termsGate();
+    startLive();if(ui.unlocked&&r==="admin")admStart();if(ui.unlocked&&r==="match")admMatch(roomId());startV6();startShop();startPack();packStart();picksLoad();blkLoad();termsGate();
     if(r==="team"){var tv=teamById(decodeURIComponent((location.hash||"").slice(1).split("/")[1]||""));tbWatch(tv);setTimeout(joinAuto,600)}else tbWatch(null);
     if(!ui.myId)return;
     if(r==="my-scrims"||r==="match"){markRead()}
@@ -3392,9 +3574,8 @@ const claude={
   }
   var mailBusy={};
   async function mailProcess(db,docs){
-    var pr=ui.mailprefs||[];
-    for(var i=0;i<docs.length;i++){var d=docs[i];if(mailBusy[d.id])continue;mailBusy[d.id]=1;
-      var pf=pr.find(function(x){return x.id===d.toUid});
+    for(var i=0;i<docs.length;i++){var d=docs[i],pf=null;if(mailBusy[d.id])continue;mailBusy[d.id]=1;
+      try{var ps=await db.collection("mailprefs").doc(String(d.toUid||"-")).get();pf=ps.exists?ps.data():null}catch(e){delete mailBusy[d.id];continue}
       try{if(pf&&pf.on&&pf.email){if(d.subject==="n")await sendMail(pf.email,pf.name,MAIL_N.subject,MAIL_N.text);else await sendMail(pf.email,pf.name,d.subject,d.text)}}catch(e){ui.mailErr=String(e.message||e).slice(0,160);delete mailBusy[d.id];continue}
       try{await db.collection("mailq").doc(d.id).delete()}catch(e){}
     }
@@ -3709,11 +3890,11 @@ const claude={
       db.collection("sponsors").onSnapshot(function(s){ui.sponsors=readSnap(s);paintPub()},noop);
       db.collection("tournaments").onSnapshot(function(s){ui.tourns=readSnap(s);packPaint()},noop);
       db.collection("tentries").onSnapshot(function(s){ui.tentries=readSnap(s);if(route()==="tournaments")softRerender()},noop);
-      db.collection("signins").onSnapshot(function(s){ui.signins=readSnap(s);hdrSub();backfillSignins()},noop);
+      claude.signedIn(function(n){if(n!==ui.signN){ui.signN=n;hdrSub()}});
       db.collection("board").onSnapshot(function(s){ui.board=readSnap(s);paintPub()},noop);
       db.collection("ratings").onSnapshot(function(s){ui.ratings=readSnap(s);var r=route();if(r==="team"||r==="scrim-results")softRerender()},noop);
       rulesV2().then(function(ok){if(!ok)return;
-        db.collection("feed").onSnapshot(function(s){ui.feed=readSnap(s);var b=document.getElementById("feedBox");if(b)b.innerHTML=feedHtml();feedTrim(ui.feed)},noop);
+        db.collection("feed").latest("at",12).onSnapshot(function(s){ui.feed=readSnap(s);var b=document.getElementById("feedBox");if(b)b.innerHTML=feedHtml()},noop);
         db.collection("noshows").onSnapshot(function(s){ui.noshows=readSnap(s);var r=route();if(r==="team"||r==="teams"||r==="my-scrims")softRerender();var a=document.getElementById("adminNs");if(a&&r==="admin")a.parentNode.outerHTML=noshowPanel()},noop);
       });
     }catch(e){pubSub=false}
@@ -3844,7 +4025,7 @@ const claude={
     if(Date.now()-dcWarnAt>30000){dcWarnAt=Date.now();toast("Discord notification failed: "+why,true)}
   }
   /* ---------- scrim result card (PNG, posted to Discord with the approval message) ---------- */
-  function cardImg(src){return new Promise(function(ok){if(!src)return ok(null);var im=new Image();im.crossOrigin="anonymous";im.onload=function(){ok(im)};im.onerror=function(){ok(null)};im.src=src})}
+  function cardImg(src){var n=picName(src);if(n)return claude.pic(n).then(cardImg,function(){return null});return new Promise(function(ok){if(!src)return ok(null);var im=new Image();im.crossOrigin="anonymous";im.onload=function(){ok(im)};im.onerror=function(){ok(null)};im.src=src})}
   function rrect(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
   var MAPPAL={"sandstone":["#e0ae68","#7a4a22"],"province":["#7fae66","#2c4a35"],"rust":["#c4623a","#4a2616"],"prison":["#9db4cc","#2a3a4c"],"zone 9":["#6a8fae","#1d2f45"],"breeze":["#52cfd4","#1d4a63"],"dune":["#e6bb70","#8a5a2a"],"hanami":["#f6b3c8","#7a3a5a"],"sakura":["#f6b3c8","#7a3a5a"],"bridge":["#8a9bb0","#2a3342"],"dome":["#9578da","#2c2252"],"cable":["#e6bf55","#3a3a3a"],"arena":["#c85050","#2a1a1a"],"skyfall":["#74b8ff","#1b2a6a"],"santorini":["#f4f4f4","#2f7fd0"],"yard":["#94a672","#33402a"],"station":["#8696a6","#222a33"]};
   function mapSlug(m){var v=String(m||"").toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");return v==="sakura"?"hanami":v}
@@ -4163,7 +4344,7 @@ const claude={
         try{await approveScrim(r.id)}finally{claude.record(null);ui.unlocked=false}
         return {writes:out,win:w.id,lose:l.id};
       },
-      ready:async function(){startProfiles();var t0=Date.now();while(Date.now()-t0<25000&&!(ui.loaded&&state.teams.length&&(ui.profiles||[]).length))await new Promise(function(ok){setTimeout(ok,300)});try{await document.fonts.ready}catch(e){}return {teams:state.teams.length,scrims:state.scrims.length,profiles:(ui.profiles||[]).length}},
+      ready:async function(){startProfiles();var t0=Date.now();while(Date.now()-t0<25000&&!(ui.loaded&&state.teams.length&&(ui.profiles||[]).length))await new Promise(function(ok){setTimeout(ok,300)});try{await document.fonts.ready}catch(e){}return {teams:state.teams.length,scrims:state.scrims.length,profiles:(ui.profiles||[]).length,reads:SFReads()}},
       profileCard:async function(id,fresh){var x=(ui.profiles||[]).find(function(p){return p.id===id});if(!x)return "";return toData(await profileCardImg(x,{label:fresh?"NEW PLAYER PROFILE":"PROFILE UPDATED"}))},
       potwCard:async function(pid){var p=state.players.find(function(q){return q.id===pid});if(!p)return "";var t=teamById(p.teamId||p.team);return toData(await playerCardImg(p,t,{title:"PLAYER OF THE WEEK"}))},
       dropCard:async function(item,nick){var it=gi(item);return it?toData(await dropCardImg(it,String(nick||"A player"))):""},
@@ -4358,10 +4539,10 @@ const claude={
     if(!ui.unlocked||ui.memSub)return;ui.memSub=true;
     dbp().then(function(db){db.collection("members").onSnapshot(function(sn){ui.members=readSnap(sn);var e=document.getElementById("adminMembers");if(e&&!e.contains(document.activeElement))e.innerHTML=membersHtml()},function(){ui.memSub=false;ui.members=null;var e=document.getElementById("adminMembers");if(e)e.innerHTML=membersHtml()})}).catch(function(){ui.memSub=false});
   }
-  function membersPanel(){ensureMembers();return '<div class="panel"><h3>Signed-in members</h3><div id="adminMembers">'+membersHtml()+'</div></div>'}
+  function membersPanel(){return '<div class="panel"><h3>Signed-in members</h3><div id="adminMembers">'+membersHtml()+'</div></div>'}
   function membersHtml(){
     var l=ui.members;
-    if(!l)return '<p class="note">Loading… If this stays empty, publish the latest firestore.rules (members block).</p>';
+    if(!l)return ui.memSub?'<p class="note">Loading… If this stays empty, publish the latest firestore.rules (members block).</p>':'<div class="acts"><button class="btn ghost sm" type="button" data-act="memshow">Show the list</button></div>';
     var q=String(ui.memQ||"").trim().toLowerCase(),prof={};(ui.profiles||[]).forEach(function(x){prof[x.id]=x});
     var all=l.slice().sort(function(a,b){return (b.t||0)-(a.t||0)});
     var f=all.filter(function(m){var pr=prof[m.id];return !q||String(m.email||"").toLowerCase().indexOf(q)>=0||String(m.name||"").toLowerCase().indexOf(q)>=0||(pr&&String(pr.name||"").toLowerCase().indexOf(q)>=0)});
@@ -4369,7 +4550,7 @@ const claude={
       '<div class="f"><label>Search<input id="memQ" type="search" placeholder="Name or email" value="'+esc(ui.memQ||"")+'" autocomplete="off"></label></div>';
     if(!f.length)return h+'<div class="empty">No one matches.</div>';
     return h+'<div class="pend">'+f.map(function(m){
-      var pr=prof[m.id],ph=pr&&photoOk(pr.photo)?pr.photo:m.photo,av=ph?'<img loading="lazy" decoding="async" class="logo-img" style="width:34px;height:34px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:8px" src="'+esc(ph)+'" alt="" referrerpolicy="no-referrer">':'';
+      var pr=prof[m.id],ph=pr&&photoOk(pr.photo)?pr.photo:m.photo,av=ph?'<img loading="lazy" decoding="async" class="logo-img" style="width:34px;height:34px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:8px" src="'+esc(picSrc(ph))+'" alt="" referrerpolicy="no-referrer">':'';
       return '<div class="pitem"><div>'+av+'<b>'+esc(m.name||(pr&&pr.name)||"—")+'</b>'+(pr&&pr.name&&pr.name!==m.name?' <span class="meta">(profile: '+esc(pr.name)+')</span>':'')+
         '<div class="meta">'+esc(m.email||"—")+' &middot; last login '+esc(fmtDate(m.t))+(pr?' &middot; <a class="tl" href="#profile/'+encodeURIComponent(m.id)+'">View profile</a>':' &middot; no profile')+'</div></div></div>'}).join("")+'</div>';
   }
@@ -4400,7 +4581,7 @@ const claude={
   async function dupScan(){
     ui.dup={busy:true,groups:[],possible:[]};paintDup();
     var by={},list=state.scrims.slice().sort(function(a,b){return (a.date||0)-(b.date||0)});
-    for(var i=0;i<list.length;i++){var x=list[i];if(!x.ssId)continue;var h=await ssHash(x.ssId);(by[h]=by[h]||[]).push(x)}
+    for(var i=0;i<list.length;i++){var x=list[i];if(!x.ssId)continue;var h=x.ssHash;if(!h){var pd="";try{pd=isPic(x.ssId)?await claude.pic(x.ssId):x.ssId}catch(e){}if(!pd)continue;h=await ssHash(pd)}(by[h]=by[h]||[]).push(x)}
     var groups=Object.keys(by).map(function(k){return by[k]}).filter(function(g){return g.length>1}),inGroup={};
     groups.forEach(function(g){g.forEach(function(x){inGroup[x.id]=1})});
     var km={};
@@ -4627,7 +4808,7 @@ const claude={
     var n=(ui.pending||[]).length,pp=(ui.pendingP||[]).length,ps=(ui.pendingS||[]).length;
     [["ovT",n],["ovP",pp],["ovS",ps]].forEach(function(a){var e=document.getElementById(a[0]);if(e){e.textContent=a[1];e.parentNode.classList.toggle("hot",a[1]>0)}});
     var on=document.getElementById("ovOn"),ln=document.getElementById("liveN");if(on&&ln)on.textContent=ln.textContent;
-    var tot=ui.unlocked?n+pp+ps:0;
+    var tot=!ui.unlocked?0:ui.pendingState==="idle"?ui.pendN||0:n+pp+ps;
     document.querySelectorAll('#nav a[href="#admin"]').forEach(function(e){e.setAttribute("data-count",String(tot>99?"99+":tot))});
   }
   function admOverview(){
@@ -4652,7 +4833,7 @@ const claude={
   function admBind(){
     var q=document.getElementById("adminQ");
     if(q)q.addEventListener("input",function(){ui.admQ=q.value;admFilter()});
-    var lq=document.getElementById("logQ");if(lq)lq.addEventListener("input",function(){ui.logQ=lq.value;var a=document.getElementById("adminLog");if(a)a.innerHTML=adminLogHtml()});
+    var lq=document.getElementById("logQ");if(lq)lq.addEventListener("input",function(){ui.logQ=lq.value;if(lq.value)admLogMore();var a=document.getElementById("adminLog");if(a)a.innerHTML=adminLogHtml()});
     var tf=document.getElementById("tfSel");
     if(tf)tf.addEventListener("change",function(){var b=document.getElementById("tfBox");if(b)b.innerHTML=teamFileHtml(tf.value)});
     admFilter();admStats();
@@ -4715,10 +4896,10 @@ const claude={
     tcard:async function(id){
       var t=teamById(id);if(!t)return;
       var W=1200,H=630,cv=document.createElement("canvas");cv.width=W;cv.height=H;var c=cv.getContext("2d");
-      function img(src){return new Promise(function(res){var i=new Image();i.crossOrigin="anonymous";i.onload=function(){res(i)};i.onerror=function(){res(null)};i.src=src})}
+      var img=cardImg;
       var g=c.createRadialGradient(W*.8,0,40,W*.8,0,900);g.addColorStop(0,"#16336b");g.addColorStop(.5,"#0a1a3a");g.addColorStop(1,"#050c1c");c.fillStyle=g;c.fillRect(0,0,W,H);
       var lg=await img("logo-gold.png");if(lg){c.globalAlpha=.9;c.drawImage(lg,W-330,50,250,Math.round(250*lg.height/lg.width));c.globalAlpha=1}
-      var tl=t.logo?await img(logoUrl(t.logo)):null;
+      var tl=t.logoId?await img(logoUrl(t.logoId)):null;
       var x0=80;
       if(tl){c.save();c.beginPath();c.arc(150,150,70,0,7);c.clip();c.drawImage(tl,80,80,140,140);c.restore();c.strokeStyle="#e5b957";c.lineWidth=4;c.beginPath();c.arc(150,150,72,0,7);c.stroke();x0=260}
       c.fillStyle="#e5b957";c.font="700 26px Arial, sans-serif";c.fillText(("["+(t.tag||"")+"]  "+(t.region||"")).toUpperCase(),x0,110);
@@ -4779,8 +4960,12 @@ const claude={
         await db.collection("notifs").add({from:ui.myId,toUid:u,text:"You received a gift of "+coins+" coins. It is added the next time you open the site.",createdAt:Date.now(),read:false});
         toast(T("Gift sent"));promoLoad()}catch(e){toast(T("Could not complete that. Try again."),true)}},
     ownerbadge:function(){toast("Scrim Finder Owner")},
-    bkdl:function(){
-      var d=new Date(),o={app:"scrimfinder-backup",version:1,createdAt:d.getTime(),teams:state.teams,players:state.players,scrims:state.scrims,blacklist:state.blacklist};
+    memshow:function(){ensureMembers();var e=document.getElementById("adminMembers");if(e)e.innerHTML=membersHtml()},
+    bkdl:async function(_,b){
+      var d=new Date(),o={app:"scrimfinder-backup",version:1,createdAt:d.getTime()};if(b)b.disabled=true;
+      try{var db=await dbp();for(var i=0;i<COLLS.length;i++)o[COLLS[i]]=(await db.collection(COLLS[i]).get()).docs.map(function(x){return Object.assign({},x.data(),{id:x.id})})}
+      catch(e){if(b)b.disabled=false;toast("Could not complete that. Try again.",true);return}
+      if(b)b.disabled=false;
       bkSave("scrimfinder-backup-"+d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)+".json",JSON.stringify(o));
       logAct("Downloaded a backup");toast("Backup downloaded");
     },
@@ -5042,8 +5227,12 @@ const claude={
   async function packStart(){
     if(packSub||!PACK_ON)return;packSub=true;
     try{var db=await dbp(),noop=function(){};
-      db.collection("nights").onSnapshot(function(s){ui.nights=readSnap(s);packPaint()},noop);
-      db.collection("nightjoins").onSnapshot(function(s){ui.njoins=readSnap(s);packPaint()},noop);
+      // the teams that joined are only needed for the nights that are still to come
+      var joinsOf="",joinsUn=null;
+      db.collection("nights").onSnapshot(function(s){ui.nights=readSnap(s);packPaint();
+        var ids=ui.nights.filter(function(n){return n.status!=="done"}).map(function(n){return n.id}).sort().slice(0,10);if(ids.join()===joinsOf)return;
+        joinsOf=ids.join();if(joinsUn){joinsUn();joinsUn=null}if(!ids.length){ui.njoins=[];packPaint();return}
+        joinsUn=db.collection("nightjoins").where("nid","in",ids).onSnapshot(function(q){ui.njoins=readSnap(q);packPaint()},noop)},noop);
     }catch(e){packSub=false}
   }
   async function picksLoad(){
@@ -5652,22 +5841,13 @@ const claude={
       return '<div class="pitem"><div><b>['+esc(n.tag)+']</b> '+esc(n.name||"")+' <span class="meta"><span>did not show up</span></span><div class="meta"><span>Reported by</span> '+(rep?'['+esc(rep.tag)+'] ':'')+'&middot; '+fmtDate(n.at)+(m&&m.when?' &middot; <span>Scrim time</span> '+esc(fmtWhen(m.when)):'')+'</div></div><div class="acts"><button class="btn sm" type="button" data-act="nsyes" data-id="'+esc(n.id)+'">Confirm</button><button class="btn ghost sm" type="button" data-act="nsno" data-id="'+esc(n.id)+'">Reject</button>'+(m?'<button class="btn ghost sm" type="button" data-act="achat" data-id="'+esc(m.id)+'">View chat</button>':'')+'</div></div>'}).join("")+'</div>':'<div class="empty">No open reports.</div>')+'</div><p class="note">A confirmed no-show lowers that team\'s reliability on its team page. Check the chat first.</p></div>';
   }
 
-  /* ===== Recent Rare+ drops on the home page (feed). Admin browsers keep it short. */
+  /* ===== Recent Rare+ drops on the home page (feed). The SF Bot keeps it short. */
   function feedHtml(){
     if(SHOP_OFF)return '';
     var l=(ui.feed||[]).filter(function(f){return gi(f.item)}).sort(function(a,b){return (b.at||0)-(a.at||0)}).slice(0,8);
     if(!l.length)return '';
     return '<div style="height:28px"></div>'+head("Recent drops",'<a class="btn ghost sm" href="#cases">Open a case</a>')+'<div class="feedrow">'+l.map(function(f){var it=gi(f.item);
       return '<a class="fitem r'+it.r+(it.st?' stt':'')+'" href="#profile/'+encodeURIComponent(f.uid)+'">'+itemSvg(it)+'<b>'+esc(it.n)+'</b><span class="rl"><span>'+RAR[it.r][0]+'</span></span><span class="meta">'+esc(f.nick||"")+' &middot; '+fmtDate(f.at)+'</span></a>'}).join("")+'</div>';
-  }
-  var feedDel={},feedBusy=false;
-  async function feedTrim(l){
-    if(!ui.unlocked||feedBusy)return;
-    var s=l.slice().sort(function(a,b){return (b.at||0)-(a.at||0)}),old=Date.now()-7*864e5;
-    var gone=s.filter(function(f,i){return (i>=40||(f.at||0)<old)&&!feedDel[f.id]}).slice(0,20);if(!gone.length)return;
-    feedBusy=true;gone.forEach(function(f){feedDel[f.id]=1});
-    try{var db=await dbp();for(var i=0;i<gone.length;i++){try{await db.collection("feed").doc(gone[i].id).delete()}catch(e){}}}catch(e){}
-    feedBusy=false;
   }
 
   /* ===== Collection book: every skin, owned ones in colour */
@@ -6530,10 +6710,6 @@ const claude={
       var curP=ui.profiles.find(function(z){return z.id===ui.myId});
       if(ui.myEmail===OWNER_EMAIL)prof.badge="owner";
       else{var bv=String(d3.get("bubble")||"");if(bv&&BUBS.some(function(b){return b[0]===bv}))prof.bubble=bv}
-      if(ui.profBanner)prof.banner=ui.profBanner;
-      else if(!d3.get("noBanner")&&curP&&bannerOk(curP.banner))prof.banner=curP.banner;
-      if(ui.profPhoto)prof.photo=ui.profPhoto;
-      else if(!d3.get("useGoogle")&&curP&&String(curP.photo||"").indexOf("data:")===0)prof.photo=curP.photo;
       if(!prof.name){pe.textContent="Enter a display name.";return}
       var sid=String(d3.get("s2id")||"").trim();
       if(!/^[0-9]{5,12}$/.test(sid)){pe.textContent="Enter your Standoff 2 ID (5 to 12 digits).";return}
@@ -6542,6 +6718,9 @@ const claude={
         var hs=await handleState(prof.name);
         if(hs.st==="bad"){pe.textContent="Use at least 2 letters or digits in your name.";return}
         if(hs.st==="taken"){pe.textContent="That name is already taken. Pick another one.";return}
+        var ps=await dbq.collection("profiles").doc(ui.myId).get(),oldP=(ps.exists&&ps.data())||{};
+        if(ui.profBanner)prof.banner=ui.profBanner;else if(!d3.get("noBanner")&&bannerOk(oldP.banner))prof.banner=oldP.banner;
+        if(ui.profPhoto)prof.photo=ui.profPhoto;else if(!d3.get("useGoogle")&&String(oldP.photo||"").indexOf("data:")===0)prof.photo=oldP.photo;
         await dbq.collection("handles").doc(hs.k).set({uid:ui.myId,at:Date.now()});
         var ok0=curP&&curP.name?hkey(curP.name):"";
         if(ok0&&ok0!==hs.k){try{await dbq.collection("handles").doc(ok0).delete()}catch(e0){}}
@@ -6919,7 +7098,7 @@ const claude={
     document.body.classList.toggle("signed",!!ui.myId);
     if(!ui.myId){b.innerHTML='<span class="av">?</span><span class="ut"><b>Sign in with Google</b><small>Not signed in</small></span>';if(o)o.hidden=true;return}
     var mine=ui.profiles.find(function(x){return x.id===ui.myId}),name=(mine&&mine.name)||ui.dname||"Me",photo=(mine&&mine.photo)||ui.photo;
-    b.innerHTML=(photoOk(photo)?'<img loading="lazy" decoding="async" src="'+esc(photo)+'" alt="" referrerpolicy="no-referrer">':'<span class="av">'+esc(name.slice(0,1).toUpperCase())+'</span>')+'<span class="ut"><b>'+esc(name)+'</b><small><i class="dot" aria-hidden="true"></i>Online</small></span><i class="chev">'+ic("chev")+'</i>';
+    b.innerHTML=(photoOk(photo)?'<img loading="lazy" decoding="async" src="'+esc(picSrc(photo))+'" alt="" referrerpolicy="no-referrer">':'<span class="av">'+esc(name.slice(0,1).toUpperCase())+'</span>')+'<span class="ut"><b>'+esc(name)+'</b><small><i class="dot" aria-hidden="true"></i>Online</small></span><i class="chev">'+ic("chev")+'</i>';
     if(o)o.hidden=false;
   }
   function renderAuthBtn(){var b=document.getElementById("authBtn");if(b)b.textContent=ui.myId?"Sign out":"Sign in";drawUserPaint()}
@@ -6956,8 +7135,8 @@ const claude={
   if(drawOut)drawOut.addEventListener("click",function(){closeMenu();signOutAll()});
   document.addEventListener("click",function(e){
     var a=e.target.closest&&e.target.closest('a[href^="data:"]');if(!a)return;
-    e.preventDefault();var w=window.open("about:blank");
-    fetch(a.getAttribute("href")).then(function(r){return r.blob()}).then(function(b){if(w)w.location=URL.createObjectURL(b)}).catch(function(){if(w)w.close()});
+    e.preventDefault();var w=window.open("about:blank"),n=picName(a.getAttribute("href"));
+    (n?claude.pic(n):Promise.resolve(a.getAttribute("href"))).then(function(d){if(!d)throw 0;return fetch(d)}).then(function(r){return r.blob()}).then(function(b){if(w)w.location=URL.createObjectURL(b)}).catch(function(){if(w)w.close()});
   });
   // Banner video: webm with transparency everywhere except Safari/iOS (no alpha support there),
   // which gets an H.264 MP4 flattened on the theme background so it loops with no black box.

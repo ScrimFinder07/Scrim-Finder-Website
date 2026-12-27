@@ -44,12 +44,15 @@ export function moveOn(t) {
 }
 export const roundName = (r, total) => r === "tp" ? "Third place" : ["Final", "Semi-finals", "Quarter-finals"][total - 1 - r] || "Round " + (r + 1);
 
-/* ---------- what an evening needs from the database ---------- */
-async function world(db) {
-  const T = {}, M = {};
-  for (const d of (await db.collection("teams").get()).docs) T[d.id] = { ...d.data(), id: d.id };
-  for (const d of (await db.collection("roles").get()).docs) M[d.id] = (d.data().uids || []).filter(Boolean).slice(0, 5);
-  return { T, people: id => [...new Set([(T[id] || {}).ownerId, ...(M[id] || [])].filter(Boolean))], managers: id => M[id] || [] };
+/* ---------- what an evening needs from the database ----------
+   The bot looks every five minutes, and a weekly night is always planned: the teams are read once, when something really happens. */
+function world(db) {
+  const T = {}, M = {}; let p = null;
+  const load = () => p = p || (async () => {
+    for (const d of (await db.collection("teams").get()).docs) T[d.id] = { ...d.data(), id: d.id };
+    for (const d of (await db.collection("roles").get()).docs) M[d.id] = (d.data().uids || []).filter(Boolean).slice(0, 5);
+  })();
+  return { T, load, people: id => [...new Set([(T[id] || {}).ownerId, ...(M[id] || [])].filter(Boolean))], managers: id => M[id] || [] };
 }
 async function openRoom({ db, now }, W, id, A, B, extra) {
   const a = W.T[A.id], b = W.T[B.id];
@@ -61,20 +64,22 @@ async function openRoom({ db, now }, W, id, A, B, extra) {
 const pings = async (x, uids) => { const l = []; for (const u of uids) { const i = await x.discordId(u); if (i) l.push(i); } return [...new Set(l)]; };
 
 /* ---------- scrim night ---------- */
-async function nights(x, W) {
+async function nights(x, W, docs) {
   const { db, now, SITE, announce, claim, inbox } = x; let busy = false;
-  for (const d of (await db.collection("nights").get()).docs) {
+  for (const d of docs) {
     const n = { id: d.id, ...d.data() }, rounds = Math.min(3, Math.max(1, +n.rounds || 1)), gap = Math.min(120, Math.max(30, +n.gap || 60)) * MIN;
-    if (n.status === "done") { if (n.at < now - 60 * DAY) await d.ref.delete(); continue; }
     const left = n.at - now, link = SITE + "#night";
-    const joins = left < 2 * DAY ? (await db.collection("nightjoins").where("nid", "==", d.id).get()).docs.map(j => j.data()) : [];
+    const joined = async () => { await W.load(); return (await db.collection("nightjoins").where("nid", "==", d.id).get()).docs.map(j => j.data()); };
     if (left > 0) {
       if (left <= 2 * DAY && left > 40 * MIN) await announce("night_open_" + d.id, "**Scrim Night**: " + dts(n.at) + "\nOne evening, " + rounds + (rounds > 1 ? " rounds" : " round") + ". Join with one press, the site finds the opponents.\nHer takım tek tuşla katılır, rakipleri site eşleştirir.\n" + link,
         x.card({ label: "SCRIM NIGHT", ghost: "NIGHT", title: "Scrim Night", second: "Scrim Gecesi", day: whenTx(n.at) }), { ch: "ann" });
       if (left <= 35 * MIN) {
         const m = Math.max(1, Math.round(left / MIN)); busy = left <= 5 * MIN;
-        await announce("night_soon_" + d.id, "**Scrim Night starts in about " + m + " minutes.** " + joins.length + (joins.length === 1 ? " team" : " teams") + " joined so far. Last chance to join: " + link, null, { ch: "scrim" });
-        if (await claim("night_rem_" + d.id)) for (const j of joins) for (const u of W.people(j.teamId)) await inbox(u, "Scrim night starts in about " + m + " minutes.");
+        if (!x.known("night_soon_" + d.id) || !x.known("night_rem_" + d.id)) {
+          const joins = await joined();
+          await announce("night_soon_" + d.id, "**Scrim Night starts in about " + m + " minutes.** " + joins.length + (joins.length === 1 ? " team" : " teams") + " joined so far. Last chance to join: " + link, null, { ch: "scrim" });
+          if (await claim("night_rem_" + d.id)) for (const j of joins) for (const u of W.people(j.teamId)) await inbox(u, "Scrim night starts in about " + m + " minutes.");
+        }
       }
       continue;
     }
@@ -85,6 +90,7 @@ async function nights(x, W) {
     }
     busy = true;
     const k = Math.min(rounds, Math.floor((now - n.at) / gap) + 1); if (k <= (+n.r || 0)) continue;
+    const joins = await joined();
     const seen = new Set(), list = joins.map(j => W.T[j.teamId]).filter(t => t && t.verified && t.ownerId && !seen.has(t.id) && seen.add(t.id))
       .sort((a, b) => (+b.points || 0) - (+a.points || 0)).map(t => ({ id: t.id, tag: cut(t.tag, 5), name: cut(t.name, 40), owner: t.ownerId }));
     const pairs = n.pairs || [], met = new Set(pairs.map(p => [p.a.id, p.b.id].sort().join("|"))), rested = new Set(n.byes || []), g = pairUp(list, met, rested);
@@ -111,28 +117,28 @@ async function nights(x, W) {
 }
 
 /* ---------- tournaments (v: 2) ---------- */
-async function tournaments(x, W) {
+async function tournaments(x, W, docs) {
   const { db, now, SITE, announce, claim, inbox } = x; let busy = false;
   const link = SITE + "#tournaments";
-  for (const d of (await db.collection("tournaments").where("v", "==", 2).get()).docs) {
-    const t = { id: d.id, ...d.data() }, name = cut(t.name, 60); if (t.status === "done" || t.status === "cancelled") continue;
+  for (const d of docs) {
+    const t = { id: d.id, ...d.data() }, name = cut(t.name, 60);
     const left = t.at - now, ci = Math.max(0, +t.ci || 0) * MIN, started = t.rounds && Object.keys(t.rounds).length > 0;
     const tell = async (id, text) => { for (const u of W.people(id)) await inbox(u, name + ": " + text); };
     if (!started) {
-      const en = (await db.collection("tentries").where("tid", "==", d.id).get()).docs.map(e => e.data());
+      const entries = async () => { await W.load(); return (await db.collection("tentries").where("tid", "==", d.id).get()).docs.map(e => e.data()); };
       if (left > 0) {
         if (left > ci + 10 * MIN) await announce("tour_open_" + d.id, "**" + name + "**: registration is open / kayıtlar açıldı\n" + dts(t.at) + ", up to " + (+t.max || 16) + " teams, best of " + (+t.bo || 1) + (+t.bof && +t.bof !== +t.bo ? ", final best of " + t.bof : "") + (t.prize ? "\nPrize / Ödül: " + cut(t.prize, 120) : "") + (ci ? "\nCheck-in opens " + ci / MIN + " minutes before the start." : "") + "\n" + link,
           x.card({ label: "TOURNAMENT", ghost: "CUP", title: name, second: "Registration is open", l2: "en", day: whenTx(t.at) }), { ch: "ann" });
         if (ci && left <= ci) {
           const m = Math.max(1, Math.round(left / MIN)); busy = busy || left <= 6 * MIN;
           await announce("tour_ci_" + d.id, "**" + name + "**: check-in is open for " + m + " minutes / check-in açıldı\nA team that does not check in loses its place. Check-in yapmayan takım yerini kaybeder.\n" + link, null, { ch: "ann" });
-          if (await claim("tour_cim_" + d.id)) for (const e of en) await tell(e.teamId, "check-in is open. Check in within " + m + " minutes or your team loses its place.");
+          if (await claim("tour_cim_" + d.id)) for (const e of await entries()) await tell(e.teamId, "check-in is open. Check in within " + m + " minutes or your team loses its place.");
         }
         continue;
       }
       if (t.status === "hold") continue;
       busy = true;
-      const seen = new Set(), here = en.filter(e => W.T[e.teamId] && W.T[e.teamId].ownerId && (!ci || +e.ci) && !seen.has(e.teamId) && seen.add(e.teamId)).slice(0, +t.max || 16);
+      const en = await entries(), seen = new Set(), here = en.filter(e => W.T[e.teamId] && W.T[e.teamId].ownerId && (!ci || +e.ci) && !seen.has(e.teamId) && seen.add(e.teamId)).slice(0, +t.max || 16);
       for (const e of en) if (!seen.has(e.teamId) && ci && !+e.ci) await tell(e.teamId, "your team did not check in and lost its place.");
       if (here.length < 2) {
         await d.ref.update({ status: "cancelled" }); for (const e of here) await tell(e.teamId, "the tournament was cancelled, fewer than 2 teams checked in.");
@@ -146,7 +152,7 @@ async function tournaments(x, W) {
       Object.assign(t, b, { status: "live" });
       await announce("tour_go_" + d.id, "**" + name + " has started** with " + teams.length + " teams.\n" + b.rounds[0].filter(m => m.a && m.b).map(m => label(m.a) + " vs " + label(m.b)).join("\n") + "\nBracket: " + link, null, { ch: "ann" });
     }
-    busy = true;
+    busy = true; await W.load();
     // 1. results: agreed, or nobody answered; a dispute waits for an admin
     const snap = await d.ref.get(), cur = { id: d.id, ...snap.data() }; if (cur.status !== "live" || !cur.rounds) continue;
     const rooms = {}, res = {}, total = Object.keys(cur.rounds).length, all = [];
@@ -225,8 +231,9 @@ async function picks({ db, now, inbox }) {
 
 export async function arena(x) {
   await picks(x);
-  const any = (await x.db.collection("nights").where("status", "in", ["open", "live"]).limit(1).get()).size + (await x.db.collection("tournaments").where("v", "==", 2).limit(1).get()).size;
-  if (!any) return false;
-  const W = await world(x.db), a = await nights(x, W), b = await tournaments(x, W);
+  const N = (await x.db.collection("nights").where("status", "in", ["open", "live"]).get()).docs;
+  const T = (await x.db.collection("tournaments").where("status", "in", ["open", "live", "hold"]).get()).docs.filter(d => d.data().v === 2);
+  if (!N.length && !T.length) return false;
+  const W = world(x.db), a = await nights(x, W, N), b = await tournaments(x, W, T);
   return a || b;
 }

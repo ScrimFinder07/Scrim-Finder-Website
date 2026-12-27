@@ -24,9 +24,9 @@ http.createServer(async (q, r) => {
 
 const { privateKey } = crypto.generateKeyPairSync("rsa", { modulusLength: 2048, privateKeyEncoding: { type: "pkcs8", format: "pem" }, publicKeyEncoding: { type: "spki", format: "pem" } });
 const sa = JSON.stringify({ project_id: "demo-sf", client_email: "nobody@demo-sf.iam.gserviceaccount.com", private_key: privateKey });
-const bot = () => new Promise(ok => {
+const bot = (env = {}) => new Promise(ok => {
   got.length = 0; let out = "";
-  const p = spawn("node", ["--import", new URL("fake-discord.mjs", import.meta.url).href, new URL("bot/discord-bot.mjs", root).pathname], { env: { ...process.env, FIREBASE_SA: sa, SITE_URL: "http://127.0.0.1:8123/" } });
+  const p = spawn("node", ["--import", new URL("fake-discord.mjs", import.meta.url).href, new URL("bot/discord-bot.mjs", root).pathname], { env: { ...process.env, FIREBASE_SA: sa, SITE_URL: "http://127.0.0.1:8123/", ...env } });
   p.stdout.on("data", d => out += d); p.stderr.on("data", d => out += d); p.on("close", c => ok({ code: c, out }));
 });
 let bad = 0;
@@ -75,7 +75,14 @@ for (const [re, why] of [[/Winter Cup/, "event reminder"], [/SF Cup/, "tournamen
 t("request: only the player is mentioned, in Scrims", at("4", /sent you a scrim request/).length === 1 && at("4", /sent you/)[0].text.startsWith("<@333333333333333333> ") && at("4", /sent you/)[0].may === '{"parse":[],"users":["333333333333333333"]}');
 t("accepted request: only the player is mentioned, in Scrims", at("4", /accepted your scrim request/).length === 1 && at("4", /accepted your/)[0].text.startsWith("<@222222222222222222> "));
 t("the outbox is empty", (await db.collection("outbox").get()).size === 0);
+const sum1 = (await db.doc("pub/sum").get()).data(), docsRead = () => +(/documents read: (\d+)/.exec(r.out) || [])[1];
+t("the summary for visitors is written", !!sum1 && sum1.v === 1 && Object.keys(sum1.parts).length === 4 && (await Promise.all(Object.values(sum1.parts).flat().map(n => db.doc("pub/" + n).get()))).every(d => d.exists));
 r = await bot(); t("second run: nothing is sent twice", r.code === 0 && got.length === 0, got.map(x => x.hook + ":" + x.text.slice(0, 40)).join(" | ") || "0 messages");
+t("  and it reads little", docsRead() > 0 && docsRead() <= 45 && !/site data/.test(r.out), docsRead() + " documents");
+// on Sunday evening the site is opened once for the weekly recap, not in every run
+{ const d = new Date(now + 864e5); while (d.getUTCDay() !== 0) d.setTime(d.getTime() + 864e5); const at = d.toISOString().slice(0, 10) + "T16:", a = [];
+  for (const m of ["02", "07", "12"]) { r = await bot({ FAKE_NOW: at + m + ":00Z" }); a.push([r.code, /site data/.test(r.out), docsRead()]); }
+  t("Sunday evening: the site is opened in the first run only, the next ones read little", a[0][1] && !a[1][1] && !a[2][1] && a.every(x => x[0] === 0) && a[2][2] <= 45, JSON.stringify(a)); }
 
 down.add("4"); await seed({ "outbox/g": { text: "Scrim approved again", img: "", at: Date.now(), by: "Toska|scrim" } });
 r = await bot(); t("a removed webhook: the message waits and the panel gets the error", (await db.doc("outbox/g").get()).exists && ((await db.doc("config/bot").get()).data().err || {}).scrim === "404", JSON.stringify((await db.doc("config/bot").get()).data().err));
