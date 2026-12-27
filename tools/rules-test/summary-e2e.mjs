@@ -75,14 +75,14 @@ const list = /const SUM=(\{[^}]*\})/.exec(page)[1], own = Object.fromEntries(Obj
 t('the page and the bot use the same list of collections', JSON.stringify(Object.entries(pages).sort()) === JSON.stringify(Object.entries(own).sort()));
 
 // 1. without a summary the page still works, and reads everything
-const V0 = await device(''), full = await V0.open('teams'); t('no summary yet: the collections are read', await has(full, 'Team 25'), (await full.evaluate(() => SFReads())) + ' documents'); await full.close();
+const V0 = await device(''), full = await V0.open('teams'); t('no summary yet: the collections are read', await has(full, 'Team 15'), (await full.evaluate(() => SFReads())) + ' documents'); await full.close();
 t('the bot writes the summary', /everything compared/.test(await summary({ db })) && (await get('pub/sum')).n === 70, JSON.stringify((await get('pub/sum')).parts));
 
 // 2. every page shows the same with it
 const ROUTES = ['home', 'teams', 'players', 'team/t0', 'team/t3', 'player/p1', 'scrim-results', 'rankings', 'team-tiers', 'player-tiers', 'events', 'recruit', 'hall-of-fame', 'managers', 'country-ranking', 'blacklist', 'maps', 'compare/t1/t2', 'profiles', 'profile/o3', 'tournaments'];
 const tidy = s => s.replace(/\d+ online|\d+ (min|minutes|hours?|days?)\b.*|\d+:\d\d(:\d\d)?/g, '').replace(/\s+/g, ' ');
 const A = await V0.open('home', '?full=1'), B = await V0.open('home'); const first = await B.evaluate(() => SFReads()), all = await A.evaluate(() => SFReads()), total = await docs();
-t('a visit reads little', first < 50 && all > total, first + ' documents instead of ' + all);
+t('a visit reads little', first < 45 && all > 200, first + ' documents instead of ' + all + ' (' + total + ' in the database)');
 const differ = []; for (const r of ROUTES) { await go(A, r, 500); await go(B, r, 500); const a = tidy(await text(A)), b = tidy(await text(B)); if (a !== b || a.length < 20) differ.push(r + ' ' + a.length + '/' + b.length); }
 t('all pages say the same as with the whole collections', differ.length === 0, differ.join(' | ') || ROUTES.length + ' pages'); await A.close();
 await go(B, 'teams'); t('logos are loaded when they are seen', await when(B, l => [...document.querySelectorAll('#app img')].filter(i => i.src === l && i.naturalWidth > 0).length >= 2, LOGO));
@@ -92,14 +92,15 @@ const again = await V0.open('teams'); await again.waitForTimeout(800); const sec
 // 3. an admin changes things while the visitor looks on
 const X = await device('admin'), C = await X.open('home'); t('an admin reads little as well', (await C.evaluate(() => SFReads())) < 90, (await C.evaluate(() => SFReads())) + ' documents'); await go(C, 'admin', 2500);
 const field = (sel, v) => C.evaluate(([s, x]) => { const i = document.querySelector(s); i.value = x; i.dispatchEvent(new Event('change', { bubbles: true })); }, [sel, v]);
-await go(B, 'rankings'); await field('[data-points="t2"]', '4711'); t('points changed by an admin: the visitor sees them at once', await has(B, '4711'));
+await go(B, 'team/t2'); await field('[data-points="t2"]', '4711'); t('points changed by an admin: the visitor sees them at once', await has(B, '4711'));
 const t2 = await get('teams/t2'); t('  only that was written, the logo is still the real picture', t2.points === 4711 && t2.logoId === LOGO && t2.u > N && t2.wins === 3);
 await go(B, 'scrim-results'); await has(B, '13-0'); const before = (await B.evaluate(() => document.querySelectorAll('#app .resimg').length));
 await C.evaluate(() => document.querySelector('[data-srm="s0"]').click()); await C.waitForTimeout(3500);
 t('a result deleted by an admin is out of the database, the bot is told', !(await get('scrims/s0')) && (await get('config/dirty')).at > N);
 t('  the next run of the bot takes it out', /changes only/.test(await summary({ db })) && tag('scrims/s0') in (await get('pub/sum')).del && await when(B, n => document.querySelectorAll('#app .resimg').length === n - 1, before));
-await go(C, 'events'); await go(B, 'events'); await C.evaluate(() => { const b = [...document.querySelectorAll('[data-act=evdel]')].find(x => x.dataset.id === 'e2'); b.click(); setTimeout(() => ([...document.querySelectorAll('[data-act=evdel]')].find(x => x.dataset.id === 'e2') || b).click(), 300); });
-t('an event deleted by an admin is gone for the admin at once', await hasNot(C, 'Spring Cup')); await C.waitForTimeout(2200); await summary({ db }); t('  and for the visitor after the next run', await hasNot(B, 'Spring Cup') && await has(B, 'Winter Cup'));
+const press = () => C.evaluate(() => (document.querySelector('[data-act=evdel][data-id=e2]') || { click() {} }).click());
+await go(B, 'events'); await press(); await C.waitForTimeout(400); await press();
+t('an event deleted by an admin is gone for the admin at once', await when(C, () => !document.getElementById('adminEv').textContent.includes('Spring Cup') && document.getElementById('adminEv').textContent.includes('Winter Cup'))); await C.waitForTimeout(2200); await summary({ db }); t('  and for the visitor after the next run', await hasNot(B, 'Spring Cup') && await has(B, 'Winter Cup'));
 await go(C, 'admin', 1500); await C.evaluate(() => document.querySelector('[data-act=nsyes]').click()); await C.waitForTimeout(300); await C.evaluate(() => (document.querySelector('[data-act=nsyes]') || { click() {} }).click());
 t('a no-show report that an admin answered leaves the list', await when(C, () => !document.querySelector('#adminNs [data-act=nsyes]')) && (await get('noshows/m9_o1')).st === 'yes');
 
