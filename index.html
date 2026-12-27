@@ -901,12 +901,14 @@ function keepIt(k,v){store.then(function(c){return c&&c.put(k,new Response(v))})
 function tidy(names){store.then(async function(c){if(!c)return;const pics=[];
   for(const r of await c.keys()){const u=decodeURIComponent(r.url),m=/\/sum\/([^/]+)$/.exec(u);if(m){if(m[1]!=="index"&&names.indexOf(m[1])<0)await c.delete(r)}else if(u.indexOf("/pic/")>0)pics.push(r)}
   for(const r of pics.slice(0,Math.max(0,pics.length-300)))await c.delete(r)}).catch(function(){})}
+// A part that does not come (no connection, the limit) is asked for again; one that does not exist any more is an error.
+async function partOf(n){for(let i=1;;i++){nRead++;try{const d=await getDoc(fsDoc(fsCol(fdb,"pub"),n));return d.exists()?String(d.data().j||""):""}catch(e){if(i>40)throw e;await new Promise(function(ok){setTimeout(ok,Math.min(3e4,1500*i))})}}}
 async function sumParts(ix,local){
   const base={},names=[];
   await Promise.all(Object.keys(ix.parts).map(async function(p){
     const l=await Promise.all(ix.parts[p].map(async function(n){
       names.push(n);let j=await kept("sum/"+n);
-      if(!j&&!local){nRead++;const d=await getDoc(fsDoc(fsCol(fdb,"pub"),n));j=d.exists()?String(d.data().j||""):"";if(j)keepIt("sum/"+n,j)}
+      if(!j&&!local){j=await partOf(n);if(j)keepIt("sum/"+n,j)}
       if(!j)throw new Error("a part is missing");
       return j}));
     const x=JSON.parse(l.join(""));Object.keys(x).forEach(function(c){base[c]=Object.assign(base[c]||{},x[c])});
@@ -922,21 +924,21 @@ function sumLoad(){
     const show=function(ix){sum.t=Math.max(sum.t,ix.t);sum.n=ix.n||0;sum.del=ix.del||{};shown=true;done(sum);sum.out.forEach(function(f){f()})};
     // no answer from the database: this device may still have the summary of the last visit
     const local=async function(){
-      if(shown||sum.answered)return;
-      try{const j=await kept("sum/index");if(!j)return;const ix=JSON.parse(j),r=await sumParts(ix,true);if(shown||sum.answered)return;take(r,ix);show(ix)}catch(e){}
+      if(shown)return;
+      try{const j=await kept("sum/index");if(!j)return;const ix=JSON.parse(j),r=await sumParts(ix,true);if(shown||sum.base)return;take(r,ix);show(ix)}catch(e){}
     };
-    setTimeout(async function(){if(sum.answered)return;if(await limitHit()&&sum.onLimit)sum.onLimit(true);local()},4000);
+    setTimeout(async function(){if(shown&&sum.answered)return;local();if(await limitHit()&&sum.onLimit)sum.onLimit(true)},4000);
     onSnapshot(fsDoc(fsCol(fdb,"pub"),"sum"),async function(s){
       const ix=s.exists()?s.data():null;
       if(!ix&&s.metadata&&s.metadata.fromCache){local();return}
-      nRead++;const first=!sum.answered;sum.answered=true;if(first&&sum.onLimit)sum.onLimit(false);
+      nRead++;const first=!sum.answered;sum.answered=true;
       if(!ix||ix.v!==1||Math.abs(Date.now()-ix.t)>26*36e5){if(!shown){shown=true;done(null)}return}
       if(first){
         const all=[].concat.apply([],Object.keys(ix.parts).map(function(p){return ix.parts[p]}));
         busy=(async function(){if(!sum.base||nameOf(all)!==sum.names)take(await sumParts(ix),ix);keepIt("sum/index",JSON.stringify(ix));tidy(all)})();
       }
       try{await busy}catch(e){if(!shown){shown=true;done(null)}return}
-      if(sum.base)show(ix);
+      if(sum.base){show(ix);if(first&&sum.onLimit)sum.onLimit(false)}
     },function(){sum.answered=true;if(!shown){shown=true;done(null)}});
   });
 }
@@ -1023,7 +1025,8 @@ const claude={
   record:function(l){recW=l},
   inc:function(n){return increment(n)},ts:function(){return serverTimestamp()},gone:function(){return recW?null:deleteField()},
   pic:picData,picNow:function(ref){return pics.get(ref)||""},admin:function(){return false},
-  onLimit:function(f){sum.onLimit=f},
+  // the notice about the used-up limit: slow() looks whether that is the reason, here() takes it away when the data came from the database
+  onLimit:function(f){sum.onLimit=f},slow:function(){limitHit().then(function(h){if(h&&sum.onLimit)sum.onLimit(true)})},here:function(){if(sum.answered&&sum.onLimit)sum.onLimit(false)},
   // how many people have signed in: the summary knows it
   signedIn:function(f){if(SUM_OFF)return wrapQuery(fsCol(fdb,"signins")).count().then(f,function(){});sumLoad().then(function(x){if(!x)return wrapQuery(fsCol(fdb,"signins")).count().then(f,function(){});const g=function(){f(sum.n)};sum.out.add(g);g()})},
   onAuth:function(f){return onAuthStateChanged(auth,function(u){curUser=u;f(u)})},
@@ -7132,12 +7135,12 @@ const claude={
         var m={};items.forEach(function(x){m[x.id]=JSON.stringify(x)});lastSaved[c]=m;
         if(!dirty)state[c]=items;
         firstLoaded[c]=true;
-        if(!ui.loaded&&COLLS.every(function(k){return firstLoaded[k]}))ui.loaded=true;
+        if(COLLS.every(function(k){return firstLoaded[k]})){ui.loaded=true;claude.here()}
         softRerender();
       },function(){firstLoaded[c]=true;if(COLLS.every(function(k){return firstLoaded[k]})){ui.loaded=true;rerender()}});
     });
   });
-  setTimeout(function(){if(!ui.loaded){ui.loaded=true;rerender()}},6000);
+  setTimeout(function(){if(!ui.loaded){ui.loaded=true;rerender();claude.slow()}},6000);
   var authBtn=document.getElementById("authBtn");
   if(authBtn)authBtn.addEventListener("click",function(){if(ui.myId)signOutAll();else acts.signin()});
   var drawUser=document.getElementById("drawUser"),drawOut=document.getElementById("drawOut");

@@ -1,7 +1,7 @@
 // Service worker: pages and scripts always prefer the network (updates show right away);
 // images and icons are served from cache first and refreshed in the background.
 // "sf-read" (chats that were read) and "sf-data" (the page's copy of the public data and pictures) belong to the page.
-var V="sf61";
+var V="sf62";
 self.addEventListener("install",function(){self.skipWaiting()});
 self.addEventListener("activate",function(e){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k!==V&&k!=="sf-read"&&k!=="sf-data"}).map(function(k){return caches.delete(k)}))}).then(function(){return self.clients.claim()}))});
 self.addEventListener("fetch",function(e){
