@@ -21,6 +21,14 @@ const SITE = process.env.SITE_URL || "https://scrimfinder07.github.io/Scrim-Find
 const LOOK = 60 * 60 * 1000;
 const now = Date.now();
 
+// The free Firebase plan has a daily limit for reading. When it is used up nothing can be done until it starts again (midnight in
+// California), so the run ends quietly instead of failing: a failed run sends the owner an e-mail, every five minutes.
+const stop = e => {
+  if (e && (e.code === 8 || /RESOURCE_EXHAUSTED|Quota exceeded/i.test(String(e.message || e)))) { console.log("The daily Firebase limit is used up. The bot goes on when it starts again."); process.exit(0); }
+  console.error(e); process.exit(1);
+};
+process.on("uncaughtException", stop); process.on("unhandledRejection", stop);
+
 if (!process.env.FIREBASE_SA) { console.log("FIREBASE_SA secret is not set: nothing to do."); process.exit(0); }
 admin.initializeApp({ credential: admin.credential.cert(JSON.parse(process.env.FIREBASE_SA)) });
 const db = admin.firestore();
@@ -307,16 +315,17 @@ for (const d of (await db.collection("potw").get()).docs) {
 // ---------- 6. daily digest (after midnight Istanbul time), weekly recap (Sunday from 18:00), season winner (new month)
 const ist = new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/Istanbul" }));
 const y = new Date(ist.getTime() - 864e5), dkey = "digest_" + y.getFullYear() + "-" + String(y.getMonth() + 1).padStart(2, "0") + "-" + String(y.getDate()).padStart(2, "0");
-const wkey = ist.getDay() === 0 && ist.getHours() >= 18;
+const week = d => { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7)); return t.getUTCFullYear() + "-W" + Math.ceil(((t - Date.UTC(t.getUTCFullYear(), 0, 1)) / 864e5 + 1) / 7); };   // the same as isoWeek in index.html
+const wkey = ist.getDay() === 0 && ist.getHours() >= 18 ? "weekly_" + week(ist) : "";
 const pm = new Date(ist.getFullYear(), ist.getMonth() - 1, 1), skey = "season_" + pm.getFullYear() + "-" + String(pm.getMonth() + 1).padStart(2, "0");
 const exists = async k => (await markerRef(k).get()).exists;
 if (!(await exists(dkey))) {
   const r = await (await site()).evaluate(w => window.SFBot.digest(w), waiting);
   if (r) await announce(r.key, r.text, async () => r.img, { ch: "scrim" }); else await claim(dkey);
 }
-if (wkey) {
+if (wkey && !(await exists(wkey))) {
   const r = await (await site()).evaluate(() => window.SFBot.weekly());
-  if (r && !(await exists(r.key))) await announce(r.key, r.text, async () => r.img, { ch: "ann" });
+  if (r) await announce(r.key, r.text, async () => r.img, { ch: "ann" }); else await claim(wkey);
 }
 if (cfg.lastSeason !== skey.slice(7) && !(await exists(skey))) {
   const r = await (await site()).evaluate(() => window.SFBot.season());
